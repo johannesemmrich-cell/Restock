@@ -1,13 +1,15 @@
 // Aus dem Healthy-Habits-Dienst (server/test/fixtures.ts @ d3888a1); angepasst: nur die Tabellen von D2 (Konto, Sitzung, Apple-Token).
-// Jeder spätere Dienstschritt (Abschrift D3, Aufträge D6) ergänzt hier seine Tabellen samt Zeilen für fillAccount.
+// Jeder spätere Dienstschritt (Aufträge D6) ergänzt hier seine Tabellen samt Zeilen für fillAccount. D3 (#283): transcripts.
 import type pg from "pg";
 import { createSession } from "../src/accounts.ts";
 
-export const OWN_TABLES = ["accounts", "sessions", "apple_tokens"] as const;
+export const OWN_TABLES = ["accounts", "sessions", "apple_tokens", "transcripts"] as const;
 
-// Eine zusätzliche Sitzung; Apple-Token legt die Anmeldung an (oder der Test selbst mit storeRefreshToken).
+// Eine zusätzliche Sitzung und eine (leere) Abschrift; Apple-Token legt die Anmeldung an (oder der Test selbst mit storeRefreshToken).
 export async function fillAccount(pool: pg.Pool, account: string): Promise<void> {
   await createSession(pool, account);
+  const doc = { version: 1, generatedAt: "2026-12-06T09:00:00Z", stores: [], items: [], recentlyCompleted: [], dueSoon: [] };
+  await pool.query("INSERT INTO transcripts (account_id, doc, generated_at) VALUES ($1, $2::jsonb, $3)", [account, JSON.stringify(doc), doc.generatedAt]);
 }
 
 // Zeilen je Tabelle für ein Konto.

@@ -1,0 +1,1233 @@
+Postgres on 127.0.0.1:59766, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.SXTEtoGWG5
+
+> typecheck
+> tsc --noEmit
+
+test/schema.test.ts(6,37): error TS2307: Cannot find module '../src/schema.ts' or its corresponding type declarations.
+test/transcripts.test.ts(8,63): error TS2307: Cannot find module '../src/transcripts.ts' or its corresponding type declarations.
+test/transcripts.test.ts(246,30): error TS7006: Parameter 'result' implicitly has an 'any' type.
+TYPECHECK FAILED (RED: Module fehlen noch)
+
+> test
+> node --test 'test/*.test.ts'
+
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (35.299042ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (30.352583ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (38.744959ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (104.6535ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (74.452ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (101.777375ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (105.429333ms)
+2026-12-06T16:43:16.375Z listening
+2026-12-06T16:43:16.403Z migrated
+✖ AC-1: jedes gültige Vertragsbeispiel wird mit 204 angenommen und unverändert gespeichert (61.952459ms)
+2026-12-06T16:43:16.432Z listening
+2026-12-06T16:43:16.495Z migrated
+✖ AC-2: jedes ungültige Vertragsbeispiel ergibt 400 ohne Körper; nichts entsteht, Vorhandenes bleibt (93.779708ms)
+2026-12-06T16:43:16.527Z listening
+2026-12-06T16:43:16.574Z migrated
+✖ AC-3, AC-8: unbekannte Schlüssel und verletzte Zusatzregeln ergeben über HTTP 400 (62.9205ms)
+2026-12-06T16:43:16.590Z listening
+2026-12-06T16:43:16.669Z migrated
+✖ AC-4: älter oder gleich alt ergibt 204 und ändert nichts, neuer ersetzt; nie mehr als eine Zeile, auch gleichzeitig (105.096458ms)
+2026-12-06T16:43:16.694Z listening
+2026-12-06T16:43:16.766Z migrated
+✖ AC-5: zwei Konten legen je ihre eigene Abschrift ab (89.805666ms)
+2026-12-06T16:43:16.784Z listening
+2026-12-06T16:43:16.868Z migrated
+✖ AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 MiB 413 auch ohne Sitzung (103.626334ms)
+2026-12-06T16:43:16.888Z listening
+2026-12-06T16:43:16.945Z migrated
+✖ AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode (77.869166ms)
+2026-12-06T16:43:16.968Z listening
+2026-12-06T16:43:17.021Z migrated
+✖ AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltstyp 415, in dieser Reihenfolge (69.268667ms)
+2026-12-06T16:43:17.032Z listening
+2026-12-06T16:43:17.034Z migrate failed, retrying (1/20)
+2026-12-06T16:43:17.086Z migrate failed, retrying (2/20)
+2026-12-06T16:43:17.139Z migrate failed, retrying (3/20)
+2026-12-06T16:43:17.192Z migrate failed, retrying (4/20)
+2026-12-06T16:43:17.245Z migrate failed, retrying (5/20)
+2026-12-06T16:43:17.298Z migrate failed, retrying (6/20)
+2026-12-06T16:43:17.349Z migrate failed, retrying (7/20)
+2026-12-06T16:43:17.401Z migrate failed, retrying (8/20)
+2026-12-06T16:43:17.454Z migrate failed, retrying (9/20)
+2026-12-06T16:43:17.507Z migrate failed, retrying (10/20)
+2026-12-06T16:43:17.560Z migrate failed, retrying (11/20)
+2026-12-06T16:43:17.613Z migrate failed, retrying (12/20)
+2026-12-06T16:43:17.666Z migrate failed, retrying (13/20)
+2026-12-06T16:43:17.718Z migrate failed, retrying (14/20)
+2026-12-06T16:43:17.771Z migrate failed, retrying (15/20)
+2026-12-06T16:43:17.826Z migrate failed, retrying (16/20)
+2026-12-06T16:43:17.878Z migrate failed, retrying (17/20)
+2026-12-06T16:43:17.930Z migrate failed, retrying (18/20)
+2026-12-06T16:43:17.982Z migrate failed, retrying (19/20)
+✖ AC-9: vor der Migration antwortet /app/transcript 503 (1004.364167ms)
+2026-12-06T16:43:18.040Z listening
+2026-12-06T16:43:18.061Z migrated
+✖ AC-10: kaputte Körper ergeben 400, nie 500 (39.848667ms)
+2026-12-06T16:43:18.083Z listening
+2026-12-06T16:43:18.109Z migrated
+✖ AC-11: das Löschen des Kontos nimmt die Abschrift mit, die des anderen Kontos bleibt (40.72325ms)
+2026-12-06T16:43:18.120Z listening
+2026-12-06T16:43:18.129Z migrated
+✖ AC-11: Löschen gleichzeitig mit dem Senden: nie 500, es bleibt keine Zeile (25.69975ms)
+✔ secret: kopf, nutzlast, signatur (7.041ms)
+✔ secret: je aufruf neu, manipulation fällt auf (0.938084ms)
+✔ fehlbedienung: wirft ohne netz (1.226875ms)
+✔ redeem: anfrage (19.760292ms)
+✔ redeem: erfolg (1.772916ms)
+✔ redeem: apple-fehler und status (Fallliste) (7.736834ms)
+✔ redeem: malformed 200 (Fallliste) (4.128542ms)
+✔ redeem: id_token geprüft (Fallliste) (15.590334ms)
+✔ redeem: unavailable und zeitlimit (Fallliste) (4.761542ms)
+✔ revoke: anfrage (0.793375ms)
+✔ revoke: erfolg (0.98125ms)
+✔ revoke: apple-fehler und status (Fallliste) (4.803334ms)
+✔ revoke: unavailable und zeitlimit (Fallliste) (1.76225ms)
+✔ revoke fehlbedienung: wirft ohne netz (0.248709ms)
+✔ reason: feste menge, keine geheimnisse (4.69725ms)
+✔ silence (43.488458ms)
+✔ revoke: silence (3.916916ms)
+✔ redeem: app-formular bytegleich ohne redirect_uri (1.454042ms)
+✔ redeem: redirect_uri nur mit option, leer wirft (1.282459ms)
+✔ redeem: id_token aud gleich web-id (1.183666ms)
+✔ client: web-id zugelassen, fremde id wirft (0.498625ms)
+✔ authorizeUrl: parameter vollständig, ohne scope (0.767708ms)
+✔ authorizeUrl: nonce passt zu verifyIdentityToken (1.325708ms)
+✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.243708ms)
+✔ appleReturnUrl: origin plus fester pfad (0.206ms)
+✔ silence: web-bausteine (2.466375ms)
+✔ cache: laden und wiederverwenden (10.494875ms)
+✔ kid: unbekannt lädt einmal nach (0.224917ms)
+✔ sperre: 59 s und 60 s (0.922625ms)
+✔ parallel: ein Abruf (0.809541ms)
+✔ fehlschlag: ohne Cache (1.480209ms)
+✔ fehlschlag: alter Cache bleibt (1.079958ms)
+✔ sperre: auch nach Fehlschlag (0.406917ms)
+✔ ttl: nach einer Stunde neuer Stand (0.233166ms)
+✔ ttl: abgelaufen und Abruf misslingt (0.401ms)
+✔ rotation: entfernter kid (0.354042ms)
+✔ einträge: ungültige übersprungen (0.350125ms)
+✔ fetch: url und signal (0.346333ms)
+✔ zusammenspiel: verifyIdentityToken (5.429083ms)
+✔ silence und feste Werte (2.1465ms)
+✔ roundtrip: blobform (2.177375ms)
+✔ attack: manipuliert, falsch, zu kurz (1.221208ms)
+✔ attack: kein Buffer (0.2885ms)
+✔ decrypt: schlüssellänge (0.1675ms)
+✔ decrypt: 29 Byte (0.177458ms)
+✔ encrypt: wirft bei Fehleingabe (0.91175ms)
+✔ encrypt: iv je blob verschieden (16.864625ms)
+✔ encrypt: kein klartext im blob (0.301208ms)
+✔ store: überschreibt (41.066542ms)
+✔ store: gleiches paar ersetzt blob und created_at (28.454917ms)
+✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (78.852083ms)
+✔ vault fehlbedienung: client_id (54.50975ms)
+✔ store: unbekanntes konto (78.58775ms)
+✔ store: rundweg ueber deleteAccount mit zwei clients (91.043667ms)
+✔ store: blob gehört zum konto (109.300625ms)
+✔ silence (82.306791ms)
+✔ config: gültige Umgebung (1.226042ms)
+✔ config: fehlend und ungültig (1.310084ms)
+✔ verify: aud im erfolg (3.014875ms)
+✔ verify: gültiges Token (4.991125ms)
+✔ attack: malformed (2.340083ms)
+✔ attack: alg none (0.80425ms)
+✔ attack: HS256 mit öffentlichem Schlüssel (0.7365ms)
+✔ attack: ES256 (0.107791ms)
+✔ attack: kid und Schlüsselsuche (1.129208ms)
+✔ attack: JWK mit fremdem alg oder kty (8.644833ms)
+✔ attack: Signatur (1.830041ms)
+✔ attack: iss (1.511416ms)
+✔ attack: aud (3.07275ms)
+✔ attack: abgelaufen (7.742625ms)
+✔ attack: iat (5.318125ms)
+✔ attack: nonce (10.128209ms)
+✔ reasons: feste Liste (0.161166ms)
+✔ verify: fehlerformen (0.104458ms)
+✔ silence (1.777208ms)
+✔ config: web-id leer (1.279084ms)
+✔ config: web-id gültig und nicht in clientIds (0.191083ms)
+✔ config: web-id gleich app-id oder mit komma wirft (0.339541ms)
+✔ verify: web-token ohne audiences abgelehnt (0.5285ms)
+✔ verify: web-token mit audiences angenommen (0.575542ms)
+✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (0.823875ms)
+✔ auth: web-token am app-weg abgelehnt (0.763875ms)
+✔ auth: rundweg anmelden (77.245292ms)
+✔ auth: zweite anmeldung ersetzt schluessel nur je client (125.385334ms)
+✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (109.555042ms)
+✔ auth: eingabe abgelehnt, nichts angefasst (80.50575ms)
+✔ auth: identity-token abgelehnt (95.959459ms)
+✔ auth: einloesen scheitert, nichts abgelegt (57.440958ms)
+✔ auth: sub weicht ab (38.988083ms)
+✔ auth: createSession zuletzt (351.031417ms)
+✔ auth: ohne apple-konfiguration (321.884792ms)
+✔ auth: abmelden (46.918792ms)
+✔ auth: bearerToken (0.383708ms)
+✔ auth: stille und einheitliche ablehnung (57.534375ms)
+✖ auth: rundweg loeschen (33.130833ms)
+✖ auth: loeschen widerruft einmal (33.977958ms)
+✖ auth: loeschen beruehrt kein anderes konto (26.919ms)
+✖ auth: loeschen abgelehnt, nichts angefasst (21.017583ms)
+✖ auth: loeschen rennen (15.767792ms)
+✖ auth: zwei loeschungen gleichzeitig (26.3555ms)
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (27.409583ms)
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (37.360792ms)
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (32.161208ms)
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (32.787625ms)
+✖ auth: widerruf scheitert, konto weg (27.358666ms)
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (22.371584ms)
+✖ auth: log ohne geheimnisse (17.541375ms)
+✖ auth: stille und einheitliche ablehnung loeschen (19.711208ms)
+✖ auth: loeschen datenbankfehler (18.96125ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.691334ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (4.868917ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (262.413916ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (141.681584ms)
+✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (567.42375ms)
+✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (118.388417ms)
+2026-12-06T16:43:16.422Z listening
+2026-12-06T16:43:16.444Z migrated
+✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (114.918834ms)
+2026-12-06T16:43:16.536Z listening
+2026-12-06T16:43:16.590Z migrated
+✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (105.487125ms)
+2026-12-06T16:43:16.639Z listening
+2026-12-06T16:43:16.729Z migrated
+✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (103.023875ms)
+2026-12-06T16:43:16.738Z listening
+2026-12-06T16:43:16.839Z migrated
+✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (120.348875ms)
+2026-12-06T16:43:16.859Z listening
+2026-12-06T16:43:16.912Z migrated
+2026-12-06T16:43:16.917Z account refused
+✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (68.410958ms)
+2026-12-06T16:43:16.929Z listening
+2026-12-06T16:43:16.986Z migrated
+✔ AC-6: abmelden beendet genau diese Sitzung (88.062208ms)
+2026-12-06T16:43:17.016Z listening
+2026-12-06T16:43:17.062Z migrated
+✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (93.631458ms)
+2026-12-06T16:43:17.112Z listening
+2026-12-06T16:43:17.434Z migrated
+2026-12-06T16:43:17.449Z apple revoke failed
+✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (352.866292ms)
+2026-12-06T16:43:17.463Z listening
+2026-12-06T16:43:17.771Z migrated
+✔ AC-4: eine Sitzung läuft 90 Tage gleitend (334.331709ms)
+✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (84.62175ms)
+✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (106.074875ms)
+✔ AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert (0.69175ms)
+✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.173542ms)
+✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (105.046ms)
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (71.490625ms)
+✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (70.893208ms)
+2026-12-06T16:43:16.703Z listening
+2026-12-06T16:43:16.777Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (103.643916ms)
+2026-12-06T16:43:16.801Z listening
+2026-12-06T16:43:16.805Z migrate failed, retrying (1/20)
+2026-12-06T16:43:16.859Z migrate failed, retrying (2/20)
+2026-12-06T16:43:16.917Z migrate failed, retrying (3/20)
+2026-12-06T16:43:16.972Z migrate failed, retrying (4/20)
+2026-12-06T16:43:17.025Z migrate failed, retrying (5/20)
+2026-12-06T16:43:17.078Z migrate failed, retrying (6/20)
+2026-12-06T16:43:17.131Z migrate failed, retrying (7/20)
+2026-12-06T16:43:17.183Z migrate failed, retrying (8/20)
+2026-12-06T16:43:17.236Z migrate failed, retrying (9/20)
+2026-12-06T16:43:17.287Z migrate failed, retrying (10/20)
+2026-12-06T16:43:17.340Z migrate failed, retrying (11/20)
+2026-12-06T16:43:17.393Z migrate failed, retrying (12/20)
+2026-12-06T16:43:17.446Z migrate failed, retrying (13/20)
+2026-12-06T16:43:17.499Z migrate failed, retrying (14/20)
+2026-12-06T16:43:17.558Z migrate failed, retrying (15/20)
+2026-12-06T16:43:17.611Z migrate failed, retrying (16/20)
+2026-12-06T16:43:17.664Z migrate failed, retrying (17/20)
+2026-12-06T16:43:17.717Z migrate failed, retrying (18/20)
+2026-12-06T16:43:17.771Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1024.5585ms)
+2026-12-06T16:43:17.827Z listening
+2026-12-06T16:43:17.865Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (54.384917ms)
+2026-12-06T16:43:17.884Z listening
+2026-12-06T16:43:17.906Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (44.584125ms)
+2026-12-06T16:43:17.926Z listening
+2026-12-06T16:43:17.942Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (26.741666ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.387708ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (82.017833ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (198.585959ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (55.090375ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (9.149042ms)
+✔ AC-4: a duplicate number is refused before anything is applied (16.413625ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (9.022875ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (28.279959ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (7.636625ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (328.962084ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (341.101042ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (251.639625ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (1.543416ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (1.041584ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (207.24425ms)
+2026-12-06T16:43:16.992Z listening
+2026-12-06T16:43:17.034Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (85.214917ms)
+2026-12-06T16:43:17.073Z listening
+2026-12-06T16:43:17.100Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (56.548167ms)
+2026-12-06T16:43:17.126Z listening
+2026-12-06T16:43:17.128Z migrate failed, retrying (1/20)
+2026-12-06T16:43:17.181Z migrate failed, retrying (2/20)
+2026-12-06T16:43:17.234Z migrate failed, retrying (3/20)
+2026-12-06T16:43:17.287Z migrate failed, retrying (4/20)
+2026-12-06T16:43:17.340Z migrate failed, retrying (5/20)
+2026-12-06T16:43:17.393Z migrate failed, retrying (6/20)
+2026-12-06T16:43:17.446Z migrate failed, retrying (7/20)
+2026-12-06T16:43:17.499Z migrate failed, retrying (8/20)
+2026-12-06T16:43:17.558Z migrate failed, retrying (9/20)
+2026-12-06T16:43:17.611Z migrate failed, retrying (10/20)
+2026-12-06T16:43:17.664Z migrate failed, retrying (11/20)
+2026-12-06T16:43:17.717Z migrate failed, retrying (12/20)
+2026-12-06T16:43:17.771Z migrate failed, retrying (13/20)
+2026-12-06T16:43:17.825Z migrate failed, retrying (14/20)
+2026-12-06T16:43:17.878Z migrate failed, retrying (15/20)
+2026-12-06T16:43:17.930Z migrate failed, retrying (16/20)
+2026-12-06T16:43:17.982Z migrate failed, retrying (17/20)
+2026-12-06T16:43:18.035Z migrate failed, retrying (18/20)
+2026-12-06T16:43:18.088Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1015.14325ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/src/schema.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/schema.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/src/schema.ts'
+}
+
+Node.js v26.14.0
+✖ test/schema.test.ts (103.970541ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (0.739875ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.077167ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (780.273875ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (1.242291ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.459792ms)
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283) und die drei /auth-Wege (0.796334ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.086084ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (328.095917ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (366.971833ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (120.879834ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (116.080959ms)
+✖ AC-3: die Migration 003 legt transcripts an: eine Zeile je Konto, an das Konto gebunden, received_at von der Datenbank (305.552583ms)
+✖ AC-3: die gültigen Vertragsbeispiele nimmt die Datenbank an (26.094792ms)
+✖ AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein unpassendes generatedAt lehnt die Datenbank ab (66.272583ms)
+✖ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgelehnt; Listen sind Listen von Objekten (38.947708ms)
+✖ AC-13: Schema und Migration nennen je Ebene dieselben Schlüssel (28.539417ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/src/transcripts.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/src/transcripts.ts'
+}
+
+Node.js v26.14.0
+✖ test/transcripts.test.ts (128.422291ms)
+ℹ tests 191
+ℹ suites 0
+ℹ pass 155
+ℹ fail 36
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2190.017125
+
+✖ failing tests:
+
+test at test/app-transcript.test.ts:50:1
+✖ AC-1: jedes gültige Vertragsbeispiel wird mit 204 angenommen und unverändert gespeichert (61.952459ms)
+  AssertionError [ERR_ASSERTION]: transcript-leer.json
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:54:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:63:1
+✖ AC-2: jedes ungültige Vertragsbeispiel ergibt 400 ohne Körper; nichts entsteht, Vorhandenes bleibt (93.779708ms)
+  AssertionError [ERR_ASSERTION]: transcript-foto.json
+  
+  404 !== 400
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:65:42)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:75:1
+✖ AC-3, AC-8: unbekannte Schlüssel und verletzte Zusatzregeln ergeben über HTTP 400 (62.9205ms)
+  AssertionError [ERR_ASSERTION]: oberste Ebene
+  
+  404 !== 400
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:77:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:94:1
+✖ AC-4: älter oder gleich alt ergibt 204 und ändert nichts, neuer ersetzt; nie mehr als eine Zeile, auch gleichzeitig (105.096458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:97:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:114:1
+✖ AC-5: zwei Konten legen je ihre eigene Abschrift ab (89.805666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:119:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:125:1
+✖ AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 MiB 413 auch ohne Sitzung (103.626334ms)
+  AssertionError [ERR_ASSERTION]: genau an der Grenze
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:129:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:148:1
+✖ AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode (77.869166ms)
+  AssertionError [ERR_ASSERTION]: POST undefined
+  
+  404 !== 401
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:153:28)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:167:1
+✖ AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltstyp 415, in dieser Reihenfolge (69.268667ms)
+  AssertionError [ERR_ASSERTION]: GET
+  
+  404 !== 405
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:171:28)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 405,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:200:1
+✖ AC-9: vor der Migration antwortet /app/transcript 503 (1004.364167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 503
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:212:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:219:1
+✖ AC-10: kaputte Körper ergeben 400, nie 500 (39.848667ms)
+  AssertionError [ERR_ASSERTION]: leer
+  
+  404 !== 400
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:255:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:263:1
+✖ AC-11: das Löschen des Kontos nimmt die Abschrift mit, die des anderen Kontos bleibt (40.72325ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:266:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/app-transcript.test.ts:278:1
+✖ AC-11: Löschen gleichzeitig mit dem Senden: nie 500, es bleibt keine Zeile (25.69975ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at plain (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:35:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/app-transcript.test.ts:283:32)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/auth.test.ts:411:1
+✖ auth: rundweg loeschen (33.130833ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:413:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:421:1
+✖ auth: loeschen widerruft einmal (33.977958ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:423:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:440:1
+✖ auth: loeschen beruehrt kein anderes konto (26.919ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:442:24)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:450:1
+✖ auth: loeschen abgelehnt, nichts angefasst (21.017583ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:452:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:474:1
+✖ auth: loeschen rennen (15.767792ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:476:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:485:1
+✖ auth: zwei loeschungen gleichzeitig (26.3555ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:487:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:495:1
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (27.409583ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:497:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:516:1
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (37.360792ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:522:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:537:1
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (32.161208ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:539:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:551:1
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (32.787625ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:553:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:565:1
+✖ auth: widerruf scheitert, konto weg (27.358666ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:576:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:587:1
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (22.371584ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:602:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:614:1
+✖ auth: log ohne geheimnisse (17.541375ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:626:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:641:1
+✖ auth: stille und einheitliche ablehnung loeschen (19.711208ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:646:22)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:668:1
+✖ auth: loeschen datenbankfehler (18.96125ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/auth.test.ts:670:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/konto.test.ts:89:1
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (71.490625ms)
+  error: Relation »transcripts« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/fixtures.ts:12:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/konto.test.ts:93:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 114,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/schema.test.ts:1:1
+✖ test/schema.test.ts (103.970541ms)
+  'test failed'
+
+test at test/testmodus.test.ts:43:1
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283) und die drei /auth-Wege (0.796334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '/app/ping',
+  -   '/app/transcript',
+      '/auth/apple',
+      '/auth/delete',
+      '/auth/logout',
+      '/health'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/testmodus.test.ts:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    expected: [ '/app/ping', '/app/transcript', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/transcripts-db.test.ts:41:1
+✖ AC-3: die Migration 003 legt transcripts an: eine Zeile je Konto, an das Konto gebunden, received_at von der Datenbank (305.552583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     column_name: 'account_id',
+  -     data_type: 'text',
+  -     is_nullable: 'NO'
+  -   },
+  -   {
+  -     column_name: 'doc',
+  -     data_type: 'jsonb',
+  -     is_nullable: 'NO'
+  -   },
+  -   {
+  -     column_name: 'generated_at',
+  -     data_type: 'timestamp with time zone',
+  -     is_nullable: 'NO'
+  -   },
+  -   {
+  -     column_name: 'received_at',
+  -     data_type: 'timestamp with time zone',
+  -     is_nullable: 'NO'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { column_name: 'account_id', data_type: 'text', is_nullable: 'NO' }, { column_name: 'doc', data_type: 'jsonb', is_nullable: 'NO' }, { column_name: 'generated_at', data_type: 'timestamp with time zone', is_nullable: 'NO' }, { column_name: 'received_at', data_type: 'timestamp with time zone', is_nullable: 'NO' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/transcripts-db.test.ts:63:1
+✖ AC-3: die gültigen Vertragsbeispiele nimmt die Datenbank an (26.094792ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: transcript-leer.json
+  Actual message: "Relation »transcripts« existiert nicht"
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async accepted (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:36:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:65:34)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: Relation »transcripts« existiert nicht
+        at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async waitForActual (node:assert:615:5)
+        at async strict.doesNotReject (node:assert:758:33)
+        at async accepted (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:36:3)
+        at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:65:34)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at test/transcripts-db.test.ts:68:1
+✖ AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein unpassendes generatedAt lehnt die Datenbank ab (66.272583ms)
+  AssertionError [ERR_ASSERTION]: Version 2
+  
+  '42P01' !== '23514'
+  
+      at Object.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:30:36)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at strict.rejects (node:assert:738:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async refused (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:28:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:70:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '42P01',
+    expected: '23514',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/transcripts-db.test.ts:98:1
+✖ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgelehnt; Listen sind Listen von Objekten (38.947708ms)
+  AssertionError [ERR_ASSERTION]: oberste Ebene: members
+  
+  '42P01' !== '23514'
+  
+      at Object.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:30:36)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at strict.rejects (node:assert:738:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async refused (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:28:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:101:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '42P01',
+    expected: '23514',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/transcripts-db.test.ts:129:1
+✖ AC-13: Schema und Migration nennen je Ebene dieselben Schlüssel (28.539417ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: volles Beispiel
+  Actual message: "Relation »transcripts« existiert nicht"
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async accepted (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:36:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:141:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: Relation »transcripts« existiert nicht
+        at /Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/node_modules/pg-pool/index.js:45:11
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async waitForActual (node:assert:615:5)
+        at async strict.doesNotReject (node:assert:758:33)
+        at async accepted (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:36:3)
+        at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-283-dienst-abschrift/server/test/transcripts-db.test.ts:141:3)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at test/transcripts.test.ts:1:1
+✖ test/transcripts.test.ts (128.422291ms)
+  'test failed'
