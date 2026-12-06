@@ -171,6 +171,37 @@ aber ohne jeden Namen eines Mitglieds (PO 2026-12-06).
 }
 ```
 
+### Annahme der Abschrift durch den Dienst
+
+Die App legt die Abschrift mit `POST /app/transcript` ab: Sitzung im Kopf `Authorization: Bearer …`, Inhaltstyp
+`application/json` (als Parameter höchstens `charset=utf-8`), Körper höchstens 262144 Byte (256 KiB). Keine Antwort hat
+einen Körper, jede trägt `Cache-Control: no-store`, keine Ablehnung nennt ihren Grund. Die erste Verletzung in dieser
+Reihenfolge ist die Antwort:
+
+| Antwort | Wann |
+|---|---|
+| 413 | Körper über 1 MiB (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 503 | der Dienst ist noch nicht bereit |
+| 401 mit `WWW-Authenticate: Bearer` | keine, eine unbekannte oder eine abgelaufene Sitzung, bei jeder Methode |
+| 405 mit `Allow: POST` | andere Methode als `POST` |
+| 415 | Inhaltstyp fehlt oder ist ein anderer |
+| 413 | Körper über 262144 Byte |
+| 400 | Inhalt abgewiesen (siehe unten) |
+| 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
+
+Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
+verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Über die Form hinaus weist er ab:
+
+- einen Zeitpunkt (`generatedAt`, `lastModified`, `completedAt`, `dueSince`), den es im Kalender nicht gibt (30. Februar,
+  Stunde 24, Sekunde 60) oder der vor 1970 liegt;
+- ein `generatedAt`, das mehr als 15 Minuten nach der Uhr des Dienstes liegt (genau 15 Minuten sind erlaubt);
+- eine doppelte Ladenkennung in `stores` und eine doppelte Artikelkennung über `items` und `recentlyCompleted` zusammen;
+- eine `storeID` in `items`, `recentlyCompleted` oder `dueSoon`, die keinen Laden aus `stores` nennt.
+
+Er rechnet weiterhin nichts nach: `openCount`, das 7-Tage-Fenster von `recentlyCompleted`, `lastModified` gegen
+`generatedAt` und Reihenfolgen prüft er nicht. Die Mengengrenze von 2000 Artikeln ist über diesen Weg nicht erreichbar:
+ein Artikel braucht mindestens rund 185 Byte, ab etwa 1400 Artikeln ist die Antwort 413.
+
 ## Aufträge
 
 Ein Auftrag ist eine Änderung, die Claude auslöst. Jeder trägt `version`, `id` (feste Kennung, von Claude bzw. dem Dienst
