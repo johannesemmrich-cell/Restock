@@ -2,6 +2,7 @@
 // mit Wiederholung, Brücke node:http ↔ Request, /health, die Probe-Route /app/ping, 404/500, Fehlerfenster, Herunterfahren.
 // D2 (#282): dazu die Auth-Wege (Apple-Anmeldung, Abmelden, Löschen) nach auth.ts @ d3888a1 und die Tür (ALLOWED_APPLE_SUBS, Pflicht).
 // Ohne OAuth, MCP und fachliche App-Routen (D3–D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
+// D7 (#287): dazu /app/device (Gerätetoken) und der Waker (deps.waker) aus APNS_*; ohne sie ist der Waker ein No-op.
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -11,6 +12,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
+import { deviceRoute } from "./app-device.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
@@ -24,6 +27,8 @@ export type StartOptions = {
   now?: () => number; applicationName?: string; extraRoutes?: Record<string, Route>;
   // The door is mandatory: the list of Apple subs that may get an account. config: Apple's settings, without them /auth/apple answers 503.
   auth: { allowedSubs: ReadonlySet<string>; config?: AppleConfig; fetch?: typeof fetch };
+  // APNs settings for the wake-up; without them the waker does nothing (the app fetches when opened).
+  apns?: ApnsConfig;
 };
 export type Running = { url: string; ready: Promise<void>; close: () => Promise<void> };
 
@@ -130,12 +135,14 @@ export function pingRoute(pool: pg.Pool): Route {
   };
 }
 
-export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps };
+// waker: D6 calls waker.wake(account) when it creates an order; the routes of D7 do not wake.
+export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps; waker: Waker };
 
 // The route table of the running service: exactly these paths, nothing else is reachable.
 export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
+  "/app/device": ({ pool, isReady }) => gated(isReady, deviceRoute(pool)),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
   "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
   "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),
@@ -153,7 +160,8 @@ export async function start(options: StartOptions): Promise<Running> {
   const { config, allowedSubs } = options.auth;
   const keys: KeyLookup | undefined = config === undefined ? undefined : createJwks({ fetch: options.auth.fetch ?? globalThis.fetch, now }).keys;
   const auth: AuthDeps = { pool, config, keys, fetch: options.auth.fetch ?? globalThis.fetch, now, log: logError, allowedSubs };
-  const deps: RouteDeps = { pool, isReady: () => migrated, window, auth };
+  const waker = createWaker({ config: options.apns, pool, now, log: logError });
+  const deps: RouteDeps = { pool, isReady: () => migrated, window, auth, waker };
   const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
   // extraRoutes (tests) may replace the auth and ping routes, never /health.
   const routes: Record<string, Route> = { ...table, ...options.extraRoutes, "/health": table["/health"] };
@@ -206,6 +214,17 @@ function authFromEnvOrExit(): { allowedSubs: ReadonlySet<string>; config?: Apple
   }
 }
 
+// APNs settings, read before pool and port: none is allowed (no wake-up), half of them or an unreadable key ends the process
+// with exit 1, the message names only the variable.
+function apnsFromEnvOrExit(): ApnsConfig | undefined {
+  try {
+    return apnsConfigFromEnv(process.env);
+  } catch (error) {
+    logError(`apns config invalid: ${(error as Error).message}`);
+    process.exit(1);
+  }
+}
+
 // The process: PUBLIC_URL and DATABASE_URL before pool and port, one shutdown on SIGTERM or SIGINT, exit 1 when migrate gives up.
 // An invalid setting ends the process with exit 1, the message names only the variable, never its value.
 async function main(): Promise<void> {
@@ -221,8 +240,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const { config, allowedSubs } = authFromEnvOrExit();
+  const apns = apnsFromEnvOrExit();
   const running = await start({
-    auth: { allowedSubs, config },
+    auth: { allowedSubs, config }, apns,
     databaseUrl, port: Number(process.env.PORT ?? 8080), host: process.env.HOST ?? "127.0.0.1",
     migrationsDir: join(import.meta.dirname, "../migrations"),
   });
