@@ -1,0 +1,13 @@
+{
+  "expectedLastModified": "2026-12-05T18:12:40Z",
+  "fields": {
+    "note": "",
+    "quantity": 3,
+    "unit": "l",
+    "urgent": true
+  },
+  "id": "0D0E0000-0000-4000-8000-000000000005",
+  "itemID": "1E7E0000-0000-4000-8000-000000000001",
+  "kind": "update_item",
+  "version": 1
+}

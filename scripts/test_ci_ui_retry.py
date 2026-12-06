@@ -49,9 +49,10 @@ class UITestRetry(unittest.TestCase):
         self.assertNotIn("continue-on-error", text)
 
     def test_summary_step_always_and_never_fails_and_shows_retry(self):
-        summary = [s for s in self.steps if "GITHUB_STEP_SUMMARY" in s.get("run", "")]
+        summary = [s for s in self.steps if "GITHUB_STEP_SUMMARY" in s.get("run", "") and s.get("name") != "Pfadprüfung"]
         self.assertEqual(len(summary), 1)
-        self.assertEqual(summary[0].get("if"), "always()")
+        # Seit #114 zusätzlich an die Pfadprüfung gebunden (ohne macOS gibt es kein Ergebnisbündel).
+        self.assertEqual(summary[0].get("if"), "always() && env.RUN_MACOS != 'false'")
         self.assertIn("xcresulttool get test-results summary", summary[0]["run"])
         self.assertIn("||", summary[0]["run"], "Zusammenfassung darf den Job nie rot machen")
         self.assertIn("UITestRetry.xcresult", summary[0]["run"])
