@@ -39,10 +39,10 @@ echo "Postgres auf 127.0.0.1:$pg_port, Daten in $work_dir"
 
 database_url="postgres://postgres@127.0.0.1:$pg_port/postgres"
 service_url="http://127.0.0.1:$service_port"
-# Nothing inherited may configure the service otherwise: no Apple, no OAuth, no admission list, production off.
+# Nothing inherited may configure the service otherwise: no Apple, no OAuth, production off; the door is the fixture's own sub only (D2, #282).
 for name in $(compgen -e | grep '^APPLE_' || true); do unset "$name"; done
-unset OAUTH_COOKIE_KEYS OAUTH_SIGNING_JWK ALLOWED_APPLE_SUBS NODE_ENV
-DATABASE_URL="$database_url" HOST=127.0.0.1 PORT="$service_port" PUBLIC_URL="$service_url" \
+unset OAUTH_COOKIE_KEYS OAUTH_SIGNING_JWK NODE_ENV
+DATABASE_URL="$database_url" HOST=127.0.0.1 PORT="$service_port" PUBLIC_URL="$service_url" ALLOWED_APPLE_SUBS="dev.fixture.simulator" \
   node src/main.ts >"$work_dir/service.log" 2>&1 &
 service_pid=$!
 

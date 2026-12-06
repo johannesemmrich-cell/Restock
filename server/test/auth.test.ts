@@ -443,7 +443,7 @@ test("auth: loeschen beruehrt kein anderes konto", async (t) => {
   const second = await createSession(pool, me.id);
   assert.equal((await deleter(pool).route(del(me.token))).status, 204);
   assert.equal(await resolveSession(pool, second), null);
-  assert.deepEqual(await rows(pool, other.id), [1, 1, 1, 1, 2, 4, 1]);
+  assert.deepEqual(await rows(pool, other.id), [1, 2, 1]);
   assert.equal(await resolveSession(pool, other.token), other.id);
 });
 

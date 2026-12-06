@@ -91,7 +91,9 @@ test("AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zur
   const doomed = await findOrCreate(pool, "sub.weg");
   const other = await findOrCreate(pool, "sub.bleibt");
   await fillAccount(pool, doomed);
+  await storeRefreshToken(pool, doomed, encryptToken(Buffer.alloc(32, 2), doomed, "T"), "fuell.client");
   await fillAccount(pool, other);
+  await storeRefreshToken(pool, other, encryptToken(Buffer.alloc(32, 3), other, "T"), "fuell.client");
   const before = await ownRows(pool, other);
   assert.ok(Object.values(await ownRows(pool, doomed)).every((n) => n >= 1), "Füllung deckt jede Tabelle ab");
 

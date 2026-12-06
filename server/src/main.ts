@@ -1,6 +1,7 @@
 // Aus dem Healthy-Habits-Dienst (server/src/main.ts @ d3888a1, dort aus loose-ends @ 24a6da6) gekürzt auf das Gerüst: Pool, Migration
 // mit Wiederholung, Brücke node:http ↔ Request, /health, die Probe-Route /app/ping, 404/500, Fehlerfenster, Herunterfahren.
-// Ohne Apple, OAuth, MCP und App-Routen (D2–D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
+// D2 (#282): dazu die Auth-Wege (Apple-Anmeldung, Abmelden, Löschen) nach auth.ts @ d3888a1 und die Tür (ALLOWED_APPLE_SUBS, Pflicht).
+// Ohne OAuth, MCP und fachliche App-Routen (D3–D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -9,7 +10,10 @@ import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
-import { resolveSession } from "./accounts.ts";
+import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
+import { createJwks } from "./apple-jwks.ts";
+import { authRoutes, type AuthDeps } from "./auth.ts";
 import { publicUrlFromEnv } from "./config.ts";
 import { ErrorWindow, healthHandler } from "./health.ts";
 import { migrate } from "./migrate.ts";
@@ -17,7 +21,9 @@ import { migrate } from "./migrate.ts";
 export type Route = (request: Request) => Promise<Response>;
 export type StartOptions = {
   databaseUrl: string; port: number; host?: string; migrationsDir: string; retryMs?: number; maxAttempts?: number;
-  now?: () => number; applicationName?: string;
+  now?: () => number; applicationName?: string; extraRoutes?: Record<string, Route>;
+  // The door is mandatory: the list of Apple subs that may get an account. config: Apple's settings, without them /auth/apple answers 503.
+  auth: { allowedSubs: ReadonlySet<string>; config?: AppleConfig; fetch?: typeof fetch };
 };
 export type Running = { url: string; ready: Promise<void>; close: () => Promise<void> };
 
@@ -124,22 +130,33 @@ export function pingRoute(pool: pg.Pool): Route {
   };
 }
 
-export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWindow };
+export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps };
 
 // The route table of the running service: exactly these paths, nothing else is reachable.
 export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
+  "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
+  "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
+  "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),
 };
 
 // Listens first, so /health can answer 503 while migrate still waits for the database; ready settles with migrate.
 export async function start(options: StartOptions): Promise<Running> {
   const { databaseUrl, port, host = "127.0.0.1", migrationsDir, retryMs = 2000, maxAttempts = 60 } = options;
+  // The door is mandatory: refused before pool and port, the message names no value.
+  if (!(options.auth?.allowedSubs instanceof Set)) throw new Error("allowedSubs");
   const pool = createPool(databaseUrl, options.applicationName);
   const window = new ErrorWindow(options.now ?? Date.now);
   let migrated = false;
-  const deps: RouteDeps = { pool, isReady: () => migrated, window };
-  const routes: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
+  const now = options.now ?? Date.now;
+  const { config, allowedSubs } = options.auth;
+  const keys: KeyLookup | undefined = config === undefined ? undefined : createJwks({ fetch: options.auth.fetch ?? globalThis.fetch, now }).keys;
+  const auth: AuthDeps = { pool, config, keys, fetch: options.auth.fetch ?? globalThis.fetch, now, log: logError, allowedSubs };
+  const deps: RouteDeps = { pool, isReady: () => migrated, window, auth };
+  const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
+  // extraRoutes (tests) may replace the auth and ping routes, never /health.
+  const routes: Record<string, Route> = { ...table, ...options.extraRoutes, "/health": table["/health"] };
   const server = http.createServer((req, res) => void bridge(req, res, (request) => dispatch(routes, window, request)));
   try {
     await new Promise<void>((done, fail) => { server.once("error", fail); server.listen(port, host, done); });
@@ -166,6 +183,29 @@ async function shutdown(server: http.Server, pool: pg.Pool, stop: AbortControlle
   await pool.end().catch(() => logError("pool end failed"));
 }
 
+// The door's list and Apple's settings, read before pool and port. An invalid or missing value ends the process with exit 1 and the
+// message names only the variable. No Apple settings at all is allowed (then /auth/apple answers 503), half of them is not.
+const APPLE_VARS = ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID"];
+export function appleConfigFromEnv(env: NodeJS.ProcessEnv): AppleConfig | undefined {
+  if (APPLE_VARS.every((name) => !env[name]?.trim())) return undefined;
+  return loadAppleConfig(env);
+}
+function authFromEnvOrExit(): { allowedSubs: ReadonlySet<string>; config?: AppleConfig } {
+  let allowedSubs: ReadonlySet<string>;
+  try {
+    allowedSubs = allowedSubsFromEnv(process.env);
+  } catch {
+    logError("allowed subs missing or invalid: ALLOWED_APPLE_SUBS");
+    process.exit(1);
+  }
+  try {
+    return { allowedSubs, config: appleConfigFromEnv(process.env) };
+  } catch (error) {
+    logError(`apple config invalid: ${(error as Error).message}`);
+    process.exit(1);
+  }
+}
+
 // The process: PUBLIC_URL and DATABASE_URL before pool and port, one shutdown on SIGTERM or SIGINT, exit 1 when migrate gives up.
 // An invalid setting ends the process with exit 1, the message names only the variable, never its value.
 async function main(): Promise<void> {
@@ -180,7 +220,9 @@ async function main(): Promise<void> {
     logError("DATABASE_URL missing");
     process.exit(1);
   }
+  const { config, allowedSubs } = authFromEnvOrExit();
   const running = await start({
+    auth: { allowedSubs, config },
     databaseUrl, port: Number(process.env.PORT ?? 8080), host: process.env.HOST ?? "127.0.0.1",
     migrationsDir: join(import.meta.dirname, "../migrations"),
   });
