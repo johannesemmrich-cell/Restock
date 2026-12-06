@@ -1,17 +1,17 @@
-GREEN-Lauf: alle Strukturtests der CI-Liste (Linux, python3 -I), 2026-12-06T09:56:03Z
+GREEN-Lauf: alle Strukturtests der CI-Liste (Linux, python3 -I), 2026-12-06T09:57:27Z
 OK — PriceCatalogEntries.swift entspricht catalog.json
 ci.yml YAML ok, Jobs: ['changes', 'test', 'release-build', 'ui-test', 'share-extension']
 == scripts/test_ci_path_filter.py
-Ran 11 tests in 0.140s
+Ran 11 tests in 0.180s
 OK
 == scripts/test_ci_release_build.py
-Ran 5 tests in 0.069s
+Ran 5 tests in 0.058s
 OK
 == scripts/test_ci_share_extension.py
-Ran 7 tests in 0.065s
+Ran 7 tests in 0.059s
 OK
 == scripts/test_ci_ui_retry.py
-Ran 8 tests in 0.134s
+Ran 8 tests in 0.162s
 OK
 == scripts/test_price_catalog_build.py
 Ran 7 tests in 0.014s
@@ -29,19 +29,19 @@ OK
 Ran 10 tests in 0.004s
 OK
 == scripts/test_asc_scripts.py
-Ran 30 tests in 1.077s
+Ran 30 tests in 1.071s
 OK
 == scripts/test_asc_check.py
-Ran 71 tests in 0.141s
+Ran 71 tests in 0.115s
 OK
 == scripts/test_asc_crashes.py
-Ran 16 tests in 0.389s
+Ran 16 tests in 0.433s
 OK
 == scripts/test_asc_crashes_workflow.py
-Ran 7 tests in 0.026s
+Ran 7 tests in 0.015s
 OK
 == scripts/test_asc_offer_codes.py
-Ran 18 tests in 0.031s
+Ran 18 tests in 0.027s
 OK
 == scripts/test_header_image.py
 Ran 6 tests in 0.002s

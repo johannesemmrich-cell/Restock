@@ -1,130 +1,118 @@
 # Adversary Dialog — ci-114-pfadpruefung
-Spec: docs/specs/ci/pfadpruefung-macos-jobs.md
+Spec: docs/specs/ci/pfadpruefung-macos-jobs.md (v1.2)
 Datum: 2026-12-06
 
 ## Checkliste
-- [x] **Input/Output:** Pfadliste -> macos=true|false; PROVEN (Regel + changes-Job)
-- [x] **Side effects:** Matrix A-D, Zeitlimits (30/30/60/45), Klassenlisten unveraendert; PROVEN
-- [x] **AC-1:** PROVEN (Regel; Schritt-Sperren auf Linux; Strukturtests laufen)
-- [x] **AC-2:** PROVEN (ci.yml, Swift, pbxproj, docs/appstore, docs/cloudkit, data/ -> true)
-- [x] **AC-3:** PROVEN (dispatch, Nullen-before, Diff-Fehler, changes-Ausfall -> macos-26)
-- [x] **AC-4:** PROVEN (gleiche Job-Namen, ui-test (A-D) Matrix unveraendert, `!cancelled()`)
-- [x] **AC-5:** PROVEN (PyYAML-Zweig + Pflicht-Import; 15 Tests lokal gruen)
+- [x] **Input:** Liste der geänderten Pfade eines PRs oder Pushes. PROVEN
+- [x] **Output:** `macos=true|false`; bei `false` enden alle macOS-Check-Namen auf Linux nach Sekunden grün. PROVEN
+- [x] **Side effects:** keine; Matrix A–D, Zeitlimits und Klassenlisten unverändert. PROVEN
+- [x] **AC-1:** Doku/Ablauf-only → Linux, kein Xcode, Strukturtests laufen. PROVEN
+- [x] **AC-2:** Datei außerhalb der übersprungbaren Pfade → volle macOS-Suite. PROVEN
+- [x] **AC-3:** dispatch / erster Push / scheiternder Diff / scheiternder Job `changes` → volle Suite. PROVEN
+- [x] **AC-4:** Jeder Check-Name hat ein Ergebnis. PROVEN
+- [x] **AC-5:** PyYAML unter `python3 -I` auf Linux, alle Strukturtests laufen. PROVEN
 
 ## Dialog
 
 ### Runde 1
-**Adversary:** Angriffe auf GitHub-Actions-Semantik.
-- Job-`if: ${{ !cancelled() }}` mit `needs: changes`: laeuft auch, wenn changes fehlschlaegt; Ausgabe leer -> `'' == 'false'` ist false -> `macos-26`; RUN_MACOS leer -> `env.RUN_MACOS != 'false'` wahr -> volle Suite. AC-3 haelt.
-- `needs` in `runs-on` und `env` im Step-`if` sind dokumentiert zulaessig (Kontexte needs/matrix bzw. env). Implizites success() in `env.RUN_MACOS != 'false'` ist harmlos (frueherer Fehlschlag stoppt Folgeschritte wie bisher). `always() && ...` und `failure() && ...` bleiben korrekt.
-- Matrix-Name `ui-test (${{ matrix.half }})` unveraendert; runs-on mit needs im Matrix-Job ok.
-- PR-Diff: `git diff base...head` mit fetch-depth 0; Merge-Ref-Checkout enthaelt beide SHAs (Head ist Elternteil des Merge-Commits). Force-Push: Head-SHA existiert; bei Push-Event mit unbekanntem `before` scheitert der Diff -> `|| CHANGED=""` -> true. Leerer Diff -> true. Skriptfehler -> `|| MACOS=true`; nur "false" ueberspringt.
-- Swift-Tests lesen Repo-Dateien: nur docs/appstore, docs/cloudkit (beide geschuetzt), SmartCart/**, project.yml (nicht skippbar). Kein Swift-Test liest docs/sonst, server, contracts, .github, scripts/test_*|asc_*. ci.yml liest keine der uebersprungbaren Pfade. 
-- Strukturtests: lokal alle 15 + build-price-catalog --check gruen (python3 -I, PyYAML vorhanden); keine Abhaengigkeit von swift/openssl/chrome festgestellt.
-**Implementierer:** (keine Erwiderung noetig, Befunde unten)
+**Adversary:** Behebung F001 praktisch widerlegen. Wegwerf-Repo (Beleg `docs/artifacts/ci-114-pfadpruefung/f001-rename-beleg.py`, Ausgabe `f001-rename-beleg.txt`): Datei docs/appstore/de.md, Umbenennung nach docs/x/de.md.
+- OHNE `--no-renames`: Ausgabe `docs/x/de.md` → Filter `false` (macOS würde übersprungen: der F001-Fehler, reproduziert).
+- MIT `--no-renames` (wie ci.yml): Ausgabe `docs/appstore/de.md` + `docs/x/de.md` → `true`. Behoben.
+- F002: `docs/appstore/é/f.md` mit `core.quotePath=false` → ungequotet, `true`; mit Standard-Quoting `"docs/appstore/\303\251/f.md"` → beginnt mit `"`, nicht `docs/`, daher ebenfalls `true` (konservativ). Behoben, und selbst ohne Flag nicht unsicher.
+- F003: `sudo apt-get update -q` steht vor `install` (ci.yml:96-97), Test erzwingt Reihenfolge (test_ci_path_filter.py:107-109).
+- Fehlpfade: unbekannter `before`-SHA (Force-Push) lässt den Diff-Aufruf mit 128 scheitern → `|| CHANGED=""` → leer → `MACOS=true` (ci.yml:41-48). Fehlender Skript-Output → `[ "$MACOS" = "false" ] || MACOS=true`. Job `changes` rot → `!cancelled()` läuft, `outputs.macos` leer ≠ 'false' → macos-26, `RUN_MACOS` leer ≠ 'false' → Schritte laufen (ci.yml:56-57, 122).
+- Gegenprüfung Swift-Tests: lesen sie Repo-Dateien außerhalb der Nicht-Skip-Pfade? Gefunden nur docs/appstore, docs/cloudkit, SmartCart/, project.yml, pbxproj (alle nicht übersprungbar). Keine Swift-Referenz auf scripts/asc_*, server/, contracts/, Wurzel-.md, .github.
+**Implementierer:** (Entwicklerangabe: F001–F003 behoben; durch Belege bestätigt.)
 
 ### Runde 2
-**Adversary:** Randfaelle der Pfadliste.
-- core.quotePath: `git diff --name-only` liefert Pfade mit Nicht-ASCII als `"docs/\303\244.md"` in Anfuehrungszeichen. Das Skript sieht ein fuehrendes `"` -> nicht skippbar -> macos=true. Fehlerrichtung sicher, nur Optimierung verloren (F002, LOW).
-- Rename: ohne `--no-renames` listet `--name-only` bei erkanntem Rename nur den NEUEN Pfad. Wird z. B. `docs/appstore/de.md` nach `docs/archiv/de.md` verschoben (oder eine Swift-Datei nach docs/ verschoben), sieht die Regel nur den uebersprungbaren Zielpfad; der alte, von Swift-Tests gelesene Pfad verschwindet unbemerkt -> macOS-Suite wird uebersprungen, Test (PaywallLegalLinksTests) waere erst im naechsten App-PR rot. Falsch-negativ -> F001 (MEDIUM). Per git-Semantik begruendet (diff.renames Standard an); lokal nicht reproduziert, da die Sitzung Git-Sonderaufrufe sperrt.
-- Leerzeichen im Pfad: Zeilenweise Verarbeitung, ok. Pfad mit Zeilenumbruch: theoretisch, ignoriert.
-- Linux: `sudo apt-get install` ohne `apt-get update` kann bei veraltetem Index scheitern; auf Hosted-Runnern ist PyYAML meist vorinstalliert (F003, LOW).
-- Early-Agreement: Alle ACs einzeln gegen Code geprueft (siehe Confirmations), nicht nur Teststatus.
-**Implementierer:** offen
-
-## Findings
-
-Finding:
-  ID: F001
-  Severity: MEDIUM
-  Category: edge_case
-  Code reference: .github/workflows/ci.yml:41
-  Description: `git diff --name-only "$PR_BASE...$PR_HEAD"` (ebenso Zeile 43) ohne `--no-renames`: bei Rename nur Zielpfad in der Liste.
-  Spec requirement: AC-2 — app-relevante Aenderung (docs/appstore/**, docs/cloudkit/**, Swift) loest volle macOS-Suite aus
-  Conflict: Verschieben aus einem geschuetzten Pfad in einen uebersprungbaren (z. B. docs/appstore/de.md -> docs/x/de.md) ergibt macos=false, obwohl ein Swift-Test die alte Datei liest.
-  Remediation: `git diff --no-renames --name-only ...` (und `-c core.quotePath=false`).
+**Adversary:** Suche nach Lücken.
+- Gates: test_every_macos_step_is_gated (test_ci_path_filter.py:89-98) prüft jeden Schritt aller vier Jobs; ich habe ci.yml:121-520 gelesen, alle Xcode/simctl/swift/upload-Schritte tragen `env.RUN_MACOS != 'false'`. Matrix A–D, Limits 30/30/60/45 unverändert (ci.yml:60, 201, 258, 447).
+- AC-4: Jobnamen test, release-build, `ui-test (${{ matrix.half }})`, share-extension unverändert (test_ci_path_filter.py:118-120); Linux-Zweig beendet mit grünem Schritt „Pfadprüfung“.
+- Kumulativer PR-Diff (`base...head`) verhindert, dass ein späterer Doku-Push eine frühere Swift-Änderung überspringt.
+- Strukturtests: Alle 15 Skripte der Liste laufen, 0 Fehler (test-run-output.txt). test_ci_ui_retry/release_build/share_extension passen zum Runner-Ausdruck.
+- Sonderfälle der Regel: `..`, führendes `/`, leere Zeilen → true.
+- Restrisiko: `RestockTests/PrivacyManifestTests.testStringsFilesContainNoSwiftEscapes` durchsucht das ganze Repo nach `*.strings`; eine `.strings`-Datei unter `docs/` oder `server/` mit `\u{` würde bei übersprungenem macOS unbemerkt bleiben. Praktisch irrelevant.
+- Restrisiko: `apt-get update` kann bei Spiegelausfall scheitern → Job rot (laut, nicht still falsch).
+- Nicht prüfbar hier: echter Lauf auf dem Server der CI (Runnerwahl, `needs`-Ausdruck, Check-Namen im Branch-Schutz). Nur durch YAML-Struktur und Tests belegt.
 
 Finding:
-  ID: F002
+  ID: F004
   Severity: LOW
   Category: edge_case
-  Code reference: scripts/ci_changed_paths.py:28
-  Description: Pfade mit Nicht-ASCII kommen von git in Anfuehrungszeichen/Oktal; is_skippable erkennt sie nie als uebersprungbar.
-  Spec requirement: AC-1 — reine Doku-PRs ueberspringen macOS
-  Conflict: Doku-PR mit Umlaut im Dateinamen faehrt unnoetig die volle Suite (sichere Richtung).
-  Remediation: `-c core.quotePath=false` oder `git diff -z`.
+  Code reference: scripts/ci_changed_paths.py:32
+  Description: Jeder Pfad unter docs/ (außer appstore/cloudkit) gilt als übersprungbar; ein Swift-Test durchsucht aber repoweit *.strings.
+  Spec requirement: AC-1 — nur nachweislich unbeteiligte Pfade überspringen
+  Conflict: Theoretisch könnte eine *.strings-Datei unter docs/ vom Swift-Test erfasst werden.
+  Remediation: Optional `.strings` nie überspringen; kein Blocker.
 
 Finding:
-  ID: F003
+  ID: F005
   Severity: LOW
-  Category: anti_pattern
+  Category: edge_case
   Code reference: .github/workflows/ci.yml:96
-  Description: `sudo apt-get install -y -q python3-yaml` ohne vorheriges `apt-get update`.
-  Spec requirement: AC-5 — PyYAML auf Linux auffindbar
-  Conflict: Bei veraltetem Paketindex koennte der Schritt scheitern (Job rot statt gruen).
-  Remediation: `sudo apt-get update -q` voranstellen oder `|| (update && install)`.
+  Description: `sudo apt-get update` ohne Wiederholung; Spiegelausfall lässt den Linux-Job rot enden.
+  Spec requirement: AC-5 — Strukturtests laufen auf Linux
+  Conflict: Fehlschlag laut statt still, daher akzeptabel.
+  Remediation: Optional Wiederholung einbauen.
 
-## Confirmations
-
+## Bestätigungen
 Confirmation:
   AC: AC-1
   Code reference: scripts/ci_changed_paths.py:28
-  Evidence: is_skippable erlaubt docs/** (ohne appstore/cloudkit), Root-.md, server/, contracts/, .github/** ausser ci.yml, scripts/test_*|asc_*.py; Schritte ausser Hinweis/Checkout/Pfadpruefung/Strukturtests tragen `env.RUN_MACOS != 'false'` (ci.yml:120ff, test_ci_path_filter.py:80 prueft dies strukturell).
+  Evidence: is_skippable lässt docs/** (außer appstore/cloudkit), Wurzel-md, server/, contracts/, .github (außer ci.yml), scripts/test_*/asc_* zu; Tests test_ci_path_filter.py:27-31.
   Status: CONFIRMED
 
 Confirmation:
   AC: AC-2
-  Code reference: scripts/test_ci_path_filter.py:36
-  Evidence: Test deckt Swift, pbxproj, ci.yml, docs/appstore, docs/cloudkit, data/, gemischte Listen; Regel gibt true; Lauf gruen.
+  Code reference: scripts/test_ci_path_filter.py:33
+  Evidence: Swift, pbxproj, ci.yml, docs/appstore, docs/cloudkit, data, auch gemischt, ergeben true; Rename-Beleg (Wegwerf-Repo) true.
   Status: CONFIRMED
 
 Confirmation:
   AC: AC-3
   Code reference: .github/workflows/ci.yml:38
-  Evidence: MACOS=true als Default; dispatch/Nullen-before/Diff- oder Skriptfehler fallen auf true (Zeilen 38-48); changes-Ausfall -> leere Ausgabe -> macos-26 (Zeile 57).
+  Evidence: MACOS=true als Vorgabe; dispatch, erster Push (Null-SHA), fehlschlagender Diff und Skriptfehler bleiben true; Jobfehler → leere Ausgabe → macos-26 (ci.yml:57).
   Status: CONFIRMED
 
 Confirmation:
   AC: AC-4
-  Code reference: .github/workflows/ci.yml:56
-  Evidence: alle vier Jobs `needs: changes`, `if: ${{ !cancelled() }}`, Namen und Matrix A-D unveraendert (test_ci_path_filter.py:101ff); Job-Limits 30/30/60/45 unveraendert.
+  Code reference: scripts/test_ci_path_filter.py:81
+  Evidence: Alle vier Jobs `needs: changes`, `if: !cancelled()`, Runner-Ausdruck; Matrix und Name unverändert (ci.yml:243-262). Release-Job: scripts/test_ci_release_build.py:31.
   Status: CONFIRMED
 
 Confirmation:
   AC: AC-5
   Code reference: .github/workflows/ci.yml:94
-  Evidence: Import-Pruefung mit python3 -I, Linux-Zweig apt, Pflicht-Import, die vier test_ci_*-Tests in der Liste; lokal 15 Tests gruen (docs/artifacts/ci-114-pfadpruefung/adversary-test-run.txt).
+  Evidence: PyYAML-Prüfung mit python3 -I, auf Linux apt-get update + install python3-yaml, danach harte Prüfung; 15 Tests grün. Weitere Tests: scripts/test_ci_ui_retry.py:20, scripts/test_ci_share_extension.py:27.
   Status: CONFIRMED
 
 Confirmation:
-  AC: Side effects (test_ci_ui_retry)
-  Code reference: scripts/test_ci_ui_retry.py:51
-  Evidence: Anpassung nur an neue Bedingung `always() && env.RUN_MACOS != 'false'`; Retry-Logik-Tests unveraendert, nicht abgeschwaecht.
+  AC: Input/Output/Side effects
+  Code reference: .github/workflows/ci.yml:41
+  Evidence: Diff mit `--no-renames --name-only` und quotePath=false für PR und Push; Ausgabe macos=true|false in die Ausgabedatei; keine Änderung an Matrix/Limits.
   Status: CONFIRMED
 
 ## Herkunft der Vorbedingungen
 
-kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
+kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Der Schreibpfad `macos` im Output von Job `changes` hat genau eine Schreibstelle (ci.yml:52); Bedingung davor: immer, mit Vorgabe true; Test für diesen Weg: test_ci_path_filter.py:112-116 (Fallbacks) und :65-79.
 
 ## Verdict
-VERDICT: VERIFIED mit Anmerkungen (F001 MEDIUM sollte vor Merge behoben werden; F002/F003 LOW).
-Tests: 15 Strukturtests + Katalog-Drift gruen, 0 fehlgeschlagen, 0 uebersprungen. Echter GitHub-Lauf nicht pruefbar.
+
+VERDICT: VERIFIED
+Tests: alle 15 Strukturtests grün (0 Fehler, 0 übersprungen); Edge Cases geprüft, nur zwei LOW-Restrisiken (F004, F005); Regressionen keine; Checkliste 8/8 bewiesen. Beleg F001 praktisch im Wegwerf-Repo geführt.
 
 ## Geprüfte Dateien
 
-- sha256:5edf02bb2fb3a67017df8c090ba898c763a5bbc6b655215c6e3b2c2ba51f7a99  .github/workflows/ci.yml
+- sha256:2030d8ac6949018afee476218c3340ddb0e20ffc688842824561f03a9d38ea27  .github/workflows/ci.yml
 - sha256:6691953b6742d8dd79a8a127d0b44c4231f0edfcd70ba70ee6aba4cb799f171f  scripts/ci_changed_paths.py
-- sha256:e5829c49db570f19f7964bb147d6a128532268ded3da4dc9b293e4ae5b046bb8  scripts/test_ci_path_filter.py
-- sha256:c98ba48a77b1154fa308046f2ce4db09fe060024b3220f6033125b2835752658  scripts/test_ci_ui_retry.py
+- sha256:677c27c7b637e38fbbb4ae31191443062670183d9123123747f7b19911537c02  scripts/test_ci_path_filter.py
 
 ## Prüfbasis
 
 - base: debb7ce1071b4ec983789c309b246e58d30344b1
-- blob:320e72cc0896302e349bf9c1e33b45f5a925cf6d  .github/workflows/ci.yml
+- blob:38c5e48b852d801c38fe6c2abc174489e8c5ce7e  .github/workflows/ci.yml
 - blob:607e423d53fa16ab534e6c3064703c055bb123fe  scripts/ci_changed_paths.py
-- blob:b92fe941b02ffb4df584b4f9102ba645355763fa  scripts/test_ci_path_filter.py
-- blob:dcdd9399a8c610aabe9636eb28c82405aceb758f  scripts/test_ci_ui_retry.py
-- fp:1b25aeaac6ec9cf41b8729f893459636bfb08b3003b2863655f999b144673e09  .github/workflows/ci.yml
+- blob:2a38680c082a271463242c42d5ca066b89831262  scripts/test_ci_path_filter.py
+- fp:5cd65ffb9a7a9c23ada0eed4456a36ad48d5d97ef860f7a8a62020e99307bec0  .github/workflows/ci.yml
 - fp:7f36db005d0aeca49515ce2cffdebfcd4d3d9efdbd34af6c5d3ce4fc07d1c8ef  scripts/ci_changed_paths.py
-- fp:11fca1b0cc6f7f5f523445de891c8f14b1d7f22d60d54dbeaea0ec3616b541b8  scripts/test_ci_path_filter.py
-- fp:6d7cf3890aa0a6b75515b8617a214822681edcabc1c3b0efc7aae9e6c16c71d9  scripts/test_ci_ui_retry.py
+- fp:27175e4e722ff7e8b6c838c21921064593e718a4c1da432fbed4bf7de3fb2339  scripts/test_ci_path_filter.py
