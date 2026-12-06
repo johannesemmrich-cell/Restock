@@ -18,11 +18,10 @@ Offenlegung für die Freigabe:
 
 1. **Rein technischer Schritt im Dienst (`server/`), kein App-Code, keine Produktfrage.** Die Acceptance Criteria des Issues sind
    hier geschärft, nicht gestrichen (Abgleich unten, Abschnitt „Abgleich mit dem Issue“).
-2. **Die Tür hat zwei Formen, beide erzwingen eine gesetzte Einstellung:** eine Liste zugelassener Apple-Kennungen
-   (`ALLOWED_APPLE_SUBS=a,b`) oder ausdrücklich offen mit Tagesgrenze (`ALLOWED_APPLE_SUBS=*`, `NEW_ACCOUNTS_PER_DAY`, Standard 20,
-   aus Loose Ends @ df675ef). Ohne gesetzte Einstellung startet der Dienst nicht (Lehre L-AC-8b aus Healthy Habits; die
-   Vorlage ließ ohne Liste „nur das erste Konto“ zu, das entfällt). Der Epic sieht bis zur Öffnung (F1) nur die Liste vor; `*`
-   ist die Vorbereitung dafür und wird in D2 nicht benutzt.
+2. **Die Tür ist eine Liste:** `ALLOWED_APPLE_SUBS=a,b` (zugelassene Apple-Kennungen) ist Pflicht; ohne gesetzte Liste startet der
+   Dienst nicht (Lehre L-AC-8b aus Healthy Habits; die Vorlage ließ ohne Liste „nur das erste Konto“ zu, das entfällt). Die offene
+   Form mit Tagesgrenze aus Loose Ends (`*`, `NEW_ACCOUNTS_PER_DAY`) ist bewusst **nicht** Teil dieser Runde: Der Epic sieht sie erst mit der
+   Öffnung (F1) vor, sie kommt dort dazu.
 3. **Apple-Konfiguration bleibt optional im Prozess:** Ohne `APPLE_*` antwortet `POST /auth/apple` 503, Abmelden und Löschen
    gehen trotzdem (wie in der Vorlage). Fehlerhafte `APPLE_*`-Werte beenden den Dienst mit Exit 1.
 4. **Alternative (verworfen):** Kopplung per Code statt „Mit Apple anmelden“ (Epic, Entscheidung 2).
@@ -37,24 +36,24 @@ löst den Code bei Apple ein (Refresh-Token verschlüsselt ablegen), prüft die 
 gleitend). Abmelden beendet genau eine Sitzung; Konto löschen entfernt alles zum Konto und widerruft das Apple-Token.
 
 Vorlagen: Healthy Habits (`henemm/Meditationstimer` @ d3888a1: `auth.ts`, `accounts.ts`, `apple.ts`, `apple-client.ts`,
-`apple-jwks.ts`, `apple-vault.ts`, Migration 005 und Tests), Tür mit Tagesgrenze aus Loose Ends (`henemm/loose-ends` @ df675ef).
+`apple-jwks.ts`, `apple-vault.ts`, Migration 005 und Tests), Tür-Muster aus Loose Ends (`henemm/loose-ends` @ df675ef, nur die Liste).
 Kennungen: Bundle-ID `com.johannesemmrich.Restock`, Team `XK87E2B3VR` (nur als Konfiguration, nie im Code).
 
 ## Source
 
 - **Neu:** `server/src/apple.ts`, `apple-client.ts`, `apple-jwks.ts`, `apple-vault.ts`, `auth.ts`,
   `server/migrations/002_apple_tokens.sql`
-- **Erweitert:** `server/src/accounts.ts` (`admit`, `Door`, `doorFromEnv`, `endSession`, `deleteAccount`), `server/src/main.ts`
+- **Erweitert:** `server/src/accounts.ts` (`admit`, `allowedSubsFromEnv`, `endSession`, `deleteAccount`), `server/src/main.ts`
   (Konfiguration, Tür, Auth-Routen), `server/scripts/dev-up.sh` (Tür für den Testmodus), `CLAUDE.md`
 - **Identifier:** `POST /auth/apple`, `POST /auth/logout`, `POST /auth/delete`; Umgebung `ALLOWED_APPLE_SUBS`,
-  `NEW_ACCOUNTS_PER_DAY`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_IDS`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_KEY`
+  `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_IDS`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_KEY`
 
 ## Dependencies
 
 | Entity | Type | Purpose |
 |--------|------|---------|
 | D1 (#281, PR #307) | Basis | Gerüst, `accounts`, `sessions`, Tests gegen Postgres |
-| Healthy Habits @ d3888a1, Loose Ends @ df675ef | Vorlage | Dateien siehe oben; jede nennt in Zeile 1 Herkunft und Anpassung |
+| Healthy Habits @ d3888a1, Loose Ends @ df675ef | Vorlage | Tür (nur Liste); Dateien siehe oben; jede nennt in Zeile 1 Herkunft und Anpassung |
 | `node:crypto`, `fetch` | runtime | keine neue Abhängigkeit |
 | Client A1 (`SmartCart/Claude/ServiceClient.swift`) | Gegenstück | ruft genau diese drei Wege auf |
 
@@ -94,10 +93,9 @@ Jede Ablehnung ist ein nackter Status ohne Körper und ohne Hinweis, welche Prü
 
 ### Tür
 
-`doorFromEnv(env)`: `ALLOWED_APPLE_SUBS` fehlt oder ist leer → Fehler (Prozess endet mit Exit 1, Meldung nennt nur den Namen);
-genau `*` → offen mit `NEW_ACCOUNTS_PER_DAY` (Standard 20, nur Ziffern, 1 bis 10000); sonst Liste, getrimmt, kein leerer Eintrag, kein `*`;
-`NEW_ACCOUNTS_PER_DAY` ohne `*` ist ein Fehler. Offen: Bestehende Konten kommen immer hinein, neue nur, solange in den letzten
-24 Stunden weniger als `perDay` angelegt wurden (Datenbankuhr, unter Advisory-Lock). `start()` verlangt die Tür und wirft ohne sie.
+`allowedSubsFromEnv(env)`: `ALLOWED_APPLE_SUBS` fehlt oder ist leer → Fehler (Prozess endet mit Exit 1, Meldung nennt nur den Namen);
+sonst kommagetrennte Liste, getrimmt, kein leerer Eintrag, kein `*`. `admit` legt nur für Kennungen auf der Liste ein Konto an oder gibt das
+bestehende zurück; alles andere ist `null` und nichts wird geschrieben. `start()` verlangt die Liste und wirft ohne sie.
 
 ### Abmelden und Löschen
 
@@ -129,7 +127,7 @@ Fremdschlüssel `ON DELETE CASCADE`.
 - **AC-2:** Given ein Identitätstoken mit falschem Aussteller, falschem Empfänger (auch der Web-Kennung), falscher Nonce, abgelaufen, noch nicht gültig, falscher Signatur/Algorithmus/`kid` oder kaputt / When `POST /auth/apple` / Then je 401 ohne Körper, ohne Sitzung und ohne neues Konto; ist Apples Schlüsselliste nicht erreichbar, 503.
 - **AC-3:** Given ein gültiges Identitätstoken / When Apple den Code ablehnt (401), nicht erreichbar ist (503) oder eine andere `sub` liefert (401) / Then entsteht keine Sitzung.
 - **AC-4:** Given eine Sitzung / When sie innerhalb von 90 Tagen genutzt wird / Then verlängert sie sich; eine abgelaufene wird weder verlängert noch akzeptiert.
-- **AC-5:** Given der Dienst startet ohne `ALLOWED_APPLE_SUBS` / When der Prozess startet oder `start()` ohne Tür aufgerufen wird / Then Exit 1 bzw. Fehler, die Meldung nennt nur den Namen; mit Liste kommt nur hinein, wer darauf steht (auch bestehende Konten); mit `*` gilt die Tagesgrenze, bestehende Konten bleiben drin, ein gelöschtes Konto zählt nicht mehr.
+- **AC-5:** Given der Dienst startet ohne `ALLOWED_APPLE_SUBS` / When der Prozess startet oder `start()` ohne Tür aufgerufen wird / Then Exit 1 bzw. Fehler, die Meldung nennt nur den Namen; mit Liste kommt nur hinein, wer darauf steht (auch ein bestehendes Konto, dessen Kennung von der Liste fällt, nicht mehr); `*` ist als Eintrag ungültig.
 - **AC-6:** Given zwei Sitzungen eines Kontos / When `POST /auth/logout` mit einer / Then endet genau diese (andere bleiben), 204 auch für unbekannte Token, 401 ohne Bearer, 405 bei anderer Methode.
 - **AC-7:** Given ein Konto mit Sitzungen und Apple-Token neben einem zweiten Konto / When `POST /auth/delete` / Then bleibt in keiner Tabelle mit Spalte `account_id` eine Zeile des Kontos, das zweite Konto bleibt unberührt, das Apple-Token wird mit der Client-Kennung widerrufen, für die es ausgestellt wurde; scheitert Apple, bleibt die Antwort 204 und das Konto gelöscht; ein zweiter Aufruf liefert 401.
 - **AC-8:** Given die Testsuite / When sie läuft / Then gegen echtes Postgres, Apple ist ein Schein-Aussteller (eigenes RSA-Paar, Schein-`fetch`), und der Dienst kennt keinen Testmodus-Schalter.
