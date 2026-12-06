@@ -116,18 +116,25 @@ Fremdschlüssel `ON DELETE CASCADE`.
 - **Input:** Identitätstoken, Nonce, Code einer zugelassenen Apple-Kennung. **Output:** 200 `{sessionToken}`, mit dem `GET /app/ping` 204 liefert.
 - **Side effects:** Konto (einmal je Kennung), verschlüsseltes Refresh-Token, Sitzung (Hash). Nie Klartext von Token oder E-Mail.
 
+## Definition of Done
+
+- Alle Tests des Dienstes grün gegen echtes Postgres (`server/scripts/test-local.sh`: Typprüfung und Tests), der CI-Ablauf `server.yml` grün.
+- AC-1 bis AC-10 durch Tests belegt; Schlüsselmuster-Test grün; kein Geheimnis im Repo.
+- Der Testmodus `dev-up.sh` startet mit Tür und besteht seine Selbstprüfung.
+- Übernommene Dateien nennen Herkunft und Anpassung in Zeile 1; `CLAUDE.md` ergänzt.
+
 ## Acceptance Criteria
 
-- **AC-1** Gültiges Token einer zugelassenen Kennung → 200 mit Sitzungstoken; Konto je Kennung genau einmal (auch bei Gleichzeitigkeit); das Token öffnet `/app/ping`.
-- **AC-2** Das Identitätstoken wird selbst geprüft: falscher Aussteller, falscher Empfänger (nicht in `APPLE_CLIENT_IDS`, auch nicht die Web-Kennung), falsche Nonce, abgelaufen, noch nicht gültig, falsche Signatur/Algorithmus/`kid`, kaputt → je 401; Apples Schlüsselliste nicht erreichbar → 503. Jede Ablehnung ohne Körper, ohne Sitzung, ohne neues Konto.
-- **AC-3** Der Code wird eingelöst; lehnt Apple ab (401) oder ist nicht erreichbar (503), gibt es keine Sitzung; eine andere `sub` im Code als im Token → 401.
-- **AC-4** Sitzungen laufen 90 Tage gleitend: genutzt innerhalb der Frist verlängert sich; eine abgelaufene wird weder verlängert noch akzeptiert.
-- **AC-5** Die Tür ist Pflicht: Ohne `ALLOWED_APPLE_SUBS` beendet sich der Prozess mit Exit 1 (Meldung nennt nur den Namen, nie einen Wert), `start()` ohne Tür wirft. Mit Liste kommt nur hinein, wer darauf steht (auch bestehende Konten); mit `*` gilt die Tagesgrenze, bestehende Konten bleiben drin, ein gelöschtes Konto zählt nicht mehr.
-- **AC-6** Abmelden beendet genau diese Sitzung (andere bleiben), 204 auch für unbekannte Token, 401 ohne Bearer; Methode ≠ POST → 405.
-- **AC-7** Konto löschen entfernt alle Zeilen des Kontos (Konto, Sitzungen, Apple-Token, später ergänzte Tabellen); nach dem Aufruf bleibt in keiner Tabelle des Schemas eine Zeile mit der Konto-Kennung (Test sucht über alle Tabellen mit Spalte `account_id`); Konten anderer Kennungen bleiben unberührt; das Apple-Token wird mit der Client-Kennung widerrufen, für die es ausgestellt wurde (Schein-Apple belegt Aufruf und Form); scheitert Apple, bleibt die Antwort 204 und das Konto gelöscht; zweiter Aufruf 401.
-- **AC-8** Alle Fälle laufen gegen echtes Postgres; Apple ist ein Schein-Aussteller (eigenes RSA-Schlüsselpaar, Schein-`fetch`); es gibt keinen Testmodus-Schalter im Dienst.
-- **AC-9** Keine Geheimnisse im Repo (bestehender Schlüsselmuster-Test bleibt grün); der Testmodus (`dev-up.sh`) startet weiter, setzt nur Namen aus der Erlaubnisliste und die Tür.
-- **AC-10** Fehlerhafte `APPLE_*`-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Variablennamen.
+- **AC-1:** Given eine zugelassene Apple-Kennung und ein gültiges Identitätstoken samt Code / When `POST /auth/apple` / Then 200 mit Sitzungstoken, das Konto gibt es je Kennung genau einmal (auch bei Gleichzeitigkeit) und das Token öffnet `GET /app/ping` mit 204.
+- **AC-2:** Given ein Identitätstoken mit falschem Aussteller, falschem Empfänger (auch der Web-Kennung), falscher Nonce, abgelaufen, noch nicht gültig, falscher Signatur/Algorithmus/`kid` oder kaputt / When `POST /auth/apple` / Then je 401 ohne Körper, ohne Sitzung und ohne neues Konto; ist Apples Schlüsselliste nicht erreichbar, 503.
+- **AC-3:** Given ein gültiges Identitätstoken / When Apple den Code ablehnt (401), nicht erreichbar ist (503) oder eine andere `sub` liefert (401) / Then entsteht keine Sitzung.
+- **AC-4:** Given eine Sitzung / When sie innerhalb von 90 Tagen genutzt wird / Then verlängert sie sich; eine abgelaufene wird weder verlängert noch akzeptiert.
+- **AC-5:** Given der Dienst startet ohne `ALLOWED_APPLE_SUBS` / When der Prozess startet oder `start()` ohne Tür aufgerufen wird / Then Exit 1 bzw. Fehler, die Meldung nennt nur den Namen; mit Liste kommt nur hinein, wer darauf steht (auch bestehende Konten); mit `*` gilt die Tagesgrenze, bestehende Konten bleiben drin, ein gelöschtes Konto zählt nicht mehr.
+- **AC-6:** Given zwei Sitzungen eines Kontos / When `POST /auth/logout` mit einer / Then endet genau diese (andere bleiben), 204 auch für unbekannte Token, 401 ohne Bearer, 405 bei anderer Methode.
+- **AC-7:** Given ein Konto mit Sitzungen und Apple-Token neben einem zweiten Konto / When `POST /auth/delete` / Then bleibt in keiner Tabelle mit Spalte `account_id` eine Zeile des Kontos, das zweite Konto bleibt unberührt, das Apple-Token wird mit der Client-Kennung widerrufen, für die es ausgestellt wurde; scheitert Apple, bleibt die Antwort 204 und das Konto gelöscht; ein zweiter Aufruf liefert 401.
+- **AC-8:** Given die Testsuite / When sie läuft / Then gegen echtes Postgres, Apple ist ein Schein-Aussteller (eigenes RSA-Paar, Schein-`fetch`), und der Dienst kennt keinen Testmodus-Schalter.
+- **AC-9:** Given das Repo / When der Schlüsselmuster-Test läuft und `dev-up.sh` startet / Then keine Geheimnisse im Repo, und der Testmodus startet mit gesetzter Tür und besteht seine Selbstprüfung (`/app/ping` 204 mit, 401 ohne Sitzung; Beleg im Validierungslauf).
+- **AC-10:** Given fehlerhafte `APPLE_*`-Einstellungen / When der Dienst startet / Then Exit 1, die Meldung nennt nur den Variablennamen.
 
 ### Abgleich mit dem Issue
 
