@@ -41,6 +41,8 @@ targets:
       properties:
         UIAppFonts:
         - ClashDisplay-Semibold.ttf
+        # Claude-Verbindung (Issue #288): aus, solange kein Dienst feststeht, Dienstadresse bewusst nicht gesetzt.
+        RSClaudeEnabled: false
         # Muss hier stehen, sonst überschreibt der nächste `xcodegen generate`-Lauf die
         # manuell in Generated-Info.plist eingetragene URL-Scheme-Registrierung stillschweigend
         # (restock://store, restock://join, restock://receiptscan brechen dann alle) — siehe

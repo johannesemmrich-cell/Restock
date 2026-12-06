@@ -33,6 +33,8 @@
 	<array>
 		<string>com.johannesemmrich.Restock.replenishmentRefresh</string>
 	</array>
+	<key>RSClaudeEnabled</key>
+	<false/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>ClashDisplay-Semibold.ttf</string>

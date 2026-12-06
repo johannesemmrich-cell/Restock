@@ -65,6 +65,9 @@
 		C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000001 /* ServiceClientTests.swift */; };
 		C0DE28800000000000000102 /* KeychainSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */; };
 		C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000201 /* ClaudeServiceTests.swift */; };
+		C0DE288000000000000A0002 /* ServiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000A0001 /* ServiceClient.swift */; };
+		C0DE288000000000000B0002 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000B0001 /* SessionStore.swift */; };
+		C0DE288000000000000C0002 /* KeychainSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000C0001 /* KeychainSessionStore.swift */; };
 		C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */; };
 		C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */; };
 		C0DE1630000000000000B002 /* CommunityPriceCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1630000000000000B001 /* CommunityPriceCache.swift */; };
@@ -333,6 +336,9 @@
 		C0DE28800000000000000001 /* ServiceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClientTests.swift; sourceTree = "<group>"; };
 		C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStoreTests.swift; sourceTree = "<group>"; };
 		C0DE28800000000000000201 /* ClaudeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeServiceTests.swift; sourceTree = "<group>"; };
+		C0DE288000000000000A0001 /* ServiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClient.swift; sourceTree = "<group>"; };
+		C0DE288000000000000B0001 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		C0DE288000000000000C0001 /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
 		C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationKeyParityTests.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B001 /* CommunityPriceCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceCache.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B005 /* CommunityPriceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceService.swift; sourceTree = "<group>"; };
@@ -595,6 +601,16 @@
 			path = Intents;
 			sourceTree = "<group>";
 		};
+		C0DE288000000000000F0001 /* Claude */ = {
+			isa = PBXGroup;
+			children = (
+				C0DE288000000000000A0001 /* ServiceClient.swift */,
+				C0DE288000000000000B0001 /* SessionStore.swift */,
+				C0DE288000000000000C0001 /* KeychainSessionStore.swift */,
+			);
+			path = Claude;
+			sourceTree = "<group>";
+		};
 		41193C84BC703BED280A4991 /* SmartCart */ = {
 			isa = PBXGroup;
 			children = (
@@ -606,6 +622,7 @@
 				0AC1BA745165F01898D190CD /* QuickActionState.swift */,
 				413B97577F2E4B603EC6E01F /* SmartCart.entitlements */,
 				7F284820C68BD8D5DFB6B618 /* SmartCartApp.swift */,
+				C0DE288000000000000F0001 /* Claude */,
 				1A6595DCDBBB484F6FBDC70E /* Extensions */,
 				3FC18A39EA061449B5AB9850 /* Intents */,
 				5A8F46B5EC4BAD46F437F8A2 /* Models */,
@@ -1184,6 +1201,9 @@
 				F3CAD908E7CDBA459BD4D03D /* PaywallView.swift in Sources */,
 				CC54003EAD03F5D228A1AAB4 /* PremiumService.swift in Sources */,
 				C0DE14540000000000000D05 /* FakePurchaseStore.swift in Sources */,
+				C0DE288000000000000A0002 /* ServiceClient.swift in Sources */,
+				C0DE288000000000000B0002 /* SessionStore.swift in Sources */,
+				C0DE288000000000000C0002 /* KeychainSessionStore.swift in Sources */,
 				30E6C2EC12A083FADF6AFAC1 /* PriceOverviewView.swift in Sources */,
 				724971FF469D398F3392EE4D /* ProductSuggestionChips.swift in Sources */,
 				35F5935E8A87960AE4AC2B66 /* PurchaseRecord.swift in Sources */,
