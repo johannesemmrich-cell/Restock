@@ -7,7 +7,8 @@ Prüft ohne Fremdpakete:
 - jede Auftragsart und die Abschrift haben gültige und ungültige Beispiele,
 - die ```json-Blöcke in docs/vertrag/claude-verbindung.md sind gültig und gleichen einem Beispiel,
 - der Vertrag nennt alle Werkzeuge, Auftragsarten, Ablehnungsgründe und die Ausschlüsse,
-- die Beispieldateien stehen in der festen Schreibweise (Schlüssel sortiert, zwei Leerzeichen).
+- die Beispieldateien stehen in der festen Schreibweise (Schlüssel sortiert; gültige mit zwei Leerzeichen
+  eingerückt, ungültige kompakt in einer Zeile).
 
 Der Validator kann genau die Teilmenge von JSON Schema, die die drei Schemas benutzen; ein
 unbekanntes Schlüsselwort lässt den Test scheitern, damit er nie still weniger prüft.
@@ -245,7 +246,11 @@ class ContractTests(unittest.TestCase):
                     json.loads(path.read_text(encoding="utf-8"))
                     continue
                 text = path.read_text(encoding="utf-8")
-                canonical = json.dumps(json.loads(text), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+                if path.parent.name == "invalid":  # eine Zeile, kompakt
+                    canonical = json.dumps(json.loads(text), ensure_ascii=False, sort_keys=True,
+                                           separators=(",", ":")) + "\n"
+                else:
+                    canonical = json.dumps(json.loads(text), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
                 self.assertEqual(text, canonical)
 
     def test_doc_blocks_valid_and_match_examples(self):
