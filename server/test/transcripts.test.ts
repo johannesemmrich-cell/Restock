@@ -168,7 +168,7 @@ test("AC-7: der Grund von checkTranscript nennt nie Inhalte der Abschrift", () =
   for (const doc of cases) {
     const reason = checkTranscript(doc, NOW);
     assert.equal(typeof reason, "string");
-    assert.ok(!reason!.includes("GEHEIM"), reason);
+    assert.ok(!reason!.includes("GEHEIM"), reason!);
   }
 });
 
