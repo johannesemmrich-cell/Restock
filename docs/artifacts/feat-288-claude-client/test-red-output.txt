@@ -1,0 +1,20 @@
+# RED #288 — 2026-12-06 12:00 CET, Commit-Basis debb7ce
+## xcodebuild build-for-testing (generic iOS Simulator)
+RestockTests/ServiceClientTests.swift:10:26: error: cannot find type 'HTTPTransport' in scope
+RestockTests/ServiceClientTests.swift:31:49: error: cannot find type 'ServiceClient' in scope
+RestockTests/KeychainSessionStoreTests.swift:12:31: error: cannot find type 'KeychainOperations' in scope
+RestockTests/ClaudeServiceTests.swift:8:30: error: cannot find type 'HTTPTransport' in scope
+RestockTests/ServiceClientTests.swift:10:26: error: cannot find type 'HTTPTransport' in scope
+RestockTests/ServiceClientTests.swift:31:49: error: cannot find type 'ServiceClient' in scope
+RestockTests/KeychainSessionStoreTests.swift:12:31: error: cannot find type 'KeychainOperations' in scope
+RestockTests/ClaudeServiceTests.swift:8:30: error: cannot find type 'HTTPTransport' in scope
+** TEST BUILD FAILED **
+## python3 -I scripts/test_claude_folder_targets.py
+FAIL: test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock)
+AssertionError: Items in the second set but not the first:
+FAIL: test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files)
+AssertionError: None != {'ServiceClient.swift', 'KeychainSessionStore.swift', 'SessionStore.swift'}
+FAIL: test_listed_in_ci_structural_tests (__main__.ClaudeFolderTargetsTests.test_listed_in_ci_structural_tests)
+AssertionError: 'scripts/test_claude_folder_targets.py' not found in '\n        run: |\n          python3 -I scripts/build-price-catalog.py --check\n          # test_asc_crashes_workflow.py parst asc-crashes.yml und braucht PyYAML (fehlt auf dem Runner)\n          python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\n          for t in scripts/test_price_catalog_build.py \\\n                   scripts/test_open_prices_medians.py \\\n                   scripts/test_ui_tests_discard_community_prices.py \\\n                   scripts/test_inmemory_containers_no_cloudkit.py \\\n                   scripts/test_asc_texts.py \\\n                   scripts/test_asc_scripts.py \\\n                   scripts/test_asc_check.py \\\n                   scripts/test_asc_crashes.py \\\n                   scripts/test_asc_crashes_workflow.py \\\n                   scripts/test_asc_offer_codes.py \\\n                   scripts/test_header_image.py; do\n            echo "== $t"; python3 -I "$t" || exit 1\n          done\n\n      '
+Ran 5 tests in 0.004s
+FAILED (failures=3)

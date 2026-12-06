@@ -1,0 +1,44 @@
+# GREEN #288 — 2026-12-06 12:06 CET, Basis-Commit b3a246e (nach Rebase auf origin/main 982b617, dort nur CI/Doku geändert; Python-Strukturtests danach erneut grün) + Arbeitsstand (vor feat-Commit)
+# qa_gate.py --run: kein qa_gate.test_command konfiguriert; Ausgaben der xcodebuild-Läufe gefiltert
+## xcodebuild test -only-testing ServiceClientTests/KeychainSessionStoreTests/ClaudeServiceTests (Restock-Validate-272)
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOffAndNoServiceURL]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' passed (0.002 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testInMemoryStoreFailsOnceWhenInjected]' passed (0.002 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT10_RoundTripAgainstRealKeychain]' passed (0.009 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT7_AddQueryIsThisDeviceOnly]' passed (0.001 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT7_NeverInUserDefaults]' passed (0.009 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT7_SaveLoadOverwriteClear]' passed (0.005 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT7_UpdateWithoutHitIsErrorWithoutRetry]' passed (0.001 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT8_ErrorsCarryNoToken]' passed (0.007 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT8_MissingEntitlementIsKeychainErrorNotNil]' passed (0.000 seconds).
+Test Case '-[RestockTests.KeychainSessionStoreTests testT9_EmptyOrNonUTF8IsCorruptData]' passed (0.000 seconds).
+Test Case '-[RestockTests.ServiceClientTests testCreatingSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testErrorsCarryNoTokenBodyOrURL]' passed (0.010 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT1_TransportErrorsAreUnavailableCancelledIsCancellation]' passed (0.004 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT2_UnauthorizedRefusedTooManyRequests]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT3_Other4xxAreRejected]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT4_5xxIncluding503AreServerErrorNeverUnavailable]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT5_SignInInvalidAnswerIsInvalidResponse]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT5_SignInWire]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT6_BearerRoutesSucceedOnlyOn204]' passed (0.001 seconds).
+Test Case '-[RestockTests.ServiceClientTests testT6_BearerRoutesWire]' passed (0.001 seconds).
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.069 (0.077) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.069 (0.078) seconds
+** TEST SUCCEEDED **
+## xcodebuild test -only-testing RestockTests (gesamte Unit-Suite)
+	 Executed 888 tests, with 0 failures (0 unexpected) in 21.225 (21.423) seconds
+Fehlgeschlagene Testfälle: 0
+** TEST SUCCEEDED **
+## xcodebuild build -configuration Release (generic iOS Simulator)
+** BUILD SUCCEEDED **
+## python3 -I scripts/test_claude_folder_targets.py
+Ran 5 tests in 0.003s
+
+OK
