@@ -1,6 +1,7 @@
 // AC-1 bis AC-4, AC-6, AC-9 bis AC-11 (Issue #283) über HTTP: POST /app/transcript am im Prozess gestarteten Dienst gegen echtes Postgres.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import { createServer } from "node:net";
 import pg from "pg";
 import { createSession, findOrCreate } from "../src/accounts.ts";
@@ -138,11 +139,8 @@ test("AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 
   await plain(await send(url, token, new Uint8Array(LIMIT).fill(0x78)), 400, "Unsinn an der Grenze");
 
   const huge = new Uint8Array(1024 * 1024 + 1).fill(0x20);
-  for (const who of [undefined, token]) {
-    const answer = await send(url, who, huge);
-    assert.equal(answer.status, 413, "über 1 MiB");
-    assert.equal(await answer.text(), "");
-  }
+  // F001: auch das 413 der Brücke trägt no-store, mit und ohne Sitzung.
+  for (const who of [undefined, token]) await plain(await send(url, who, huge), 413, `über 1 MiB, Sitzung ${who === undefined ? "nein" : "ja"}`);
 });
 
 test("AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode", async (t) => {
@@ -195,6 +193,55 @@ test("AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltsty
     await plain(await send(url, token, empty({ generatedAt: stamp(NOW - 60_000 + index * 1000) }), { "content-type": type }), 204, type);
   }
   assert.equal((await rows(pool)).length, 1);
+});
+
+// Über node:http, weil fetch weder TRACE noch einen kaputten Host oder eine Anfragezeile in absoluter Form sendet.
+type RawAnswer = { status: number; headers: http.IncomingHttpHeaders; body: string };
+const rawRequest = (url: string, method: string, headers: Record<string, string> = {}, path = "/app/transcript"): Promise<RawAnswer> =>
+  new Promise((done, fail) => {
+    const target = new URL(url);
+    const request = http.request({ host: target.hostname, port: target.port, method, path, headers, setHost: !("host" in headers) }, (answer) => {
+      let body = "";
+      answer.setEncoding("utf8");
+      answer.on("data", (chunk) => { body += chunk; });
+      answer.on("end", () => done({ status: answer.statusCode ?? 0, headers: answer.headers, body }));
+    });
+    request.once("error", fail);
+    request.end();
+  });
+const rawPlain = (answer: RawAnswer, status: number, note: string): RawAnswer => {
+  assert.equal(answer.status, status, note);
+  assert.equal(answer.body, "", `${note}: Körper`);
+  assert.equal(answer.headers["cache-control"], "no-store", `${note}: cache-control`);
+  return answer;
+};
+
+test("AC-9 (F002): TRACE ergibt 501 aus der Brücke, eine unbrauchbare Anfrage 400, je mit no-store", async (t) => {
+  const { url, pool, token } = await dienst(t);
+  const session = { authorization: `Bearer ${token}` };
+  // Nur TRACE erreicht die Brücke: TRACK und kleingeschriebene Methoden weist schon der HTTP-Parser von Node ab, CONNECT läuft
+  // nicht über den Anfrage-Weg des Servers.
+  rawPlain(await rawRequest(url, "TRACE"), 501, "TRACE ohne Sitzung");
+  rawPlain(await rawRequest(url, "TRACE", session), 501, "TRACE mit Sitzung");
+  // Für alle Wege gleich, auch für einen unbekannten.
+  rawPlain(await rawRequest(url, "TRACE", {}, "/app/ping"), 501, "TRACE /app/ping");
+  rawPlain(await rawRequest(url, "TRACE", {}, "/gibt-es-nicht"), 501, "TRACE unbekannter Weg");
+  for (const headers of [{ host: "[" }, { host: "[", ...session }, { host: "a b" }]) {
+    rawPlain(await rawRequest(url, "POST", { ...JSON_TYPE, ...headers }), 400, `Host ${headers.host}`);
+    rawPlain(await rawRequest(url, "GET", headers), 400, `GET, Host ${headers.host}`);
+  }
+  rawPlain(await rawRequest(url, "GET", session, "http://anderswo.example/app/transcript"), 400, "Anfragezeile in absoluter Form");
+  assert.equal((await rows(pool)).length, 0);
+});
+
+test("AC-9 (F002): HEAD und OPTIONS: ohne Sitzung 401, mit Sitzung 405 mit Allow", async (t) => {
+  const { url, token } = await dienst(t);
+  for (const method of ["HEAD", "OPTIONS"]) {
+    const without = rawPlain(await rawRequest(url, method), 401, `${method} ohne Sitzung`);
+    assert.equal(without.headers["www-authenticate"], "Bearer");
+    const withSession = rawPlain(await rawRequest(url, method, { authorization: `Bearer ${token}` }), 405, `${method} mit Sitzung`);
+    assert.equal(withSession.headers.allow, "POST");
+  }
 });
 
 test("AC-9: vor der Migration antwortet /app/transcript 503", async () => {
