@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import http from "node:http";
+import { connect } from "node:net";
 import { join } from "node:path";
 import pg from "pg";
 import { OAuthError, OAuthErrorCode, type AuthInfo } from "@modelcontextprotocol/server";
@@ -116,6 +117,101 @@ test("proxy: x-forwarded-proto bestimmt das secure-cookie, der aussteller bleibt
     const meta = JSON.parse((await raw(running.url, "/.well-known/oauth-authorization-server", { headers: { ...PROXY, host } })).body);
     assert.equal(meta.issuer, ORIGIN, `Aussteller folgt dem Host ${host}`);
   }
+  // Gegenprüfung Runde 1 (F002): auch die Endpunkt-Adressen folgen weder Host noch X-Forwarded-Host, auf beiden Discovery-Pfaden.
+  const foreign: Record<string, string>[] = [
+    { ...PROXY, host: "evil.example" }, { ...PROXY, "x-forwarded-host": "evil.example" },
+    { ...PROXY, host: "evil.example", "x-forwarded-host": "boese.example" }, { host: "evil.example", "x-forwarded-proto": "https", "x-forwarded-host": "boese.example, evil.example" },
+  ];
+  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
+    for (const headers of foreign) {
+      const answer = await raw(running.url, path, { headers });
+      const where = `${path} mit ${JSON.stringify(headers)}`;
+      assert.equal(answer.status, 200, where);
+      assert.ok(!/evil\.example|boese\.example/.test(answer.body), `${where}: fremder Host im Dokument`);
+      const meta = JSON.parse(answer.body);
+      assert.equal(meta.issuer, ORIGIN, where);
+      const addresses = Object.entries(meta).filter(([key, value]) => typeof value === "string" && (key.endsWith("_endpoint") || key === "jwks_uri"));
+      for (const name of ["authorization_endpoint", "token_endpoint", "jwks_uri", "revocation_endpoint"]) {
+        assert.ok(addresses.some(([key]) => key === name), `${where}: ${name} fehlt`);
+      }
+      for (const [key, value] of addresses) assert.ok(String(value).startsWith(`${ORIGIN}/oauth/`), `${where}: ${key} = ${value}`);
+    }
+  }
+  // Der Fluss selbst bleibt beim konfigurierten Ursprung: die Weiterleitung zur Interaktion ist ein Pfad des Dienstes.
+  const redirected = await raw(running.url, authorize(WEB_CID, "https://claude.ai/api/mcp/auth_callback"), { headers: foreign[2] });
+  assert.equal(redirected.status, 303, redirected.body);
+  assert.ok(!/evil\.example|boese\.example/.test(String(redirected.headers.location)), `Weiterleitung nennt den fremden Host: ${redirected.headers.location}`);
+});
+
+// Gegenprüfung Runde 2 (F002-R): eine absolute Request-URI (GET http://fremd/pfad) lässt sich mit node:http nicht senden, daher roh über
+// einen Socket. Sie darf die Adressen des Ausstellers so wenig verschieben wie der Host-Kopf.
+function rawLine(url: string, target: string, headers: Record<string, string>): Promise<{ status: number; body: string }> {
+  const { hostname, port } = new URL(url);
+  return new Promise((done, fail) => {
+    const socket = connect(Number(port), hostname, () => {
+      socket.write(`GET ${target} HTTP/1.1\r\n${Object.entries(headers).map(([k, v]) => `${k}: ${v}\r\n`).join("")}Connection: close\r\n\r\n`);
+    });
+    let text = "";
+    socket.setEncoding("utf8");
+    socket.on("data", (chunk) => { text += chunk; });
+    socket.on("end", () => done({ status: Number(/^HTTP\/1\.1 (\d{3})/.exec(text)?.[1]), body: text.slice(text.indexOf("\r\n\r\n") + 4) }));
+    socket.on("error", fail);
+  });
+}
+
+test("proxy: eine absolute request-uri mit fremdem host verschiebt keine adresse des ausstellers", async (t) => {
+  const running = await service(t);
+  const targets = ["http://evil.example:8080", "https://evil.example:8443", "HTTP://EVIL.example"];
+  const heads: Record<string, string>[] = [
+    { Host: "restock.test", "X-Forwarded-Proto": "https" }, { Host: "evil.example:8080", "X-Forwarded-Proto": "https" },
+    { Host: "restock.test", "X-Forwarded-Proto": "https", "X-Forwarded-Host": "boese.example" },
+  ];
+  let checked = 0;
+  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
+    for (const target of targets) {
+      for (const headers of heads) {
+        const answer = await rawLine(running.url, `${target}${path}`, headers);
+        const where = `GET ${target}${path} mit ${JSON.stringify(headers)}`;
+        assert.equal(answer.status, 200, `${where}: ${answer.body.slice(0, 200)}`);
+        assert.ok(!/evil\.example|boese\.example/i.test(answer.body), `${where}: fremder Host im Dokument`);
+        const meta = JSON.parse(answer.body.slice(answer.body.indexOf("{"), answer.body.lastIndexOf("}") + 1));
+        assert.equal(meta.issuer, ORIGIN, where);
+        for (const name of ["authorization_endpoint", "token_endpoint", "jwks_uri", "revocation_endpoint"]) {
+          assert.ok(String(meta[name]).startsWith(`${ORIGIN}/oauth/`), `${where}: ${name} = ${meta[name]}`);
+        }
+        for (const [key, value] of Object.entries(meta)) {
+          if (key.endsWith("_endpoint")) assert.ok(String(value).startsWith(`${ORIGIN}/oauth/`), `${where}: ${key} = ${value}`);
+        }
+        checked++;
+      }
+    }
+  }
+  assert.equal(checked, 18);
+  // Auch der Beginn des Flusses bleibt beim Dienst: Query der absoluten URI wird gelesen, die Weiterleitung nennt keinen fremden Host.
+  const begun = await rawLine(running.url, `http://evil.example:8080${authorize(WEB_CID, "https://claude.ai/api/mcp/auth_callback")}`, heads[1]);
+  assert.equal(begun.status, 303, begun.body.slice(0, 200));
+  // Außerhalb des Ausstellers folgt nichts der absoluten URI: die Metadaten der Ressource nennen nur PUBLIC_URL.
+  const resource = await rawLine(running.url, "http://evil.example:8080/.well-known/oauth-protected-resource/mcp", heads[1]);
+  assert.ok(!/evil\.example/i.test(resource.body), `Ressourcen-Metadaten nennen den fremden Host: ${resource.status} ${resource.body.slice(0, 200)}`);
+  const door = await raw(running.url, "/mcp", { headers: { host: "evil.example:8080" } });
+  assert.equal(door.status, 401);
+  assert.ok(String(door.headers["www-authenticate"]).includes(`resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/mcp"`), String(door.headers["www-authenticate"]));
+});
+
+// Gegenprüfung Runde 1 (F007): Pushed Authorization Requests stehen nicht in der Wegetabelle der Spec und sind abgeschaltet.
+test("par: abgeschaltet, die discovery nennt ihn nicht und POST /oauth/request ist 404", async (t) => {
+  const running = await service(t);
+  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
+    const meta = JSON.parse((await raw(running.url, path, { headers: PROXY })).body);
+    assert.equal(meta.pushed_authorization_request_endpoint, undefined, path);
+    assert.equal(meta.require_pushed_authorization_requests, undefined, path);
+    assert.ok(!JSON.stringify(meta).includes("/oauth/request"), `${path} nennt den Weg`);
+  }
+  const pushed = await raw(running.url, "/oauth/request", { method: "POST", headers: { ...PROXY, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: WEB_CID, redirect_uri: "https://claude.ai/api/mcp/auth_callback", response_type: "code",
+      code_challenge: "c".repeat(43), code_challenge_method: "S256" }).toString() });
+  assert.equal(pushed.status, 404, pushed.body);
+  assert.equal(await (async () => Number((await running.pool.query("SELECT count(*) FROM oauth_records WHERE model = 'PushedAuthorizationRequest'")).rows[0].count))(), 0);
 });
 
 // Nr. 22: id_token_signed_response_alg ES256, weil der Dienst nur einen ES256-Schlüssel hat; sonst wäre Claudes Dokument ohne Angabe ungültig.

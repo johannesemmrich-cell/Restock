@@ -313,3 +313,123 @@ test("verbindung trennen: alles des kontos weg, 401 fuer sitzung und claude-toke
   assert.equal((await ping(running, anna.app.sessionToken!)).status, 204, "Sitzung des anderen Kontos gilt");
   assert.equal((await mcpStatus(running, anna.claude.access_token)).status, 200, "Claude-Token des anderen Kontos gilt");
 });
+
+// Gegenprüfung Runde 1 (F004, AC-16): die Web-Anmeldung bis zur offenen Zustimmungsseite, ohne „Zulassen“. Die Interaktion trägt dann
+// weder account_id noch grant_id; die Konto-Kennung steht nur in ihrem Payload.
+async function openConsent(running: Running, world: World, sub: string): Promise<Raw> {
+  world.sub = sub;
+  const query = new URLSearchParams({ client_id: CID, redirect_uri: CB, response_type: "code", scope: "restock offline_access", state: "s1",
+    resource: RESOURCE, code_challenge: createHash("sha256").update(randomBytes(32)).digest("base64url"), code_challenge_method: "S256" });
+  const jar: Jar = new Map();
+  const interaction = new URL(String((await step(running, jar, `/oauth/auth?${query}`)).headers.location), ORIGIN).pathname;
+  const toApple = await step(running, jar, interaction);
+  assert.equal(toApple.status, 303, `Hinweg: ${toApple.status}`);
+  const state = new URL(String(toApple.headers.location)).searchParams.get("state")!;
+  world.nonce = (await running.pool.query("SELECT payload FROM oauth_records WHERE model = 'AppleLogin' AND uid = $1", [interaction.split("/").at(-1)])).rows[0].payload.nonce;
+  const back = await raw(running.url, "/oauth/apple/return", { method: "POST", headers: FORM, body: new URLSearchParams({ state, code: "CODE-WEB" }).toString() });
+  assert.equal(back.status, 303, `Rückweg: ${back.status}`);
+  const finish = new URL(String(back.headers.location));
+  const done = await follow(running, jar, await step(running, jar, `${finish.pathname}${finish.search}`));
+  assert.equal(done.page?.status, 200, "keine Zustimmungsseite");
+  return done.page!;
+}
+// Jede Zeile des Ausstellers, die das Konto nennt: in der Spalte oder irgendwo im Payload.
+const naming = async (pool: pg.Pool, account: string) => Number((await pool.query(
+  "SELECT count(*) FROM oauth_records WHERE account_id = $1 OR payload::text LIKE '%' || $1 || '%'", [account])).rows[0].count);
+
+test("verbindung trennen: eine offene zustimmung des kontos wird mit geraeumt, anderes konto unberuehrt", async (t) => {
+  const world = fakeWorld();
+  const running = await service(t, world, new Set([HENNING, ANNA]));
+  const app = await appSignIn(running, world, HENNING);
+  const anna = (await claudeToken(running, world, ANNA)).token;
+  await openConsent(running, world, ANNA);
+  await openConsent(running, world, HENNING);
+  const ids = Object.fromEntries((await running.pool.query("SELECT id, apple_sub FROM accounts")).rows.map((row) => [row.apple_sub, row.id]));
+  const open = async (account: string) => Number((await running.pool.query(
+    "SELECT count(*) FROM oauth_records WHERE model = 'Interaction' AND account_id IS NULL AND grant_id IS NULL AND payload #>> '{session,accountId}' = $1",
+    [account])).rows[0].count);
+  assert.equal(await open(ids[HENNING]), 1, "Ausgangslage: eine Interaktion, die das Konto nur im Payload nennt");
+  assert.equal(await open(ids[ANNA]), 1, "Ausgangslage des anderen Kontos");
+  const annaBefore = await naming(running.pool, ids[ANNA]);
+
+  const gone = await raw(running.url, "/auth/delete", { method: "POST", headers: { authorization: `Bearer ${app.sessionToken}` } });
+  assert.equal(gone.status, 204);
+  assert.equal(await naming(running.pool, ids[HENNING]), 0, "eine Zeile des Ausstellers nennt das gelöschte Konto noch");
+  assert.equal(await naming(running.pool, ids[ANNA]), annaBefore, "Zeilen des anderen Kontos verändert");
+  assert.equal(await open(ids[ANNA]), 1, "offene Zustimmung des anderen Kontos gelöscht");
+  assert.equal((await mcpStatus(running, anna.access_token)).status, 200, "Claude-Token des anderen Kontos gilt");
+});
+
+// Gegenprüfung Runde 1 (F003): der Widerruf ist an (Spec-Tabelle „bleibt an“; die Zustimmungsseite verspricht „jederzeit beenden“).
+const revoke = (running: Running, token: string, hint?: string) => raw(running.url, "/oauth/token/revocation", { method: "POST", headers: FORM,
+  body: new URLSearchParams({ token, client_id: CID, ...(hint ? { token_type_hint: hint } : {}) }).toString() });
+const refreshWith = (running: Running, refreshToken: string) => raw(running.url, "/oauth/token", { method: "POST", headers: FORM,
+  body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken, client_id: CID }).toString() });
+
+// Gegenprüfung Runde 2 (F008): allowedPolicy ist ausdrücklich gesetzt. Dieser Test steht bewusst vor dem nächsten: er löst den ersten
+// Widerruf des Testprozesses aus, und nur beim ersten Aufruf würde die Vorgabe der Bibliothek ihren Hinweis schreiben.
+test("widerruf: ein fremder client widerruft nichts, und die bibliothek schreibt keinen hinweis", async (t) => {
+  const OTHER = "https://claude.ai/oauth/zweiter-client-metadata";
+  const world = fakeWorld();
+  const inner = world.fetch;
+  world.fetch = (async (input: string | URL | Request, init?: RequestInit) => String(input instanceof Request ? input.url : input) === OTHER
+    ? Response.json({ client_id: OTHER, client_name: "Zweiter", redirect_uris: [CB], token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] })
+    : inner(input, init)) as typeof fetch;
+  const running = await service(t, world, new Set([HENNING]));
+  const henning = (await claudeToken(running, world, HENNING)).token;
+  const lines: string[] = [];
+  for (const name of ["info", "warn", "log", "error", "debug"] as const) {
+    (t as unknown as { mock: { method: (o: object, n: string, f: (...args: unknown[]) => void) => void } }).mock
+      .method(console, name, (...args: unknown[]) => { lines.push(args.map(String).join(" ")); });
+  }
+  const asOther = (token: string) => raw(running.url, "/oauth/token/revocation", { method: "POST", headers: FORM,
+    body: new URLSearchParams({ token, client_id: OTHER }).toString() });
+
+  for (const token of [henning.access_token, henning.refresh_token]) {
+    const foreign = await asOther(token);
+    assert.equal(foreign.status, 200, `fremder Client: ${foreign.status} ${foreign.body}`);
+    assert.equal(foreign.body, "");
+  }
+  assert.equal((await mcpStatus(running, henning.access_token)).status, 200, "Access-Token nach fremdem Widerruf ungültig");
+  const fresh = await refreshWith(running, henning.refresh_token);
+  assert.equal(fresh.status, 200, `Refresh-Token nach fremdem Widerruf ungültig: ${fresh.body}`);
+  // Gegenprobe: der eigene Client widerruft wirksam.
+  const own = JSON.parse(fresh.body).access_token;
+  assert.equal((await revoke(running, own)).status, 200);
+  assert.equal((await mcpStatus(running, own)).status, 401, "eigener Widerruf ohne Wirkung");
+  assert.deepEqual(lines.filter((line) => /oidc-provider|NOTICE|WARNING|allowedPolicy/i.test(line)), [], "Hinweis der Bibliothek auf der Konsole");
+});
+
+test("widerruf: access-token danach 401 an /mcp, refresh-token danach invalid_grant, unbekanntes token aendert nichts", async (t) => {
+  const world = fakeWorld();
+  const running = await service(t, world, new Set([HENNING, ANNA]));
+  const henning = (await claudeToken(running, world, HENNING)).token;
+  const anna = (await claudeToken(running, world, ANNA)).token;
+  const meta = JSON.parse((await raw(running.url, "/.well-known/oauth-authorization-server")).body);
+  assert.equal(meta.revocation_endpoint, `${ORIGIN}/oauth/token/revocation`, "Discovery nennt den Widerruf unter dem konfigurierten Ursprung");
+  const rowsBefore = await count(running.pool, "oauth_records");
+
+  // Unbekanntes Token: Antwort wie die Bibliothek (RFC 7009: 200 ohne Auskunft), nichts ändert sich.
+  const unknown = await revoke(running, "unbekanntes-token-4711");
+  assert.equal(unknown.status, 200, `unbekanntes Token: ${unknown.status} ${unknown.body}`);
+  assert.equal(unknown.body, "");
+  assert.equal(await count(running.pool, "oauth_records"), rowsBefore, "ein unbekanntes Token hat Zeilen verändert");
+  assert.equal((await mcpStatus(running, henning.access_token)).status, 200);
+
+  // Access-Token: danach ist /mcp zu, das andere Konto bleibt offen.
+  assert.equal((await revoke(running, henning.access_token, "access_token")).status, 200);
+  const closed = await mcpStatus(running, henning.access_token);
+  assert.equal(closed.status, 401, "widerrufenes Access-Token an /mcp");
+  assert.match(String(closed.headers["www-authenticate"]), /^Bearer .*resource_metadata="/);
+  assert.equal((await mcpStatus(running, anna.access_token)).status, 200, "Token des anderen Kontos gilt weiter");
+
+  // Refresh-Token: danach gibt es kein neues Token mehr.
+  assert.equal((await revoke(running, henning.refresh_token, "refresh_token")).status, 200);
+  const refused = await refreshWith(running, henning.refresh_token);
+  assert.equal(refused.status, 400, refused.body);
+  assert.equal(JSON.parse(refused.body).error, "invalid_grant");
+  const fresh = await refreshWith(running, anna.refresh_token);
+  assert.equal(fresh.status, 200, `Refresh des anderen Kontos: ${fresh.body}`);
+  assert.equal((await mcpStatus(running, JSON.parse(fresh.body).access_token)).status, 200);
+});

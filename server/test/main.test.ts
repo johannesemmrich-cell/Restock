@@ -118,3 +118,29 @@ test("AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antwort
   clock += 300_001;
   assert.deepEqual(eleven.stats(), { requests: 0, errors: 0, errorRate: 0 });
 });
+
+// D4 (#284), Gegenprüfung Runde 1: start() ohne oauth.publicUrl (nur in Tests möglich, der Prozess reicht PUBLIC_URL immer durch).
+// Ohne öffentliche Adresse gibt es keine Ressource und keinen Aussteller: /mcp bleibt zu, nichts wird aus dem Host geraten.
+test("D4: ohne oauth.publicUrl ist /mcp 401, der Metadatenpfad 404, der Aussteller 503 und /health 200", async (t) => {
+  const running = await service(t);
+  await running.ready;
+  const init = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize",
+    params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "probe", version: "1" } } });
+  for (const authorization of [undefined, "Bearer irgendwas"]) {
+    const mcp = await fetch(`${running.url}/mcp`, { method: "POST", body: init,
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(authorization ? { authorization } : {}) } });
+    assert.equal(mcp.status, 401, `POST /mcp mit ${authorization}`);
+    assert.equal(mcp.headers.get("www-authenticate"), "Bearer", "kein resource_metadata ohne öffentliche Adresse");
+    assert.equal(await mcp.text(), "");
+  }
+  assert.equal((await fetch(`${running.url}/mcp`)).status, 401, "GET /mcp");
+  const meta = await fetch(`${running.url}/.well-known/oauth-protected-resource/mcp`);
+  assert.equal(meta.status, 404);
+  assert.equal(await meta.text(), "");
+  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration", "/oauth/jwks", "/oauth/auth", "/oauth/token"]) {
+    const answer = await fetch(`${running.url}${path}`);
+    assert.equal(answer.status, 503, path);
+    assert.equal(await answer.text(), "", path);
+  }
+  assert.equal((await health(running.url)).status, 200);
+});

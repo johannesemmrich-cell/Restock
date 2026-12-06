@@ -449,7 +449,8 @@ test("rueckweg: geloeschtes konto ergibt 400 und raeumt tickets mit ab", async (
   } });
   const running = await withApple(t, apple, { ret: (pool: () => pg.Pool) => async (req: any, res: any) => (await returnModule()).appleReturn({
     pool: swap(pool()), config: withWeb, publicUrl: ORIGIN, now: () => new Date(), fetch: apple.fetch,
-    keys: createJwks({ fetch: apple.fetch, now: Date.now }).keys, log: (event: string) => logged.push(event) })(req, res) });
+    keys: createJwks({ fetch: apple.fetch, now: Date.now }).keys, log: (event: string) => logged.push(event),
+    allowedSubs: new Set(["apple-sub-1"]) })(req, res) });
   const { at, answer } = await through(running, apple);
   assertFixed(answer, 400, BAD, "konto gelöscht");
   assert.equal(await countOf(running.pool, "oauth_records", "model = 'AppleTicket'"), 0);
@@ -472,7 +473,8 @@ note(REFRESH_APP, REFRESH_TWO);
 // The return handler over a pool the test wraps; its log lands in logged.
 const viaPool = (t: T, apple: Apple, swap: (real: pg.Pool) => Doc, logged: string[]) => withApple(t, apple, { ret: (pool: () => pg.Pool) =>
   async (req: any, res: any) => (await returnModule()).appleReturn({ pool: swap(pool()), config: withWeb, publicUrl: ORIGIN, now: () => new Date(),
-    fetch: apple.fetch, keys: createJwks({ fetch: apple.fetch, now: Date.now }).keys, log: (event: string) => logged.push(event) })(req, res) });
+    fetch: apple.fetch, keys: createJwks({ fetch: apple.fetch, now: Date.now }).keys, log: (event: string) => logged.push(event),
+    allowedSubs: new Set(["apple-sub-1"]) })(req, res) });
 
 test("rueckweg: web-token wird verschluesselt mit webClientId abgelegt", async (t) => {
   const apple = fakeApple();
@@ -1073,7 +1075,8 @@ test("finish: speicherfehler 400 store failed ohne werte", async (t) => {
   const running = await service(t, { auth: { config: withWeb, fetch: apple.fetch },
     inter: (pool) => async (provider: any, req: any, res: any) =>
       (await interactionModule()).appleInteraction({ ...base, pool: swap(pool()), fallback: productInteraction, log })(provider, req, res),
-    ret: (pool) => async (req: any, res: any) => (await returnModule()).appleReturn({ ...base, pool: pool(), fetch: apple.fetch, log: () => {} })(req, res) });
+    ret: (pool) => async (req: any, res: any) => (await returnModule()).appleReturn({ ...base, pool: pool(), fetch: apple.fetch, log: () => {},
+      allowedSubs: new Set(["apple-sub-1"]) })(req, res) });
   for (const name of ["read", "consume", "gone"]) {
     const f = await flow(running, apple);
     leak = `${await accountOf(running.pool)} ${f.ticket}`;
