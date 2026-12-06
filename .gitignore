@@ -46,3 +46,10 @@ fastlane/test_output
 .claude/settings.local.json
 .claude/stop_lock.json
 scripts/__pycache__/
+
+# Lokaler Zustand des Workflow-Plugins agent-os-openspec (je Rechner, nie committen)
+.claude/workflows/
+.claude/session-locks/
+.claude/herdr_plan_pane.*
+.claude/issue_briefs.json*
+.claude/issue_titles.json*
