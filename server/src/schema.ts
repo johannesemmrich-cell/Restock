@@ -23,6 +23,16 @@ function resolve(ref: unknown, defs: Node): Node {
   return defs[name] as Node;
 }
 
+// A reference whose target refers on without a step through properties or items must end: a circle would never stop checking.
+function acyclic(ref: unknown, defs: Node): boolean {
+  const seen = new Set<unknown>();
+  for (let node: unknown = resolve(ref, defs); isObject(node) && node.$ref !== undefined; node = resolve(node.$ref, defs)) {
+    if (seen.has(node)) throw invalid("$ref");
+    seen.add(node);
+  }
+  return true;
+}
+
 // Walks the whole schema once, unused $defs included: every word must be known and well-formed, else it throws.
 function inspect(node: unknown, defs: Node): void {
   if (!isObject(node)) throw invalid("node");
@@ -37,7 +47,7 @@ function inspect(node: unknown, defs: Node): void {
     else if (word === "additionalProperties") fine = value === false;
     else if (word === "properties" || word === "$defs") fine = isObject(value) && (Object.values(value).forEach((inner) => inspect(inner, defs)), true);
     else if (word === "items") fine = (inspect(value, defs), true);
-    else if (word === "$ref") fine = (resolve(value, defs), true);
+    else if (word === "$ref") fine = acyclic(value, defs);
     else fine = false;
     if (!fine) throw invalid(word);
   }

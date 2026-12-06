@@ -83,6 +83,9 @@ test("AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein un
   const noStamp: Doc = empty();
   delete noStamp.generatedAt;
   await refused(pool, account, noStamp, "ohne generatedAt", CHECK);
+  // F004: die Spalte trägt ganze Sekunden, ein Bruchteil ginge sonst am Textvergleich vorbei.
+  await refused(pool, account, empty(), "Spalte mit Sekundenbruchteil", CHECK, "2026-12-06T09:00:00.5Z");
+  await refused(pool, account, empty(), "Spalte mit Mikrosekunde", CHECK, "2026-12-06T09:00:00.000001Z");
   // Die Bindung gilt unabhängig von der Zeitzone der Verbindung.
   const client = await pool.connect();
   try {

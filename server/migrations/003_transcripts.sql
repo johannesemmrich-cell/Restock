@@ -13,8 +13,10 @@ CREATE TABLE transcripts (
   CONSTRAINT transcripts_version CHECK ((jsonb_typeof(doc) = 'object' AND doc->'version' = '1'::jsonb) IS TRUE),
   -- Als Text verglichen, in der Schreibweise des Vertrags und in UTC, also unabhängig von der Zeitzone der Verbindung
   -- (kein Cast von Text nach Zeitpunkt). IS TRUE: ein fehlender Schlüssel ergibt NULL, und NULL ließe ein CHECK durch.
+  -- Ganze Sekunden: to_char schnitte einen Bruchteil der Spalte ab, er ginge am Textvergleich vorbei.
   CONSTRAINT transcripts_generated_at CHECK ((jsonb_typeof(doc->'generatedAt') = 'string'
-    AND doc->>'generatedAt' = to_char(generated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) IS TRUE),
+    AND doc->>'generatedAt' = to_char(generated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+    AND generated_at = date_trunc('second', generated_at)) IS TRUE),
   -- Datenschutzgrenze: nur diese Schlüssel. strict: eine Liste wird nicht ausgepackt und ein Nicht-Objekt in einer Liste
   -- lässt keyvalue() einen Fehler werfen, wird also ebenfalls abgewiesen.
   CONSTRAINT transcripts_top_keys CHECK (NOT jsonb_path_exists(doc,

@@ -134,6 +134,30 @@ test("AC-12: ein Verweis, der sich nicht auflösen lässt, lässt das Laden sche
   }
 });
 
+test("AC-12 (F005): ein Verweis im Kreis ohne Schritt über properties oder items lässt das Laden scheitern", () => {
+  for (const schema of [
+    { $ref: "#/$defs/a", $defs: { a: { $ref: "#/$defs/a" } } },
+    { $ref: "#/$defs/a", $defs: { a: { $ref: "#/$defs/b" }, b: { $ref: "#/$defs/a" } } },
+    { $ref: "#/$defs/a", $defs: { a: { type: "string", $ref: "#/$defs/b" }, b: { $ref: "#/$defs/c" }, c: { $ref: "#/$defs/a" } } },
+    // Auch unbenutzt und auch unterhalb einer Eigenschaft.
+    { type: "string", $defs: { a: { $ref: "#/$defs/a" } } },
+    { type: "object", properties: { x: { $ref: "#/$defs/a" } }, $defs: { a: { $ref: "#/$defs/b" }, b: { $ref: "#/$defs/a" } } },
+  ]) {
+    assert.throws(() => compile(schema), JSON.stringify(schema));
+  }
+  // Rekursion über properties und items bleibt erlaubt: sie endet mit den Daten.
+  const tree = {
+    $ref: "#/$defs/node",
+    $defs: {
+      node: { type: "object", additionalProperties: false, required: ["n"], properties: { n: { type: "integer" }, next: { $ref: "#/$defs/node" }, kids: { type: "array", items: { $ref: "#/$defs/node" } } } },
+    },
+  };
+  ok(tree, { n: 1, next: { n: 2, kids: [{ n: 3 }, { n: 4, next: { n: 5 } }] } });
+  bad(tree, { n: 1, next: { n: 2, kids: [{ n: 3 }, { n: 4, next: { n: "5" } }] } });
+  // Eine Kette ohne Kreis ist erlaubt.
+  ok({ $ref: "#/$defs/a", $defs: { a: { $ref: "#/$defs/b" }, b: { type: "string" } } }, "x");
+});
+
 test("AC-12: eine fehlende oder kaputte Schema-Datei lässt das Laden scheitern; die Vertragsdatei lädt und prüft", () => {
   assert.throws(() => loadSchema(join(import.meta.dirname, "gibt-es-nicht.schema.json")));
   assert.throws(() => loadSchema(join(import.meta.dirname, "abschrift.ts")), "kein JSON");
