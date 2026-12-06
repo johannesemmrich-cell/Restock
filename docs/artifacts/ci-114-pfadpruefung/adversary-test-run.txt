@@ -1,0 +1,107 @@
+OK — PriceCatalogEntries.swift entspricht catalog.json
+== scripts/test_ci_path_filter.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.258s
+
+OK
+exit=0
+== scripts/test_ci_release_build.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.060s
+
+OK
+exit=0
+== scripts/test_ci_share_extension.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.059s
+
+OK
+exit=0
+== scripts/test_ci_ui_retry.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.157s
+
+OK
+exit=0
+== scripts/test_price_catalog_build.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.014s
+
+OK
+exit=0
+== scripts/test_open_prices_medians.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+exit=0
+== scripts/test_ui_tests_discard_community_prices.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
+exit=0
+== scripts/test_inmemory_containers_no_cloudkit.py
+test_every_inmemory_container_in_tests_sets_cloudkit_none (__main__.InMemoryContainersDisableCloudKit.test_every_inmemory_container_in_tests_sets_cloudkit_none) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK
+exit=0
+== scripts/test_asc_texts.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+exit=0
+== scripts/test_asc_scripts.py
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 1.044s
+
+OK
+exit=0
+== scripts/test_asc_check.py
+.......................................................................
+----------------------------------------------------------------------
+Ran 71 tests in 0.114s
+
+OK
+exit=0
+== scripts/test_asc_crashes.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.411s
+
+OK
+exit=0
+== scripts/test_asc_crashes_workflow.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.015s
+
+OK
+exit=0
+== scripts/test_asc_offer_codes.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.030s
+
+OK
+exit=0
+== scripts/test_header_image.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+exit=0

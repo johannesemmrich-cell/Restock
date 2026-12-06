@@ -30,9 +30,10 @@ class ShareExtensionJob(unittest.TestCase):
         self.run = self.steps["Photos → Share → Restock"]["run"]
 
     def test_is_a_blocking_parallel_job(self):
-        self.assertNotIn("needs", self.job)
+        self.assertEqual(self.job["needs"], "changes", "nur Pfadprüfung (#114), sonst parallel")
         self.assertNotIn("continue-on-error", self.job, "blockierend (PO 2026-10-21, Punkt 1)")
-        self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]), ("macos-26", 45))
+        self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]),
+                         ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}", 45))
 
     def test_setup_steps_match_the_ui_test_job(self):
         ui = {s.get("name"): s for s in self.jobs["ui-test"]["steps"]}

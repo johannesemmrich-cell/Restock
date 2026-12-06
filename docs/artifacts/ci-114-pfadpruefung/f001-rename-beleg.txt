@@ -1,0 +1,4 @@
+OHNE --no-renames 'docs/x/de.md' -> false
+MIT --no-renames (CI) 'docs/appstore/de.md\ndocs/x/de.md' -> true
+é quotePath=false 'docs/appstore/é/f.md' -> true
+é default quoting '"docs/appstore/\\303\\251/f.md"' -> true
