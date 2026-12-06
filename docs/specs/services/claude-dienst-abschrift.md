@@ -95,8 +95,9 @@ Rund 13 Dateien; etwa 240 Zeilen Dienst-Code und Migration, dazu Tests. Kein App
 
 Reihenfolge, die erste Verletzung ist die Antwort:
 
-1. Körper über 1 MiB: 413 schon in der Brücke (Bestand; sie liest den Körper, bevor irgendeine Route läuft, also auch vor
-   503 und 401).
+1. Die Brücke, vor jeder Route (also auch vor 503 und 401) und für alle Wege gleich: Methode `TRACE`, `TRACK` oder
+   `CONNECT` (ohne Beachtung der Groß-/Kleinschreibung) → 501; Körper über 1 MiB → 413; eine Anfrage, die sich nicht
+   bauen lässt (kaputter `Host`, unbrauchbare Anfragezeile, etwa in absoluter Form) → 400.
 2. Vor der Migration 503 (`gated`).
 3. Sitzung (`resolveSession`): ohne gültige Sitzung 401 mit `WWW-Authenticate: Bearer`, bei jeder Methode (wie
    `/app/ping`).
@@ -107,7 +108,8 @@ Reihenfolge, die erste Verletzung ist die Antwort:
    Form oder Zusatzregel verletzt.
 8. Ablegen: 204, auch wenn schon eine gleich alte oder neuere Abschrift liegt (kein Fehler, Wiederholen änderte nichts).
 
-Jede Antwort trägt `cache-control: no-store`; keine Antwort hat einen Körper, keine Ablehnung nennt den Grund. Wird das
+Jede Antwort trägt `cache-control: no-store`, auch die der Brücke (501, 413, 400 und ihr 500); keine Antwort hat einen
+Körper, keine Ablehnung nennt den Grund. Wird das
 Konto zwischen Schritt 3 und 8 gelöscht (Fremdschlüssel-Verstoß), ist die Antwort 401. Ein Verstoß gegen eine Prüfung der
 Datenbank ist ein Fehler des Dienstes (Prüfer und Datenbank laufen auseinander): 500 und eine Logzeile ohne Daten.
 
@@ -188,7 +190,7 @@ Job `image` prüft die Datei.
 - **AC-6:** Given ein Körper von genau 262144 Byte / Then wird er nicht wegen der Größe abgewiesen; Given 262145 Byte / Then 413; Given mehr als 1 MiB / Then 413 auch ohne Sitzung.
 - **AC-7:** Given die Mengen- und Wertgrenzen des Schemas / When ein Dokument genau an der Grenze liegt / Then gültig; When eins darüber / Then abgewiesen: 100/101 Läden, 2000/2001 Artikel (im Prüfer), 500/501 erledigte, 200/201 fällige, Name 200/201 Zeichen (in Unicode-Zeichen gezählt), Notiz 500/501, Einheit 20/21, Kategorie 100/101, Emoji 16/17, Menge 9999 gültig und 0 sowie 9999,0001 ungültig, `openCount` nur ganze Zahl ab 0.
 - **AC-8:** Given ein formgültiges Dokument / When es eine Laden- oder Artikelkennung doppelt führt (auch zwischen `items` und `recentlyCompleted`), eine `storeID` ohne Laden nennt, einen Zeitpunkt trägt, den es nicht gibt (30. Februar, Stunde 24, Sekunde 60), oder `generatedAt` mehr als 15 Minuten nach der Dienstuhr liegt / Then 400; der 29. Februar eines Schaltjahrs und `generatedAt` genau 15 Minuten voraus sind gültig; ein falsches `openCount` wird nicht abgewiesen.
-- **AC-9:** Given keine, eine unbekannte oder eine abgelaufene Sitzung / When irgendeine Methode auf `/app/transcript` / Then 401 mit `WWW-Authenticate: Bearer`; Given eine gültige Sitzung / When nicht `POST` / Then 405 mit `Allow: POST`; When der Inhaltstyp fehlt, `text/plain` ist oder einen anderen Parameter als `charset=utf-8` trägt / Then 415; vor der Migration 503. Jede Antwort trägt `cache-control: no-store`, keine hat einen Körper.
+- **AC-9:** Given keine, eine unbekannte oder eine abgelaufene Sitzung / When irgendeine Methode auf `/app/transcript` / Then 401 mit `WWW-Authenticate: Bearer`; Given eine gültige Sitzung / When nicht `POST` / Then 405 mit `Allow: POST`; When der Inhaltstyp fehlt, `text/plain` ist oder einen anderen Parameter als `charset=utf-8` trägt / Then 415; vor der Migration 503; `HEAD` und `OPTIONS` wie jede andere Methode (401 bzw. 405); `TRACE`, `TRACK`, `CONNECT` ergeben 501 und eine Anfrage mit kaputtem `Host` oder unbrauchbarer Anfragezeile 400, beides aus der Brücke, mit und ohne Sitzung. Jede Antwort trägt `cache-control: no-store` (auch 501, 400 und das 413 über 1 MiB), keine hat einen Körper.
 - **AC-10:** Given ein Körper, der kein strenges UTF-8 ist, mit BOM beginnt, kein JSON ist, `null`, eine Liste oder ein Skalar ist, U+0000 oder ein einzelnes Surrogat enthält oder `__proto__` als Schlüssel führt / Then 400, nie 500.
 - **AC-11:** Given ein Konto mit Abschrift / When es gelöscht wird (`POST /auth/delete`) / Then ist die Abschrift weg und die des anderen Kontos unberührt; läuft das Löschen gleichzeitig mit dem Senden, ist die Antwort nie 500 und es bleibt keine Zeile.
 - **AC-12:** Given die Schema-Datei / When sie ein Wort enthält, das der Prüfer nicht kennt, einen Verweis, den er nicht auflöst, oder fehlt / Then scheitert das Laden mit einem Fehler; Given das Image / Then liegt die Datei unter `/app/contracts/claude/schema/` und der Dienst startet (`/health` 200).
@@ -224,9 +226,20 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
 - Eine Geräteuhr, die mehr als 15 Minuten vorgeht, führt zu 400, bis sie stimmt.
 - Die Schlüssellisten stehen in Schema und Migration; eine Version 2 braucht eine neue Migration (der Test AC-13 schlägt an).
 - Kein Verlauf, kein Lese-Weg über HTTP, keine Mengenbegrenzung je Zeit (Anfragen je Minute); echte App erst mit A5.
+- Verstößt eine Zeile gegen eine Prüfung der Datenbank, schreibt Postgres die abgelehnte Zeile (samt Dokument) in sein
+  eigenes Log. Erreichbar nur, wenn Prüfer und Wand auseinanderlaufen. Bei der Inbetriebnahme für die Rolle des Dienstes
+  `log_error_verbosity = terse` setzen.
+- Doppelte Schlüssel im gesendeten JSON: der letzte gewinnt (Verhalten von `JSON.parse`), geprüft und gespeichert wird
+  dieser Stand.
+- Was den Anfrage-Weg von Node nicht erreicht, beantwortet die Brücke nicht: `TRACK` und kleingeschriebene Methoden weist
+  der HTTP-Parser von Node selbst mit 400 ab (ohne `cache-control`), bei `CONNECT` schließt Node die Verbindung ohne
+  Antwort (gemessen mit Node 26.14). Die 501 der Brücke trifft in der Praxis nur `TRACE`.
 - Nichts auf Hennings Geräten geprüft.
 
 ## Changelog
 
 - 2026-12-06: Erstfassung (Issue #283, Workflow `feat-283-dienst-abschrift`).
 - 2026-12-06: Tür je Anfrage herausgenommen, sie ist Issue #310.
+- 2026-12-06: Nach der Gegenprüfung: Brücke antwortet 501 (TRACE/TRACK/CONNECT) und 400 (unbrauchbare Anfrage), alle ihre
+  Antworten mit `no-store`; Spalte `generated_at` nur ganze Sekunden; Verweis im Kreis lässt das Laden des Schemas
+  scheitern; zwei bekannte Grenzen ergänzt (Postgres-Log, doppelte Schlüssel).

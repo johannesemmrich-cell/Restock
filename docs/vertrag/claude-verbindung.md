@@ -180,7 +180,9 @@ Reihenfolge ist die Antwort:
 
 | Antwort | Wann |
 |---|---|
-| 413 | Körper über 1 MiB (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 501 | Methode `TRACE`, `TRACK` oder `CONNECT` (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 413 | Körper über 1 MiB (ebenso) |
+| 400 | kaputter `Host` oder unbrauchbare Anfragezeile (ebenso) |
 | 503 | der Dienst ist noch nicht bereit |
 | 401 mit `WWW-Authenticate: Bearer` | keine, eine unbekannte oder eine abgelaufene Sitzung, bei jeder Methode |
 | 405 mit `Allow: POST` | andere Methode als `POST` |
@@ -190,7 +192,8 @@ Reihenfolge ist die Antwort:
 | 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
 
 Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
-verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Über die Form hinaus weist er ab:
+verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Führt das JSON einen Schlüssel doppelt, gilt der
+letzte. Über die Form hinaus weist er ab:
 
 - einen Zeitpunkt (`generatedAt`, `lastModified`, `completedAt`, `dueSince`), den es im Kalender nicht gibt (30. Februar,
   Stunde 24, Sekunde 60) oder der vor 1970 liegt;
