@@ -1,0 +1,15 @@
+{
+  "enabledPlugins": {
+    "agent-os-openspec@henemm-private": true
+  },
+  "extraKnownMarketplaces": {
+    "henemm-private": {
+      "source": {
+        "source": "github",
+        "repo": "henemm/agent-os-openspec",
+        "ref": "main"
+      },
+      "autoUpdate": true
+    }
+  }
+}

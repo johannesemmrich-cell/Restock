@@ -1,0 +1,5 @@
+# Projekt-Config für das Workflow-Plugin agent-os-openspec (angelegt bei Issue #291, 2026-12-06).
+# qa_gate.py --run führt den Testbefehl selbst aus und stempelt den Lauf; ohne Eintrag brach das Gate ab.
+qa_gate:
+  test_command: "scripts/qa-unit-tests.sh"
+  run_timeout: 2400
