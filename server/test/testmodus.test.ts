@@ -1,0 +1,97 @@
+// T9, T10 (AC-9): Der Testmodus (Sitzung ohne Apple-Anmeldung) ist im ausgelieferten Dienst nicht einschaltbar.
+// Der Dienst kennt keinen Schalter; die Sitzung entsteht nur durch scripts/dev-fixture.ts, das im Image fehlt.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROUTES } from "../src/main.ts";
+
+const serverDir = join(import.meta.dirname, "..");
+const srcDir = join(serverDir, "src");
+const sources = readdirSync(srcDir).filter((name) => name.endsWith(".ts")).map((name) => ({ name, text: readFileSync(join(srcDir, name), "utf8") }));
+
+const allowedNames = ["DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV"];
+
+test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () => {
+  assert.ok(sources.length >= 5, "src/ ist zu klein: migrate, health, config, accounts, main");
+  for (const { name, text } of sources) {
+    for (const match of text.matchAll(/\b(?:process\.env|env)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      assert.ok(allowedNames.includes(match[1]), `${name}: unerlaubter Umgebungsname ${match[1]}`);
+    }
+    assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
+    assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/publicUrlFromEnv\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+  }
+});
+
+test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
+  for (const { name, text } of sources) {
+    for (const match of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)) {
+      assert.ok(!/(^|\/)(scripts|test)(\/|$)/.test(match[1]), `${name}: importiert ${match[1]}`);
+      assert.ok(!/dev-fixture/.test(match[1]), `${name}: importiert ${match[1]}`);
+    }
+  }
+});
+
+test("T9/AC-9: die Routentabelle enthält genau /health und /app/ping", () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/health"]);
+});
+
+test("T9/AC-9: createSession kommt in src/ nur in accounts.ts vor, keine Route legt Sitzungen an", () => {
+  for (const { name, text } of sources) {
+    if (name === "accounts.ts") continue;
+    assert.ok(!text.includes("createSession"), `${name} nennt createSession`);
+    assert.ok(!text.includes("findOrCreate"), `${name} nennt findOrCreate`);
+  }
+});
+
+function runFixture(settings: Record<string, string>) {
+  const env: Record<string, string> = { PATH: process.env.PATH ?? "", ...settings };
+  return spawnSync(process.execPath, [join(serverDir, "scripts/dev-fixture.ts")], { env, encoding: "utf8", timeout: 20_000 });
+}
+
+test("T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen", () => {
+  for (const url of [
+    "postgres" + "://geheim-nutzer:geheim-passwort@db.example.test:5432/postgres",
+    "postgres" + "://geheim-nutzer:geheim-passwort@192.168.1.5:5432/postgres",
+    "postgres" + "://geheim-nutzer:geheim-passwort@127.0.0.1.example.test:5432/postgres",
+  ]) {
+    const child = runFixture({ DATABASE_URL: url });
+    assert.notEqual(child.status, 0, url);
+    const output = child.stdout + child.stderr;
+    assert.ok(!output.includes("SESSION_TOKEN"), "es darf keine Sitzung entstehen");
+    for (const secret of ["geheim-nutzer", "geheim-passwort", "example.test", "192.168"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+  }
+});
+
+test("T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden", () => {
+  for (const url of [
+    "postgres" + "://u@localhost/db?host=192.0.2.1",
+    "postgres" + "://u@localhost/db?hostaddr=192.0.2.1",
+    "postgres" + "://u@127.0.0.1:5432/db?sslmode=disable",
+  ]) {
+    const began = Date.now();
+    const child = runFixture({ DATABASE_URL: url });
+    assert.notEqual(child.status, 0, url);
+    assert.equal(child.error, undefined, `${url}: Zeitüberschreitung`);
+    assert.ok(Date.now() - began < 5000, `${url}: dauerte ${Date.now() - began} ms`);
+    const output = child.stdout + child.stderr;
+    assert.ok(!output.includes("SESSION_TOKEN"), "es darf keine Sitzung entstehen");
+    assert.ok(!output.includes("192.0.2.1"), `${url}: Ausgabe nennt die Adresse`);
+  }
+});
+
+test("T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback", () => {
+  const child = runFixture({ DATABASE_URL: "postgres://postgres@127.0.0.1:1/postgres", NODE_ENV: "production" });
+  assert.notEqual(child.status, 0);
+  assert.ok(!(child.stdout + child.stderr).includes("SESSION_TOKEN"));
+  assert.match(child.stdout + child.stderr, /NODE_ENV/);
+});
+
+test("T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab", () => {
+  const child = runFixture({});
+  assert.notEqual(child.status, 0);
+  assert.match(child.stdout + child.stderr, /DATABASE_URL/);
+});

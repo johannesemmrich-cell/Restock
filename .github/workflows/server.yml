@@ -1,0 +1,152 @@
+# Aus dem Healthy-Habits-Dienst (.github/workflows/server.yml @ d3888a1, dort aus loose-ends @ 24a6da6) gekürzt auf das Gerüst (Issue #281).
+name: Server
+
+# Der Dienst der Claude-Verbindung: Typprüfung und Tests gegen echtes Postgres 18 auf Linux, dazu Bau und Prüfung des Images.
+# Kein Push, kein Deploy. Nicht als Pflicht-Check führen: der Pfadfilter meldet sonst bei PRs ohne Dienständerung nie.
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - "contracts/**"
+      - ".dockerignore"
+      - ".github/workflows/server.yml"
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "contracts/**"
+      - ".dockerignore"
+      - ".github/workflows/server.yml"
+
+jobs:
+  test:
+    name: Server (Node 26, Postgres 18)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+
+  # Das Image baut, läuft als uid ≠ 0, enthält keine Hilfsskripte, startet gegen Postgres 18, beantwortet /health und /app/ping,
+  # verweigert den Start ohne PUBLIC_URL und endet auf SIGTERM mit Exit 0.
+  image:
+    name: Image (Docker, Postgres 18)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: docker build -f server/Dockerfile -t restock-server:ci .
+      - name: Image prüfen
+        run: |
+          uid=$(docker run --rm --entrypoint id restock-server:ci -u)
+          echo "uid=$uid"
+          test "$uid" != "0"
+          docker run --rm --entrypoint sh restock-server:ci -c '
+            set -e
+            test ! -e /app/server/scripts
+            test ! -e /app/server/test
+            test -z "$(find /app -name "dev-fixture*" -not -path "*/node_modules/*")"
+            test "$(grep -rl createSession /app/server/src)" = "/app/server/src/accounts.ts"
+            test -f /app/server/src/main.ts
+            test -f /app/server/migrations/001_accounts.sql
+            test -f /app/server/node_modules/pg/package.json
+            test ! -e /app/server/node_modules/typescript
+            ! ls -a /app /app/server | grep -q "^\.env"
+          '
+      - name: Start ohne PUBLIC_URL verweigert
+        run: |
+          set +e
+          docker run --rm --network host -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres \
+            -e PORT=18081 -e HOST=127.0.0.1 restock-server:ci > no-url.log 2>&1
+          code=$?
+          set -e
+          cat no-url.log
+          echo "exit=$code"
+          test "$code" = "1"
+          grep -q 'PUBLIC_URL' no-url.log
+          if grep -q 'postgres' no-url.log; then echo "Verbindungsdaten im Log"; exit 1; fi
+      - name: Starten
+        run: >-
+          docker run -d --name restock-server --network host
+          -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
+          -e PORT=18080 -e HOST=127.0.0.1 -e PUBLIC_URL=http://127.0.0.1:18080 restock-server:ci
+      - name: Health abfragen
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl --silent --output body.json --write-out '%{http_code}' http://127.0.0.1:18080/health || true)
+            if [ "$code" = "200" ]; then
+              echo "200 nach ${i} s"; cat body.json; echo
+              jq -e '.status == "ok" and .db == "up" and .migrated == true' body.json
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "kein 200 binnen 60 s (zuletzt $code)"
+          docker logs restock-server
+          exit 1
+      - name: Probe-Route prüfen
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/app/ping)
+          echo "GET /app/ping ohne Token -> $code"; test "$code" = "401"
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'Authorization: Bearer unbekannt' http://127.0.0.1:18080/app/ping)
+          echo "GET /app/ping mit falschem Token -> $code"; test "$code" = "401"
+      - name: Log prüfen
+        run: |
+          docker logs restock-server > server.log 2>&1
+          cat server.log
+          if grep -v '^$' server.log | grep -Ev '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z '; then
+            echo "Zeile ohne ISO-Zeitpunkt vorn"; exit 1
+          fi
+          if grep -q 'postgres' server.log; then echo "Verbindungsdaten oder Passwort im Log"; exit 1; fi
+          grep -q ' migrated$' server.log
+      - name: Beenden
+        run: |
+          docker stop --time 20 restock-server
+          code=$(docker inspect --format '{{.State.ExitCode}}' restock-server)
+          docker logs restock-server > server.log 2>&1
+          cat server.log
+          echo "exit=$code"
+          test "$code" = "0"
+          grep -q ' shutting down$' server.log
+          grep -q ' stopped$' server.log
+      - name: Log bei Fehlschlag
+        if: failure()
+        run: docker logs restock-server || true
+      - name: Aufräumen
+        if: always()
+        run: docker rm -f restock-server || true
