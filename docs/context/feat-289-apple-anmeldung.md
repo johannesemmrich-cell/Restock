@@ -72,3 +72,67 @@ Zustand. Keine Oberfläche in diesem Schritt (die Einstellungsseite ist A3, #290
 4. **Nachweis der Kette ohne Oberfläche:** ein per Umgebungsvariable geschalteter Test im Test-Host, der `AccountState` mit
    echtem `URLSessionTransport` gegen den lokalen Dienst fährt (Abmelden: danach `/app/ping` 401; Konto löschen: 204;
    Anmelden im Testmodus: 503 → „später erneut“), dazu ein App-Start mit den Debug-Argumenten. In CI überspringt er sich.
+
+## Analysis
+
+### Art und Kern
+Feature, ein Durchgang. Neu sind Kontozustand, Zufallswert (Nonce) und die Verdrahtung samt Testsitzung; Client und
+Sitzungsablage aus A1 bleiben unverändert (Namen und Signaturen stimmen mit der Vorlage überein).
+
+### Recherche (2026-12-06, Quellen)
+- Keine Abkündigung von `ASAuthorizationAppleIDProvider`/`SignInWithAppleButton` gefunden (Nichtfund; TN3194 setzt
+  AuthenticationServices weiter voraus): https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple
+- Nonce: Apple bekommt SHA-256-Hex des Rohwerts, der Dienst den Rohwert. Am Dienst belegt (`server/src/apple.ts`
+  Zeilen 75–78 auf `origin/feat/282-dienst-konto`), als Muster bei https://firebase.google.com/docs/auth/ios/apple; eine
+  wörtliche Apple-Quelle fehlt.
+- `com.apple.developer.applesignin` ist ein eingeschränktes Entitlement, das Profil muss die Fähigkeit tragen; fehlt sie
+  an der App-ID, scheitert die Signatur („not found and could not be included in profile“):
+  https://developer.apple.com/forums/thread/760861, https://developer.apple.com/forums/thread/823746
+- Apple-Anmeldung im Simulator unzuverlässig (Fehler 1000): https://developer.apple.com/forums/thread/837902
+- Konto löschen: Widerruf bei Apple braucht Tokens, die der Dienst aus dem `code` der Anmeldung gewinnt (TN3194); der
+  Client aus A1 schickt `code` bereits mit.
+- Unbelegt: ob `-allowProvisioningUpdates` die Fähigkeit selbst einschaltet und ob das die laufende Prüfung berührt.
+
+### Befunde
+- Der Vertrag regelt die Anmeldung nicht (`docs/vertrag/claude-verbindung.md` Zeilen 404–408 verweisen auf eigene Specs);
+  die Reaktion der App je Antwort legt die Spec von A2 fest. Gegenseite: `docs/specs/services/claude-dienst-konto.md` auf
+  dem Zweig von #309 (401 ohne Körper für ungültiges Token UND Ablehnung durch die Tür, 503 ohne Apple-Konfiguration).
+- 5xx ist in Restock `serverError(Int)`, `unavailable` nur Transportfehler: `AccountState` wertet beide als „später erneut“.
+- CI signiert ad hoc und überschreibt `CODE_SIGN_ENTITLEMENTS` nicht; die heutige Datei trägt schon eingeschränkte
+  Entitlements (iCloud, Push) und baut so. `testflight.yml` archiviert auch im Trockenlauf mit `-allowProvisioningUpdates`.
+- Launch-Argumente mit Wert: Muster `PremiumService.defaultStore(arguments:)` (Index in `ProcessInfo.arguments`).
+- Strukturtest `scripts/test_claude_folder_targets.py` führt feste Dateilisten; je neuer Swift-Datei vier pbxproj-Einträge.
+- Weder Restock noch die Vorlage haben eine ATS-Ausnahme; die Vorlage fährt ihren Debug-Dienst über `http://localhost`.
+  Ob der Simulator `http://127.0.0.1` ohne Ausnahme erreicht, ist unbelegt und wird als Erstes im Durchlauf geprüft.
+- Stand 1.0.1: #267 ist offen (Ablehnung 2.1(b), Käufe/Vertrag); Rahmen bleibt „Release-Paket und App-ID nicht anfassen“.
+
+### Entscheidungen (Tech Lead, nach Bewertung der Varianten)
+| Frage | Gewählt | Verworfen | Grund |
+|---|---|---|---|
+| 5xx bei der Anmeldung | `serverError` und `unavailable` → `retryLater` in `AccountState` (+1 Zeile) | `ServiceClient` ändern | A1-Spec und A1-Tests bleiben |
+| Entitlement | **nicht in A2**; als Betriebsschritt an B2 (#296) und Hinweis an A3 (#290) | nur Debug (Vorentscheidung 3); alle Konfigurationen | In A2 ruft nichts AuthenticationServices auf. Ein Debug-Entitlement ließe Xcode beim nächsten Gerätebau die App-ID bei Apple umstellen (Schritt ohne Wort des PO) oder den Bau scheitern, wenn das Recht fehlt. Kriterium 3 des Issues erlaubt die Benennung als Betriebsschritt. |
+| Testsitzung | nur im Speicher, zwei DEBUG-Argumente (Adresse, Sitzungstoken), `InMemorySessionStore` | Schlüsselbund säen plus Aufräumer | kein Zustand, der aufzuräumen wäre; Kriterium wird geschärft zu „hinterlässt nichts, durch Test belegt“ |
+| Besitzer | `SmartCartApp` hält `AccountState?` (ohne Schalter und ohne Debug-Argumente `nil`), noch nicht in der Umgebung | nur Fabrik ohne Besitzer; schon in die Umgebung | Debug-Argumente wirken beim App-Start; A3 ergänzt nur `.environment` |
+| 401 bei der Anmeldung | Zustand `notAllowed` | — | Tür und ungültiges Token sind nicht unterscheidbar; A3 formuliert neutral |
+| Nachweis | Tor = Unit-Tests mit Fake-Dienst; dazu geschalteter Lauf mit echtem Transport gegen `dev-up.sh` als Beleg (in CI übersprungen) und App-Start mit Debug-Argumenten | Lauf als Tor | er überspringt sich in CI und schützt nicht vor Rückfall |
+
+### Zuschnitt (App-Code, Schätzung 205–230 von 250 Zeilen, 4 Dateien)
+- `SmartCart/Claude/Nonce.swift` (neu, ~28), `SmartCart/Claude/AccountState.swift` (neu, ~140, ohne `withSession`),
+  `SmartCart/Claude/AccountWiring.swift` (neu, ~40: `extension ClaudeService` mit `debugService(arguments:)` und
+  `account(info:arguments:)`), `SmartCart/SmartCartApp.swift` (~5).
+- Tests: `NonceTests`, `AccountStateTests` (Vorlage 24 Tests), `AccountWiringTests`, geschalteter Lauf gegen den Dienst;
+  `scripts/test_claude_folder_targets.py` und `project.pbxproj` nachziehen. Übernommene Dateien nennen in Zeile 1 Herkunft
+  und Anpassung.
+
+### Reihenfolge
+Nonce → Grundzustand → Anmelden (Erfolg, Abbruch, 401, 5xx, Transportfehler, Ablage scheitert, Doppelaufruf) → Abmelden →
+Löschen → Verdrahtung und Debug-Weg → Strukturtest/pbxproj → Lauf gegen `dev-up.sh` (zuerst Erreichbarkeit von 127.0.0.1)
+→ Release-Beleg per `strings`.
+
+### Offene Grenzen für die Spec
+Echte Apple-Anmeldung, Fähigkeit und Signatur erst mit A3/B2; 401 mehrdeutig; keine automatische Wiederholung; kein
+`withSession` (A5); App-Abbruch während `deleting` ungeklärt; nichts auf Hennings Geräten; eigener PR erst nach #309.
+
+### Risiko
+Niedrig bis mittel: Zeilenpuffer klein (früh zählen, bei Überschreitung anhalten), Erreichbarkeit des lokalen Dienstes aus
+dem Simulator unbelegt, #309 noch nicht auf main.
