@@ -93,7 +93,7 @@ struct ClaudeTranscript: Codable, Equatable {
         let due = HabitService.bannerItems(
             from: HabitService.dueSoonItems(from: HabitService.patterns(allRecords: records), now: now,
                                             snoozes: banner.snoozes, blocked: banner.blocked),
-            pendingKeys: Set(allOpen.map { identity.key($0.name) }),
+            pendingKeys: pendingKeys(items, identity: identity),
             dismissed: banner.dismissed
         ).filter { !clipped($0.itemName, 200).isEmpty }.prefix(200)
         return ClaudeTranscript(
@@ -145,9 +145,14 @@ struct ClaudeTranscript: Codable, Equatable {
 
     /// Der Kalendertag im Kalender der App, geschrieben als 00:00 UTC dieses Tages (Vertrag: „der Tag, ab dem …“).
     private static func utcMidnight(of date: Date, in calendar: Calendar) -> Date {
-        var utc = Calendar(identifier: .gregorian)
+        var utc = calendar
         utc.timeZone = TimeZone(identifier: "UTC")!
-        return utc.date(from: calendar.dateComponents([.year, .month, .day], from: date)) ?? seconds(date)
+        return utc.date(from: calendar.dateComponents([.era, .year, .month, .day], from: date)) ?? seconds(date)
+    }
+
+    /// Wie das Banner der Startseite: alle offenen Artikel aller aktiven Läden und ohne Laden, unabhängig von der Listengrenze.
+    private static func pendingKeys(_ items: [ShoppingItem], identity: ReplenishmentItemIdentity) -> Set<String> {
+        Set(items.filter { !$0.isCompleted && ($0.store?.isActive ?? true) }.map { identity.key($0.name) })
     }
 
     private static func seconds(_ date: Date) -> Date {

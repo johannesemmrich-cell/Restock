@@ -390,6 +390,23 @@ final class ClaudeTranscriptTests: XCTestCase {
         let expected = String(format: "%04d-%02d-%02dT00:00:00Z", day.year!, day.month!, day.day!)
         XCTAssertEqual(made.dueSoon.first?.dueSince, date(expected))
         XCTAssertTrue(try encoded(made).contains("\"dueSince\":\"\(expected)\""))
+        // F008: gleiches Ergebnis bei nicht-gregorianischem Gerätekalender.
+        for identifier in [Calendar.Identifier.buddhist, .japanese] {
+            var other = Calendar(identifier: identifier)
+            other.timeZone = TimeZone(identifier: "Europe/Berlin")!
+            let madeOther = ClaudeTranscript.make(stores: [lidl], items: [], records: all, now: now,
+                                                  banner: .init(), calendar: other)
+            XCTAssertEqual(madeOther.dueSoon.first?.dueSince, date(expected), "\(identifier)")
+        }
+    }
+
+    /// F009 (Gegenprüfung): Das Banner zählt offene Artikel aller aktiven Läden, auch jenseits der 100er-Grenze.
+    func testPendingItemBeyondStoreLimitSuppressesDueSuggestion() {
+        let many = (0..<101).map { store("Laden \($0)", sortIndex: $0) }
+        let coffee = item("Kaffee", in: many[100])
+        let made = make(stores: many, items: [coffee], records: records("Kaffee", store: "Laden 100", daysAgo: [15, 10, 5]))
+        XCTAssertEqual(made.stores.count, 100)
+        XCTAssertFalse(made.dueSoon.contains { $0.name == "Kaffee" })
     }
 
     /// F002 (Gegenprüfung): Listen halten `maxItems` des Schemas; die jüngsten Haken bleiben.

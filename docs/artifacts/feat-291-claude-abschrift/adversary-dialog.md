@@ -98,7 +98,8 @@ Finding:
   ID: F001
   Severity: MEDIUM
   Category: edge_case
-  Code reference: SmartCart/Claude/ClaudeTranscript.swift:111
+  Status Runde 3: behoben für den gregorianischen Kalender (98a9351), Restfehler siehe F008
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:113
   Description: `dueSince = calendar.startOfDay(for: estimatedNextPurchaseDate)` mit `Calendar.current`. In Europe/Berlin
     ergibt das Ortszeit-Mitternacht, kodiert als UTC: `2026-12-03T23:00:00Z` (Winter) bzw. `…T22:00:00Z` (Sommer) für
     einen ab dem 4.12. fälligen Artikel. Die Abschrift trägt keine Zeitzone; wer den Tag aus dem Datumsteil liest, liest
@@ -116,7 +117,8 @@ Finding:
   ID: F002
   Severity: MEDIUM
   Category: spec_violation
-  Code reference: SmartCart/Claude/ClaudeTranscript.swift:97
+  Status Runde 3: behoben (98a9351)
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:86
   Description: Keine der Listen wird auf die `maxItems` des Schemas begrenzt (`stores` 100, `items` 2000,
     `recentlyCompleted` 500, `dueSoon` 200). Ein Nutzer mit z. B. > 500 Haken in 7 Tagen (geteilter Laden, mehrere
     Mitglieder, Massenabhaken) erzeugt eine Abschrift, die der Dienst ganz abweist.
@@ -130,7 +132,8 @@ Finding:
   ID: F003
   Severity: LOW
   Category: edge_case
-  Code reference: SmartCart/Claude/ClaudeTranscript.swift:100
+  Status Runde 3: behoben (98a9351)
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:102
   Description: Ladenname und Name eines fälligen Musters (ClaudeTranscript.swift:109) werden gekürzt, aber ein leerer
     Wert (z. B. synchronisierter Ladenname `""`, SyncCoordinator.swift:309, oder ein Name nur aus Zeilenumbrüchen —
     StoreSetupView prüft nur `.whitespaces`) bleibt leer und verletzt `name.minLength 1`.
@@ -143,7 +146,8 @@ Finding:
   ID: F004
   Severity: LOW
   Category: anti_pattern
-  Code reference: SmartCart/Services/HabitService.swift:170
+  Status Runde 3: behoben (98a9351)
+  Code reference: SmartCart/Services/HabitService.swift:182
   Description: Der neue Doku-Block für `bannerItems` steht direkt unter dem bestehenden C3-Kommentar von
     `notificationCandidates`; beide `///`-Blöcke gehören jetzt zu `bannerItems`, `notificationCandidates` hat keinen.
   Spec requirement: Code-Qualität (kein Drive-by-Schaden an bestehender Doku).
@@ -154,6 +158,7 @@ Finding:
   ID: F005
   Severity: LOW
   Category: edge_case
+  Status Runde 3: offene Grenze (Spec/CLAUDE.md in /60)
   Code reference: SmartCart/Claude/ClaudeTranscript.swift:129
   Description: `category` übersetzt Gang- und feste Kategorienamen über `AssignmentService.displayCategory`; die
     Listenzeile `ItemRow` (ItemRow.swift:36–40) zeigt sie unübersetzt, die Abschnittsüberschrift (StoreDetailView.swift:
@@ -167,7 +172,8 @@ Finding:
   ID: F006
   Severity: LOW
   Category: edge_case
-  Code reference: SmartCart/Claude/ClaudeTranscript.swift:77
+  Status Runde 3: (a) behoben (98a9351), (b)/(c) offene Grenze
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:78
   Description: (a) `Dictionary(uniqueKeysWithValues:)` bricht bei zwei aktiven Läden mit gleicher `id` ab (praktisch
     nur DEBUG-Seed). (b) Doppelte Läden mit gleicher `shareID` können gleiche Artikel-IDs tragen
     (SyncCoordinator.swift:331) → doppelte `items[].id`. (c) Bei gleichem `sortIndex` kann `dueSoon.storeID` vom
@@ -180,7 +186,8 @@ Finding:
   ID: F007
   Severity: LOW
   Category: anti_pattern
-  Code reference: SmartCart/Claude/ClaudeTranscript.swift:53
+  Status Runde 3: behoben (98a9351), ohne eigenen Test
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:50
   Description: `BannerState.current(defaults:)` reicht `defaults` nur an `dismissed` weiter; Verschiebungen und Sperrliste
     lesen immer `.standard`. `current()` hat keinen Test.
   Spec requirement: Filterzustand „liest ihn wie das Banner“.
@@ -249,6 +256,67 @@ Confirmation:
     Nachrichtenplanung unverändert. `ReplenishmentUITests` 10/10 grün (test-full-unit.txt Z. 2872–2877).
   Status: CONFIRMED
 
+### Runde 3
+**Adversary:** Nachprüfung auf Commit 98a9351 (`git diff b1c5c59..98a9351 -- SmartCart RestockTests`). Beleg
+`test-fix-r1.txt`: 18 von 18 `ClaudeTranscriptTests` „passed“, „Executed 18 tests, with 0 failures“ (nur diese Klasse;
+die volle Unit-Suite und `ReplenishmentUITests` wurden auf diesem Stand nicht erneut gefahren). Fragen:
+1. `utcMidnight` (ClaudeTranscript.swift:147–151) nimmt `.year/.month/.day` aus dem übergebenen Kalender und setzt sie in
+   einen gregorianischen UTC-Kalender. Was passiert, wenn `Calendar.current` nicht gregorianisch ist (iOS-Einstellung
+   „Kalender: Buddhistisch/Japanisch/Islamisch“, Standard z. B. in Thailand)?
+2. Die Läden werden auf 100 gekürzt (Z. 76–77). Artikel in Laden 101+ sind dann nicht „visible“ und fehlen auch in
+   `allOpen` — weicht `pendingKeys` damit vom Banner ab?
+3. Sind die neuen Grenzen `items` ≤ 2000 und `dueSoon` ≤ 200 getestet?
+
+**Implementierer:** (aus Code und eigener Nachstellung belegt)
+1. Nachgestellt mit einer Abschrift von `utcMidnight` (`swift` im Scratchpad, Eingabe 2026-12-04T10:00Z, Zeitzone
+   Europe/Berlin): gregorianisch `2026-12-04T00:00:00Z`, buddhistisch `2569-12-04T00:00:00Z`, japanisch
+   `0008-12-04T00:00:00Z`, islamisch `1448-06-24T00:00:00Z`. Alle passen auf das Zeitmuster des Schemas, der Dienst nimmt
+   sie also an, aber der Tag ist um Jahrhunderte falsch. → F008. Korrektur nachgestellt: `var utc = calendar;
+   utc.timeZone = UTC; utc.date(from: calendar.dateComponents([.era, .year, .month, .day], from: date))` liefert in allen
+   vier Kalendern `2026-12-04T00:00:00Z` (23:30Z am 4.12. → `2026-12-05T00:00:00Z`, Berliner Tag korrekt).
+2. Ja, nur ab 101 aktiven Läden: HomeView zählt deren offene Artikel in `pendingNames`, `make` nicht, die Abschrift
+   könnte dann einen Nachkauf zeigen, den das Banner unterdrückt. → F009 LOW.
+3. `testListsKeepSchemaMaxItems` (ClaudeTranscriptTests.swift:396) prüft nur `recentlyCompleted` (500, jüngste) und
+   `stores` (100). `items`/`dueSoon` nur per Code (Z. 86, 98) — in F009 vermerkt.
+Die übrigen Korrekturen sind am Code bestätigt: F002 (Z. 76–98), F003 (Z. 98 und 102, Test Z. 413), F004
+(HabitService.swift:170–186: `bannerItems` mit eigenem Kommentar ab Z. 170, C3-Kommentar wieder über
+`notificationCandidates` Z. 182–187), F006a (Z. 78 `uniquingKeysWith`), F007 (Z. 50–55). HomeView unverändert seit Runde 1
+(HomeView.swift:1664).
+
+Code reference: SmartCart/Claude/ClaudeTranscript.swift:147
+Code reference: SmartCart/Claude/ClaudeTranscript.swift:76
+Code reference: SmartCart/Services/HabitService.swift:174
+Code reference: SmartCart/Views/Home/HomeView.swift:1664
+Code reference: RestockTests/ClaudeTranscriptTests.swift:381
+
+Finding:
+  ID: F008
+  Severity: HIGH
+  Category: edge_case
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:147
+  Description: `utcMidnight` liest Jahr/Monat/Tag aus dem übergebenen Kalender (Standard `Calendar.current`) und baut
+    daraus ein gregorianisches Datum. Bei nicht gregorianischem Systemkalender entsteht ein falsches Jahr bzw. falscher
+    Monat: buddhistisch `2569-12-04T00:00:00Z`, japanisch `0008-12-04T00:00:00Z`, islamisch `1448-06-24T00:00:00Z`
+    (nachgestellt). Das Schema-Muster lässt diese Werte durch; Claude bekäme einen sinnlosen `dueSince`.
+  Spec requirement: Vertrag „`dueSince` (der Tag, ab dem der Nachkauf fällig ist)“; AC-3 (fällige Nachkäufe wie das Banner).
+  Conflict: Der Tag ist nur bei gregorianischem Systemkalender richtig; der neue Test nutzt ausschließlich gregorianisch.
+  Remediation: `var utc = calendar; utc.timeZone = TimeZone(identifier: "UTC")!` und Komponenten
+    `[.era, .year, .month, .day]` (nachgestellt: liefert in allen vier Kalendern `2026-12-04T00:00:00Z`); Test mit
+    `Calendar(identifier: .buddhist)` und `.japanese` (Zeitzone Europe/Berlin) ergänzen.
+
+Finding:
+  ID: F009
+  Severity: LOW
+  Category: edge_case
+  Code reference: SmartCart/Claude/ClaudeTranscript.swift:84
+  Description: `allOpen` enthält nur Artikel „sichtbarer“ Läden, also der ersten 100. Ab 101 aktiven Läden fehlen deren
+    offene Artikel in `pendingKeys`, HomeView zählt sie (HomeView.swift:1658–1660). Außerdem sind die Kappungen
+    `items` 2000 und `dueSoon` 200 ohne Test.
+  Spec requirement: AC-3 „dieselbe Filterfunktion … die auch das Banner nutzt“.
+  Conflict: Nur theoretisch erreichbar (> 100 aktive Läden).
+  Remediation: `pendingKeys` aus allen offenen Artikeln aktiver Läden und ohne Laden bilden, unabhängig von der
+    100er-Kappung; Grenzen von `items`/`dueSoon` im Test ergänzen oder als offene Grenze führen.
+
 ## Herkunft der Vorbedingungen
 
 kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
@@ -256,36 +324,36 @@ kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
 ## Verdict
 
 ═══════════════════════════════════════
-VERDICT: AMBIGUOUS
+VERDICT: BROKEN
 ═══════════════════════════════════════
-Ambiguous findings (require review):
-  F001: `dueSince` als lokaler Tagesbeginn in UTC (Berlin: `…T23:00:00Z` des Vortags) — Spec („im übergebenen
-        Kalender“) und Vertragsbeispiel (`T00:00:00Z`) widersprechen sich in der Lesart von „der Tag“.
-Should fix:
-  F002 (MEDIUM): `maxItems` der Listen nicht eingehalten, obwohl Lösung Punkt 7 es verspricht.
-Low: F003 leere Laden-/Fällig-Namen, F004 verrutschter Doku-Kommentar, F005 Kategorie in Englisch ≠ ItemRow,
-  F006 doppelte Kennungen/Gleichstand, F007 `BannerState.current(defaults:)` nur teilweise.
+Finding F008: `dueSince` falsch bei nicht gregorianischem Systemkalender (buddhistisch `2569-…`, japanisch `0008-…`)
+  Severity: HIGH
+  Evidence: SmartCart/Claude/ClaudeTranscript.swift:147
+  Reproduction: `utcMidnight(of: 2026-12-04T10:00Z, in: Calendar(identifier: .buddhist), TZ Europe/Berlin)`
+    → `2569-12-04T00:00:00Z` (Swift-Nachstellung im Scratchpad); Korrektur mit `var utc = calendar` + `.era` geprüft.
 
-Proven points: 10/10 (Eingabe, Ausgabe, Nebenwirkungen, AC-1 bis AC-7), AC-1 mit Vorbehalt F002, AC-3 mit Vorbehalt F001
-Tests: 875 Unit bestanden, 0 fehlgeschlagen, 0 übersprungen; ReplenishmentUITests 10/10; Strukturtest 8/8
-Recommendation: F001 entscheiden (Empfehlung: lokalen Kalendertag als UTC-Mitternacht kodieren, Test mit
-  Europe/Berlin) und F002 beheben oder ausdrücklich A5 zuweisen; danach erneut prüfen.
+Behoben und am Code bestätigt (98a9351): F001 (für gregorianisch), F002, F003, F004, F006a, F007.
+Offene Grenzen (laut Orchestrator in /60 zu dokumentieren): F005, F006b/c, F007 ohne Test, F009 (LOW).
+
+Proven points: 10/10 (AC-3 mit Vorbehalt F008)
+Tests: ClaudeTranscriptTests 18 bestanden, 0 fehlgeschlagen, 0 übersprungen (test-fix-r1.txt); volle Unit-Suite und
+  ReplenishmentUITests auf 98a9351 nicht erneut belegt (zuletzt 875/875 bzw. 10/10 auf b1c5c59) — vor Abschluss nachholen.
 
 ## Geprüfte Dateien
 
-- sha256:975ea24afadf6d27d9e198aa153ee2852009f8bb07a16d98751e5bc0a6f689ef  RestockTests/ClaudeTranscriptTests.swift
-- sha256:05c67691b30c386a9d6900ab585cc7840d4cffbe90cc7a55c23a4843fd791d0e  SmartCart/Claude/ClaudeTranscript.swift
-- sha256:a7b062b849d8d9e23e4c8fc051090bc3f9fbd3e34f45f8bfa75a9507b5408776  SmartCart/Services/HabitService.swift
+- sha256:cf6647080bd456d0114a316be5e9989f044c5a4f6b4a091a66038dd67bb86b84  RestockTests/ClaudeTranscriptTests.swift
+- sha256:65c94871f3fc26bcfe679e70e7528b919f2fd6aecda49e16eb7a15d7da18ba47  SmartCart/Claude/ClaudeTranscript.swift
+- sha256:56cb37ab56dcd3ad8eb3a1942d576790439d9b1be175f0783fd4a3ad35e98dc3  SmartCart/Services/HabitService.swift
 - sha256:2d79669f5f85cf15d95a8e2da4ab9a6eca1b84e479f7836c5f65d22c60a36848  SmartCart/Views/Home/HomeView.swift
 
 ## Prüfbasis
 
 - base: debb7ce1071b4ec983789c309b246e58d30344b1
-- blob:4d33cb1c0d8169c7bc74f47f38ad814e06eea4c0  RestockTests/ClaudeTranscriptTests.swift
-- blob:385af0792dda6befc6ad844fed171caacc6a4444  SmartCart/Claude/ClaudeTranscript.swift
-- blob:d2b8af8e6263a04eca4fb76820b2e686a8297ab0  SmartCart/Services/HabitService.swift
+- blob:117913cd5eee222ecf707a8448622eebc2360f24  RestockTests/ClaudeTranscriptTests.swift
+- blob:8b0dfe6377781be400bec08dec1b0eecbcaf27ff  SmartCart/Claude/ClaudeTranscript.swift
+- blob:c8e8166a1214786d4acf8f3aa2ec6b29ac720bc7  SmartCart/Services/HabitService.swift
 - blob:7716c993233cb0d397c1a08a90be18860abd0716  SmartCart/Views/Home/HomeView.swift
-- fp:b76044842af87a72afcc0eb5ca8f762eba7e7d0287e35b343121934c1ffb6a99  RestockTests/ClaudeTranscriptTests.swift
-- fp:077cd7038f93b0772b962229210d442226cdd616594847012cf6b2369f95853f  SmartCart/Claude/ClaudeTranscript.swift
+- fp:10c3021dc736cf47796f63b8d2f12d1df24db8b9371aa4c12601397e344d428e  RestockTests/ClaudeTranscriptTests.swift
+- fp:2664398fa63a84c853a544459c67d340425ff7be7d287256f15408309cd9bdb2  SmartCart/Claude/ClaudeTranscript.swift
 - fp:39885cf384040389a8f5bd86e6f9d4b5a2979a3cdae8c9a5640721647bba3315  SmartCart/Services/HabitService.swift
 - fp:0b32fca7c41a3aae406e68b113ebd635a879046e0b6a1b420a23292b8a8e733a  SmartCart/Views/Home/HomeView.swift
