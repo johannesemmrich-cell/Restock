@@ -1,4 +1,4 @@
-Postgres on 127.0.0.1:62117, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.WRBrWk1l1c
+Postgres on 127.0.0.1:63287, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.HBrjBXL0AX
 
 > typecheck
 > tsc --noEmit
@@ -7,350 +7,350 @@ Postgres on 127.0.0.1:62117, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj8000
 > test
 > node --test 'test/*.test.ts'
 
-✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (170.087042ms)
-✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (51.462959ms)
-✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (37.605042ms)
-✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (22.916042ms)
-✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (56.989125ms)
-✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (51.125625ms)
-✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (51.487208ms)
-2026-12-06T16:52:28.834Z listening
-2026-12-06T16:52:28.921Z migrated
-✔ AC-1: jedes gültige Vertragsbeispiel wird mit 204 angenommen und unverändert gespeichert (144.162959ms)
-2026-12-06T16:52:28.970Z listening
-2026-12-06T16:52:29.008Z migrated
-✔ AC-2: jedes ungültige Vertragsbeispiel ergibt 400 ohne Körper; nichts entsteht, Vorhandenes bleibt (98.237958ms)
-2026-12-06T16:52:29.068Z listening
-2026-12-06T16:52:29.116Z migrated
-✔ AC-3, AC-8: unbekannte Schlüssel und verletzte Zusatzregeln ergeben über HTTP 400 (190.124375ms)
-2026-12-06T16:52:29.259Z listening
-2026-12-06T16:52:29.295Z migrated
-✔ AC-4: älter oder gleich alt ergibt 204 und ändert nichts, neuer ersetzt; nie mehr als eine Zeile, auch gleichzeitig (83.180709ms)
-2026-12-06T16:52:29.342Z listening
-2026-12-06T16:52:29.369Z migrated
-✔ AC-5: zwei Konten legen je ihre eigene Abschrift ab (66.108667ms)
-2026-12-06T16:52:29.416Z listening
-2026-12-06T16:52:29.444Z migrated
-✔ AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 MiB 413 auch ohne Sitzung (88.543625ms)
-2026-12-06T16:52:29.498Z listening
-2026-12-06T16:52:29.558Z migrated
-✔ AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode (128.709208ms)
-2026-12-06T16:52:29.626Z listening
-2026-12-06T16:52:29.993Z migrated
-✔ AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltstyp 415, in dieser Reihenfolge (419.591583ms)
-2026-12-06T16:52:30.042Z listening
-2026-12-06T16:52:30.043Z migrate failed, retrying (1/20)
-2026-12-06T16:52:30.095Z migrate failed, retrying (2/20)
-2026-12-06T16:52:30.149Z migrate failed, retrying (3/20)
-2026-12-06T16:52:30.202Z migrate failed, retrying (4/20)
-2026-12-06T16:52:30.255Z migrate failed, retrying (5/20)
-2026-12-06T16:52:30.306Z migrate failed, retrying (6/20)
-2026-12-06T16:52:30.357Z migrate failed, retrying (7/20)
-2026-12-06T16:52:30.412Z migrate failed, retrying (8/20)
-2026-12-06T16:52:30.465Z migrate failed, retrying (9/20)
-2026-12-06T16:52:30.517Z migrate failed, retrying (10/20)
-2026-12-06T16:52:30.574Z migrate failed, retrying (11/20)
-2026-12-06T16:52:30.626Z migrate failed, retrying (12/20)
-2026-12-06T16:52:30.678Z migrate failed, retrying (13/20)
-2026-12-06T16:52:30.730Z migrate failed, retrying (14/20)
-2026-12-06T16:52:30.783Z migrate failed, retrying (15/20)
-2026-12-06T16:52:30.836Z migrate failed, retrying (16/20)
-2026-12-06T16:52:30.889Z migrate failed, retrying (17/20)
-2026-12-06T16:52:30.942Z migrate failed, retrying (18/20)
-2026-12-06T16:52:30.995Z migrate failed, retrying (19/20)
-✔ AC-9: vor der Migration antwortet /app/transcript 503 (1004.977625ms)
-2026-12-06T16:52:31.051Z listening
-2026-12-06T16:52:31.067Z migrated
-✔ AC-10: kaputte Körper ergeben 400, nie 500 (69.74875ms)
-2026-12-06T16:52:31.120Z listening
-2026-12-06T16:52:31.131Z migrated
-2026-12-06T16:52:31.143Z apple revoke skipped
-✔ AC-11: das Löschen des Kontos nimmt die Abschrift mit, die des anderen Kontos bleibt (32.478084ms)
-2026-12-06T16:52:31.153Z listening
-2026-12-06T16:52:31.165Z migrated
-2026-12-06T16:52:31.179Z apple revoke skipped
-2026-12-06T16:52:31.193Z apple revoke skipped
-2026-12-06T16:52:31.211Z apple revoke skipped
-2026-12-06T16:52:31.225Z apple revoke skipped
-2026-12-06T16:52:31.239Z apple revoke skipped
-2026-12-06T16:52:31.253Z apple revoke skipped
-2026-12-06T16:52:31.268Z apple revoke skipped
-2026-12-06T16:52:31.279Z apple revoke skipped
-2026-12-06T16:52:31.291Z apple revoke skipped
-2026-12-06T16:52:31.305Z apple revoke skipped
-2026-12-06T16:52:31.317Z apple revoke skipped
-2026-12-06T16:52:31.324Z apple revoke skipped
-✔ AC-11: Löschen gleichzeitig mit dem Senden: nie 500, es bleibt keine Zeile (186.607125ms)
-✔ secret: kopf, nutzlast, signatur (3.783875ms)
-✔ secret: je aufruf neu, manipulation fällt auf (0.232125ms)
-✔ fehlbedienung: wirft ohne netz (0.352083ms)
-✔ redeem: anfrage (21.905958ms)
-✔ redeem: erfolg (3.41375ms)
-✔ redeem: apple-fehler und status (Fallliste) (3.467792ms)
-✔ redeem: malformed 200 (Fallliste) (5.072542ms)
-✔ redeem: id_token geprüft (Fallliste) (30.009333ms)
-✔ redeem: unavailable und zeitlimit (Fallliste) (7.549167ms)
-✔ revoke: anfrage (1.736583ms)
-✔ revoke: erfolg (0.737375ms)
-✔ revoke: apple-fehler und status (Fallliste) (8.871125ms)
-✔ revoke: unavailable und zeitlimit (Fallliste) (3.568ms)
-✔ revoke fehlbedienung: wirft ohne netz (0.5435ms)
-✔ reason: feste menge, keine geheimnisse (15.426334ms)
-✔ silence (68.895417ms)
-✔ revoke: silence (20.123625ms)
-✔ redeem: app-formular bytegleich ohne redirect_uri (1.473ms)
-✔ redeem: redirect_uri nur mit option, leer wirft (3.671208ms)
-✔ redeem: id_token aud gleich web-id (1.329375ms)
-✔ client: web-id zugelassen, fremde id wirft (0.488833ms)
-✔ authorizeUrl: parameter vollständig, ohne scope (3.481375ms)
-✔ authorizeUrl: nonce passt zu verifyIdentityToken (0.808167ms)
-✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.400833ms)
-✔ appleReturnUrl: origin plus fester pfad (0.180292ms)
-✔ silence: web-bausteine (2.631541ms)
-✔ cache: laden und wiederverwenden (17.69725ms)
-✔ kid: unbekannt lädt einmal nach (0.227083ms)
-✔ sperre: 59 s und 60 s (0.976292ms)
-✔ parallel: ein Abruf (0.900125ms)
-✔ fehlschlag: ohne Cache (2.4735ms)
-✔ fehlschlag: alter Cache bleibt (0.641791ms)
-✔ sperre: auch nach Fehlschlag (0.19175ms)
-✔ ttl: nach einer Stunde neuer Stand (0.08625ms)
-✔ ttl: abgelaufen und Abruf misslingt (0.140625ms)
-✔ rotation: entfernter kid (0.137792ms)
-✔ einträge: ungültige übersprungen (0.088375ms)
-✔ fetch: url und signal (0.077792ms)
-✔ zusammenspiel: verifyIdentityToken (8.716916ms)
-✔ silence und feste Werte (2.486666ms)
-✔ roundtrip: blobform (1.048208ms)
-✔ attack: manipuliert, falsch, zu kurz (0.571875ms)
-✔ attack: kein Buffer (0.097791ms)
-✔ decrypt: schlüssellänge (0.056375ms)
-✔ decrypt: 29 Byte (0.057541ms)
-✔ encrypt: wirft bei Fehleingabe (0.358833ms)
-✔ encrypt: iv je blob verschieden (28.500541ms)
-✔ encrypt: kein klartext im blob (0.16525ms)
-✔ store: überschreibt (103.999083ms)
-✔ store: gleiches paar ersetzt blob und created_at (55.317792ms)
-✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (46.896125ms)
-✔ vault fehlbedienung: client_id (34.5605ms)
-✔ store: unbekanntes konto (37.163167ms)
-✔ store: rundweg ueber deleteAccount mit zwei clients (63.905041ms)
-✔ store: blob gehört zum konto (53.149917ms)
-✔ silence (70.567792ms)
-✔ config: gültige Umgebung (1.628417ms)
-✔ config: fehlend und ungültig (2.578959ms)
-✔ verify: aud im erfolg (3.345291ms)
-✔ verify: gültiges Token (21.890583ms)
-✔ attack: malformed (25.36325ms)
-✔ attack: alg none (7.900542ms)
-✔ attack: HS256 mit öffentlichem Schlüssel (2.075792ms)
-✔ attack: ES256 (0.250417ms)
-✔ attack: kid und Schlüsselsuche (3.639875ms)
-✔ attack: JWK mit fremdem alg oder kty (2.392541ms)
-✔ attack: Signatur (2.750209ms)
-✔ attack: iss (5.632917ms)
-✔ attack: aud (6.478458ms)
-✔ attack: abgelaufen (34.814584ms)
-✔ attack: iat (7.746ms)
-✔ attack: nonce (10.24625ms)
-✔ reasons: feste Liste (0.474458ms)
-✔ verify: fehlerformen (0.158375ms)
-✔ silence (4.108458ms)
-✔ config: web-id leer (0.700417ms)
-✔ config: web-id gültig und nicht in clientIds (0.241833ms)
-✔ config: web-id gleich app-id oder mit komma wirft (0.650125ms)
-✔ verify: web-token ohne audiences abgelehnt (1.681125ms)
-✔ verify: web-token mit audiences angenommen (0.556833ms)
-✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (1.634292ms)
-✔ auth: web-token am app-weg abgelehnt (0.859292ms)
-✔ auth: rundweg anmelden (55.892333ms)
-✔ auth: zweite anmeldung ersetzt schluessel nur je client (60.074792ms)
-✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (81.917ms)
-✔ auth: eingabe abgelehnt, nichts angefasst (60.842ms)
-✔ auth: identity-token abgelehnt (80.0665ms)
-✔ auth: einloesen scheitert, nichts abgelegt (45.482541ms)
-✔ auth: sub weicht ab (53.911541ms)
-✔ auth: createSession zuletzt (79.659917ms)
-✔ auth: ohne apple-konfiguration (84.824292ms)
-✔ auth: abmelden (61.980709ms)
-✔ auth: bearerToken (0.494083ms)
-✔ auth: stille und einheitliche ablehnung (378.243667ms)
-✔ auth: rundweg loeschen (362.131125ms)
-✔ auth: loeschen widerruft einmal (31.487208ms)
-✔ auth: loeschen beruehrt kein anderes konto (57.908625ms)
-✔ auth: loeschen abgelehnt, nichts angefasst (44.605292ms)
-✔ auth: loeschen rennen (65.57625ms)
-✔ auth: zwei loeschungen gleichzeitig (81.046709ms)
-✔ auth: loeschen widerruft app und web token je mit eigener client_id (57.002334ms)
-✔ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (57.794959ms)
-✔ auth: web token ohne webClientId wird uebersprungen ohne netz (39.379666ms)
-✔ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (36.983417ms)
-✔ auth: widerruf scheitert, konto weg (5036.102833ms)
-✔ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (37.488584ms)
-✔ auth: log ohne geheimnisse (47.165125ms)
-✔ auth: stille und einheitliche ablehnung loeschen (23.9765ms)
-2026-12-06T16:52:35.970Z listening
-2026-12-06T16:52:35.973Z migrated
-✔ auth: loeschen datenbankfehler (31.512166ms)
-✔ T6/AC-7: gültige Adressen werden angenommen (3.670959ms)
-✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (0.544917ms)
-✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (259.266041ms)
-✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (231.05825ms)
-✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (646.487542ms)
-✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (145.058334ms)
-2026-12-06T16:52:28.905Z listening
-2026-12-06T16:52:28.936Z migrated
-✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (142.241875ms)
-2026-12-06T16:52:29.048Z listening
-2026-12-06T16:52:29.082Z migrated
-✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (170.066541ms)
-2026-12-06T16:52:29.219Z listening
-2026-12-06T16:52:29.272Z migrated
-✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (71.568416ms)
-2026-12-06T16:52:29.283Z listening
-2026-12-06T16:52:29.330Z migrated
-✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (69.745791ms)
-2026-12-06T16:52:29.354Z listening
-2026-12-06T16:52:29.383Z migrated
-2026-12-06T16:52:29.388Z account refused
-✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (62.372875ms)
-2026-12-06T16:52:29.418Z listening
-2026-12-06T16:52:29.457Z migrated
-✔ AC-6: abmelden beendet genau diese Sitzung (65.397833ms)
-2026-12-06T16:52:29.481Z listening
-2026-12-06T16:52:29.541Z migrated
-✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (110.768042ms)
-2026-12-06T16:52:29.595Z listening
-2026-12-06T16:52:29.907Z migrated
-2026-12-06T16:52:29.923Z apple revoke failed
-✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (342.434084ms)
-2026-12-06T16:52:29.938Z listening
-2026-12-06T16:52:30.312Z migrated
-✔ AC-4: eine Sitzung läuft 90 Tage gleitend (395.371167ms)
-✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (71.978125ms)
-✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (60.964375ms)
-✔ AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert (1.303417ms)
-✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.349917ms)
-✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (52.674333ms)
-✔ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (94.648709ms)
-✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (66.32925ms)
-2026-12-06T16:52:29.279Z listening
-2026-12-06T16:52:29.315Z migrated
-✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (69.826292ms)
-2026-12-06T16:52:29.344Z listening
-2026-12-06T16:52:29.346Z migrate failed, retrying (1/20)
-2026-12-06T16:52:29.406Z migrate failed, retrying (2/20)
-2026-12-06T16:52:29.457Z migrate failed, retrying (3/20)
-2026-12-06T16:52:29.511Z migrate failed, retrying (4/20)
-2026-12-06T16:52:29.565Z migrate failed, retrying (5/20)
-2026-12-06T16:52:29.617Z migrate failed, retrying (6/20)
-2026-12-06T16:52:29.670Z migrate failed, retrying (7/20)
-2026-12-06T16:52:29.723Z migrate failed, retrying (8/20)
-2026-12-06T16:52:29.776Z migrate failed, retrying (9/20)
-2026-12-06T16:52:29.828Z migrate failed, retrying (10/20)
-2026-12-06T16:52:29.881Z migrate failed, retrying (11/20)
-2026-12-06T16:52:29.934Z migrate failed, retrying (12/20)
-2026-12-06T16:52:29.985Z migrate failed, retrying (13/20)
-2026-12-06T16:52:30.037Z migrate failed, retrying (14/20)
-2026-12-06T16:52:30.091Z migrate failed, retrying (15/20)
-2026-12-06T16:52:30.144Z migrate failed, retrying (16/20)
-2026-12-06T16:52:30.197Z migrate failed, retrying (17/20)
-2026-12-06T16:52:30.249Z migrate failed, retrying (18/20)
-2026-12-06T16:52:30.301Z migrate failed, retrying (19/20)
-✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1010.825ms)
-2026-12-06T16:52:30.357Z listening
-2026-12-06T16:52:30.371Z migrated
-✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (27.899542ms)
-2026-12-06T16:52:30.385Z listening
-2026-12-06T16:52:30.417Z migrated
-✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (162.776125ms)
-2026-12-06T16:52:30.553Z listening
-2026-12-06T16:52:30.615Z migrated
-✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (80.957625ms)
-✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.368583ms)
-✔ AC-1: applies migrations in number order and returns their names in that order (57.606167ms)
-✔ AC-2: a second run applies nothing, a new file alone is applied (124.040375ms)
-✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (39.425833ms)
-✔ AC-4: a gap in the numbers is refused before anything is applied (10.1735ms)
-✔ AC-4: a duplicate number is refused before anything is applied (18.361292ms)
-✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (15.288125ms)
-✔ AC-4: a README.md beside the migrations does not disturb the run (55.584917ms)
-✔ AC-4: number 000 is refused as invalid, not as a duplicate (10.857375ms)
-✔ AC-2: two runs at once apply every migration exactly once (S3) (320.434083ms)
-✔ AC-2: three runs at once apply every migration exactly once (S3) (408.260875ms)
-✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (146.172541ms)
-✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (1.085125ms)
-✔ AC-4: a gap is refused without ever connecting to the database (S3) (0.798417ms)
-✔ AC-5: without DATABASE_URL the test run fails and names the variable (252.534167ms)
-2026-12-06T16:52:29.433Z listening
-2026-12-06T16:52:29.482Z migrated
-✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (171.299542ms)
-2026-12-06T16:52:29.604Z listening
-2026-12-06T16:52:29.977Z migrated
-✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (403.716291ms)
-2026-12-06T16:52:30.003Z listening
-2026-12-06T16:52:30.006Z migrate failed, retrying (1/20)
-2026-12-06T16:52:30.059Z migrate failed, retrying (2/20)
-2026-12-06T16:52:30.111Z migrate failed, retrying (3/20)
-2026-12-06T16:52:30.165Z migrate failed, retrying (4/20)
-2026-12-06T16:52:30.218Z migrate failed, retrying (5/20)
-2026-12-06T16:52:30.269Z migrate failed, retrying (6/20)
-2026-12-06T16:52:30.322Z migrate failed, retrying (7/20)
-2026-12-06T16:52:30.377Z migrate failed, retrying (8/20)
-2026-12-06T16:52:30.428Z migrate failed, retrying (9/20)
-2026-12-06T16:52:30.482Z migrate failed, retrying (10/20)
-2026-12-06T16:52:30.543Z migrate failed, retrying (11/20)
-2026-12-06T16:52:30.597Z migrate failed, retrying (12/20)
-2026-12-06T16:52:30.650Z migrate failed, retrying (13/20)
-2026-12-06T16:52:30.702Z migrate failed, retrying (14/20)
-2026-12-06T16:52:30.755Z migrate failed, retrying (15/20)
-2026-12-06T16:52:30.808Z migrate failed, retrying (16/20)
-2026-12-06T16:52:30.861Z migrate failed, retrying (17/20)
-2026-12-06T16:52:30.912Z migrate failed, retrying (18/20)
-2026-12-06T16:52:30.965Z migrate failed, retrying (19/20)
-✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1015.596333ms)
-✔ AC-7: type unterscheidet object, array, string, number, integer, boolean; null passt zu keinem (0.633584ms)
-✔ AC-7: const, pattern (mit Unicode-Schalter), Textlängen in Unicode-Zeichen (0.317125ms)
-✔ AC-7: maxItems, minimum, exclusiveMinimum, maximum (0.158958ms)
-✔ AC-7: required, properties, additionalProperties false, items und $ref (0.919916ms)
-✔ AC-10: Schlüssel zählen nur als eigene Eigenschaften (__proto__, constructor, toString) (0.195333ms)
-✔ AC-12: ein unbekanntes Schema-Wort lässt das Laden scheitern, auch tief im Schema (0.451791ms)
-✔ AC-12: ein Verweis, der sich nicht auflösen lässt, lässt das Laden scheitern (0.18675ms)
-✔ AC-12: eine fehlende oder kaputte Schema-Datei lässt das Laden scheitern; die Vertragsdatei lädt und prüft (1.084459ms)
-✔ AC-7: der Grund nennt Pfad und Regel, nie den Inhalt (0.709833ms)
-✔ AC-12: das Image bekommt die Schema-Datei unter /app/contracts/claude/schema, .dockerignore lässt genau diesen Ordner zu (2.039125ms)
-✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (0.809958ms)
-✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.078292ms)
-✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (909.856208ms)
-✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (0.977209ms)
-✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.351875ms)
-✔ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283) und die drei /auth-Wege (0.335333ms)
-✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.077791ms)
-✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (353.5375ms)
-✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (362.8355ms)
-✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (150.163958ms)
-✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (138.290208ms)
-✔ AC-3: die Migration 003 legt transcripts an: eine Zeile je Konto, an das Konto gebunden, received_at von der Datenbank (228.318125ms)
-✔ AC-3: die gültigen Vertragsbeispiele nimmt die Datenbank an (39.918917ms)
-✔ AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein unpassendes generatedAt lehnt die Datenbank ab (178.89025ms)
-✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgelehnt; Listen sind Listen von Objekten (309.475959ms)
-✔ AC-13: Schema und Migration nennen je Ebene dieselben Schlüssel (401.346458ms)
-✔ AC-1, AC-2: jedes gültige Vertragsbeispiel besteht den Prüfer, jedes ungültige nicht (3.572541ms)
-✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgewiesen (1.140708ms)
-✔ AC-7: Mengengrenzen der vier Listen: genau an der Grenze gültig, eins darüber abgewiesen (18.912333ms)
-✔ AC-7: Textlängen in Unicode-Zeichen: Name 200/201, Notiz 500/501, Einheit 20/21, Kategorie 100/101, Emoji 16/17 (1.1665ms)
-✔ AC-7: Menge über 0 bis 9999, openCount nur ganze Zahl ab 0 (0.1335ms)
-✔ AC-8: doppelte Laden- oder Artikelkennungen werden abgewiesen, auch zwischen items und recentlyCompleted (0.120167ms)
-✔ AC-8: eine storeID ohne Laden in der Abschrift wird abgewiesen (0.09725ms)
-✔ AC-8: jeder Zeitpunkt ist ein echter Kalenderzeitpunkt (0.51275ms)
-✔ AC-8: generatedAt darf höchstens 15 Minuten nach der Dienstuhr liegen; nichts wird nachgerechnet (0.161875ms)
-✔ AC-7: der Grund von checkTranscript nennt nie Inhalte der Abschrift (0.119583ms)
-✔ AC-1, AC-4: putTranscript legt ab (stored), getTranscript gibt das Dokument unverändert zurück (83.751958ms)
-✔ AC-4: älter oder gleich alt ändert nichts (stale, auch received_at nicht), neuer ersetzt (72.949542ms)
-✔ AC-2: ein ungültiges Dokument ist invalid, es entsteht keine Zeile und die vorhandene bleibt (32.869917ms)
-✔ AC-5: zwei Konten sehen je nur die eigene Abschrift (33.360209ms)
-✔ AC-4: gleichzeitige Aufrufe hinterlassen eine Zeile mit dem größten generatedAt (45.149375ms)
-✔ AC-1: gespeichert wird das geprüfte Dokument, Sonderzeichen und Emoji bleiben erhalten (23.384833ms)
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (54.740625ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (35.715584ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (46.299458ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (27.669792ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (32.140334ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (33.438667ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (56.826833ms)
+2026-12-06T17:02:41.145Z listening
+2026-12-06T17:02:41.160Z migrated
+✔ AC-1: jedes gültige Vertragsbeispiel wird mit 204 angenommen und unverändert gespeichert (157.724959ms)
+2026-12-06T17:02:41.294Z listening
+2026-12-06T17:02:41.318Z migrated
+✔ AC-2: jedes ungültige Vertragsbeispiel ergibt 400 ohne Körper; nichts entsteht, Vorhandenes bleibt (122.171167ms)
+2026-12-06T17:02:41.416Z listening
+2026-12-06T17:02:41.442Z migrated
+✔ AC-3, AC-8: unbekannte Schlüssel und verletzte Zusatzregeln ergeben über HTTP 400 (171.576125ms)
+2026-12-06T17:02:41.626Z listening
+2026-12-06T17:02:41.730Z migrated
+✔ AC-4: älter oder gleich alt ergibt 204 und ändert nichts, neuer ersetzt; nie mehr als eine Zeile, auch gleichzeitig (250.498667ms)
+2026-12-06T17:02:41.862Z listening
+2026-12-06T17:02:41.953Z migrated
+✔ AC-5: zwei Konten legen je ihre eigene Abschrift ab (142.435625ms)
+2026-12-06T17:02:41.982Z listening
+2026-12-06T17:02:42.022Z migrated
+✔ AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 MiB 413 auch ohne Sitzung (185.906625ms)
+2026-12-06T17:02:42.177Z listening
+2026-12-06T17:02:42.214Z migrated
+✔ AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode (123.293959ms)
+2026-12-06T17:02:42.290Z listening
+2026-12-06T17:02:42.767Z migrated
+✔ AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltstyp 415, in dieser Reihenfolge (561.704542ms)
+2026-12-06T17:02:42.848Z listening
+2026-12-06T17:02:42.855Z migrate failed, retrying (1/20)
+2026-12-06T17:02:42.907Z migrate failed, retrying (2/20)
+2026-12-06T17:02:42.961Z migrate failed, retrying (3/20)
+2026-12-06T17:02:43.012Z migrate failed, retrying (4/20)
+2026-12-06T17:02:43.066Z migrate failed, retrying (5/20)
+2026-12-06T17:02:43.119Z migrate failed, retrying (6/20)
+2026-12-06T17:02:43.175Z migrate failed, retrying (7/20)
+2026-12-06T17:02:43.227Z migrate failed, retrying (8/20)
+2026-12-06T17:02:43.277Z migrate failed, retrying (9/20)
+2026-12-06T17:02:43.348Z migrate failed, retrying (10/20)
+2026-12-06T17:02:43.400Z migrate failed, retrying (11/20)
+2026-12-06T17:02:43.450Z migrate failed, retrying (12/20)
+2026-12-06T17:02:43.505Z migrate failed, retrying (13/20)
+2026-12-06T17:02:43.558Z migrate failed, retrying (14/20)
+2026-12-06T17:02:43.609Z migrate failed, retrying (15/20)
+2026-12-06T17:02:43.662Z migrate failed, retrying (16/20)
+2026-12-06T17:02:43.714Z migrate failed, retrying (17/20)
+2026-12-06T17:02:43.765Z migrate failed, retrying (18/20)
+2026-12-06T17:02:43.818Z migrate failed, retrying (19/20)
+✔ AC-9: vor der Migration antwortet /app/transcript 503 (1024.804959ms)
+2026-12-06T17:02:43.874Z listening
+2026-12-06T17:02:43.885Z migrated
+✔ AC-10: kaputte Körper ergeben 400, nie 500 (39.16425ms)
+2026-12-06T17:02:43.913Z listening
+2026-12-06T17:02:43.924Z migrated
+2026-12-06T17:02:43.934Z apple revoke skipped
+✔ AC-11: das Löschen des Kontos nimmt die Abschrift mit, die des anderen Kontos bleibt (27.782167ms)
+2026-12-06T17:02:43.941Z listening
+2026-12-06T17:02:43.950Z migrated
+2026-12-06T17:02:43.960Z apple revoke skipped
+2026-12-06T17:02:43.970Z apple revoke skipped
+2026-12-06T17:02:43.982Z apple revoke skipped
+2026-12-06T17:02:43.993Z apple revoke skipped
+2026-12-06T17:02:44.008Z apple revoke skipped
+2026-12-06T17:02:44.022Z apple revoke skipped
+2026-12-06T17:02:44.035Z apple revoke skipped
+2026-12-06T17:02:44.049Z apple revoke skipped
+2026-12-06T17:02:44.062Z apple revoke skipped
+2026-12-06T17:02:44.079Z apple revoke skipped
+2026-12-06T17:02:44.096Z apple revoke skipped
+2026-12-06T17:02:44.113Z apple revoke skipped
+✔ AC-11: Löschen gleichzeitig mit dem Senden: nie 500, es bleibt keine Zeile (184.219042ms)
+✔ secret: kopf, nutzlast, signatur (3.818167ms)
+✔ secret: je aufruf neu, manipulation fällt auf (0.719958ms)
+✔ fehlbedienung: wirft ohne netz (0.855583ms)
+✔ redeem: anfrage (98.399208ms)
+✔ redeem: erfolg (50.94775ms)
+✔ redeem: apple-fehler und status (Fallliste) (21.6745ms)
+✔ redeem: malformed 200 (Fallliste) (10.759833ms)
+✔ redeem: id_token geprüft (Fallliste) (56.571625ms)
+✔ redeem: unavailable und zeitlimit (Fallliste) (7.468875ms)
+✔ revoke: anfrage (0.607917ms)
+✔ revoke: erfolg (0.271042ms)
+✔ revoke: apple-fehler und status (Fallliste) (1.723333ms)
+✔ revoke: unavailable und zeitlimit (Fallliste) (3.498375ms)
+✔ revoke fehlbedienung: wirft ohne netz (1.36575ms)
+✔ reason: feste menge, keine geheimnisse (9.061083ms)
+✔ silence (75.585916ms)
+✔ revoke: silence (34.041375ms)
+✔ redeem: app-formular bytegleich ohne redirect_uri (1.574791ms)
+✔ redeem: redirect_uri nur mit option, leer wirft (3.672125ms)
+✔ redeem: id_token aud gleich web-id (21.254958ms)
+✔ client: web-id zugelassen, fremde id wirft (1.371ms)
+✔ authorizeUrl: parameter vollständig, ohne scope (0.741792ms)
+✔ authorizeUrl: nonce passt zu verifyIdentityToken (3.181333ms)
+✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.179167ms)
+✔ appleReturnUrl: origin plus fester pfad (0.334916ms)
+✔ silence: web-bausteine (2.311875ms)
+✔ cache: laden und wiederverwenden (36.429875ms)
+✔ kid: unbekannt lädt einmal nach (0.242459ms)
+✔ sperre: 59 s und 60 s (0.739292ms)
+✔ parallel: ein Abruf (1.143875ms)
+✔ fehlschlag: ohne Cache (1.236875ms)
+✔ fehlschlag: alter Cache bleibt (0.779042ms)
+✔ sperre: auch nach Fehlschlag (0.323791ms)
+✔ ttl: nach einer Stunde neuer Stand (0.207875ms)
+✔ ttl: abgelaufen und Abruf misslingt (0.24625ms)
+✔ rotation: entfernter kid (0.2015ms)
+✔ einträge: ungültige übersprungen (0.171792ms)
+✔ fetch: url und signal (0.1895ms)
+✔ zusammenspiel: verifyIdentityToken (13.101666ms)
+✔ silence und feste Werte (1.804292ms)
+✔ roundtrip: blobform (1.534791ms)
+✔ attack: manipuliert, falsch, zu kurz (0.7335ms)
+✔ attack: kein Buffer (0.106834ms)
+✔ decrypt: schlüssellänge (0.052417ms)
+✔ decrypt: 29 Byte (0.057875ms)
+✔ encrypt: wirft bei Fehleingabe (0.400375ms)
+✔ encrypt: iv je blob verschieden (18.008958ms)
+✔ encrypt: kein klartext im blob (0.145791ms)
+✔ store: überschreibt (34.810708ms)
+✔ store: gleiches paar ersetzt blob und created_at (25.866459ms)
+✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (65.430667ms)
+✔ vault fehlbedienung: client_id (40.774458ms)
+✔ store: unbekanntes konto (49.013708ms)
+✔ store: rundweg ueber deleteAccount mit zwei clients (37.93075ms)
+✔ store: blob gehört zum konto (51.396792ms)
+✔ silence (43.419084ms)
+✔ config: gültige Umgebung (0.969834ms)
+✔ config: fehlend und ungültig (0.98975ms)
+✔ verify: aud im erfolg (2.916083ms)
+✔ verify: gültiges Token (1.25625ms)
+✔ attack: malformed (2.6215ms)
+✔ attack: alg none (1.608917ms)
+✔ attack: HS256 mit öffentlichem Schlüssel (0.690625ms)
+✔ attack: ES256 (0.113917ms)
+✔ attack: kid und Schlüsselsuche (1.099375ms)
+✔ attack: JWK mit fremdem alg oder kty (1.116208ms)
+✔ attack: Signatur (5.162416ms)
+✔ attack: iss (23.000042ms)
+✔ attack: aud (18.970583ms)
+✔ attack: abgelaufen (106.755458ms)
+✔ attack: iat (20.624167ms)
+✔ attack: nonce (34.76525ms)
+✔ reasons: feste Liste (8.418208ms)
+✔ verify: fehlerformen (2.7955ms)
+✔ silence (16.236375ms)
+✔ config: web-id leer (1.252042ms)
+✔ config: web-id gültig und nicht in clientIds (0.349333ms)
+✔ config: web-id gleich app-id oder mit komma wirft (0.980792ms)
+✔ verify: web-token ohne audiences abgelehnt (32.279958ms)
+✔ verify: web-token mit audiences angenommen (4.388375ms)
+✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (2.542542ms)
+✔ auth: web-token am app-weg abgelehnt (1.29475ms)
+✔ auth: rundweg anmelden (299.12775ms)
+✔ auth: zweite anmeldung ersetzt schluessel nur je client (89.438333ms)
+✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (67.488959ms)
+✔ auth: eingabe abgelehnt, nichts angefasst (73.595542ms)
+✔ auth: identity-token abgelehnt (257.542834ms)
+✔ auth: einloesen scheitert, nichts abgelegt (457.737917ms)
+✔ auth: sub weicht ab (377.454666ms)
+✔ auth: createSession zuletzt (79.923583ms)
+✔ auth: ohne apple-konfiguration (43.280542ms)
+✔ auth: abmelden (68.883583ms)
+✔ auth: bearerToken (0.536334ms)
+✔ auth: stille und einheitliche ablehnung (58.106125ms)
+✔ auth: rundweg loeschen (41.135417ms)
+✔ auth: loeschen widerruft einmal (49.017125ms)
+✔ auth: loeschen beruehrt kein anderes konto (71.859709ms)
+✔ auth: loeschen abgelehnt, nichts angefasst (40.012167ms)
+✔ auth: loeschen rennen (36.080875ms)
+✔ auth: zwei loeschungen gleichzeitig (27.973375ms)
+✔ auth: loeschen widerruft app und web token je mit eigener client_id (36.874833ms)
+✔ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (73.955375ms)
+✔ auth: web token ohne webClientId wird uebersprungen ohne netz (28.004792ms)
+✔ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (29.332958ms)
+✔ auth: widerruf scheitert, konto weg (5040.969459ms)
+✔ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (35.656375ms)
+✔ auth: log ohne geheimnisse (49.232042ms)
+✔ auth: stille und einheitliche ablehnung loeschen (27.437333ms)
+2026-12-06T17:02:48.973Z listening
+2026-12-06T17:02:48.976Z migrated
+✔ auth: loeschen datenbankfehler (31.811209ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.392792ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (0.477917ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (525.426334ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (352.551666ms)
+✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (959.887ms)
+✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (147.631667ms)
+2026-12-06T17:02:41.241Z listening
+2026-12-06T17:02:41.270Z migrated
+✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (245.326875ms)
+2026-12-06T17:02:41.484Z listening
+2026-12-06T17:02:41.501Z migrated
+✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (66.7135ms)
+2026-12-06T17:02:41.552Z listening
+2026-12-06T17:02:41.665Z migrated
+✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (130.699125ms)
+2026-12-06T17:02:41.695Z listening
+2026-12-06T17:02:41.811Z migrated
+✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (177.60175ms)
+2026-12-06T17:02:41.860Z listening
+2026-12-06T17:02:41.881Z migrated
+2026-12-06T17:02:41.885Z account refused
+✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (42.805958ms)
+2026-12-06T17:02:41.908Z listening
+2026-12-06T17:02:41.971Z migrated
+✔ AC-6: abmelden beendet genau diese Sitzung (101.304625ms)
+2026-12-06T17:02:42.004Z listening
+2026-12-06T17:02:42.058Z migrated
+✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (174.378584ms)
+2026-12-06T17:02:42.186Z listening
+2026-12-06T17:02:42.243Z migrated
+2026-12-06T17:02:42.254Z apple revoke failed
+✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (88.353667ms)
+2026-12-06T17:02:42.268Z listening
+2026-12-06T17:02:42.641Z migrated
+✔ AC-4: eine Sitzung läuft 90 Tage gleitend (461.668625ms)
+✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (59.602958ms)
+✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (60.567291ms)
+✔ AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert (1.268459ms)
+✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.508875ms)
+✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (61.9935ms)
+✔ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (97.604ms)
+✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (162.399542ms)
+2026-12-06T17:02:41.896Z listening
+2026-12-06T17:02:41.937Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (77.964709ms)
+2026-12-06T17:02:41.964Z listening
+2026-12-06T17:02:41.967Z migrate failed, retrying (1/20)
+2026-12-06T17:02:42.021Z migrate failed, retrying (2/20)
+2026-12-06T17:02:42.164Z migrate failed, retrying (3/20)
+2026-12-06T17:02:42.223Z migrate failed, retrying (4/20)
+2026-12-06T17:02:42.275Z migrate failed, retrying (5/20)
+2026-12-06T17:02:42.334Z migrate failed, retrying (6/20)
+2026-12-06T17:02:42.389Z migrate failed, retrying (7/20)
+2026-12-06T17:02:42.449Z migrate failed, retrying (8/20)
+2026-12-06T17:02:42.503Z migrate failed, retrying (9/20)
+2026-12-06T17:02:42.558Z migrate failed, retrying (10/20)
+2026-12-06T17:02:42.615Z migrate failed, retrying (11/20)
+2026-12-06T17:02:42.675Z migrate failed, retrying (12/20)
+2026-12-06T17:02:42.734Z migrate failed, retrying (13/20)
+2026-12-06T17:02:42.787Z migrate failed, retrying (14/20)
+2026-12-06T17:02:42.843Z migrate failed, retrying (15/20)
+2026-12-06T17:02:42.900Z migrate failed, retrying (16/20)
+2026-12-06T17:02:42.952Z migrate failed, retrying (17/20)
+2026-12-06T17:02:43.004Z migrate failed, retrying (18/20)
+2026-12-06T17:02:43.057Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1146.8515ms)
+2026-12-06T17:02:43.117Z listening
+2026-12-06T17:02:43.158Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (61.575584ms)
+2026-12-06T17:02:43.180Z listening
+2026-12-06T17:02:43.213Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (56.185666ms)
+2026-12-06T17:02:43.231Z listening
+2026-12-06T17:02:43.277Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (59.566958ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.398917ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (136.539625ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (142.545958ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (89.398959ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (21.328125ms)
+✔ AC-4: a duplicate number is refused before anything is applied (31.012666ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (22.740791ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (60.471666ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (13.205208ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (355.673958ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (495.6425ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (458.866583ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (0.900875ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (1.150459ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (206.24475ms)
+2026-12-06T17:02:42.214Z listening
+2026-12-06T17:02:42.271Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (99.439583ms)
+2026-12-06T17:02:42.310Z listening
+2026-12-06T17:02:42.781Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (504.193292ms)
+2026-12-06T17:02:42.808Z listening
+2026-12-06T17:02:42.810Z migrate failed, retrying (1/20)
+2026-12-06T17:02:42.862Z migrate failed, retrying (2/20)
+2026-12-06T17:02:42.915Z migrate failed, retrying (3/20)
+2026-12-06T17:02:42.967Z migrate failed, retrying (4/20)
+2026-12-06T17:02:43.018Z migrate failed, retrying (5/20)
+2026-12-06T17:02:43.070Z migrate failed, retrying (6/20)
+2026-12-06T17:02:43.124Z migrate failed, retrying (7/20)
+2026-12-06T17:02:43.177Z migrate failed, retrying (8/20)
+2026-12-06T17:02:43.230Z migrate failed, retrying (9/20)
+2026-12-06T17:02:43.284Z migrate failed, retrying (10/20)
+2026-12-06T17:02:43.348Z migrate failed, retrying (11/20)
+2026-12-06T17:02:43.400Z migrate failed, retrying (12/20)
+2026-12-06T17:02:43.451Z migrate failed, retrying (13/20)
+2026-12-06T17:02:43.505Z migrate failed, retrying (14/20)
+2026-12-06T17:02:43.558Z migrate failed, retrying (15/20)
+2026-12-06T17:02:43.608Z migrate failed, retrying (16/20)
+2026-12-06T17:02:43.661Z migrate failed, retrying (17/20)
+2026-12-06T17:02:43.714Z migrate failed, retrying (18/20)
+2026-12-06T17:02:43.765Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1010.8195ms)
+✔ AC-7: type unterscheidet object, array, string, number, integer, boolean; null passt zu keinem (1.249375ms)
+✔ AC-7: const, pattern (mit Unicode-Schalter), Textlängen in Unicode-Zeichen (0.277458ms)
+✔ AC-7: maxItems, minimum, exclusiveMinimum, maximum (0.142083ms)
+✔ AC-7: required, properties, additionalProperties false, items und $ref (1.050792ms)
+✔ AC-10: Schlüssel zählen nur als eigene Eigenschaften (__proto__, constructor, toString) (0.202416ms)
+✔ AC-12: ein unbekanntes Schema-Wort lässt das Laden scheitern, auch tief im Schema (0.720625ms)
+✔ AC-12: ein Verweis, der sich nicht auflösen lässt, lässt das Laden scheitern (0.23275ms)
+✔ AC-12: eine fehlende oder kaputte Schema-Datei lässt das Laden scheitern; die Vertragsdatei lädt und prüft (1.171542ms)
+✔ AC-7: der Grund nennt Pfad und Regel, nie den Inhalt (0.338416ms)
+✔ AC-12: das Image bekommt die Schema-Datei unter /app/contracts/claude/schema, .dockerignore lässt genau diesen Ordner zu (1.35225ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (1.686709ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.115125ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (904.339333ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (0.957125ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.735042ms)
+✔ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283) und die drei /auth-Wege (0.561125ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.16475ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (515.728125ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (369.685208ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (136.115ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (120.578041ms)
+✔ AC-3: die Migration 003 legt transcripts an: eine Zeile je Konto, an das Konto gebunden, received_at von der Datenbank (232.611084ms)
+✔ AC-3: die gültigen Vertragsbeispiele nimmt die Datenbank an (41.896291ms)
+✔ AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein unpassendes generatedAt lehnt die Datenbank ab (166.77975ms)
+✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgelehnt; Listen sind Listen von Objekten (350.858083ms)
+✔ AC-13: Schema und Migration nennen je Ebene dieselben Schlüssel (433.19025ms)
+✔ AC-1, AC-2: jedes gültige Vertragsbeispiel besteht den Prüfer, jedes ungültige nicht (2.973833ms)
+✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgewiesen (1.104833ms)
+✔ AC-7: Mengengrenzen der vier Listen: genau an der Grenze gültig, eins darüber abgewiesen (18.169ms)
+✔ AC-7: Textlängen in Unicode-Zeichen: Name 200/201, Notiz 500/501, Einheit 20/21, Kategorie 100/101, Emoji 16/17 (1.446458ms)
+✔ AC-7: Menge über 0 bis 9999, openCount nur ganze Zahl ab 0 (0.344625ms)
+✔ AC-8: doppelte Laden- oder Artikelkennungen werden abgewiesen, auch zwischen items und recentlyCompleted (0.33175ms)
+✔ AC-8: eine storeID ohne Laden in der Abschrift wird abgewiesen (0.219416ms)
+✔ AC-8: jeder Zeitpunkt ist ein echter Kalenderzeitpunkt (1.293541ms)
+✔ AC-8: generatedAt darf höchstens 15 Minuten nach der Dienstuhr liegen; nichts wird nachgerechnet (0.212417ms)
+✔ AC-7: der Grund von checkTranscript nennt nie Inhalte der Abschrift (0.110083ms)
+✔ AC-1, AC-4: putTranscript legt ab (stored), getTranscript gibt das Dokument unverändert zurück (61.230459ms)
+✔ AC-4: älter oder gleich alt ändert nichts (stale, auch received_at nicht), neuer ersetzt (77.200917ms)
+✔ AC-2: ein ungültiges Dokument ist invalid, es entsteht keine Zeile und die vorhandene bleibt (35.678083ms)
+✔ AC-5: zwei Konten sehen je nur die eigene Abschrift (44.605791ms)
+✔ AC-4: gleichzeitige Aufrufe hinterlassen eine Zeile mit dem größten generatedAt (70.592334ms)
+✔ AC-1: gespeichert wird das geprüfte Dokument, Sonderzeichen und Emoji bleiben erhalten (34.078041ms)
 ℹ tests 215
 ℹ suites 0
 ℹ pass 215
@@ -358,4 +358,4 @@ Postgres on 127.0.0.1:62117, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj8000
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 7474.167458
+ℹ duration_ms 8231.239625
