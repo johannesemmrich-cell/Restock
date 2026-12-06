@@ -92,7 +92,7 @@ jobs:
         run: |
           set +e
           docker run --rm --network host -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres \
-            -e PORT=18081 -e HOST=127.0.0.1 restock-server:ci > no-url.log 2>&1
+            -e ALLOWED_APPLE_SUBS=ci.sub -e PORT=18081 -e HOST=127.0.0.1 restock-server:ci > no-url.log 2>&1
           code=$?
           set -e
           cat no-url.log
@@ -100,11 +100,23 @@ jobs:
           test "$code" = "1"
           grep -q 'PUBLIC_URL' no-url.log
           if grep -q 'postgres' no-url.log; then echo "Verbindungsdaten im Log"; exit 1; fi
+      - name: Start ohne ALLOWED_APPLE_SUBS verweigert
+        run: |
+          set +e
+          docker run --rm --network host -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres \
+            -e PUBLIC_URL=http://127.0.0.1:18082 -e PORT=18082 -e HOST=127.0.0.1 restock-server:ci > no-door.log 2>&1
+          code=$?
+          set -e
+          cat no-door.log
+          echo "exit=$code"
+          test "$code" = "1"
+          grep -q 'ALLOWED_APPLE_SUBS' no-door.log
+          if grep -q 'postgres' no-door.log; then echo "Verbindungsdaten im Log"; exit 1; fi
       - name: Starten
         run: >-
           docker run -d --name restock-server --network host
           -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
-          -e PORT=18080 -e HOST=127.0.0.1 -e PUBLIC_URL=http://127.0.0.1:18080 restock-server:ci
+          -e ALLOWED_APPLE_SUBS=ci.sub -e PORT=18080 -e HOST=127.0.0.1 -e PUBLIC_URL=http://127.0.0.1:18080 restock-server:ci
       - name: Health abfragen
         run: |
           for i in $(seq 1 60); do
