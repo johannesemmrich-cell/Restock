@@ -1,6 +1,6 @@
 ---
 spec_file: docs/specs/services/claude-dienst-abschrift.md
-spec_sha256: f17059a0f130be9281fc60b618f1c022853f055c5a45fc95b71cfdf75b194907
+spec_sha256: 23d49166e56ee403697739ca329ede6ebfc823e92fe4e1681d74c4d23225b453
 spec_frozen_sha256: aa8a19c84a361b94c49e01ba072787a7bf6e6e54cbad8fd1907df92ea47952c0
 ---
 
@@ -25,8 +25,8 @@ Automatische Tests mit echter Datenbank prüfen Annahme, Ablehnung, Grenzen und 
 ## Kritische Anmerkungen
 
 - Zusätzlich zum Ticket weist der Dienst doppelte Kennungen, unbekannte Läden, unmögliche Daten und Zeitstempel über 15 Minuten Zukunft ab.
-- Gestrichene Apple-Konten behalten laufende Sitzungen bis zur Lösung in Ticket 310; bekannte, dokumentierte Grenze.
-- Ab etwa 1400 Artikeln lehnt der Dienst wegen Größe ab; die Grenze 2000 greift praktisch nie.
+- Eigene Folgetickets bleiben offen: gestrichene Apple-Konten (310), App-Seite (311), Härtung ungewöhnlicher Anfragen (314).
+- Ablehnungen nennen nie einen Grund und werden nie zwischengespeichert; ab etwa 1400 Artikeln lehnt der Dienst wegen Größe ab.
 
 ## Freigabe-Frage
 
