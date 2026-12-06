@@ -1,0 +1,176 @@
+// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/ServiceClientTests.swift), auf XCTest umgestellt;
+// Statuscodes nach Spec docs/specs/services/claude-service-client.md (5xx inkl. 503 → serverError, Issue #288).
+import XCTest
+@testable import Restock
+
+/// Issue #288 (Epic #279, A1): Transport, Fehlerarten und die drei Anmelde-Wege des Claude-Dienst-Clients,
+/// alles gegen einen Ersatz-Transport. Der echte Dienst wird nie angesprochen.
+final class ServiceClientTests: XCTestCase {
+    /// Hält jeden Request fest und beantwortet jeden Aufruf mit der nächsten vorbereiteten Antwort oder dem Fehler.
+    actor FakeTransport: HTTPTransport {
+        enum Reply { case answer(Int, Data), fail(any Error) }
+        private(set) var requests: [URLRequest] = []
+        private var replies: [Reply]
+        init(_ replies: [Reply] = []) { self.replies = replies }
+
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            requests.append(request)
+            switch replies.removeFirst() {
+            case .fail(let error): throw error
+            case .answer(let status, let body):
+                let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+                return (body, response)
+            }
+        }
+    }
+
+    enum Route: CaseIterable { case signIn, logout, delete }
+    static let base = URL(string: "https://example.test")!
+    static let token = "SECRET-TOKEN"
+
+    private func call(_ route: Route, _ client: ServiceClient) async throws {
+        switch route {
+        case .signIn: _ = try await client.signIn(identityToken: Self.token, nonce: "n", code: "c")
+        case .logout: try await client.logout(sessionToken: Self.token)
+        case .delete: try await client.deleteAccount(sessionToken: Self.token)
+        }
+    }
+
+    /// Ruft den Weg mit genau einer Antwort auf und liefert den geworfenen Fehler (nil = kein Fehler).
+    private func error(_ route: Route, _ reply: FakeTransport.Reply) async -> (any Error)? {
+        let client = ServiceClient(baseURL: Self.base, transport: FakeTransport([reply]))
+        do {
+            try await call(route, client)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    // MARK: T1 – Transportfehler
+
+    func testT1_TransportErrorsAreUnavailableCancelledIsCancellation() async {
+        for route in Route.allCases {
+            for code in [URLError.Code.notConnectedToInternet, .timedOut, .cannotFindHost, .networkConnectionLost] {
+                let thrown = await error(route, .fail(URLError(code)))
+                XCTAssertEqual(thrown as? ServiceError, .unavailable, "\(route) \(code.rawValue)")
+            }
+            let cancelled = await error(route, .fail(URLError(.cancelled)))
+            XCTAssertTrue(cancelled is CancellationError, "\(route): \(String(describing: cancelled))")
+        }
+    }
+
+    // MARK: T2 – 401, 409, 429
+
+    func testT2_UnauthorizedRefusedTooManyRequests() async {
+        let cases: [(Int, ServiceError)] = [(401, .unauthorized), (409, .refused), (429, .tooManyRequests)]
+        for route in Route.allCases {
+            for (status, expected) in cases {
+                let thrown = await error(route, .answer(status, Data()))
+                XCTAssertEqual(thrown as? ServiceError, expected, "\(route) \(status)")
+            }
+        }
+    }
+
+    // MARK: T3 – übrige 4xx
+
+    func testT3_Other4xxAreRejected() async {
+        for route in Route.allCases {
+            for status in [400, 403, 404, 422] {
+                let thrown = await error(route, .answer(status, Data()))
+                XCTAssertEqual(thrown as? ServiceError, .rejected(status), "\(route) \(status)")
+            }
+        }
+    }
+
+    // MARK: T4 – 5xx einschließlich 503
+
+    func testT4_5xxIncluding503AreServerErrorNeverUnavailable() async {
+        for route in Route.allCases {
+            for status in [500, 502, 503] {
+                let thrown = await error(route, .answer(status, Data()))
+                XCTAssertEqual(thrown as? ServiceError, .serverError(status), "\(route) \(status)")
+                XCTAssertNotEqual(thrown as? ServiceError, .unavailable, "\(route) \(status)")
+            }
+        }
+    }
+
+    // MARK: T5 – signIn
+
+    func testT5_SignInWire() async throws {
+        let transport = FakeTransport([.answer(200, Data(#"{"sessionToken":"abc123"}"#.utf8))])
+        let client = ServiceClient(baseURL: Self.base, transport: transport)
+        let session = try await client.signIn(identityToken: "id-token", nonce: "raw-nonce", code: "auth-code")
+        XCTAssertEqual(session, "abc123")
+        let requests = await transport.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path(), "/auth/apple")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(request.timeoutInterval, 15)
+        XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
+        let object = try JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBody))
+        XCTAssertEqual(object as? [String: String], ["identityToken": "id-token", "nonce": "raw-nonce", "code": "auth-code"])
+    }
+
+    func testT5_SignInInvalidAnswerIsInvalidResponse() async {
+        let bodies = [#"{"sessionToken":""}"#, #"{"other":"x"}"#, #"{"sessionToken":42}"#, #"["abc123"]"#, #"{"sessionToken":"#, ""]
+        for body in bodies {
+            let thrown = await error(.signIn, .answer(200, Data(body.utf8)))
+            XCTAssertEqual(thrown as? ServiceError, .invalidResponse, body)
+        }
+    }
+
+    // MARK: T6 – logout, deleteAccount
+
+    func testT6_BearerRoutesWire() async throws {
+        for (route, path) in [(Route.logout, "/auth/logout"), (Route.delete, "/auth/delete")] {
+            let transport = FakeTransport([.answer(204, Data())])
+            try await call(route, ServiceClient(baseURL: Self.base, transport: transport))
+            let requests = await transport.requests
+            XCTAssertEqual(requests.count, 1, "\(route)")
+            let request = try XCTUnwrap(requests.first)
+            XCTAssertEqual(request.httpMethod, "POST", "\(route)")
+            XCTAssertEqual(request.url?.path(), path, "\(route)")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)", "\(route)")
+            XCTAssertNil(request.httpBody, "\(route)")
+        }
+    }
+
+    func testT6_BearerRoutesSucceedOnlyOn204() async {
+        for route in [Route.logout, .delete] {
+            let ok = await error(route, .answer(204, Data()))
+            XCTAssertNil(ok, "\(route) 204")
+            for status in [200, 201, 202] {
+                let thrown = await error(route, .answer(status, Data()))
+                XCTAssertNotNil(thrown, "\(route) \(status) darf kein Erfolg sein")
+            }
+        }
+    }
+
+    // MARK: Erzeugen und Fehlertext
+
+    func testCreatingSendsNothing() async {
+        let transport = FakeTransport()
+        _ = ServiceClient(baseURL: Self.base, transport: transport)
+        let requests = await transport.requests
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testErrorsCarryNoTokenBodyOrURL() async {
+        let secretBody = Data(#"{"detail":"SECRET-BODY"}"#.utf8)
+        for route in Route.allCases {
+            for status in [400, 401, 409, 429, 500, 503] {
+                guard let thrown = await error(route, .answer(status, secretBody)) else {
+                    XCTFail("\(route) \(status) ohne Fehler"); continue
+                }
+                let text = String(describing: thrown)
+                XCTAssertFalse(text.contains(Self.token), text)
+                XCTAssertFalse(text.contains("SECRET-BODY"), text)
+                XCTAssertFalse(text.contains("example.test"), text)
+            }
+        }
+    }
+}

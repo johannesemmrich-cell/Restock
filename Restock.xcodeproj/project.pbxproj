@@ -62,6 +62,9 @@
 		C0DE1650000000000000E006 /* AIPriceEvaluationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1650000000000000E005 /* AIPriceEvaluationTests.swift */; };
 		C0DE1622000000000000A002 /* PriceCatalogExpansionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1622000000000000A001 /* PriceCatalogExpansionTests.swift */; };
 		C0DE17500000000000000002 /* PrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE17500000000000000001 /* PrivacyManifestTests.swift */; };
+		C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000001 /* ServiceClientTests.swift */; };
+		C0DE28800000000000000102 /* KeychainSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */; };
+		C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000201 /* ClaudeServiceTests.swift */; };
 		C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */; };
 		C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */; };
 		C0DE1630000000000000B002 /* CommunityPriceCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1630000000000000B001 /* CommunityPriceCache.swift */; };
@@ -327,6 +330,9 @@
 		C0DE1622000000000000A001 /* PriceCatalogExpansionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceCatalogExpansionTests.swift; sourceTree = "<group>"; };
 		C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallLegalLinksTests.swift; sourceTree = "<group>"; };
 		C0DE17500000000000000001 /* PrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyManifestTests.swift; sourceTree = "<group>"; };
+		C0DE28800000000000000001 /* ServiceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClientTests.swift; sourceTree = "<group>"; };
+		C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStoreTests.swift; sourceTree = "<group>"; };
+		C0DE28800000000000000201 /* ClaudeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeServiceTests.swift; sourceTree = "<group>"; };
 		C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationKeyParityTests.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B001 /* CommunityPriceCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceCache.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B005 /* CommunityPriceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceService.swift; sourceTree = "<group>"; };
@@ -854,6 +860,9 @@
 				C0DE1221000000000000D005 /* NonFoodCategoryTests.swift */,
 				C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */,
 				C0DE17500000000000000001 /* PrivacyManifestTests.swift */,
+				C0DE28800000000000000001 /* ServiceClientTests.swift */,
+				C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */,
+				C0DE28800000000000000201 /* ClaudeServiceTests.swift */,
 				C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */,
 				C0DE1630000000000000B007 /* CommunityPriceTests.swift */,
 				C0DE14540000000000000D02 /* PremiumServiceTests.swift */,
@@ -1302,6 +1311,9 @@
 				C0DE1221000000000000D006 /* NonFoodCategoryTests.swift in Sources */,
 				C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */,
 				C0DE17500000000000000002 /* PrivacyManifestTests.swift in Sources */,
+				C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */,
+				C0DE28800000000000000102 /* KeychainSessionStoreTests.swift in Sources */,
+				C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */,
 				C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */,
 				C0DE1630000000000000B008 /* CommunityPriceTests.swift in Sources */,
 				C0DE14540000000000000D01 /* PremiumServiceTests.swift in Sources */,
