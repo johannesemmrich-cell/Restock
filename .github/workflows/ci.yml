@@ -12,8 +12,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Issue #114: ermittelt die geänderten Pfade. Im Zweifel (workflow_dispatch, erster Push eines
+  # Zweigs, git diff scheitert) gilt macos=true. Die macOS-Jobs starten immer, damit jeder
+  # Check-Name ein Ergebnis bekommt; ohne app-relevante Änderung laufen sie auf Linux und enden früh.
+  # Regel: scripts/ci_changed_paths.py, Spec docs/specs/ci/pfadpruefung-macos-jobs.md.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      macos: ${{ steps.filter.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Geänderte Pfade ermitteln
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          MACOS=true
+          CHANGED=""
+          if [ "$EVENT" = "pull_request" ] && [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ]; then
+            CHANGED=$(git diff --name-only "$PR_BASE...$PR_HEAD") || CHANGED=""
+          elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            CHANGED=$(git diff --name-only "$PUSH_BEFORE..$PUSH_SHA") || CHANGED=""
+          fi
+          if [ -n "$CHANGED" ]; then
+            MACOS=$(printf '%s\n' "$CHANGED" | python3 -I scripts/ci_changed_paths.py) || MACOS=true
+          fi
+          [ "$MACOS" = "false" ] || MACOS=true
+          echo "Geänderte Pfade:"
+          printf '%s\n' "$CHANGED"
+          echo "macos=$MACOS"
+          echo "macos=$MACOS" >> "$GITHUB_OUTPUT"
+
   test:
-    runs-on: macos-26
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}
+    env:
+      RUN_MACOS: ${{ needs.changes.outputs.macos }}
     timeout-minutes: 30
     steps:
       # Always first, always runs, pure shell echo — costs nothing even if every
@@ -23,6 +66,16 @@ jobs:
           echo "⚠️ Wichtig: CI verhindert Regressionen nur zusammen mit Tests — für neue Features bitte jeweils einen passenden Unit-Test in RestockTests/ ergänzen, sonst greift die CI nicht." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/checkout@v4
+
+      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt
+      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).
+      - name: Pfadprüfung
+        run: |
+          if [ "$RUN_MACOS" = "false" ]; then
+            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."
+          fi
 
       # NOTE: this project uses XcodeGen (project.yml), but project.yml is known to be
       # stale vs. the checked-in Restock.xcodeproj — it doesn't declare the
@@ -35,9 +88,22 @@ jobs:
       - name: Strukturtests (Python)
         run: |
           python3 -I scripts/build-price-catalog.py --check
-          # test_asc_crashes_workflow.py parst asc-crashes.yml und braucht PyYAML (fehlt auf dem Runner)
-          python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml
-          for t in scripts/test_price_catalog_build.py \
+          # test_asc_crashes_workflow.py und die test_ci_*-Tests parsen YAML und brauchen PyYAML (fehlt auf
+          # dem macOS-Runner). Seit #114 läuft der Schritt auch auf Linux: dort landet pip ohne Root im
+          # Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.
+          if ! python3 -I -c "import yaml" 2>/dev/null; then
+            if [ "$RUNNER_OS" = "Linux" ]; then
+              sudo apt-get install -y -q python3-yaml
+            else
+              python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml
+            fi
+          fi
+          python3 -I -c "import yaml"
+          for t in scripts/test_ci_path_filter.py \
+                   scripts/test_ci_release_build.py \
+                   scripts/test_ci_share_extension.py \
+                   scripts/test_ci_ui_retry.py \
+                   scripts/test_price_catalog_build.py \
                    scripts/test_open_prices_medians.py \
                    scripts/test_ui_tests_discard_community_prices.py \
                    scripts/test_inmemory_containers_no_cloudkit.py \
@@ -52,6 +118,7 @@ jobs:
           done
 
       - name: Select latest available Xcode
+        if: env.RUN_MACOS != 'false'
         run: |
           LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi
@@ -59,14 +126,17 @@ jobs:
           echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Show environment
+        if: env.RUN_MACOS != 'false'
         run: |
           xcodebuild -version
           xcodebuild -list -project Restock.xcodeproj
 
       - name: Install xcpretty
+        if: env.RUN_MACOS != 'false'
         run: gem install xcpretty --no-document
 
       - name: Pick newest available iPhone simulator
+        if: env.RUN_MACOS != 'false'
         id: sim
         run: |
           DEVICES=$(xcrun simctl list -j devices available)
@@ -81,6 +151,7 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Build and test
+        if: env.RUN_MACOS != 'false'
         run: |
           set -o pipefail
           xcodebuild test \
@@ -98,7 +169,7 @@ jobs:
             | xcpretty
 
       - name: Coverage summary
-        if: always()
+        if: always() && env.RUN_MACOS != 'false'
         run: |
           if [ -d TestResults.xcresult ]; then
             {
@@ -110,7 +181,7 @@ jobs:
           fi
 
       - name: Upload xcresult on failure
-        if: failure()
+        if: failure() && env.RUN_MACOS != 'false'
         uses: actions/upload-artifact@v4
         with:
           name: TestResults.xcresult
@@ -121,12 +192,27 @@ jobs:
   # bei jedem PR als Release für den Simulator, damit Code, der nur unter DEBUG kompiliert
   # (Launch-Argumente, Fakes), vor dem Upload auffällt. Nur bauen, keine Tests, keine Signatur.
   release-build:
-    runs-on: macos-26
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}
+    env:
+      RUN_MACOS: ${{ needs.changes.outputs.macos }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
+      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt
+      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).
+      - name: Pfadprüfung
+        run: |
+          if [ "$RUN_MACOS" = "false" ]; then
+            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."
+          fi
+
       - name: Select latest available Xcode
+        if: env.RUN_MACOS != 'false'
         run: |
           LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi
@@ -134,9 +220,11 @@ jobs:
           echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Install xcpretty
+        if: env.RUN_MACOS != 'false'
         run: gem install xcpretty --no-document
 
       - name: Build Release for simulator
+        if: env.RUN_MACOS != 'false'
         run: |
           set -o pipefail
           xcodebuild build \
@@ -152,8 +240,10 @@ jobs:
             | xcpretty
 
   ui-test:
+    needs: changes
+    if: ${{ !cancelled() }}
     name: ui-test (${{ matrix.half }})
-    runs-on: macos-26
+    runs-on: ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}
     # Die UI-Suite läuft in zwei Hälften parallel (Issue #136): A führt die schweren Klassen aus
     # HEAVY_CLASSES aus, B den gesamten Rest, auch künftige Klassen. Grund: Start (1,5–5,4 min),
     # Bau und Testzeit (Schwankung Faktor 1,44 bei gleichem Code) brachten den ungeteilten Job
@@ -170,22 +260,36 @@ jobs:
       matrix:
         half: [A, B, C, D]
     env:
+      RUN_MACOS: ${{ needs.changes.outputs.macos }}
       HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests"
       SOLO_CLASSES: "StoreStationsUITests"
       EXTRA_CLASSES: "StationSetupExtrasUITests"
     steps:
       - uses: actions/checkout@v4
 
+      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt
+      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).
+      - name: Pfadprüfung
+        run: |
+          if [ "$RUN_MACOS" = "false" ]; then
+            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."
+          fi
+
       - name: Select latest available Xcode
+        if: env.RUN_MACOS != 'false'
         run: |
           LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi
           echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Install xcpretty
+        if: env.RUN_MACOS != 'false'
         run: gem install xcpretty --no-document
 
       - name: Pick newest available iPhone simulator
+        if: env.RUN_MACOS != 'false'
         id: sim
         run: |
           DEVICES=$(xcrun simctl list -j devices available)
@@ -203,6 +307,7 @@ jobs:
       # reliable, and required so `simctl privacy grant` below has a running device to
       # target before any test tries to trigger a permission prompt.
       - name: Boot simulator
+        if: env.RUN_MACOS != 'false'
         run: |
           xcrun simctl boot ${{ steps.sim.outputs.udid }}
           xcrun simctl bootstatus ${{ steps.sim.outputs.udid }} -b
@@ -213,11 +318,13 @@ jobs:
       # recipe-photo UI test doesn't hang on a system permission alert XCUITest can't
       # reliably dismiss.
       - name: Grant app permissions
+        if: env.RUN_MACOS != 'false'
         run: |
           xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant camera com.johannesemmrich.Restock
           xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant photos com.johannesemmrich.Restock
 
       - name: Build and run UI tests
+        if: env.RUN_MACOS != 'false'
         run: |
           set -o pipefail
           SELECTION=()
@@ -293,7 +400,7 @@ jobs:
           run_ui_tests test-without-building UITestRetry.xcresult "${RETRY[@]}"
 
       - name: Test summary (incl. retries)
-        if: always()
+        if: always() && env.RUN_MACOS != 'false'
         run: |
           # Issue #173: xcresulttool-Zusammenfassung in die Lauf-Zusammenfassung, damit Tests, die
           # erst in der Wiederholung grün wurden, nicht unbemerkt bleiben. Nie fehlschlagen lassen.
@@ -313,7 +420,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload xcresult on failure
-        if: failure()
+        if: failure() && env.RUN_MACOS != 'false'
         uses: actions/upload-artifact@v4
         with:
           name: UITestResults-${{ matrix.half }}.xcresult
@@ -331,18 +438,34 @@ jobs:
   # scripts/make-test-receipt-image.swift (gleiche Zeilen wie GeneratedReceipt in
   # ReceiptTextRecognizerTests: 18 Positionen, Endsumme 68,69).
   share-extension:
-    runs-on: macos-26
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}
+    env:
+      RUN_MACOS: ${{ needs.changes.outputs.macos }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
+      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt
+      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).
+      - name: Pfadprüfung
+        run: |
+          if [ "$RUN_MACOS" = "false" ]; then
+            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."
+          fi
+
       - name: Select latest available Xcode
+        if: env.RUN_MACOS != 'false'
         run: |
           LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi
           echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Pick newest available iPhone simulator
+        if: env.RUN_MACOS != 'false'
         id: sim
         run: |
           DEVICES=$(xcrun simctl list -j devices available)
@@ -357,21 +480,25 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Boot simulator
+        if: env.RUN_MACOS != 'false'
         run: |
           xcrun simctl boot ${{ steps.sim.outputs.udid }}
           xcrun simctl bootstatus ${{ steps.sim.outputs.udid }} -b
 
       - name: Grant app permissions
+        if: env.RUN_MACOS != 'false'
         run: |
           xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant camera com.johannesemmrich.Restock
           xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant photos com.johannesemmrich.Restock
 
       - name: Generate test receipt image
+        if: env.RUN_MACOS != 'false'
         run: |
           swift scripts/make-test-receipt-image.swift "$RUNNER_TEMP/testbon.png"
           ls -la "$RUNNER_TEMP/testbon.png"
 
       - name: Photos → Share → Restock
+        if: env.RUN_MACOS != 'false'
         run: |
           set -o pipefail
           TEST_IMAGE="$RUNNER_TEMP/testbon.png" \
@@ -382,7 +509,7 @@ jobs:
           bash scripts/run-share-extension-uitest.sh ${{ steps.sim.outputs.udid }} | tee share-extension.log
 
       - name: Result block to job summary
-        if: always()
+        if: always() && env.RUN_MACOS != 'false'
         run: |
           {
             echo "### Teilen-Erweiterung: Ergebnisblock"
@@ -392,7 +519,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload log and diagnostics on failure
-        if: failure()
+        if: failure() && env.RUN_MACOS != 'false'
         uses: actions/upload-artifact@v4
         with:
           name: share-extension-diagnose
