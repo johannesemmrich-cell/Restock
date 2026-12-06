@@ -293,6 +293,7 @@ Finding:
   ID: F008
   Severity: HIGH
   Category: edge_case
+  Status Runde 4: behoben (5f258bb)
   Code reference: SmartCart/Claude/ClaudeTranscript.swift:147
   Description: `utcMidnight` liest Jahr/Monat/Tag aus dem übergebenen Kalender (Standard `Calendar.current`) und baut
     daraus ein gregorianisches Datum. Bei nicht gregorianischem Systemkalender entsteht ein falsches Jahr bzw. falscher
@@ -308,6 +309,7 @@ Finding:
   ID: F009
   Severity: LOW
   Category: edge_case
+  Status Runde 4: Banner-Abweichung behoben (5f258bb); Grenzen items/dueSoon ohne Test = offene Grenze
   Code reference: SmartCart/Claude/ClaudeTranscript.swift:84
   Description: `allOpen` enthält nur Artikel „sichtbarer“ Läden, also der ersten 100. Ab 101 aktiven Läden fehlen deren
     offene Artikel in `pendingKeys`, HomeView zählt sie (HomeView.swift:1658–1660). Außerdem sind die Kappungen
@@ -317,6 +319,34 @@ Finding:
   Remediation: `pendingKeys` aus allen offenen Artikeln aktiver Läden und ohne Laden bilden, unabhängig von der
     100er-Kappung; Grenzen von `items`/`dueSoon` im Test ergänzen oder als offene Grenze führen.
 
+### Runde 4
+**Adversary:** Nachprüfung auf Commit 5f258bb (`git diff 98a9351..5f258bb -- SmartCart RestockTests`). Fragen:
+1. Ist `utcMidnight` jetzt für jeden Gerätekalender richtig, auch an der Tagesgrenze?
+2. Entspricht `pendingKeys(_:identity:)` genau der Menge der Startseite?
+3. Belegt der Testlauf diesen Stand?
+
+**Implementierer:** (aus Code, Nachstellung und Testbeleg)
+1. `var utc = calendar; utc.timeZone = UTC; utc.date(from: calendar.dateComponents([.era, .year, .month, .day], …))`
+   (ClaudeTranscript.swift:147–151) ist wörtlich die in Runde 3 nachgestellte Korrektur: gregorianisch, buddhistisch,
+   japanisch und islamisch ergeben `2026-12-04T00:00:00Z`, 23:30Z am 4.12. ergibt den Berliner Tag `2026-12-05`.
+   Test `testDueSinceIsLocalDayAsUTCMidnight` (ClaudeTranscriptTests.swift:381) prüft Europe/Berlin gregorianisch,
+   buddhistisch und japanisch.
+2. Ja. `items.filter { !$0.isCompleted && ($0.store?.isActive ?? true) }` (ClaudeTranscript.swift:154–156) = offene
+   Artikel aktiver Läden plus ohne Laden, wie `activeStores.pendingItems + storelessPending` (HomeView.swift:1658–1660),
+   unabhängig von der 100er-Grenze und vom leeren Namen. Test `testPendingItemBeyondStoreLimitSuppressesDueSuggestion`
+   (ClaudeTranscriptTests.swift:404). `bannerItems` unverändert (HabitService.swift:174), C3-Kommentar an seinem Platz
+   (HabitService.swift:182).
+3. `test-run-output.txt` (Datei 12:18, Commit 12:18:59, die neuen Tests laufen darin mit): `Executed 879 tests, with 0
+   failures` für RestockTests; `ClaudeTranscriptTests` 19 von 19 passed (die Datei hat 19 Tests — die Angabe „20“ des
+   Orchestrators ist ein Zählfehler, kein fehlender Test); `ReplenishmentUITests` „Executed 10 tests, with 0 failures“.
+   Strukturtest `scripts/test_claude_contract.py` 8/8 OK (Runde 1, Vertragsdateien seither unverändert).
+
+Code reference: SmartCart/Claude/ClaudeTranscript.swift:154
+Code reference: SmartCart/Claude/ClaudeTranscript.swift:96
+Code reference: SmartCart/Services/HabitService.swift:174
+Code reference: SmartCart/Views/Home/HomeView.swift:1664
+Code reference: RestockTests/ClaudeTranscriptTests.swift:404
+
 ## Herkunft der Vorbedingungen
 
 kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
@@ -324,36 +354,52 @@ kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
 ## Verdict
 
 ═══════════════════════════════════════
-VERDICT: BROKEN
+VERDICT: VERIFIED
 ═══════════════════════════════════════
-Finding F008: `dueSince` falsch bei nicht gregorianischem Systemkalender (buddhistisch `2569-…`, japanisch `0008-…`)
-  Severity: HIGH
-  Evidence: SmartCart/Claude/ClaudeTranscript.swift:147
-  Reproduction: `utcMidnight(of: 2026-12-04T10:00Z, in: Calendar(identifier: .buddhist), TZ Europe/Berlin)`
-    → `2569-12-04T00:00:00Z` (Swift-Nachstellung im Scratchpad); Korrektur mit `var utc = calendar` + `.era` geprüft.
-
-Behoben und am Code bestätigt (98a9351): F001 (für gregorianisch), F002, F003, F004, F006a, F007.
-Offene Grenzen (laut Orchestrator in /60 zu dokumentieren): F005, F006b/c, F007 ohne Test, F009 (LOW).
-
-Proven points: 10/10 (AC-3 mit Vorbehalt F008)
-Tests: ClaudeTranscriptTests 18 bestanden, 0 fehlgeschlagen, 0 übersprungen (test-fix-r1.txt); volle Unit-Suite und
-  ReplenishmentUITests auf 98a9351 nicht erneut belegt (zuletzt 875/875 bzw. 10/10 auf b1c5c59) — vor Abschluss nachholen.
+The implementation withstood adversary testing (4 Runden).
+Tests: RestockTests 879 bestanden, 0 fehlgeschlagen, 0 übersprungen (davon ClaudeTranscriptTests 19/19);
+  ReplenishmentUITests 10/10; Strukturtest test_claude_contract.py 8/8
+Edge cases: F001–F004, F006a, F007, F008, F009 (Banner-Teil) behoben und am Code bzw. Test belegt
+Regressions: keine (Banner-Filter wortgleich, HomeView nur Aufruf getauscht, ReplenishmentUITests grün)
+Checklist: 10/10 points proven
+Offene Grenzen (in /60 in Spec und CLAUDE.md festzuhalten): F005 (Kategorie in Englisch wie Abschnittsüberschrift,
+  nicht wie ItemRow), F006b/c (doppelte Artikel-IDs bei Duplikat-Läden, Gleichstand sortIndex), F007 ohne eigenen Test,
+  Grenzen items ≤ 2000 / dueSoon ≤ 200 ohne eigenen Test.
 
 ## Geprüfte Dateien
 
-- sha256:cf6647080bd456d0114a316be5e9989f044c5a4f6b4a091a66038dd67bb86b84  RestockTests/ClaudeTranscriptTests.swift
-- sha256:65c94871f3fc26bcfe679e70e7528b919f2fd6aecda49e16eb7a15d7da18ba47  SmartCart/Claude/ClaudeTranscript.swift
+- sha256:00fc3cf565eaa03e1e4726a465138e20941b391b7b33ef61ad129fb4588f1e68  RestockTests/ClaudeTranscriptTests.swift
+- sha256:e7ac153dadf5b57d2d6ecb385a0645cb869688e4c604571b15b69c32a219d4a4  SmartCart/Claude/ClaudeTranscript.swift
 - sha256:56cb37ab56dcd3ad8eb3a1942d576790439d9b1be175f0783fd4a3ad35e98dc3  SmartCart/Services/HabitService.swift
 - sha256:2d79669f5f85cf15d95a8e2da4ab9a6eca1b84e479f7836c5f65d22c60a36848  SmartCart/Views/Home/HomeView.swift
 
 ## Prüfbasis
 
 - base: debb7ce1071b4ec983789c309b246e58d30344b1
-- blob:117913cd5eee222ecf707a8448622eebc2360f24  RestockTests/ClaudeTranscriptTests.swift
-- blob:8b0dfe6377781be400bec08dec1b0eecbcaf27ff  SmartCart/Claude/ClaudeTranscript.swift
+- blob:f502e595c51a0cadfa9ff6da5644ea31bcf74cd6  RestockTests/ClaudeTranscriptTests.swift
+- blob:e5617e623c03922f0603c7f492bea158dd86c07d  SmartCart/Claude/ClaudeTranscript.swift
 - blob:c8e8166a1214786d4acf8f3aa2ec6b29ac720bc7  SmartCart/Services/HabitService.swift
 - blob:7716c993233cb0d397c1a08a90be18860abd0716  SmartCart/Views/Home/HomeView.swift
-- fp:10c3021dc736cf47796f63b8d2f12d1df24db8b9371aa4c12601397e344d428e  RestockTests/ClaudeTranscriptTests.swift
-- fp:2664398fa63a84c853a544459c67d340425ff7be7d287256f15408309cd9bdb2  SmartCart/Claude/ClaudeTranscript.swift
+- fp:5afe75b89eb5700d79fd015f56378917abeadbc6f385cd583fa06775c6067a6f  RestockTests/ClaudeTranscriptTests.swift
+- fp:9aca26f26f5a97dbe44c938e23f6b6e576439239ee9a34d937b9f4b5d8d249a7  SmartCart/Claude/ClaudeTranscript.swift
+- fp:39885cf384040389a8f5bd86e6f9d4b5a2979a3cdae8c9a5640721647bba3315  SmartCart/Services/HabitService.swift
+- fp:0b32fca7c41a3aae406e68b113ebd635a879046e0b6a1b420a23292b8a8e733a  SmartCart/Views/Home/HomeView.swift
+
+## Geprüfte Dateien
+
+- sha256:00fc3cf565eaa03e1e4726a465138e20941b391b7b33ef61ad129fb4588f1e68  RestockTests/ClaudeTranscriptTests.swift
+- sha256:e7ac153dadf5b57d2d6ecb385a0645cb869688e4c604571b15b69c32a219d4a4  SmartCart/Claude/ClaudeTranscript.swift
+- sha256:56cb37ab56dcd3ad8eb3a1942d576790439d9b1be175f0783fd4a3ad35e98dc3  SmartCart/Services/HabitService.swift
+- sha256:2d79669f5f85cf15d95a8e2da4ab9a6eca1b84e479f7836c5f65d22c60a36848  SmartCart/Views/Home/HomeView.swift
+
+## Prüfbasis
+
+- base: debb7ce1071b4ec983789c309b246e58d30344b1
+- blob:f502e595c51a0cadfa9ff6da5644ea31bcf74cd6  RestockTests/ClaudeTranscriptTests.swift
+- blob:e5617e623c03922f0603c7f492bea158dd86c07d  SmartCart/Claude/ClaudeTranscript.swift
+- blob:c8e8166a1214786d4acf8f3aa2ec6b29ac720bc7  SmartCart/Services/HabitService.swift
+- blob:7716c993233cb0d397c1a08a90be18860abd0716  SmartCart/Views/Home/HomeView.swift
+- fp:5afe75b89eb5700d79fd015f56378917abeadbc6f385cd583fa06775c6067a6f  RestockTests/ClaudeTranscriptTests.swift
+- fp:9aca26f26f5a97dbe44c938e23f6b6e576439239ee9a34d937b9f4b5d8d249a7  SmartCart/Claude/ClaudeTranscript.swift
 - fp:39885cf384040389a8f5bd86e6f9d4b5a2979a3cdae8c9a5640721647bba3315  SmartCart/Services/HabitService.swift
 - fp:0b32fca7c41a3aae406e68b113ebd635a879046e0b6a1b420a23292b8a8e733a  SmartCart/Views/Home/HomeView.swift
