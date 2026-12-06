@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/services/claude-dienst-konto.md
-spec_sha256: 7a73685f7d6a9f93e89041a4e33d75b6238e547d5cbe273fb3f93bb99275cede
-spec_frozen_sha256: a667f77c8d734c49b3b4cce4093e2bd3d03497aa64f9b30e9c2dd5d4c0a2af6f
----
-
 # PO-Briefing: feat-282-dienst-konto
 
 - **Spec:** docs/specs/services/claude-dienst-konto.md
@@ -12,26 +6,25 @@ spec_frozen_sha256: a667f77c8d734c49b3b4cce4093e2bd3d03497aa64f9b30e9c2dd5d4c0a2
 
 ## Was gebaut wird
 
-Der Dienst lässt nur zugelassene Apple-Konten per „Mit Apple anmelden“ hinein, verwaltet Sitzungen und löscht Konten vollständig.
+Die App kann sich per „Mit Apple anmelden“ beim Dienst anmelden, abmelden und ihr Konto löschen; nur zugelassene Konten kommen hinein.
 
 ## Definition of Done
 
-Nur gelistete Apple-Konten erhalten eine 90 Tage gleitende Sitzung; Abmelden und Löschen funktionieren; ohne Zugangsliste startet der Dienst nicht.
+Anmeldung, Abmelden und Löschen funktionieren gegen eine echte Datenbank mit nachgebildetem Apple, und der Dienst startet nur mit gesetzter Zugangsliste.
 
 ## Wie geprüft wird
 
-Automatische Tests gegen echtes Postgres mit nachgebautem Apple; echtes Apple wird erst bei der Inbetriebnahme geprüft.
+Automatische Tests gegen echte Datenbank und Schein-Apple; echtes Apple wird nicht geprüft, das geschieht erst bei der Inbetriebnahme.
 
 ## Kritische Anmerkungen
 
-- Zusatz: Die Tür kennt auch „offen mit Tagesgrenze“, vom Issue nicht verlangt; bleibt ungenutzt.
-- Für den Testmodus-Start (AC-9) nennt die Spec keinen eigenen Test.
-- Baut auf noch nicht übernommenem Vorschritt (PR #307) auf.
+- Zusatz: Neben der Liste gibt es eine „offen mit Tagesgrenze“-Tür (`*`), die das Issue nicht verlangt und der Epic erst später vorsieht.
+- Echte Apple-Anbindung bleibt ungeprüft; ein Fehler dort zeigt sich erst bei der Inbetriebnahme.
 
 ## Freigabe-Frage
 
-Keine – Ampel gruen.
+Soll die Tür-Form „offen mit Tagesgrenze“ schon jetzt mitgebaut werden, oder nur die Zugangsliste, wie im Issue verlangt?
 
 ## Ampel
 
-Ampel: gruen
+Ampel: rot
