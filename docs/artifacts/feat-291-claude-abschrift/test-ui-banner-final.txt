@@ -1,0 +1,887 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=9F67DB93-8079-4721-961D-CCB2905564DB -derivedDataPath build/dd-291 "-only-testing:RestockTests/ClaudeTranscriptTests" "-only-testing:RestockUITests/ReplenishmentUITests"
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (5 targets)
+    Target 'RestockUITests' in project 'Restock'
+        ➜ Explicit dependency on target 'Restock' in project 'Restock'
+    Target 'RestockTests' in project 'Restock'
+        ➜ Explicit dependency on target 'Restock' in project 'Restock'
+    Target 'Restock' in project 'Restock'
+        ➜ Explicit dependency on target 'SmartCartWidgets' in project 'Restock'
+        ➜ Explicit dependency on target 'RestockShareExtension' in project 'Restock'
+    Target 'RestockShareExtension' in project 'Restock' (no dependencies)
+    Target 'SmartCartWidgets' in project 'Restock' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/hem/Developer/Restock/build/dd-291/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+    cd /Users/hem/Developer/Restock/Restock.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/hem/Developer/Restock/build/dd-291/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+
+SwiftDriver RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/build/dd-291/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/build/dd-291/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/build/dd-291/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ RestockTests (in target 'RestockTests' from project 'Restock')
+
+SwiftCompile normal arm64 (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    
+
+/Users/hem/Developer/Restock/RestockTests/PremiumServiceTests.swift:329:42: warning: main actor-isolated class property 'monthlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+327 | final class ScriptedPurchaseStore: PurchaseStore, @unchecked Sendable {
+328 |     var offers: [PurchaseOffer] = [
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+    |                                          `- warning: main actor-isolated class property 'monthlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+
+Restock.PremiumService.monthlyID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let monthlyID: String}
+  |                               `- note: class property declared here
+3 | 
+
+/Users/hem/Developer/Restock/RestockTests/PremiumServiceTests.swift:330:42: warning: main actor-isolated class property 'yearlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+328 |     var offers: [PurchaseOffer] = [
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+    |                                          `- warning: main actor-isolated class property 'yearlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+332 |     ]
+
+Restock.PremiumService.yearlyID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let yearlyID: String}
+  |                               `- note: class property declared here
+3 | 
+
+/Users/hem/Developer/Restock/RestockTests/PremiumServiceTests.swift:331:42: warning: main actor-isolated class property 'lifetimeID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+    |                                          `- warning: main actor-isolated class property 'lifetimeID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+332 |     ]
+333 |     var purchaseResult: PurchaseOutcome = .cancelled
+
+Restock.PremiumService.lifetimeID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let lifetimeID: String}
+  |                               `- note: class property declared here
+3 | 
+SwiftCompile normal arm64 Compiling\ ClaudeTranscriptTests.swift /Users/hem/Developer/Restock/RestockTests/ClaudeTranscriptTests.swift (in target 'RestockTests' from project 'Restock')
+
+SwiftCompile normal arm64 /Users/hem/Developer/Restock/RestockTests/ClaudeTranscriptTests.swift (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-SwiftPerFileCompile ClaudeTranscriptTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for RestockTests (in target 'RestockTests' from project 'Restock')
+
+SwiftDriver\ Compilation\ Requirements RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/build/dd-291/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/build/dd-291/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/build/dd-291/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ClaudeTranscriptTests.swift (in target 'RestockTests' from project 'Restock')
+
+Copy /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftsourceinfo (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftsourceinfo /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver\ Compilation RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/build/dd-291/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/build/dd-291/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/build/dd-291/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/build/dd-291/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.abi.json (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.abi.json /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Ld /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests normal (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -filelist /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/Restock -Xlinker -object_path_lto -Xlinker /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests
+
+CopySwiftLibs /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests --scan-folder /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Frameworks --scan-folder /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/PlugIns --scan-folder /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/SystemExtensions --scan-folder /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name RestockTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.johannesemmrich.Restock.RestockTests --output /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests --dependency-file /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_dependency_info.dat --stringsdata-file /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList --metadata-file-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests.DependencyMetadataFileList --static-metadata-file-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-06 12:24:14.441 appintentsmetadataprocessor[98739:121158320] Starting App Intents metadata extraction
+2026-12-06 12:24:14.517 appintentsmetadataprocessor[98739:121158320] Extracted no relevant App Intents symbols, skipping writing output
+
+CodeSign /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest
+
+CodeSign /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib
+/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib: replacing existing signature
+
+CodeSign /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib
+/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/Restock.build/Restock.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app
+/Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app: replacing existing signature
+
+Validate /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock
+    builtin-validationUtility /Users/hem/Developer/Restock/build/dd-291/Build/Products/Debug-iphonesimulator/Restock.app -shallow-bundle -infoplist-subpath Info.plist
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/build/dd-291/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/build/dd-291/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-06 12:24:43.640290+0100 Restock[99226:121161549] [NotificationListener] BUG IN CLIENT OF CLOUDKIT: CloudKit push notifications require the 'remote-notification' background mode in your info plist.
+2026-12-06 12:24:43.669399+0100 Restock[99226:121162989] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-06 12:24:43.669906+0100 Restock[99226:121162989] [CK] Could not read account info validation counter. (This is a potential performance issue.)
+2026-12-06 12:24:43.724201+0100 Restock[99226:121161549] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-06 12:24:44.535527+0100 Restock[99226:121161549] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-06 12:24:44.536518+0100 Restock[99226:121161549] [API] cannot add handler to 0 from 0 - dropping
+2026-12-06 12:24:44.536895+0100 Restock[99226:121161549] [API] cannot add handler to 0 from 0 - dropping
+Test Suite 'Selected tests' started at 2026-12-06 12:24:44.871.
+Test Suite 'RestockTests.xctest' started at 2026-12-06 12:24:44.872.
+Test Suite 'ClaudeTranscriptTests' started at 2026-12-06 12:24:44.872.
+Test Case '-[RestockTests.ClaudeTranscriptTests testAddedByIsNotInTranscript]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testAddedByIsNotInTranscript]' passed (0.034 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testAssignedToIsNotInTranscript]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testAssignedToIsNotInTranscript]' passed (0.008 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testBannerItemsDropsPendingAndDismissedOfSameCycleOnly]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testBannerItemsDropsPendingAndDismissedOfSameCycleOnly]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testCategoryFollowsStationsAndDisplayedCategory]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testCategoryFollowsStationsAndDisplayedCategory]' passed (0.030 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testCompletedByIsNotInTranscript]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testCompletedByIsNotInTranscript]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSinceIsLocalDayAsUTCMidnight]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSinceIsLocalDayAsUTCMidnight]' passed (0.013 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSoonUsesBannerFilters]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSoonUsesBannerFilters]' passed (0.009 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testEmptyAppGivesEmptyExample]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testEmptyAppGivesEmptyExample]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testExampleIsRebuiltFromAppData]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testExampleIsRebuiltFromAppData]' passed (0.018 seconds).
+2026-12-06 12:24:45.002855+0100 Restock[99226:121162924] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _performSetupRequest:]_block_invoke(1236): <NSCloudKitMirroringDelegate: 0x108eac0e0>: Failed to set up CloudKit integration for store: <NSSQLCore: 0x108e74500> (URL: file:///Users/hem/Library/Developer/CoreSimulator/Devices/9F67DB93-8079-4721-961D-CCB2905564DB/data/Containers/Shared/AppGroup/AEE537D0-616B-4956-B166-04B5510DB9DF/Library/Application%20Support/default.store)
+Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+Test Case '-[RestockTests.ClaudeTranscriptTests testGeneratedTranscriptMatchesSchema]' started.
+2026-12-06 12:24:45.003076+0100 Restock[99226:121162924] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x108eac0e0> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-06 12:24:45.003124+0100 Restock[99226:121162924] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x108eac0e0> - Failed to recover from error: NSCocoaErrorDomain:134400
+Recovery encountered the following error: (null):0
+2026-12-06 12:24:45.008038+0100 Restock[99226:121162924] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+2026-12-06 12:24:45.030286+0100 Restock[99226:121162924] [Connection] Error synchronizing with cloud for store <(XK87E2B3VR.com.johannesemmrich.Restock)>: Error Domain=SyncedDefaults Code=8888 "No account" UserInfo={NSLocalizedDescription=No account}
+Test Case '-[RestockTests.ClaudeTranscriptTests testGeneratedTranscriptMatchesSchema]' passed (0.029 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testInactiveStoreIsLeftOutWithItsItems]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testInactiveStoreIsLeftOutWithItsItems]' passed (0.008 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testListsKeepSchemaMaxItems]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testListsKeepSchemaMaxItems]' passed (0.830 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testPendingItemBeyondStoreLimitSuppressesDueSuggestion]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testPendingItemBeyondStoreLimitSuppressesDueSuggestion]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testPhotoIsNotInTranscript]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testPhotoIsNotInTranscript]' passed (0.007 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testReceiptPricesAreNotInTranscript]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testReceiptPricesAreNotInTranscript]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testRecentlyCompletedKeepsSevenDaysNewestFirst]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testRecentlyCompletedKeepsSevenDaysNewestFirst]' passed (0.007 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaCheckerRejectsInvalidExamplesAndAcceptsValidOnes]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaCheckerRejectsInvalidExamplesAndAcceptsValidOnes]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaLimitsAreKept]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaLimitsAreKept]' passed (0.039 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoresFollowHomeOrder]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoresFollowHomeOrder]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoreWithoutNameKeepsSchema]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoreWithoutNameKeepsSchema]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testValidExamplesRoundTrip]' started.
+Test Case '-[RestockTests.ClaudeTranscriptTests testValidExamplesRoundTrip]' passed (0.003 seconds).
+Test Suite 'ClaudeTranscriptTests' passed at 2026-12-06 12:24:45.951.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.072 (1.079) seconds
+Test Suite 'RestockTests.xctest' passed at 2026-12-06 12:24:45.951.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.072 (1.080) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 12:24:45.951.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.072 (1.080) seconds
+[AppDelegate] push registration succeeded, token length: 80
+2026-12-06 12:24:47.349799+0100 RestockUITests-Runner[99439:121163560] [Default] Running tests...
+objc[99439]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.19P9Mo/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x102eb8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.19P9Mo/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x102f0c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-06 12:24:53.170.
+Test Suite 'RestockUITests.xctest' started at 2026-12-06 12:24:53.171.
+Test Suite 'ReplenishmentUITests' started at 2026-12-06 12:24:53.171.
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueBlockSurvivesRestart]' started.
+    t =     0.21s Start Test at 2026-12-06 12:24:53.379
+    t =     0.97s Set Up
+    t =     1.08s Open com.johannesemmrich.Restock
+    t =     1.08s     Launch com.johannesemmrich.Restock
+2026-12-06 12:24:55.039 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:24:55.039 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.76s         Setting up automation session
+    t =     5.91s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueBlockSurvivesRestart] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueBlockSurvivesRestart] : Set a .modelContext in view's environment to use Query
+    t =     7.89s Waiting 15.0s for Button (First Match) to exist
+    t =     8.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.90s         Checking existence of `Button (First Match)`
+    t =     9.18s Waiting 15.0s for Button (First Match) to exist
+    t =    10.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    10.22s         Checking existence of `Button (First Match)`
+    t =    10.34s Waiting 15.0s for Button (First Match) to exist
+    t =    11.36s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.36s         Checking existence of `Button (First Match)`
+    t =    12.43s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =    12.43s     Find the Button (First Match)
+    t =    12.55s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    12.56s     Wait for com.johannesemmrich.Restock to idle
+    t =    12.56s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    12.67s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    12.86s     Synthesize event
+    t =    13.44s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.21s Checking existence of `"replenish.also.menu.Listenreis" Button`
+    t =    14.46s Checking existence of `"replenish.also.menu.Listenreis" Button`
+    t =    14.63s Tap "replenish.also.menu.Listenreis" Button
+    t =    14.63s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.72s     Find the "replenish.also.menu.Listenreis" Button
+    t =    14.80s     Check for interrupting elements affecting "replenish.also.menu.Listenreis" Button
+    t =    15.10s     Synthesize event
+    t =    15.70s     Wait for com.johannesemmrich.Restock to idle
+    t =    16.32s Waiting 5.0s for "Nicht mehr vorschlagen" Button to exist
+    t =    17.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Nicht mehr vorschlagen" Button`
+    t =    17.35s         Checking existence of `"Nicht mehr vorschlagen" Button`
+    t =    17.74s Tap "Nicht mehr vorschlagen" Button
+    t =    17.75s     Wait for com.johannesemmrich.Restock to idle
+    t =    17.79s     Find the "Nicht mehr vorschlagen" Button
+    t =    17.89s     Check for interrupting elements affecting "nosign" Button
+    t =    17.98s     Synthesize event
+    t =    18.41s     Wait for com.johannesemmrich.Restock to idle
+    t =    21.13s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Listenreis" Button`
+    t =    21.14s     Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    21.22s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    21.30s Terminate com.johannesemmrich.Restock:99579
+    t =    22.35s Open com.johannesemmrich.Restock
+    t =    22.35s     Launch com.johannesemmrich.Restock
+2026-12-06 12:25:15.556 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:25:15.558 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    23.19s         Setting up automation session
+    t =    26.71s         Wait for com.johannesemmrich.Restock to idle
+    t =    29.06s Waiting 15.0s for Button (First Match) to exist
+    t =    30.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    30.16s         Checking existence of `Button (First Match)`
+    t =    30.75s Waiting 15.0s for Button (First Match) to exist
+    t =    31.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.81s         Checking existence of `Button (First Match)`
+    t =    31.85s Waiting 15.0s for Button (First Match) to exist
+    t =    32.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    32.89s         Checking existence of `Button (First Match)`
+    t =    33.93s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =    33.93s     Find the Button (First Match)
+    t =    34.01s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    34.01s     Wait for com.johannesemmrich.Restock to idle
+    t =    34.01s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    34.05s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    34.11s     Synthesize event
+    t =    34.42s     Wait for com.johannesemmrich.Restock to idle
+    t =    34.87s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    35.01s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    35.07s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    35.12s Tear Down
+    t =    35.13s     Open com.johannesemmrich.Restock
+    t =    35.13s         Launch com.johannesemmrich.Restock
+    t =    35.13s             Terminate com.johannesemmrich.Restock:216
+2026-12-06 12:25:29.304 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:25:29.304 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    36.34s             Setting up automation session
+    t =    38.56s             Wait for com.johannesemmrich.Restock to idle
+    t =    40.27s     Terminate com.johannesemmrich.Restock:706
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueBlockSurvivesRestart]' passed (41.258 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDuePlusAddsItem]' started.
+    t =     0.00s Start Test at 2026-12-06 12:25:34.629
+    t =     0.04s Set Up
+    t =     0.04s Open com.johannesemmrich.Restock
+    t =     0.04s     Launch com.johannesemmrich.Restock
+2026-12-06 12:25:34.667 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:25:34.667 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.25s         Setting up automation session
+    t =     2.39s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDuePlusAddsItem] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDuePlusAddsItem] : Set a .modelContext in view's environment to use Query
+    t =     4.19s Waiting 15.0s for Button (First Match) to exist
+    t =     5.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.21s         Checking existence of `Button (First Match)`
+    t =     5.32s Waiting 15.0s for Button (First Match) to exist
+    t =     6.36s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.36s         Checking existence of `Button (First Match)`
+    t =     6.40s Waiting 15.0s for Button (First Match) to exist
+    t =     7.42s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.42s         Checking existence of `Button (First Match)`
+    t =     8.50s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =     8.51s     Find the Button (First Match)
+    t =     8.58s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.58s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.58s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.62s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.64s     Synthesize event
+    t =     8.94s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.32s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =     9.81s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =     9.96s Tap "replenish.also.add.Listenreis" Button
+    t =     9.96s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.96s     Find the "replenish.also.add.Listenreis" Button
+    t =    10.01s     Check for interrupting elements affecting "replenish.also.add.Listenreis" Button
+    t =    10.07s     Synthesize event
+    t =    10.36s     Wait for com.johannesemmrich.Restock to idle
+    t =    11.57s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Listenreis" Button`
+    t =    11.57s     Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    11.70s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    11.73s Waiting 5.0s for Cell (First Match) to exist
+    t =    12.79s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    12.79s         Checking existence of `Cell (First Match)`
+    t =    12.86s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    12.89s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    12.92s Tear Down
+    t =    12.92s     Open com.johannesemmrich.Restock
+    t =    12.92s         Launch com.johannesemmrich.Restock
+    t =    12.92s             Terminate com.johannesemmrich.Restock:869
+2026-12-06 12:25:48.636 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:25:48.636 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.22s             Setting up automation session
+    t =    16.26s             Wait for com.johannesemmrich.Restock to idle
+    t =    17.96s     Terminate com.johannesemmrich.Restock:1448
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDuePlusAddsItem]' passed (18.996 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueShowsStoreItems]' started.
+    t =     0.00s Start Test at 2026-12-06 12:25:53.630
+    t =     0.02s Set Up
+    t =     0.02s Open com.johannesemmrich.Restock
+    t =     0.02s     Launch com.johannesemmrich.Restock
+2026-12-06 12:25:53.646 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:25:53.646 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.23s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueShowsStoreItems] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueShowsStoreItems] : Set a .modelContext in view's environment to use Query
+    t =     4.01s Waiting 15.0s for Button (First Match) to exist
+    t =     5.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.03s         Checking existence of `Button (First Match)`
+    t =     5.13s Waiting 15.0s for Button (First Match) to exist
+    t =     6.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.16s         Checking existence of `Button (First Match)`
+    t =     6.19s Waiting 15.0s for Button (First Match) to exist
+    t =     7.25s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.25s         Checking existence of `Button (First Match)`
+    t =     8.33s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =     8.33s     Find the Button (First Match)
+    t =     8.39s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.39s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.39s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.42s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.44s     Synthesize event
+    t =     8.73s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.85s Waiting 10.0s for "Vielleicht auch fällig" StaticText to exist
+    t =     9.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Vielleicht auch fällig" StaticText`
+    t =     9.90s         Checking existence of `"Vielleicht auch fällig" StaticText`
+    t =     9.97s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    10.00s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    10.02s Checking existence of `"replenish.also.menu.Listenreis" Button`
+    t =    10.05s Checking existence of `"replenish.also.menu.Listenreis" Button`
+    t =    10.08s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    10.11s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    10.14s Checking existence of `"replenish.also.menu.Listennudeln" Button`
+    t =    10.17s Checking existence of `"replenish.also.menu.Listennudeln" Button`
+    t =    10.19s Checking existence of `"Bannerbutter" StaticText`
+    t =    10.22s Tear Down
+    t =    10.22s     Open com.johannesemmrich.Restock
+    t =    10.22s         Launch com.johannesemmrich.Restock
+    t =    10.22s             Terminate com.johannesemmrich.Restock:1563
+2026-12-06 12:26:04.903 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:04.903 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.49s             Setting up automation session
+    t =    13.58s             Wait for com.johannesemmrich.Restock to idle
+    t =    15.33s     Terminate com.johannesemmrich.Restock:1814
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueShowsStoreItems]' passed (16.418 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueStillHaveItHidesSuggestion]' started.
+    t =     0.00s Start Test at 2026-12-06 12:26:10.044
+    t =     0.01s Set Up
+    t =     0.01s Open com.johannesemmrich.Restock
+    t =     0.01s     Launch com.johannesemmrich.Restock
+2026-12-06 12:26:10.056 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:10.056 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.30s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueStillHaveItHidesSuggestion] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testAlsoDueStillHaveItHidesSuggestion] : Set a .modelContext in view's environment to use Query
+    t =     4.14s Waiting 15.0s for Button (First Match) to exist
+    t =     5.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.16s         Checking existence of `Button (First Match)`
+    t =     5.27s Waiting 15.0s for Button (First Match) to exist
+    t =     6.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.28s         Checking existence of `Button (First Match)`
+    t =     6.32s Waiting 15.0s for Button (First Match) to exist
+    t =     7.34s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.34s         Checking existence of `Button (First Match)`
+    t =     8.41s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =     8.42s     Find the Button (First Match)
+    t =     8.50s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.50s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.50s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.53s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     8.56s     Synthesize event
+    t =     8.84s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.04s Checking existence of `"replenish.also.menu.Listennudeln" Button`
+    t =     9.14s Checking existence of `"replenish.also.menu.Listennudeln" Button`
+    t =     9.20s Tap "replenish.also.menu.Listennudeln" Button
+    t =     9.20s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.53s     Find the "replenish.also.menu.Listennudeln" Button
+    t =     9.57s     Check for interrupting elements affecting "replenish.also.menu.Listennudeln" Button
+    t =     9.60s     Synthesize event
+    t =     9.90s     Wait for com.johannesemmrich.Restock to idle
+    t =    10.00s Waiting 5.0s for "Hab noch" Button to exist
+    t =    11.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Hab noch" Button`
+    t =    11.06s         Checking existence of `"Hab noch" Button`
+    t =    11.12s Tap "Hab noch" Button
+    t =    11.12s     Wait for com.johannesemmrich.Restock to idle
+    t =    11.23s     Find the "Hab noch" Button
+    t =    11.26s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    11.29s     Synthesize event
+    t =    11.58s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.11s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Listennudeln" Button`
+    t =    14.11s     Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    14.16s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    14.18s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    14.21s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    14.24s Tap Button (First Match)
+    t =    14.24s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.24s     Find the Button (First Match)
+    t =    14.25s     Check for interrupting elements affecting "BackButton" Button
+    t =    14.28s     Synthesize event
+    t =    14.56s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.90s Waiting 15.0s for Button (First Match) to exist
+    t =    15.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    15.96s         Checking existence of `Button (First Match)`
+    t =    17.04s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =    17.04s     Find the Button (First Match)
+    t =    17.10s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    17.10s     Wait for com.johannesemmrich.Restock to idle
+    t =    17.10s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    17.13s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    17.15s     Synthesize event
+    t =    17.44s     Wait for com.johannesemmrich.Restock to idle
+    t =    17.84s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    17.89s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    17.92s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    17.94s Tear Down
+    t =    17.94s     Open com.johannesemmrich.Restock
+    t =    17.94s         Launch com.johannesemmrich.Restock
+    t =    17.94s             Terminate com.johannesemmrich.Restock:1970
+2026-12-06 12:26:29.038 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:29.038 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.21s             Setting up automation session
+    t =    21.10s             Wait for com.johannesemmrich.Restock to idle
+    t =    22.70s     Terminate com.johannesemmrich.Restock:2467
+Test Case '-[RestockUITests.ReplenishmentUITests testAlsoDueStillHaveItHidesSuggestion]' passed (23.879 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerAddAllAddsEverything]' started.
+    t =     0.00s Start Test at 2026-12-06 12:26:33.924
+    t =     0.01s Set Up
+    t =     0.01s Open com.johannesemmrich.Restock
+    t =     0.02s     Launch com.johannesemmrich.Restock
+2026-12-06 12:26:33.940 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:33.940 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.11s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerAddAllAddsEverything] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerAddAllAddsEverything] : Set a .modelContext in view's environment to use Query
+    t =     3.82s Waiting 15.0s for Button (First Match) to exist
+    t =     4.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     4.88s         Checking existence of `Button (First Match)`
+    t =     4.98s Waiting 15.0s for Button (First Match) to exist
+    t =     5.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.00s         Checking existence of `Button (First Match)`
+    t =     6.04s Checking existence of `"replenish.addAll" Button`
+    t =     6.08s Checking existence of `"replenish.addAll" Button`
+    t =     6.10s Tap "replenish.addAll" Button
+    t =     6.10s     Wait for com.johannesemmrich.Restock to idle
+    t =     6.10s     Find the "replenish.addAll" Button
+    t =     6.12s     Check for interrupting elements affecting "replenish.addAll" Button
+    t =     6.14s     Synthesize event
+    t =     6.43s     Wait for com.johannesemmrich.Restock to idle
+    t =     7.49s Checking `Expect predicate `exists == 0` for object "Zeit zum Nachkaufen" StaticText`
+    t =     7.49s     Checking existence of `"Zeit zum Nachkaufen" StaticText`
+    t =     7.53s Checking existence of `"Zeit zum Nachkaufen" StaticText`
+    t =     7.55s Waiting 15.0s for Button (First Match) to exist
+    t =     8.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.58s         Checking existence of `Button (First Match)`
+    t =     9.64s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =     9.64s     Find the Button (First Match)
+    t =     9.69s Tap "Bannerladen, · 2, 1x pro Woche, Bannerbutter, Bannerquark" Button
+    t =     9.69s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.69s     Find the "Bannerladen, · 2, 1x pro Woche, Bannerbutter, Bannerquark" Button
+    t =     9.72s     Check for interrupting elements affecting "Bannerladen, · 2, 1x pro Woche, Bannerbutter, Bannerquark" Button
+    t =     9.74s     Synthesize event
+    t =    10.03s     Wait for com.johannesemmrich.Restock to idle
+    t =    10.16s Waiting 10.0s for Cell (First Match) to exist
+    t =    11.18s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    11.18s         Checking existence of `Cell (First Match)`
+    t =    11.32s Checking existence of `Cell (First Match)`
+    t =    12.38s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Bannerbutter" Button`
+    t =    12.38s     Checking existence of `"replenish.also.add.Bannerbutter" Button`
+    t =    12.42s Checking existence of `"replenish.also.add.Bannerbutter" Button`
+    t =    13.48s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Bannerquark" Button`
+    t =    13.48s     Checking existence of `"replenish.also.add.Bannerquark" Button`
+    t =    13.52s Checking existence of `"replenish.also.add.Bannerquark" Button`
+    t =    13.55s Tap Button (First Match)
+    t =    13.55s     Wait for com.johannesemmrich.Restock to idle
+    t =    13.55s     Find the Button (First Match)
+    t =    13.57s     Check for interrupting elements affecting "BackButton" Button
+    t =    13.59s     Synthesize event
+    t =    13.88s     Wait for com.johannesemmrich.Restock to idle
+    t =    14.21s Waiting 15.0s for Button (First Match) to exist
+    t =    15.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    15.23s         Checking existence of `Button (First Match)`
+    t =    16.29s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =    16.29s     Find the Button (First Match)
+    t =    16.34s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    16.34s     Wait for com.johannesemmrich.Restock to idle
+    t =    16.34s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    16.37s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =    16.39s     Synthesize event
+    t =    16.68s     Wait for com.johannesemmrich.Restock to idle
+    t =    17.10s Waiting 10.0s for "Vielleicht auch fällig" StaticText to exist
+    t =    18.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Vielleicht auch fällig" StaticText`
+    t =    18.13s         Checking existence of `"Vielleicht auch fällig" StaticText`
+    t =    18.18s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    18.21s Checking existence of `"replenish.also.add.Listenreis" Button`
+    t =    18.24s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    18.26s Checking existence of `"replenish.also.add.Listennudeln" Button`
+    t =    18.29s Tear Down
+    t =    18.29s     Open com.johannesemmrich.Restock
+    t =    18.29s         Launch com.johannesemmrich.Restock
+    t =    18.29s             Terminate com.johannesemmrich.Restock:2537
+2026-12-06 12:26:53.276 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:53.276 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.57s             Setting up automation session
+    t =    21.51s             Wait for com.johannesemmrich.Restock to idle
+    t =    23.20s     Terminate com.johannesemmrich.Restock:3158
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerAddAllAddsEverything]' passed (24.598 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerBlockSurvivesRestart]' started.
+    t =     0.00s Start Test at 2026-12-06 12:26:58.523
+    t =     0.03s Set Up
+    t =     0.03s Open com.johannesemmrich.Restock
+    t =     0.03s     Launch com.johannesemmrich.Restock
+2026-12-06 12:26:58.551 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:26:58.551 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.24s         Setting up automation session
+    t =     2.27s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerBlockSurvivesRestart] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerBlockSurvivesRestart] : Set a .modelContext in view's environment to use Query
+    t =     4.09s Waiting 15.0s for Button (First Match) to exist
+    t =     5.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.11s         Checking existence of `Button (First Match)`
+    t =     5.20s Waiting 15.0s for Button (First Match) to exist
+    t =     6.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.21s         Checking existence of `Button (First Match)`
+    t =     6.26s Checking existence of `"replenish.menu.Bannerbutter" Button`
+    t =     6.29s Checking existence of `"replenish.menu.Bannerbutter" Button`
+    t =     6.31s Tap "replenish.menu.Bannerbutter" Button
+    t =     6.31s     Wait for com.johannesemmrich.Restock to idle
+    t =     6.31s     Find the "replenish.menu.Bannerbutter" Button
+    t =     6.34s     Check for interrupting elements affecting "replenish.menu.Bannerbutter" Button
+    t =     6.36s     Synthesize event
+    t =     6.66s     Wait for com.johannesemmrich.Restock to idle
+    t =     7.94s Waiting 5.0s for "Nicht mehr vorschlagen" Button to exist
+    t =     8.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Nicht mehr vorschlagen" Button`
+    t =     8.97s         Checking existence of `"Nicht mehr vorschlagen" Button`
+    t =     9.02s Tap "Nicht mehr vorschlagen" Button
+    t =     9.02s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.02s     Find the "Nicht mehr vorschlagen" Button
+    t =     9.06s     Check for interrupting elements affecting "nosign" Button
+    t =     9.08s     Synthesize event
+    t =     9.37s     Wait for com.johannesemmrich.Restock to idle
+    t =    11.48s Checking `Expect predicate `exists == 0` for object "Bannerbutter" StaticText`
+    t =    11.48s     Checking existence of `"Bannerbutter" StaticText`
+    t =    11.53s Checking existence of `"Bannerbutter" StaticText`
+    t =    11.55s Terminate com.johannesemmrich.Restock:3376
+    t =    12.60s Open com.johannesemmrich.Restock
+    t =    12.60s     Launch com.johannesemmrich.Restock
+2026-12-06 12:27:11.122 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:27:11.122 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.81s         Setting up automation session
+    t =    14.89s         Wait for com.johannesemmrich.Restock to idle
+    t =    16.63s Waiting 15.0s for Button (First Match) to exist
+    t =    17.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    17.67s         Checking existence of `Button (First Match)`
+    t =    17.77s Waiting 15.0s for Button (First Match) to exist
+    t =    18.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.81s         Checking existence of `Button (First Match)`
+    t =    18.86s Waiting 10.0s for "Bannerquark" StaticText to exist
+    t =    19.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Bannerquark" StaticText`
+    t =    19.87s         Checking existence of `"Bannerquark" StaticText`
+    t =    19.92s Checking existence of `"Bannerbutter" StaticText`
+    t =    19.96s Tear Down
+    t =    19.96s     Open com.johannesemmrich.Restock
+    t =    19.96s         Launch com.johannesemmrich.Restock
+    t =    19.96s             Terminate com.johannesemmrich.Restock:3833
+2026-12-06 12:27:19.497 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:27:19.497 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    21.21s             Setting up automation session
+    t =    27.94s             Wait for com.johannesemmrich.Restock to idle
+    t =    32.77s     Terminate com.johannesemmrich.Restock:4027
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerBlockSurvivesRestart]' passed (33.990 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerPlusAddsItemToStoreList]' started.
+    t =     0.00s Start Test at 2026-12-06 12:27:32.514
+    t =     0.04s Set Up
+    t =     0.04s Open com.johannesemmrich.Restock
+    t =     0.04s     Launch com.johannesemmrich.Restock
+2026-12-06 12:27:32.569 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:27:32.569 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.27s         Setting up automation session
+    t =     2.45s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerPlusAddsItemToStoreList] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerPlusAddsItemToStoreList] : Set a .modelContext in view's environment to use Query
+    t =     4.32s Waiting 15.0s for Button (First Match) to exist
+    t =     5.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.36s         Checking existence of `Button (First Match)`
+    t =     5.51s Waiting 15.0s for Button (First Match) to exist
+    t =     6.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.52s         Checking existence of `Button (First Match)`
+    t =     6.56s Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     6.60s Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     6.63s Tap "replenish.add.Bannerbutter" Button
+    t =     6.63s     Wait for com.johannesemmrich.Restock to idle
+    t =     6.63s     Find the "replenish.add.Bannerbutter" Button
+    t =     6.66s     Check for interrupting elements affecting "replenish.add.Bannerbutter" Button
+    t =     6.71s     Synthesize event
+    t =     7.02s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.05s Checking `Expect predicate `exists == 0` for object "replenish.add.Bannerbutter" Button`
+    t =     8.05s     Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     8.09s Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     8.12s Checking existence of `"Bannerquark" StaticText`
+    t =     8.14s Waiting 15.0s for Button (First Match) to exist
+    t =     9.19s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.19s         Checking existence of `Button (First Match)`
+    t =    10.29s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =    10.29s     Find the Button (First Match)
+    t =    10.33s Tap "Bannerladen, · 1, 1x pro Woche, Bannerbutter" Button
+    t =    10.34s     Wait for com.johannesemmrich.Restock to idle
+    t =    10.34s     Find the "Bannerladen, · 1, 1x pro Woche, Bannerbutter" Button
+    t =    10.36s     Check for interrupting elements affecting "Bannerladen, · 1, 1x pro Woche, Bannerbutter" Button
+    t =    10.38s     Synthesize event
+    t =    10.67s     Wait for com.johannesemmrich.Restock to idle
+    t =    11.15s Waiting 10.0s for Cell (First Match) to exist
+    t =    12.19s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    12.19s         Checking existence of `Cell (First Match)`
+    t =    13.37s Checking `Expect predicate `exists == 0` for object "replenish.also.add.Bannerbutter" Button`
+    t =    13.37s     Checking existence of `"replenish.also.add.Bannerbutter" Button`
+    t =    13.42s Checking existence of `"replenish.also.add.Bannerbutter" Button`
+    t =    13.45s Tear Down
+    t =    13.45s     Open com.johannesemmrich.Restock
+    t =    13.45s         Launch com.johannesemmrich.Restock
+    t =    13.45s             Terminate com.johannesemmrich.Restock:4163
+2026-12-06 12:27:47.004 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:27:47.004 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.71s             Setting up automation session
+    t =    16.66s             Wait for com.johannesemmrich.Restock to idle
+    t =    18.25s     Terminate com.johannesemmrich.Restock:4342
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerPlusAddsItemToStoreList]' passed (19.327 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerShowsDueItems]' started.
+    t =     0.00s Start Test at 2026-12-06 12:27:51.841
+    t =     0.01s Set Up
+    t =     0.01s Open com.johannesemmrich.Restock
+    t =     0.01s     Launch com.johannesemmrich.Restock
+2026-12-06 12:27:51.857 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:27:51.857 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.15s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerShowsDueItems] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerShowsDueItems] : Set a .modelContext in view's environment to use Query
+    t =     3.82s Waiting 15.0s for Button (First Match) to exist
+    t =     4.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     4.86s         Checking existence of `Button (First Match)`
+    t =     4.95s Waiting 15.0s for Button (First Match) to exist
+    t =     5.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.99s         Checking existence of `Button (First Match)`
+    t =     6.04s Waiting 10.0s for "Zeit zum Nachkaufen" StaticText to exist
+    t =     7.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Zeit zum Nachkaufen" StaticText`
+    t =     7.06s         Checking existence of `"Zeit zum Nachkaufen" StaticText`
+    t =     7.10s Waiting 5.0s for "Bannerbutter" StaticText to exist
+    t =     8.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Bannerbutter" StaticText`
+    t =     8.14s         Checking existence of `"Bannerbutter" StaticText`
+    t =     8.18s Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     8.21s Checking existence of `"replenish.add.Bannerbutter" Button`
+    t =     8.24s Checking existence of `"replenish.menu.Bannerbutter" Button`
+    t =     8.26s Checking existence of `"replenish.menu.Bannerbutter" Button`
+    t =     8.29s Waiting 5.0s for "Bannerquark" StaticText to exist
+    t =     9.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Bannerquark" StaticText`
+    t =     9.35s         Checking existence of `"Bannerquark" StaticText`
+    t =     9.38s Checking existence of `"replenish.add.Bannerquark" Button`
+    t =     9.41s Checking existence of `"replenish.add.Bannerquark" Button`
+    t =     9.43s Checking existence of `"replenish.menu.Bannerquark" Button`
+    t =     9.46s Checking existence of `"replenish.menu.Bannerquark" Button`
+    t =     9.48s Checking existence of `"Listenreis" StaticText`
+    t =     9.50s Checking existence of `"Listennudeln" StaticText`
+    t =     9.52s Tear Down
+    t =     9.52s     Open com.johannesemmrich.Restock
+    t =     9.52s         Launch com.johannesemmrich.Restock
+    t =     9.52s             Terminate com.johannesemmrich.Restock:4396
+2026-12-06 12:28:02.419 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:02.419 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.79s             Setting up automation session
+    t =    12.73s             Wait for com.johannesemmrich.Restock to idle
+    t =    14.35s     Terminate com.johannesemmrich.Restock:4732
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerShowsDueItems]' passed (15.408 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerStillHaveItHidesSuggestion]' started.
+    t =     0.00s Start Test at 2026-12-06 12:28:07.250
+    t =     0.01s Set Up
+    t =     0.02s Open com.johannesemmrich.Restock
+    t =     0.02s     Launch com.johannesemmrich.Restock
+2026-12-06 12:28:07.267 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:07.267 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.24s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerStillHaveItHidesSuggestion] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testBannerStillHaveItHidesSuggestion] : Set a .modelContext in view's environment to use Query
+    t =     4.00s Waiting 15.0s for Button (First Match) to exist
+    t =     5.04s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.04s         Checking existence of `Button (First Match)`
+    t =     5.13s Waiting 15.0s for Button (First Match) to exist
+    t =     6.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.15s         Checking existence of `Button (First Match)`
+    t =     6.20s Checking existence of `"replenish.menu.Bannerquark" Button`
+    t =     6.23s Checking existence of `"replenish.menu.Bannerquark" Button`
+    t =     6.27s Tap "replenish.menu.Bannerquark" Button
+    t =     6.27s     Wait for com.johannesemmrich.Restock to idle
+    t =     6.27s     Find the "replenish.menu.Bannerquark" Button
+    t =     6.30s     Check for interrupting elements affecting "replenish.menu.Bannerquark" Button
+    t =     6.32s     Synthesize event
+    t =     6.63s     Wait for com.johannesemmrich.Restock to idle
+    t =     6.87s Waiting 5.0s for "Hab noch" Button to exist
+    t =     7.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Hab noch" Button`
+    t =     7.92s         Checking existence of `"Hab noch" Button`
+    t =     7.97s Tap "Hab noch" Button
+    t =     7.97s     Wait for com.johannesemmrich.Restock to idle
+    t =     8.05s     Find the "Hab noch" Button
+    t =     8.09s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =     8.11s     Synthesize event
+    t =     8.40s     Wait for com.johannesemmrich.Restock to idle
+    t =    10.52s Checking `Expect predicate `exists == 0` for object "Bannerquark" StaticText`
+    t =    10.52s     Checking existence of `"Bannerquark" StaticText`
+    t =    10.54s Checking existence of `"Bannerquark" StaticText`
+    t =    10.57s Terminate com.johannesemmrich.Restock:5019
+    t =    11.63s Open com.johannesemmrich.Restock
+    t =    11.63s     Launch com.johannesemmrich.Restock
+2026-12-06 12:28:18.877 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:18.877 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.84s         Setting up automation session
+    t =    13.70s         Wait for com.johannesemmrich.Restock to idle
+    t =    15.52s Waiting 15.0s for Button (First Match) to exist
+    t =    16.57s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    16.57s         Checking existence of `Button (First Match)`
+    t =    16.66s Waiting 15.0s for Button (First Match) to exist
+    t =    17.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    17.70s         Checking existence of `Button (First Match)`
+    t =    17.75s Waiting 10.0s for "Bannerbutter" StaticText to exist
+    t =    18.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Bannerbutter" StaticText`
+    t =    18.80s         Checking existence of `"Bannerbutter" StaticText`
+    t =    18.85s Checking existence of `"Bannerquark" StaticText`
+    t =    18.87s Tear Down
+    t =    18.87s     Open com.johannesemmrich.Restock
+    t =    18.87s         Launch com.johannesemmrich.Restock
+    t =    18.87s             Terminate com.johannesemmrich.Restock:5445
+2026-12-06 12:28:27.179 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:27.179 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    20.14s             Setting up automation session
+    t =    21.99s             Wait for com.johannesemmrich.Restock to idle
+    t =    23.57s     Terminate com.johannesemmrich.Restock:5736
+Test Case '-[RestockUITests.ReplenishmentUITests testBannerStillHaveItHidesSuggestion]' passed (24.973 seconds).
+Test Case '-[RestockUITests.ReplenishmentUITests testVisibleWithoutDeveloperMode]' started.
+    t =     0.00s Start Test at 2026-12-06 12:28:32.223
+    t =     0.02s Set Up
+    t =     0.02s Open com.johannesemmrich.Restock
+    t =     0.02s     Launch com.johannesemmrich.Restock
+2026-12-06 12:28:32.245 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:32.245 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.23s         Setting up automation session
+    t =     2.12s         Wait for com.johannesemmrich.Restock to idle
+<unknown>:0: warning: -[RestockUITests.ReplenishmentUITests testVisibleWithoutDeveloperMode] : Type "com.johannesemmrich.restock.storeReorder" was expected to be declared and exported in the Info.plist of Restock.app, but it was not found.
+    t =     3.85s Waiting 15.0s for Button (First Match) to exist
+    t =     4.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     4.88s         Checking existence of `Button (First Match)`
+    t =     4.96s Waiting 15.0s for Button (First Match) to exist
+    t =     6.00s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.00s         Checking existence of `Button (First Match)`
+    t =     6.03s Waiting 10.0s for "Zeit zum Nachkaufen" StaticText to exist
+    t =     7.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Zeit zum Nachkaufen" StaticText`
+    t =     7.06s         Checking existence of `"Zeit zum Nachkaufen" StaticText`
+    t =     7.11s Waiting 15.0s for Button (First Match) to exist
+    t =     8.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.15s         Checking existence of `Button (First Match)`
+    t =     9.24s Checking `Expect predicate `isHittable == 1` for object Button (First Match)`
+    t =     9.24s     Find the Button (First Match)
+    t =     9.30s Tap "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     9.30s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.31s     Find the "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     9.34s     Check for interrupting elements affecting "Listenladen, 1x pro Woche, Liste ist leer" Button
+    t =     9.36s     Synthesize event
+    t =     9.65s     Wait for com.johannesemmrich.Restock to idle
+    t =     9.78s Waiting 10.0s for "Listenladen" NavigationBar to exist
+    t =    10.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Listenladen" NavigationBar`
+    t =    10.83s         Checking existence of `"Listenladen" NavigationBar`
+    t =    10.88s Waiting 10.0s for "Vielleicht auch fällig" StaticText to exist
+    t =    11.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Vielleicht auch fällig" StaticText`
+    t =    11.92s         Checking existence of `"Vielleicht auch fällig" StaticText`
+    t =    11.95s Tear Down
+    t =    11.95s     Open com.johannesemmrich.Restock
+    t =    11.95s         Launch com.johannesemmrich.Restock
+    t =    11.95s             Terminate com.johannesemmrich.Restock:5977
+2026-12-06 12:28:45.236 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 12:28:45.236 xcodebuild[98666:121157638] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    13.22s             Setting up automation session
+    t =    15.13s             Wait for com.johannesemmrich.Restock to idle
+    t =    16.66s     Terminate com.johannesemmrich.Restock:6620
+Test Case '-[RestockUITests.ReplenishmentUITests testVisibleWithoutDeveloperMode]' passed (17.753 seconds).
+Test Suite 'ReplenishmentUITests' passed at 2026-12-06 12:28:49.983.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 236.599 (236.811) seconds
+Test Suite 'RestockUITests.xctest' passed at 2026-12-06 12:28:49.989.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 236.599 (236.818) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 12:28:49.989.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 236.599 (236.820) seconds
+2026-12-06 12:29:07.057 xcodebuild[98666:121157638] [MT] IDETestOperationsObserverDebug: 292.354 elapsed -- Testing started completed.
+2026-12-06 12:29:07.057 xcodebuild[98666:121157638] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 12:29:07.057 xcodebuild[98666:121157638] [MT] IDETestOperationsObserverDebug: 292.354 sec, +292.354 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/hem/Developer/Restock/build/dd-291/Logs/Test/Test-Restock-2026.12.06_12-24-11-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+EXIT=0
