@@ -1,0 +1,13 @@
+F....................
+======================================================================
+FAIL: test_app_relevant_paths_need_macos (__main__.Rule.test_app_relevant_paths_need_macos)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/276969989985/scratchpad/red318b/scripts/test_ci_path_filter.py", line 51, in test_app_relevant_paths_need_macos
+    self.assertTrue(ccp.needs_macos([path]), path)
+AssertionError: False is not true : docs/x.strings/readme.md
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.289s
+
+FAILED (failures=1)

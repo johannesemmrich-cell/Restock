@@ -45,7 +45,7 @@ def is_skippable(path: str) -> bool:
     p = path.strip()
     if not p or p.startswith("/") or ".." in p.split("/"):
         return False
-    if p.lower().endswith((".strings", ".xcstrings")):
+    if any(part.lower().endswith((".strings", ".xcstrings")) for part in p.split("/")):
         return False
     if p.startswith("docs/"):
         return not p.startswith(KEEP_DOC_PREFIXES)

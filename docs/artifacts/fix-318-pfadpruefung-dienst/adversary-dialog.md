@@ -73,6 +73,74 @@ AC-1 bis AC-5: Workflow-Tests grün, `ci.yml` unverändert seit Basis, Regel fü
 
 **Implementierer:** (nicht anwesend)
 
+### Runde 3
+**Adversary (zweiter Durchgang nach Commit 67ceedf):** Tests: `python3 -I scripts/test_ci_path_filter.py` → Ran 20, OK;
+test_ci_release_build 5 OK, test_ci_share_extension 7 OK, test_ci_ui_retry 8 OK, test_claude_folder_targets 5 OK,
+test_claude_contract 8 OK (0 failed, 0 übersprungen).
+(1) F001 Schreibweisen, `is_skippable` direkt aufgerufen: `docs/my file.strings` → False, `docs/a.STRINGS` → False
+(Swift filtert `pathExtension == "strings"` case-sensitiv, die Regel ist strenger, gut), `docs/a.stringsdict` → True
+(Swift-Filter trifft `stringsdict` nicht, korrekt), gequotete Namen (`"docs/a\tb.md"`) → False.
+**Lücke:** Ordner mit Endung `.strings`: `docs/x.strings/readme.md`, `.claude/a.strings/b.json`,
+`server/l.strings/x.txt` → alle True (übersprungbar). `PrivacyManifestTests.swift:288-294` zählt per
+`enumerator(at:)` auch Ordner auf; ein Ordner `x.strings` hat `pathExtension == "strings"`, passiert beide Filter, und
+`String(contentsOf:)` auf einem Ordner wirft → Test rot. Ein solcher PR liefe auf Linux grün. Heute existiert kein
+solcher Ordner (Index-Suche leer). → F004 (LOW).
+(2) Weitere Leser: pbxproj nur `folder.assetcatalog`, keine Ordnerreferenz (`lastKnownFileType = folder`), keine
+`shellScript`, alle `path =`-Einträge unter SmartCart/Widgets/Extension/Tests; CI führt kein xcodegen aus.
+`Bundle.main.paths(forResourcesOfType:)`/`urls(forResourcesWithExtension:)` kommen in Tests nicht vor; die übrigen
+`Bundle.main`-Zugriffe lesen das gebaute Bündel (nur pbxproj-Ressourcen). Alle `#filePath`-Wurzeln in RestockTests
+(PrivacyManifest, SharedStoreSchema, CommunityPrice, CloudMirrorMonitor, StoreDuplicateFinder, SharedStoreMerge,
+PaywallLegalLinks, ClaudeTranscript, ClaudeService) zielen auf SmartCart/, docs/cloudkit/, docs/appstore/,
+contracts/claude/ — nicht übersprungbar. Skripte der macOS-Schritte (`build-price-catalog.py`, `ci_failed_ui_tests.py`,
+`make-test-receipt-image.swift`, `run-share-extension-uitest.sh`): kein Glob/find über Repo-Ordner (find nur im
+Simulator-Container unter `$HOME/Library`).
+(3) Wächter `test_directory_scans_are_known` mit Mutationsprobe (Kopie von RestockTests/RestockUITests im
+Scratch-Ordner, Modul-`R` umgebogen): neue Datei mit `FileManager.default.enumerator(atPath: root)` und
+`subpaths(atPath:)` → `directory_scans()` meldet **nichts**; ebenso `subpathsOfDirectory(atPath:)`. Ursache: Regex
+`enumerator\(at:` verlangt den Doppelpunkt direkt nach `at`. → F003 (MEDIUM, AC-8 verlangt Alarm bei *jeder* neuen
+Ordner-Durchsuchung).
+
+### Runde 4
+**Adversary:** Gegenprobe, ob F003/F004 echt oder nur theoretisch sind.
+F003: `enumerator(atPath:)` ist die String-Variante derselben API und im Swift-Code dieses Repos üblich
+(`contentsOfDirectory(atPath:)` in ClaudeServiceTests); ein künftiger Test mit `FileManager.default.enumerator(atPath:
+repoRoot)` über `.claude/` oder `docs/` liefe am Wächter vorbei — genau der F001-Weg, den der Wächter nach der
+Behebung abfangen soll. AC-8 sagt „eine neue Ordner-Durchsuchung in Swift-Tests ohne Eintrag in der bekannten Liste
+→ Strukturtest schlägt fehl“; die Implementierungsdetails nennen die zwei Aufrufe nur als heutige Beispiele.
+Nachweis reproduzierbar, Abhilfe eine Zeile (`enumerator\(at|contentsOfDirectory\(|subpaths(OfDirectory)?\(`).
+F004: Nur über einen versionierten Ordner mit Endung `.strings` erreichbar; unwahrscheinlich, aber die Regel
+verspricht „im Zweifel true“; Abhilfe: jede Pfadkomponente auf `.strings`/`.xcstrings` prüfen.
+AC-1–AC-7 unverändert grün (AC-6: Dienst-Muster `server/a.py, docs/specs/a.md, CLAUDE.md,
+server.yml unter Ablauf-Ordner, .dockerignore, .claude/x` → `needs_macos` False; AC-7: `contracts/claude/a.json` → True).
+Kein Rückschritt durch 67ceedf: die `.strings`-Prüfung steht vor allen Skip-Zweigen und kann nur `False` liefern.
+
+**Implementierer:** (nicht anwesend)
+
+### Runde 5
+**Adversary:** Nachprüfung F003/F004 gegen den ungecommitteten Stand (`git diff` auf scripts/ci_changed_paths.py,
+scripts/test_ci_path_filter.py).
+F003 — Mutationsprobe wiederholt (Kopie RestockTests/RestockUITests im Scratch-Ordner, Modul-`R` umgebogen, je eine
+neue Datei): `enumerator(atPath: root)`, `enumerator(atPath:root)`, `subpaths(atPath:)`, `subpathsOfDirectory(atPath:)`,
+`enumerator(at:…)`, `contentsOfDirectory(at:…)` → jeweils ALARM. Selbsttest `test_scan_call_matches_all_spellings`
+(Z. 228) grün. Damit ist F003 in der gemeldeten Form geschlossen.
+Nachbohren: Der Wächter prüft zeilenweise und verlangt `at` direkt nach `enumerator(`. Ein umbrochener Aufruf
+`FileManager.default.enumerator(\n    at: root,\n    includingPropertiesForKeys: nil)` bzw. `enumerator(\n atPath: root)`
+→ MISSED; ebenso `enumerator (atPath:)`/`subpaths (atPath:)` mit Leerzeichen vor der Klammer (Swift kompiliert das).
+Der Umbruch ist die übliche Xcode-Formatierung langer Aufrufe (der bestehende Aufruf in PrivacyManifestTests.swift:288
+hat drei Argumente auf einer Zeile, der nächste könnte umbrochen sein). → F005 (LOW), Rest von F003.
+F004 — `docs/x.strings/readme.md`, `.claude/a.strings/b.json`, `server/l.XCSTRINGS/x.txt`, `docs/x/.strings`,
+`docs/a.STRINGS ` → nicht übersprungbar. Gegenproben: `docs/a.stringsdict`, `docs/x.strings.md`, `docs/x.xcstrings.bak`
+→ übersprungbar; korrekt, weil PrivacyManifestTests nur `pathExtension == "strings"` aufnimmt (Z. 290) und keine
+`.xcstrings` liest. F004 geschlossen.
+Regressionen: Die neue Prüfung kann nur `False` liefern (strenger), steht vor allen Skip-Zweigen. AC-6-Mischung
+(`server/a.py, docs/specs/a.md, CLAUDE.md, .dockerignore, .claude/x, .github/workflows/server.yml`) → `needs_macos`
+False; AC-7 `contracts/claude/a.json` → nicht übersprungbar; `SmartCart/a.swift` → nicht übersprungbar. Kein
+Repo-Pfad mit einer `.strings`-Komponente in Ordnerform betroffen. Suiten: test_ci_path_filter 21, test_ci_release_build 5,
+test_ci_share_extension 7, test_ci_ui_retry 8, test_claude_folder_targets 5, test_claude_contract 8 → 54 grün, 0 rot,
+0 übersprungen (`qa_gate.py --run` verweigert: kein `qa_gate.test_command` konfiguriert, daher direkt ausgeführt).
+
+**Implementierer:** (nicht anwesend)
+
 ## Findings
 
 Finding:
@@ -94,6 +162,38 @@ Finding:
   Spec requirement: AC-8 — Swift verweist auf übersprungbaren Repo-Pfad ⇒ Strukturtest rot.
   Conflict: Nur teilweise als Known Limitation dokumentiert („zusammengesetzte Pfade aus Variablen“); mehrzeilige Strings und Einzelkomponenten nicht genannt. Heute kein solcher Fall im Code.
   Remediation: Known Limitation präzisieren; optional Literale, die genau einem Wurzelnamen entsprechen (`"docs"`, `"server"`, `".claude"`), als Alarm werten.
+
+Finding:
+  ID: F003
+  Severity: MEDIUM
+  Category: spec_violation
+  Code reference: scripts/test_ci_path_filter.py:184
+  Description: `SCAN_CALL = re.compile(r"enumerator\(at:|contentsOfDirectory\(")` erkennt `FileManager.default.enumerator(atPath:)`, `subpaths(atPath:)` und `subpathsOfDirectory(atPath:)` nicht; Mutationsprobe: neue Testdatei mit diesen Aufrufen → `directory_scans()` ohne Treffer, `test_directory_scans_are_known` (Z. 219) bleibt grün.
+  Spec requirement: AC-8 — eine neue Ordner-Durchsuchung in Swift-Tests ohne Eintrag in der bekannten Liste lässt den Strukturtest fehlschlagen.
+  Conflict: Die String-Variante derselben Durchsuchung umgeht den Wächter; ein Test, der per `enumerator(atPath:)` über die Repo-Wurzel läuft, öffnet den F001-Weg erneut unbemerkt.
+  Remediation: Regex auf `enumerator\(at|contentsOfDirectory\(|subpaths(OfDirectory)?\(` erweitern und einen Selbsttest mit den drei Schreibweisen ergänzen.
+  Status Runde 5: GESCHLOSSEN (scripts/test_ci_path_filter.py:188, Mutationsprobe ALARM für alle einzeiligen Schreibweisen); Rest siehe F005.
+
+Finding:
+  ID: F004
+  Severity: LOW
+  Category: edge_case
+  Code reference: scripts/ci_changed_paths.py:48
+  Description: Nur die Endung des ganzen Pfads wird geprüft; `docs/x.strings/readme.md`, `.claude/a.strings/b.json`, `server/l.strings/x.txt` → `is_skippable` True. `RestockTests/PrivacyManifestTests.swift:290` filtert `pathExtension == "strings"` auch für Ordner, die der Enumerator liefert; `String(contentsOf:)` auf dem Ordner wirft → Test rot.
+  Spec requirement: AC-8 — `.strings`/`.xcstrings` unter `.claude/`, `docs/` oder `server/` ergeben „macOS nötig“ (Grundsatz: kein Pfad, den ein macOS-Job liest, ist übersprungbar).
+  Conflict: Ein PR, der nur einen Ordner `*.strings` unter übersprungbaren Pfaden anlegt, liefe auf Linux grün und machte den Hauptzweig rot. Heute existiert kein solcher Ordner.
+  Remediation: `any(part.lower().endswith((".strings", ".xcstrings")) for part in p.split("/"))` statt nur der Endung des ganzen Pfads, plus Testfall `docs/x.strings/readme.md` → True; alternativ als Known Limitation festhalten.
+  Status Runde 5: GESCHLOSSEN (scripts/ci_changed_paths.py:48 prüft jede Pfadkomponente).
+
+Finding:
+  ID: F005
+  Severity: LOW
+  Category: edge_case
+  Code reference: scripts/test_ci_path_filter.py:188
+  Description: `SCAN_CALL` wird je Zeile angewendet (`directory_scans`, Z. 195) und verlangt `at` unmittelbar nach `enumerator(`; ein umbrochener Aufruf `enumerator(` + Zeilenumbruch + `at:`/`atPath:` sowie `enumerator (`/`subpaths (` mit Leerzeichen werden nicht erkannt. Mutationsprobe: beide umbrochenen Formen → MISSED.
+  Spec requirement: AC-8 — eine neue Ordner-Durchsuchung in Swift-Tests ohne Eintrag in der bekannten Liste lässt den Strukturtest fehlschlagen.
+  Conflict: Die übliche Xcode-Formatierung langer Aufrufe umgeht den Wächter weiterhin; ein so geschriebener Repo-Wurzel-Scan über `.claude/` oder `docs/` bliebe unbemerkt.
+  Remediation: Regex ohne `at`-Bindung und mit optionalem Leerraum: `(enumerator|contentsOfDirectory|subpaths|subpathsOfDirectory)\s*\(`; Selbsttest um `"enumerator("` am Zeilenende und `"subpaths (atPath: p)"` ergänzen. Fehlalarme sind unschädlich (Eintrag in KNOWN_DIRECTORY_SCANS).
 
 ## Confirmations
 
@@ -145,6 +245,48 @@ Confirmation:
   Evidence: apt-get update vor python3-yaml, Pflicht-Import; Liste enthält die vier test_ci_*. Nur strukturell.
   Status: CONFIRMED
 
+Confirmation:
+  AC: AC-8 (Teil F001-Behebung, Dateien)
+  Code reference: scripts/ci_changed_paths.py:48
+  Evidence: Runde 3: `.strings`/`.xcstrings`-Dateien unter `.claude/`, `docs/`, `server/` in jeder Groß-/Kleinschreibung und mit Leerzeichen → False; Testfälle test_ci_path_filter.py Z. 44-46 und Z. 224 grün. Offen: Ordnername (F004), Wächter-Regex (F003).
+  Status: CONFIRMED (mit Einschränkung F003/F004)
+
+Confirmation:
+  AC: AC-8 (Teil Ordner-Durchsuchungen heute)
+  Code reference: RestockTests/PrivacyManifestTests.swift:288
+  Evidence: Einziger Repo-Wurzel-Scan; durch die `.strings`-Regel abgedeckt (außer F004).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-8 (Teil weitere Leser)
+  Code reference: RestockTests/ClaudeServiceTests.swift:108
+  Evidence: Durchsucht nur SmartCart/Claude (nicht übersprungbar). Keine Ordnerreferenzen/Run-Scripts in pbxproj, kein `Bundle.paths(forResourcesOfType:)` in Tests, alle `#filePath`-Leser zielen auf nicht übersprungbare Pfade, macOS-Skripte ohne Repo-Glob.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-8 (Teil .strings-Ordner, F004)
+  Code reference: scripts/ci_changed_paths.py:48
+  Evidence: Runde 5: jede Pfadkomponente mit Endung .strings/.xcstrings (beliebige Schreibung) → nicht übersprungbar; `.stringsdict`, `x.strings.md` bleiben übersprungbar (PrivacyManifestTests.swift:290 nimmt nur pathExtension "strings"). AC-6/AC-7 unverändert.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-8 (Teil Wächter, F003)
+  Code reference: scripts/test_ci_path_filter.py:228
+  Evidence: Selbsttest deckt enumerator(at/atPath, contentsOfDirectory, subpaths, subpathsOfDirectory ab; Mutationsprobe für alle einzeiligen Schreibweisen ALARM. Offen nur F005 (umbrochene Aufrufe).
+  Status: CONFIRMED (mit Einschränkung F005)
+
+Confirmation:
+  AC: AC-8 (heutiger Repo-Scan)
+  Code reference: RestockTests/PrivacyManifestTests.swift:288
+  Evidence: Einziger Repo-Wurzel-Scan, einzeilig, vom Wächter erkannt und in KNOWN_DIRECTORY_SCANS.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-8 (Teil weitere Leser, unverändert)
+  Code reference: RestockTests/ClaudeServiceTests.swift:108
+  Evidence: Unverändert seit Runde 3; nur SmartCart/Claude.
+  Status: CONFIRMED
+
 ## Herkunft der Vorbedingungen
 
 kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
@@ -154,27 +296,50 @@ kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
 ═══════════════════════════════════════
 VERDICT: BROKEN
 ═══════════════════════════════════════
-Finding F001: Ein macOS-Job liest übersprungbare Pfade: `PrivacyManifestTests.testStringsFilesContainNoSwiftEscapes` scannt alle `*.strings` im Repo inkl. `.claude/**`, `docs/**`, `server/**`; der Wächter sieht `repoFile("")` nicht.
-  Severity: MEDIUM
-  Evidence: RestockTests/PrivacyManifestTests.swift:287, scripts/ci_changed_paths.py:50, scripts/test_ci_path_filter.py:146
-  Reproduction: PR nur mit `.claude/x/Localizable.strings` = `"k" = "a \u{2192} b";` → macos=false → Hauptzweig danach rot.
-Finding F002 (LOW): Wächter-Regex übersieht mehrzeilige/stückweise/verkettete Pfade (scripts/test_ci_path_filter.py:143).
+Finding F005: Wächter erkennt umbrochene Aufrufe (`enumerator(` + Zeilenumbruch + `at:`/`atPath:`) und `enumerator (`/`subpaths (` nicht.
+  Severity: LOW
+  Evidence: scripts/test_ci_path_filter.py:188
+  Reproduction: Kopie von RestockTests/RestockUITests, Datei mit `FileManager.default.enumerator(\n    atPath: root)` ergänzt, `directory_scans()` mit umgebogenem `R` → keine Differenz, Test bliebe grün.
 
-Tests: 18 passed, 0 failed, 0 übersprungen (test_ci_path_filter); weitere CI-Strukturtests grün.
-Checklist: AC-1–AC-7 bewiesen; AC-8 nur teilweise (F001).
+F003 (einzeilige Schreibweisen) und F004 geschlossen; F001 geschlossen; F002 Known Limitation.
+Tests: 54 passed, 0 failed, 0 übersprungen (test_ci_path_filter 21, test_ci_release_build 5, test_ci_share_extension 7, test_ci_ui_retry 8, test_claude_folder_targets 5, test_claude_contract 8).
+Regressionen: keine (Änderung macht die Regel nur strenger).
+Checklist: AC-1–AC-7 bewiesen; AC-8 bis auf F005 (LOW) bewiesen.
 
 ## Geprüfte Dateien
 
+- sha256:120a8dc9e4ddff1ce05e575c71c91ea204cfe888388c56a52a6c4417000a087a  RestockTests/ClaudeServiceTests.swift
 - sha256:767e26bd20b7236c93876ad6c5547b605c473f396b72ee01122f012c7e756f43  RestockTests/PrivacyManifestTests.swift
-- sha256:47f9b471bb486f3470b5b54a72b4d4a22134b33b1ab6b948f883e62546a32c60  scripts/ci_changed_paths.py
-- sha256:9c02f4aef94c199eded860d2c396d1b3d5fbafa67457c877d6d3c79f885fc8e4  scripts/test_ci_path_filter.py
+- sha256:7c9de4502f6604a1fec57c5fdaaf1a4ffe5ea80f1420918708200d68c118ccb0  scripts/ci_changed_paths.py
+- sha256:efc378671170b5edbc6a51bab074df4735c2bbdae6c663d612183dcbb38c509a  scripts/test_ci_path_filter.py
 
 ## Prüfbasis
 
 - base: d481db10586c2404347230e13a1eac1c32f09fa6
+- blob:aba000f28b947fb2e907a4e472ca3f1c0fe12cb2  RestockTests/ClaudeServiceTests.swift
 - blob:c51c51f4e76a9b2b9727d4f50ae72acf91a50996  RestockTests/PrivacyManifestTests.swift
-- blob:1ff7c6407bbeb4a887d3d32cc22f81be59e49d9d  scripts/ci_changed_paths.py
-- blob:c045a116c90c3c0694896799e3a24ab9e897323d  scripts/test_ci_path_filter.py
+- blob:ad7dd44dce541baa839b62864b962b2938d0602d  scripts/ci_changed_paths.py
+- blob:0c7bda037a0da9bd94c975fffa418fafc4437fd8  scripts/test_ci_path_filter.py
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  RestockTests/ClaudeServiceTests.swift
 - fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  RestockTests/PrivacyManifestTests.swift
-- fp:31f59b843623a46d48cdeddfc14243ee31781336f0222ecd907930607be60850  scripts/ci_changed_paths.py
-- fp:07a2f927dd939f1bf814ffe307717fc3393c7eebc265a52be0e595d3c6a6b9f9  scripts/test_ci_path_filter.py
+- fp:351b0c2219e6249547e46088dc215f8ec56f97a175748fc999fa1b72ee502168  scripts/ci_changed_paths.py
+- fp:bc650fb1f59f078335a3f79fc78d6cf90bc02d98ea1e9c9d9f407c8910bd03e2  scripts/test_ci_path_filter.py
+
+## Geprüfte Dateien
+
+- sha256:120a8dc9e4ddff1ce05e575c71c91ea204cfe888388c56a52a6c4417000a087a  RestockTests/ClaudeServiceTests.swift
+- sha256:767e26bd20b7236c93876ad6c5547b605c473f396b72ee01122f012c7e756f43  RestockTests/PrivacyManifestTests.swift
+- sha256:9b3254d3ddcd7df97c527d97249ac7b54d425ca7b0bc508522fcda21af46661a  scripts/ci_changed_paths.py
+- sha256:f55c42aecd3d04530da5630786652ff2ba826f806bae511d24d4cf068de1e1f6  scripts/test_ci_path_filter.py
+
+## Prüfbasis
+
+- base: d481db10586c2404347230e13a1eac1c32f09fa6
+- blob:aba000f28b947fb2e907a4e472ca3f1c0fe12cb2  RestockTests/ClaudeServiceTests.swift
+- blob:c51c51f4e76a9b2b9727d4f50ae72acf91a50996  RestockTests/PrivacyManifestTests.swift
+- blob:db77892c1bdab758bf02e29c0c2a7783e8d1a1db  scripts/ci_changed_paths.py
+- blob:4e5ebe3fd5408c6092f506625063766bd3ade9bc  scripts/test_ci_path_filter.py
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  RestockTests/ClaudeServiceTests.swift
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  RestockTests/PrivacyManifestTests.swift
+- fp:1561985926d6906862393755b838ed11c066263013a0c8da74f54ab891ae6b55  scripts/ci_changed_paths.py
+- fp:7722e14c7d36a3a9e91e71b2186f0864577cadeb6610a6c33c22da1565a62bc1  scripts/test_ci_path_filter.py

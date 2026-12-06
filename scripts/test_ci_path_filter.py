@@ -28,7 +28,9 @@ class Rule(unittest.TestCase):
     def test_doc_and_workflow_only_skips_macos(self):
         for paths in (["docs/specs/ci/x.md"], ["CLAUDE.md", "BACKLOG.md"], ["server/app.py"],
                       ["docs/vertrag/v1.md"], [".github/workflows/testflight.yml"], [".github/crash-recipient.asc"],
-                      ["scripts/test_asc_texts.py", "scripts/asc_check.py"], ["docs/testflight-setup.md"]):
+                      ["scripts/test_asc_texts.py", "scripts/asc_check.py"], ["docs/testflight-setup.md"],
+                      # #318 F004 Gegenprobe: .stringsdict ist keine .strings-Endung
+                      ["docs/a.stringsdict"]):
             self.assertFalse(ccp.needs_macos(paths), paths)
 
     def test_app_relevant_paths_need_macos(self):
@@ -43,7 +45,9 @@ class Rule(unittest.TestCase):
                      "x/.dockerignore", ".claudex/a", ".claude", ".gitignore",
                      # #318 F001: PrivacyManifestTests durchsucht das ganze Repo nach *.strings.
                      ".claude/x/Localizable.strings", "docs/artifacts/x/Localizable.strings", "server/a.strings",
-                     "docs/x/Foo.xcstrings", ".claude/A.STRINGS"):
+                     "docs/x/Foo.xcstrings", ".claude/A.STRINGS",
+                     # #318 F004: auch Ordner mit dieser Endung (PrivacyManifestTests nimmt sie auf)
+                     "docs/x.strings/readme.md", ".claude/a.strings/b.json", "server/l.XCSTRINGS/x.txt"):
             self.assertTrue(ccp.needs_macos([path]), path)
             self.assertTrue(ccp.needs_macos(["docs/specs/a.md", path]), "gemischt: " + path)
 
@@ -181,7 +185,7 @@ KNOWN_DIRECTORY_SCANS = {
     "RestockTests/PrivacyManifestTests.swift": "ganzes Repo, nur *.strings; Regel: .strings/.xcstrings nie übersprungbar",
     "RestockTests/ClaudeServiceTests.swift": "nur SmartCart/Claude, nicht übersprungbar",
 }
-SCAN_CALL = re.compile(r"enumerator\(at:|contentsOfDirectory\(")
+SCAN_CALL = re.compile(r"\b(enumerator|contentsOfDirectory|subpaths|subpathsOfDirectory)\s*\(")
 
 
 def directory_scans():
@@ -189,7 +193,8 @@ def directory_scans():
     found = set()
     for folder in ("RestockTests", "RestockUITests"):
         for f in sorted((R / folder).rglob("*.swift")):
-            if any(SCAN_CALL.search(line) for line in f.read_text(encoding="utf-8").splitlines()):
+            # ganzer Dateitext: auch umbrochene Aufrufe (#318 F005)
+            if SCAN_CALL.search(f.read_text(encoding="utf-8")):
                 found.add(f.relative_to(R).as_posix())
     return found
 
@@ -220,6 +225,16 @@ class Watchdog(unittest.TestCase):
         # #318 F001: jede neue Ordner-Durchsuchung braucht eine Begründung in KNOWN_DIRECTORY_SCANS
         # und, falls sie übersprungbare Pfade sieht, eine Regel in ci_changed_paths.py.
         self.assertEqual(directory_scans(), set(KNOWN_DIRECTORY_SCANS))
+
+    def test_scan_call_matches_all_spellings(self):
+        # #318 F003: alle Ordner-Durchsuchungen von FileManager, keine harmlose Zeile
+        for line in ("enumerator(at: u, includingPropertiesForKeys: nil)", "enumerator(atPath: p)",
+                     "contentsOfDirectory(atPath: p)", "subpaths(atPath: p)", "subpathsOfDirectory(atPath: p)",
+                     # #318 F005: Zeilenumbruch nach der Klammer, Leerzeichen vor der Klammer
+                     "FileManager.default.enumerator(\n    at: root, includingPropertiesForKeys: nil)",
+                     "subpaths (atPath: p)", "enumerator (atPath: p)"):
+            self.assertIsNotNone(SCAN_CALL.search(line), line)
+        self.assertIsNone(SCAN_CALL.search("let enumerator = 1"))
 
     def test_strings_files_are_never_skippable(self):
         for path in (".claude/a.strings", "docs/a.xcstrings"):
