@@ -5,6 +5,7 @@ Prüft (1) die reine Regel scripts/ci_changed_paths.py und (2) den Aufbau in ci.
 jeder macOS-Job startet immer (gleicher Check-Name, auch je Matrix-Hälfte), hängt nur an
 `changes`, läuft ohne app-relevante Änderung auf Linux und überspringt dann jeden Schritt
 außer Checkout, Pfadprüfung, Hinweis und den Python-Strukturtests."""
+import re
 import subprocess
 import sys
 import unittest
@@ -25,7 +26,7 @@ UNGATED = {"Regression-Testhinweis", "actions/checkout@v4", "Pfadprüfung", "Str
 
 class Rule(unittest.TestCase):
     def test_doc_and_workflow_only_skips_macos(self):
-        for paths in (["docs/specs/ci/x.md"], ["CLAUDE.md", "BACKLOG.md"], ["server/app.py", "contracts/a.json"],
+        for paths in (["docs/specs/ci/x.md"], ["CLAUDE.md", "BACKLOG.md"], ["server/app.py"],
                       ["docs/vertrag/v1.md"], [".github/workflows/testflight.yml"], [".github/crash-recipient.asc"],
                       ["scripts/test_asc_texts.py", "scripts/asc_check.py"], ["docs/testflight-setup.md"]):
             self.assertFalse(ccp.needs_macos(paths), paths)
@@ -36,9 +37,25 @@ class Rule(unittest.TestCase):
                      "docs/cloudkit/private-schema-aktuell.ckdb", "data/price-catalog/catalog.json",
                      "scripts/ci_failed_ui_tests.py", "scripts/run-share-extension-uitest.sh",
                      "scripts/make-test-receipt-image.swift", "scripts/ci_changed_paths.py", "project.yml",
-                     "SmartCart/README.md", "RestockShareExtension/Info.plist", "Restock.storekit"):
+                     "SmartCart/README.md", "RestockShareExtension/Info.plist", "Restock.storekit",
+                     # #318: die App liest den Vertrag (ClaudeTranscriptTests); ähnlich klingende Pfade bleiben macOS.
+                     "contracts/claude/valid/a.json", "contracts/a.json", ".dockerignore.bak", "server.dockerignore",
+                     "x/.dockerignore", ".claudex/a", ".claude", ".gitignore"):
             self.assertTrue(ccp.needs_macos([path]), path)
             self.assertTrue(ccp.needs_macos(["docs/specs/a.md", path]), "gemischt: " + path)
+
+    def test_service_pr_patterns_skip_macos(self):
+        # AC-6 (#318): Muster der Dienst-PRs #316 und #317.
+        pr316 = [".dockerignore", ".github/workflows/server.yml", "CLAUDE.md", "docs/specs/services/x.md",
+                 "docs/vertrag/claude-verbindung.md", "server/Dockerfile", "server/src/main.ts"]
+        pr317 = [".claude/gate-events.jsonl", "CLAUDE.md", "docs/briefings/x.md", "server/src/apns.ts"]
+        for paths in (pr316, pr317, [".claude/commands/00-intake.md", ".claude/openspec.yaml",
+                                     ".claude/settings.json"], [".dockerignore"]):
+            self.assertFalse(ccp.needs_macos(paths), paths)
+
+    def test_contract_change_needs_macos(self):
+        # AC-7 (#318): RestockTests/ClaudeTranscriptTests liest contracts/claude/**.
+        self.assertTrue(ccp.needs_macos(["server/src/main.ts", "contracts/claude/schema/x.json"]))
 
     def test_empty_or_odd_input_falls_back_to_macos(self):
         self.assertTrue(ccp.needs_macos([]))
@@ -118,6 +135,74 @@ class Workflow(unittest.TestCase):
     def test_ui_matrix_unchanged(self):
         self.assertEqual(self.jobs["ui-test"]["strategy"]["matrix"]["half"], ["A", "B", "C", "D"])
         self.assertEqual(self.jobs["ui-test"]["name"], "ui-test (${{ matrix.half }})")
+
+
+SWIFT_DIRS = ("RestockTests", "RestockUITests", "SmartCart", "SmartCartWidgets", "RestockShareExtension")
+# Reine Schreibziele lokaler UI-Aufnahmen (in der CI wird dort nichts gelesen).
+WRITE_ONLY_PREFIXES = ("docs/artifacts/",)
+LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+
+
+def swift_repo_paths():
+    """(Datei, Pfad) je Swift-Zeichenkette, die mit einem Eintrag der Repo-Wurzel beginnt.
+    Eine Interpolation `\\(…)` schneidet ab; das Anfangsstück zählt."""
+    roots = {p.name for p in R.iterdir() if p.name != ".git"}
+    out = []
+    for d in SWIFT_DIRS:
+        for f in sorted((R / d).rglob("*.swift")):
+            for m in LITERAL.finditer(f.read_text(encoding="utf-8")):
+                text = m.group(1).split("\\(")[0]
+                if text.split("/")[0] in roots:
+                    out.append((f.relative_to(R).as_posix(), text))
+    return out
+
+
+def ci_scripts():
+    """Skripte, die ci.yml aufruft (Python-Strukturtests ausgenommen, sie laufen immer)."""
+    return sorted({m for m in re.findall(r"scripts/[\w.-]+", CI.read_text(encoding="utf-8"))
+                   if not Path(m).name.startswith("test_")})
+
+
+def repo_claude_refs(text):
+    """`.claude`-Treffer, die kein Pfad unter dem Nutzerverzeichnis sind."""
+    bad = []
+    for m in re.finditer(r"\.claude\b", text):
+        if not text[max(0, m.start() - 7):m.start()].endswith(("$HOME/", "{HOME}/", "~/")):
+            bad.append(text[max(0, m.start() - 20):m.end() + 20])
+    return bad
+
+
+class Watchdog(unittest.TestCase):
+    """AC-8 (#318): Was ein macOS-Job liest, darf die Regel nie übersprungbar nennen."""
+
+    def test_finds_known_reads(self):
+        paths = {p for _, p in swift_repo_paths()}
+        self.assertIn("contracts/claude", paths)
+        self.assertIn("docs/cloudkit/private-schema-aktuell.ckdb", paths)
+        self.assertIn("docs/appstore/", paths)
+
+    def test_swift_repo_paths_are_never_skippable(self):
+        bad = [(f, p) for f, p in swift_repo_paths()
+               if ccp.is_skippable(p) and not p.startswith(WRITE_ONLY_PREFIXES)]
+        self.assertEqual(bad, [], "Swift liest Pfade, die die Pfadprüfung überspringt")
+
+    def test_macos_job_inputs_do_not_mention_new_skips(self):
+        scripts = ci_scripts()
+        self.assertIn("scripts/run-share-extension-uitest.sh", scripts)
+        for path in [".github/workflows/ci.yml"] + scripts:
+            text = (R / path).read_text(encoding="utf-8")
+            self.assertNotIn(".dockerignore", text, path)
+            self.assertEqual(repo_claude_refs(text), [], path)
+
+    def test_helper_ignores_home_claude_only(self):
+        self.assertEqual(repo_claude_refs('X="$HOME/.claude/uploads/a.png"'), [])
+        self.assertNotEqual(repo_claude_refs("cat .claude/openspec.yaml"), [])
+        self.assertNotEqual(repo_claude_refs('cat "$ROOT/.claude/x"'), [])
+
+    def test_xcode_project_runs_no_scripts_and_syncs_no_folders(self):
+        text = (R / "Restock.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+        self.assertNotIn("shellScript", text)
+        self.assertNotIn("PBXFileSystemSynchronizedRootGroup", text)
 
 
 if __name__ == "__main__":
