@@ -595,14 +595,6 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		09ED7F05F6641551D208ADC7 /* Claude */ = {
-			isa = PBXGroup;
-			children = (
-				0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */,
-			);
-			path = Claude;
-			sourceTree = "<group>";
-		};
 		3FC18A39EA061449B5AB9850 /* Intents */ = {
 			isa = PBXGroup;
 			children = (
@@ -619,6 +611,7 @@
 				C0DE288000000000000A0001 /* ServiceClient.swift */,
 				C0DE288000000000000B0001 /* SessionStore.swift */,
 				C0DE288000000000000C0001 /* KeychainSessionStore.swift */,
+				0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */,
 			);
 			path = Claude;
 			sourceTree = "<group>";
@@ -636,7 +629,6 @@
 				7F284820C68BD8D5DFB6B618 /* SmartCartApp.swift */,
 				C0DE288000000000000F0001 /* Claude */,
 				1A6595DCDBBB484F6FBDC70E /* Extensions */,
-				09ED7F05F6641551D208ADC7 /* Claude */,
 				3FC18A39EA061449B5AB9850 /* Intents */,
 				5A8F46B5EC4BAD46F437F8A2 /* Models */,
 				510DFF53A5B24CD72C331DBA /* Preview Content */,

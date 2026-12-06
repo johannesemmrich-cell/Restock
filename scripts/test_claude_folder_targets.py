@@ -12,6 +12,8 @@ R = Path(__file__).resolve().parent.parent
 PBX = R / "Restock.xcodeproj" / "project.pbxproj"
 CI = R / ".github" / "workflows" / "ci.yml"
 APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"}
+# Weitere Dateien der Gruppe aus späteren Schritten (A4, #291: Abschrift); ihre Zielzugehörigkeit prüft RestockTests/ClaudeTranscriptTests.
+GROUP_OTHERS = {"ClaudeTranscript.swift"}
 TEST_FILES = {"ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift"}
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 
@@ -74,7 +76,7 @@ class ClaudeFolderTargetsTests(unittest.TestCase):
                 self.assertEqual(hits, set(), f"{target} kompiliert {sorted(hits)}")
 
     def test_claude_group_holds_the_app_files(self):
-        self.assertEqual(claude_group_children(self.text), APP_FILES)
+        self.assertEqual(claude_group_children(self.text), APP_FILES | GROUP_OTHERS)
         for name in APP_FILES:
             self.assertTrue((R / "SmartCart" / "Claude" / name).is_file(), name)
 

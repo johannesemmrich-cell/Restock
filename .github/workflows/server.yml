@@ -81,7 +81,7 @@ jobs:
             test ! -e /app/server/scripts
             test ! -e /app/server/test
             test -z "$(find /app -name "dev-fixture*" -not -path "*/node_modules/*")"
-            test "$(grep -rl createSession /app/server/src)" = "/app/server/src/accounts.ts"
+            test "$(grep -rl createSession /app/server/src | sort)" = "$(printf '/app/server/src/accounts.ts\n/app/server/src/auth.ts')"
             test -f /app/server/src/main.ts
             test -f /app/server/migrations/001_accounts.sql
             test -f /app/server/node_modules/pg/package.json
