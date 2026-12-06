@@ -347,6 +347,32 @@ Code reference: SmartCart/Services/HabitService.swift:174
 Code reference: SmartCart/Views/Home/HomeView.swift:1664
 Code reference: RestockTests/ClaudeTranscriptTests.swift:404
 
+### Runde 5
+**Adversary:** Nachtrag aus /60: AC-4 verlangt je ausgeschlossenem Feld einen eigenen Test. Geprüft wird
+`git diff HEAD -- RestockTests` (nur Testcode, App-Code unverändert). Fragen:
+1. Prüft jeder Einzeltest wirklich, dass der Artikel mit dem Mitgliedsnamen im JSON steht (sonst wäre „fehlt“ trivial)?
+2. Wird `completedBy` an einem Artikel geprüft, der tatsächlich in `recentlyCompleted` landet?
+3. Belegt der Lauf den Stand?
+
+**Implementierer:** (aus Code und Testbeleg)
+1. Ja. `assertMemberNameAbsent` (ClaudeTranscriptTests.swift:242) legt „Zahnpasta“ in einem geteilten Laden an, setzt
+   genau ein Feld auf „Anna Mitglied“, verlangt `text.contains("Zahnpasta")` und dann, dass weder der Wert noch der
+   Schlüssel `"<feld>"` (mit Anführungszeichen, damit `addedByClaude` erlaubt bleibt) noch `"members"` vorkommen.
+   Drei Tests: `testAddedByIsNotInTranscript` (Z. 260), `testAssignedToIsNotInTranscript` (Z. 264),
+   `testCompletedByIsNotInTranscript` (Z. 268).
+2. Ja: bei `completed: true` ist `completedDate` eine Stunde vor `now`, also im 7-Tage-Fenster; der Name muss im JSON
+   stehen (Z. 254), der Artikel steht damit in `recentlyCompleted`.
+3. `test-ui-banner-final.txt`: `ClaudeTranscriptTests` „Executed 21 tests, with 0 failures“, alle 21 einzeln „passed“
+   (Datei hat 21 Tests); `ReplenishmentUITests` „Executed 10 tests, with 0 failures“. Die volle Unit-Suite lief zuletzt
+   auf 5f258bb (879/0); seitdem nur Testcode geändert, App-Code identisch (ClaudeTranscript.swift:67, HabitService.swift:174,
+   HomeView.swift:1664 unverändert).
+
+Code reference: RestockTests/ClaudeTranscriptTests.swift:242
+Code reference: RestockTests/ClaudeTranscriptTests.swift:268
+Code reference: SmartCart/Claude/ClaudeTranscript.swift:67
+Code reference: SmartCart/Services/HabitService.swift:174
+Code reference: SmartCart/Views/Home/HomeView.swift:1664
+
 ## Herkunft der Vorbedingungen
 
 kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
@@ -356,9 +382,10 @@ kein Sprachprofil konfiguriert (`precondition_origins.default_lang`)
 ═══════════════════════════════════════
 VERDICT: VERIFIED
 ═══════════════════════════════════════
-The implementation withstood adversary testing (4 Runden).
-Tests: RestockTests 879 bestanden, 0 fehlgeschlagen, 0 übersprungen (davon ClaudeTranscriptTests 19/19);
-  ReplenishmentUITests 10/10; Strukturtest test_claude_contract.py 8/8
+The implementation withstood adversary testing (5 Runden).
+Tests: RestockTests 879 bestanden, 0 fehlgeschlagen, 0 übersprungen (5f258bb); danach nur Testcode geändert:
+  ClaudeTranscriptTests 21/21, ReplenishmentUITests 10/10 (test-ui-banner-final.txt); Strukturtest 8/8
+AC-4: je Feld ein eigener Test (Foto, addedBy, assignedTo, completedBy, Bon-Preis)
 Edge cases: F001–F004, F006a, F007, F008, F009 (Banner-Teil) behoben und am Code bzw. Test belegt
 Regressions: keine (Banner-Filter wortgleich, HomeView nur Aufruf getauscht, ReplenishmentUITests grün)
 Checklist: 10/10 points proven
@@ -368,7 +395,7 @@ Offene Grenzen (in /60 in Spec und CLAUDE.md festzuhalten): F005 (Kategorie in E
 
 ## Geprüfte Dateien
 
-- sha256:00fc3cf565eaa03e1e4726a465138e20941b391b7b33ef61ad129fb4588f1e68  RestockTests/ClaudeTranscriptTests.swift
+- sha256:cf6ef6a73c5702787f60d2e63d0e4e63432601235e12fb6b8274293004c0a018  RestockTests/ClaudeTranscriptTests.swift
 - sha256:e7ac153dadf5b57d2d6ecb385a0645cb869688e4c604571b15b69c32a219d4a4  SmartCart/Claude/ClaudeTranscript.swift
 - sha256:56cb37ab56dcd3ad8eb3a1942d576790439d9b1be175f0783fd4a3ad35e98dc3  SmartCart/Services/HabitService.swift
 - sha256:2d79669f5f85cf15d95a8e2da4ab9a6eca1b84e479f7836c5f65d22c60a36848  SmartCart/Views/Home/HomeView.swift
@@ -376,30 +403,11 @@ Offene Grenzen (in /60 in Spec und CLAUDE.md festzuhalten): F005 (Kategorie in E
 ## Prüfbasis
 
 - base: debb7ce1071b4ec983789c309b246e58d30344b1
-- blob:f502e595c51a0cadfa9ff6da5644ea31bcf74cd6  RestockTests/ClaudeTranscriptTests.swift
+- blob:5b492bddd3ce95f7e60937670aee8fadb7ef863e  RestockTests/ClaudeTranscriptTests.swift
 - blob:e5617e623c03922f0603c7f492bea158dd86c07d  SmartCart/Claude/ClaudeTranscript.swift
 - blob:c8e8166a1214786d4acf8f3aa2ec6b29ac720bc7  SmartCart/Services/HabitService.swift
 - blob:7716c993233cb0d397c1a08a90be18860abd0716  SmartCart/Views/Home/HomeView.swift
-- fp:5afe75b89eb5700d79fd015f56378917abeadbc6f385cd583fa06775c6067a6f  RestockTests/ClaudeTranscriptTests.swift
-- fp:9aca26f26f5a97dbe44c938e23f6b6e576439239ee9a34d937b9f4b5d8d249a7  SmartCart/Claude/ClaudeTranscript.swift
-- fp:39885cf384040389a8f5bd86e6f9d4b5a2979a3cdae8c9a5640721647bba3315  SmartCart/Services/HabitService.swift
-- fp:0b32fca7c41a3aae406e68b113ebd635a879046e0b6a1b420a23292b8a8e733a  SmartCart/Views/Home/HomeView.swift
-
-## Geprüfte Dateien
-
-- sha256:00fc3cf565eaa03e1e4726a465138e20941b391b7b33ef61ad129fb4588f1e68  RestockTests/ClaudeTranscriptTests.swift
-- sha256:e7ac153dadf5b57d2d6ecb385a0645cb869688e4c604571b15b69c32a219d4a4  SmartCart/Claude/ClaudeTranscript.swift
-- sha256:56cb37ab56dcd3ad8eb3a1942d576790439d9b1be175f0783fd4a3ad35e98dc3  SmartCart/Services/HabitService.swift
-- sha256:2d79669f5f85cf15d95a8e2da4ab9a6eca1b84e479f7836c5f65d22c60a36848  SmartCart/Views/Home/HomeView.swift
-
-## Prüfbasis
-
-- base: debb7ce1071b4ec983789c309b246e58d30344b1
-- blob:f502e595c51a0cadfa9ff6da5644ea31bcf74cd6  RestockTests/ClaudeTranscriptTests.swift
-- blob:e5617e623c03922f0603c7f492bea158dd86c07d  SmartCart/Claude/ClaudeTranscript.swift
-- blob:c8e8166a1214786d4acf8f3aa2ec6b29ac720bc7  SmartCart/Services/HabitService.swift
-- blob:7716c993233cb0d397c1a08a90be18860abd0716  SmartCart/Views/Home/HomeView.swift
-- fp:5afe75b89eb5700d79fd015f56378917abeadbc6f385cd583fa06775c6067a6f  RestockTests/ClaudeTranscriptTests.swift
+- fp:15226894062c23f9a6f82bfd45d55029a77a483d33ac7d9af54568f4213613cc  RestockTests/ClaudeTranscriptTests.swift
 - fp:9aca26f26f5a97dbe44c938e23f6b6e576439239ee9a34d937b9f4b5d8d249a7  SmartCart/Claude/ClaudeTranscript.swift
 - fp:39885cf384040389a8f5bd86e6f9d4b5a2979a3cdae8c9a5640721647bba3315  SmartCart/Services/HabitService.swift
 - fp:0b32fca7c41a3aae406e68b113ebd635a879046e0b6a1b420a23292b8a8e733a  SmartCart/Views/Home/HomeView.swift

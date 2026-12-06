@@ -238,23 +238,35 @@ final class ClaudeTranscriptTests: XCTestCase {
         XCTAssertFalse(text.lowercased().contains("foto"))
     }
 
-    func testMemberNamesAreNotInTranscript() throws {
+    /// Mitgliedernamen geteilter Läden, je Feld ein Test (AC-4). `field` setzt den Namen am Artikel.
+    private func assertMemberNameAbsent(key: String, completed: Bool, set field: (ShoppingItem, String) -> Void) throws {
         let dm = store("dm")
         dm.shareID = "UT-291-\(UUID().uuidString)"
         sharedStores.append(dm)
-        let open = item("Zahnpasta", in: dm)
-        open.addedBy = "Anna Mitglied"
-        open.assignedTo = "Bert Mitglied"
-        let done = item("Seife", in: dm)
-        done.isCompleted = true
-        done.completedDate = now.addingTimeInterval(-3600)
-        done.completedBy = "Carla Mitglied"
-        let text = try encoded(make(stores: [dm], items: [open, done]))
-        XCTAssertTrue(text.contains("Zahnpasta") && text.contains("Seife"))
-        // Schlüssel in Anführungszeichen: `addedByClaude` ist erlaubt, `addedBy` nicht.
-        for forbidden in ["Mitglied", "\"addedBy\"", "\"assignedTo\"", "\"completedBy\"", "\"members\""] {
-            XCTAssertFalse(text.contains(forbidden), forbidden)
+        let made = item("Zahnpasta", in: dm)
+        if completed {
+            made.isCompleted = true
+            made.completedDate = now.addingTimeInterval(-3600)
         }
+        field(made, "Anna Mitglied")
+        let text = try encoded(make(stores: [dm], items: [made]))
+        XCTAssertTrue(text.contains("Zahnpasta"))
+        XCTAssertFalse(text.contains("Mitglied"), key)
+        // Schlüssel in Anführungszeichen: `addedByClaude` ist erlaubt, `addedBy` nicht.
+        XCTAssertFalse(text.contains("\"\(key)\""), key)
+        XCTAssertFalse(text.contains("\"members\""))
+    }
+
+    func testAddedByIsNotInTranscript() throws {
+        try assertMemberNameAbsent(key: "addedBy", completed: false) { $0.addedBy = $1 }
+    }
+
+    func testAssignedToIsNotInTranscript() throws {
+        try assertMemberNameAbsent(key: "assignedTo", completed: false) { $0.assignedTo = $1 }
+    }
+
+    func testCompletedByIsNotInTranscript() throws {
+        try assertMemberNameAbsent(key: "completedBy", completed: true) { $0.completedBy = $1 }
     }
 
     func testReceiptPricesAreNotInTranscript() throws {
