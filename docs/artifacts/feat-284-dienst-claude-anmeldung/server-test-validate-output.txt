@@ -1,0 +1,10 @@
+Validierung 2026-12-06 20:28 CET, Commit 498203e, server/scripts/test-local.sh
+ℹ tests 295
+ℹ suites 0
+ℹ pass 295
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8383.200875
+typecheck: exit 0
