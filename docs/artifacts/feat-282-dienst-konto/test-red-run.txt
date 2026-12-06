@@ -1,0 +1,754 @@
+
+> test
+> node --test 'test/*.test.ts'
+
+✖ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (2.737875ms)
+✖ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (0.885625ms)
+✖ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (0.35525ms)
+✖ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (0.758875ms)
+✖ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (0.957917ms)
+✖ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (0.822209ms)
+✖ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (0.739791ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple.ts' imported from /Users/hem/Developer/Restock-282/server/test/apple-client.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple.ts'
+}
+
+Node.js v26.14.0
+✖ test/apple-client.test.ts (157.593875ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple.ts' imported from /Users/hem/Developer/Restock-282/server/test/apple-jwks.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple.ts'
+}
+
+Node.js v26.14.0
+✖ test/apple-jwks.test.ts (132.884375ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple-vault.ts' imported from /Users/hem/Developer/Restock-282/server/test/apple-vault.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple-vault.ts'
+}
+
+Node.js v26.14.0
+✖ test/apple-vault.test.ts (144.053375ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple.ts' imported from /Users/hem/Developer/Restock-282/server/test/apple.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple.ts'
+}
+
+Node.js v26.14.0
+✖ test/apple.test.ts (135.1325ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple.ts' imported from /Users/hem/Developer/Restock-282/server/test/auth.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple.ts'
+}
+
+Node.js v26.14.0
+✖ test/auth.test.ts (136.011375ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.384791ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (1.058292ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (141.313333ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (112.613125ms)
+✖ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (20005.509292ms)
+✖ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (20004.759333ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple.ts' imported from /Users/hem/Developer/Restock-282/server/test/http.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple.ts'
+}
+
+Node.js v26.14.0
+✖ test/http.test.ts (139.250625ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock-282/server/src/apple-vault.ts' imported from /Users/hem/Developer/Restock-282/server/test/konto.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock-282/server/src/apple-vault.ts'
+}
+
+Node.js v26.14.0
+✖ test/konto.test.ts (147.20175ms)
+✖ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (3.705042ms)
+2026-12-06T14:03:35.218Z listening
+2026-12-06T14:03:35.230Z migrate failed, retrying (1/20)
+2026-12-06T14:03:35.282Z migrate failed, retrying (2/20)
+2026-12-06T14:03:35.335Z migrate failed, retrying (3/20)
+2026-12-06T14:03:35.387Z migrate failed, retrying (4/20)
+2026-12-06T14:03:35.440Z migrate failed, retrying (5/20)
+2026-12-06T14:03:35.493Z migrate failed, retrying (6/20)
+2026-12-06T14:03:35.546Z migrate failed, retrying (7/20)
+2026-12-06T14:03:35.597Z migrate failed, retrying (8/20)
+2026-12-06T14:03:35.650Z migrate failed, retrying (9/20)
+2026-12-06T14:03:35.702Z migrate failed, retrying (10/20)
+2026-12-06T14:03:35.755Z migrate failed, retrying (11/20)
+2026-12-06T14:03:35.808Z migrate failed, retrying (12/20)
+2026-12-06T14:03:35.860Z migrate failed, retrying (13/20)
+2026-12-06T14:03:35.911Z migrate failed, retrying (14/20)
+2026-12-06T14:03:35.965Z migrate failed, retrying (15/20)
+2026-12-06T14:03:36.017Z migrate failed, retrying (16/20)
+2026-12-06T14:03:36.070Z migrate failed, retrying (17/20)
+2026-12-06T14:03:36.122Z migrate failed, retrying (18/20)
+2026-12-06T14:03:36.173Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1012.190791ms)
+✖ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (2.28825ms)
+✖ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (0.852875ms)
+✖ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (0.3095ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.36475ms)
+✖ AC-1: applies migrations in number order and returns their names in that order (2.569667ms)
+✖ AC-2: a second run applies nothing, a new file alone is applied (0.8585ms)
+✖ AC-3: a broken migration rolls back completely and rethrows the Postgres error (0.642833ms)
+✖ AC-4: a gap in the numbers is refused before anything is applied (0.322709ms)
+✖ AC-4: a duplicate number is refused before anything is applied (0.287209ms)
+✖ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (0.555292ms)
+✖ AC-4: a README.md beside the migrations does not disturb the run (0.948292ms)
+✖ AC-4: number 000 is refused as invalid, not as a duplicate (1.123ms)
+✖ AC-2: two runs at once apply every migration exactly once (S3) (0.586ms)
+✖ AC-2: three runs at once apply every migration exactly once (S3) (0.941791ms)
+✖ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (0.945875ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (2.071625ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (0.97375ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (176.110792ms)
+✖ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (4.504583ms)
+✖ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (1.584125ms)
+2026-12-06T14:03:35.236Z listening
+2026-12-06T14:03:35.250Z migrate failed, retrying (1/20)
+2026-12-06T14:03:35.304Z migrate failed, retrying (2/20)
+2026-12-06T14:03:35.357Z migrate failed, retrying (3/20)
+2026-12-06T14:03:35.410Z migrate failed, retrying (4/20)
+2026-12-06T14:03:35.463Z migrate failed, retrying (5/20)
+2026-12-06T14:03:35.516Z migrate failed, retrying (6/20)
+2026-12-06T14:03:35.569Z migrate failed, retrying (7/20)
+2026-12-06T14:03:35.622Z migrate failed, retrying (8/20)
+2026-12-06T14:03:35.673Z migrate failed, retrying (9/20)
+2026-12-06T14:03:35.726Z migrate failed, retrying (10/20)
+2026-12-06T14:03:35.780Z migrate failed, retrying (11/20)
+2026-12-06T14:03:35.830Z migrate failed, retrying (12/20)
+2026-12-06T14:03:35.883Z migrate failed, retrying (13/20)
+2026-12-06T14:03:35.935Z migrate failed, retrying (14/20)
+2026-12-06T14:03:35.987Z migrate failed, retrying (15/20)
+2026-12-06T14:03:36.040Z migrate failed, retrying (16/20)
+2026-12-06T14:03:36.093Z migrate failed, retrying (17/20)
+2026-12-06T14:03:36.145Z migrate failed, retrying (18/20)
+2026-12-06T14:03:36.198Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1016.422667ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (1.307917ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.192333ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (699.474833ms)
+✖ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (0.87025ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.856541ms)
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping und die drei /auth-Wege (0.97725ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.072334ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (282.254958ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (286.627375ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (96.094625ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (85.245458ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 19
+ℹ fail 35
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40428.670917
+
+✖ failing tests:
+
+test at test/accounts.test.ts:20:1
+✖ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (2.737875ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:21:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:34:1
+✖ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (0.885625ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:35:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:43:1
+✖ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (0.35525ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:44:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:58:1
+✖ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (0.758875ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:59:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:66:1
+✖ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (0.957917ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:67:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:81:1
+✖ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (0.822209ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:82:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/accounts.test.ts:103:1
+✖ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (0.739791ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async migrated (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:14:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/accounts.test.ts:104:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/apple-client.test.ts:1:1
+✖ test/apple-client.test.ts (157.593875ms)
+  'test failed'
+
+test at test/apple-jwks.test.ts:1:1
+✖ test/apple-jwks.test.ts (132.884375ms)
+  'test failed'
+
+test at test/apple-vault.test.ts:1:1
+✖ test/apple-vault.test.ts (144.053375ms)
+  'test failed'
+
+test at test/apple.test.ts:1:1
+✖ test/apple.test.ts (135.1325ms)
+  'test failed'
+
+test at test/auth.test.ts:1:1
+✖ test/auth.test.ts (136.011375ms)
+  'test failed'
+
+test at test/config.test.ts:58:1
+✖ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (20005.509292ms)
+  AssertionError [ERR_ASSERTION]: {}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/config.test.ts:62:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/config.test.ts:69:1
+✖ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (20004.759333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/config.test.ts:74:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/http.test.ts:1:1
+✖ test/http.test.ts (139.250625ms)
+  'test failed'
+
+test at test/konto.test.ts:1:1
+✖ test/konto.test.ts (147.20175ms)
+  'test failed'
+
+test at test/main.test.ts:28:1
+✖ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (3.705042ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/main.test.ts:29:26)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/main.test.ts:59:1
+✖ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (2.28825ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/main.test.ts:60:26)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/main.test.ts:69:1
+✖ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (0.852875ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/main.test.ts:70:50)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/main.test.ts:85:1
+✖ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (0.3095ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/main.test.ts:86:57)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:40:1
+✖ AC-1: applies migrations in number order and returns their names in that order (2.569667ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:41:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:51:1
+✖ AC-2: a second run applies nothing, a new file alone is applied (0.8585ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:52:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:65:1
+✖ AC-3: a broken migration rolls back completely and rethrows the Postgres error (0.642833ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:66:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:84:1
+✖ AC-4: a gap in the numbers is refused before anything is applied (0.322709ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:85:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:97:1
+✖ AC-4: a duplicate number is refused before anything is applied (0.287209ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:98:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:111:1
+✖ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (0.555292ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:112:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:125:1
+✖ AC-4: a README.md beside the migrations does not disturb the run (0.948292ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:126:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:132:1
+✖ AC-4: number 000 is refused as invalid, not as a duplicate (1.123ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:133:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:167:1
+✖ AC-2: two runs at once apply every migration exactly once (S3) (0.586ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async parallelRuns (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:152:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:168:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:171:1
+✖ AC-2: three runs at once apply every migration exactly once (S3) (0.941791ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async parallelRuns (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:152:16)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:172:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/migrate.test.ts:208:1
+✖ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (0.945875ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async freshPool (file:///Users/hem/Developer/Restock-282/server/test/db.ts:15:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/migrate.test.ts:209:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/ping.test.ts:13:1
+✖ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (4.504583ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/ping.test.ts:14:41)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/ping.test.ts:38:1
+✖ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (1.584125ms)
+  Error: connect ECONNREFUSED 127.0.0.1:1
+      at /Users/hem/Developer/Restock-282/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async service (file:///Users/hem/Developer/Restock-282/server/test/service.ts:20:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/ping.test.ts:39:34)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 1
+  }
+
+test at test/testmodus.test.ts:20:1
+✖ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (0.87025ms)
+  AssertionError [ERR_ASSERTION]: src/ ist zu klein
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/testmodus.test.ts:21:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:42:1
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping und die drei /auth-Wege (0.97725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '/app/ping',
+  -   '/auth/apple',
+  -   '/auth/delete',
+  -   '/auth/logout',
+      '/health'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock-282/server/test/testmodus.test.ts:43:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/app/ping', '/health' ],
+    expected: [ '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
