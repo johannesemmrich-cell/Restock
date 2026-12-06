@@ -1,0 +1,145 @@
+---
+entity_id: claude-dienst-konto
+type: feature
+created: 2026-12-06
+updated: 2026-12-06
+status: draft
+workflow: feat-282-dienst-konto
+tags: [feature, server, node, postgres, apple, auth, claude-verbindung]
+---
+
+# Claude-Verbindung: Konto, Apple-Anmeldung, Sitzung, Tür, Schritt D2 (Issue #282, Epic #279)
+
+## Approval
+
+- [ ] Approved
+
+Offenlegung für die Freigabe:
+
+1. **Rein technischer Schritt im Dienst (`server/`), kein App-Code, keine Produktfrage.** Die Acceptance Criteria des Issues sind
+   hier geschärft, nicht gestrichen (Abgleich unten, Abschnitt „Abgleich mit dem Issue“).
+2. **Die Tür hat zwei Formen, beide erzwingen eine gesetzte Einstellung:** eine Liste zugelassener Apple-Kennungen
+   (`ALLOWED_APPLE_SUBS=a,b`) oder ausdrücklich offen mit Tagesgrenze (`ALLOWED_APPLE_SUBS=*`, `NEW_ACCOUNTS_PER_DAY`, Standard 20,
+   aus Loose Ends @ df675ef). Ohne gesetzte Einstellung startet der Dienst nicht (Lehre L-AC-8b aus Healthy Habits; die
+   Vorlage ließ ohne Liste „nur das erste Konto“ zu, das entfällt). Der Epic sieht bis zur Öffnung (F1) nur die Liste vor; `*`
+   ist die Vorbereitung dafür und wird in D2 nicht benutzt.
+3. **Apple-Konfiguration bleibt optional im Prozess:** Ohne `APPLE_*` antwortet `POST /auth/apple` 503, Abmelden und Löschen
+   gehen trotzdem (wie in der Vorlage). Fehlerhafte `APPLE_*`-Werte beenden den Dienst mit Exit 1.
+4. **Alternative (verworfen):** Kopplung per Code statt „Mit Apple anmelden“ (Epic, Entscheidung 2).
+5. **Testbarkeit auf dem iMac:** Die Tests laufen lokal gegen ein Wegwerf-Postgres (Homebrew, `scripts/test-local.sh`), kein Docker.
+6. **Basis:** Zweig von PR #307 (D1). Der PR dieser Spec wird erst nach dessen Übernahme eingereicht.
+
+## Purpose
+
+Die App kann sich beim Dienst anmelden: Sie schickt das Apple-Identitätstoken samt Nonce und Autorisierungscode an
+`POST /auth/apple`; der Dienst prüft Token selbst (Aussteller, Empfänger, Nonce, Ablauf, Signatur gegen Apples Schlüssel),
+löst den Code bei Apple ein (Refresh-Token verschlüsselt ablegen), prüft die Tür und gibt ein Sitzungstoken aus (90 Tage
+gleitend). Abmelden beendet genau eine Sitzung; Konto löschen entfernt alles zum Konto und widerruft das Apple-Token.
+
+Vorlagen: Healthy Habits (`henemm/Meditationstimer` @ d3888a1: `auth.ts`, `accounts.ts`, `apple.ts`, `apple-client.ts`,
+`apple-jwks.ts`, `apple-vault.ts`, Migration 005 und Tests), Tür mit Tagesgrenze aus Loose Ends (`henemm/loose-ends` @ df675ef).
+Kennungen: Bundle-ID `com.johannesemmrich.Restock`, Team `XK87E2B3VR` (nur als Konfiguration, nie im Code).
+
+## Source
+
+- **Neu:** `server/src/apple.ts`, `apple-client.ts`, `apple-jwks.ts`, `apple-vault.ts`, `auth.ts`,
+  `server/migrations/002_apple_tokens.sql`
+- **Erweitert:** `server/src/accounts.ts` (`admit`, `Door`, `doorFromEnv`, `endSession`, `deleteAccount`), `server/src/main.ts`
+  (Konfiguration, Tür, Auth-Routen), `server/scripts/dev-up.sh` (Tür für den Testmodus), `CLAUDE.md`
+- **Identifier:** `POST /auth/apple`, `POST /auth/logout`, `POST /auth/delete`; Umgebung `ALLOWED_APPLE_SUBS`,
+  `NEW_ACCOUNTS_PER_DAY`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_IDS`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_KEY`
+
+## Dependencies
+
+| Entity | Type | Purpose |
+|--------|------|---------|
+| D1 (#281, PR #307) | Basis | Gerüst, `accounts`, `sessions`, Tests gegen Postgres |
+| Healthy Habits @ d3888a1, Loose Ends @ df675ef | Vorlage | Dateien siehe oben; jede nennt in Zeile 1 Herkunft und Anpassung |
+| `node:crypto`, `fetch` | runtime | keine neue Abhängigkeit |
+| Client A1 (`SmartCart/Claude/ServiceClient.swift`) | Gegenstück | ruft genau diese drei Wege auf |
+
+## Scope
+
+### Nicht-Scope
+
+Kein OAuth von Claude (D4), keine Abschrift (D3), keine MCP-Werkzeuge (D5, D6), kein Weckruf (D7), kein Web-Anmeldefluss
+(`APPLE_WEB_CLIENT_ID` wird gelesen, aber noch nirgends benutzt), kein Deploy, kein Swift-Code, kein Eintrag echter Schlüssel.
+
+### Affected Files
+
+| File | Change Type | Description |
+|------|-------------|-------------|
+| `server/src/apple.ts`, `apple-client.ts`, `apple-jwks.ts`, `apple-vault.ts` | CREATE | wortgleich zur Vorlage, Herkunftszeile |
+| `server/src/auth.ts` | CREATE | Vorlage, `allowedSubs` wird `door` |
+| `server/src/accounts.ts` | MODIFY | Tür, Abmelden, Löschen |
+| `server/src/main.ts` | MODIFY | Auth-Routen, Konfiguration, Pflicht der Tür |
+| `server/migrations/002_apple_tokens.sql` | CREATE | `apple_tokens` je (Konto, Client) |
+| `server/scripts/dev-up.sh` | MODIFY | setzt `ALLOWED_APPLE_SUBS` auf die Fixture-Kennung |
+| `server/test/*.test.ts` | CREATE/MODIFY | siehe Tests |
+| `CLAUDE.md` | MODIFY | Abschnitt ergänzt |
+
+### Estimated Changes
+
+Ca. 15 Dateien, +1700 Zeilen, davon rund 900 Übernahme; kein Swift-Code.
+
+## Implementation Details
+
+### POST /auth/apple
+
+Reihenfolge der Vorlage: Methode (405), Content-Type JSON (415), Body höchstens 16 KiB (413), Form (400: drei nichtleere Strings
+`identityToken`, `nonce`, `code`), Identitätstoken prüfen (401; Schlüssel nicht verfügbar 503), Code einlösen (immer, sobald
+das Token hält; 401/503), gleiche `sub`, Tür (`admit`, sonst 401 und Logzeile „account refused“), Refresh-Token AES-256-GCM
+verschlüsselt je (Konto, Client) speichern, zuletzt `createSession`. Antwort `{ "sessionToken": "…" }` mit `cache-control: no-store`.
+Jede Ablehnung ist ein nackter Status ohne Körper und ohne Hinweis, welche Prüfung fehlschlug.
+
+### Tür
+
+`doorFromEnv(env)`: `ALLOWED_APPLE_SUBS` fehlt oder ist leer → Fehler (Prozess endet mit Exit 1, Meldung nennt nur den Namen);
+genau `*` → offen mit `NEW_ACCOUNTS_PER_DAY` (Standard 20, nur Ziffern, 1 bis 10000); sonst Liste, getrimmt, kein leerer Eintrag, kein `*`;
+`NEW_ACCOUNTS_PER_DAY` ohne `*` ist ein Fehler. Offen: Bestehende Konten kommen immer hinein, neue nur, solange in den letzten
+24 Stunden weniger als `perDay` angelegt wurden (Datenbankuhr, unter Advisory-Lock). `start()` verlangt die Tür und wirft ohne sie.
+
+### Abmelden und Löschen
+
+`POST /auth/logout`: beendet genau diese Sitzung, 204 auch für unbekannte, 401 ohne Bearer. `POST /auth/delete`: Sitzung prüfen
+(401), in einer Transaktion Konto sperren, Apple-Token-Zeilen lesen, Konto löschen (Sitzungen und `apple_tokens` fallen per
+Fremdschlüssel), dann je Zeile das Token bei Apple widerrufen, best effort: Apples Antwort ändert die Antwort (204) nie.
+`deleteAccount` räumt künftige Tabellen der Folgeschritte selbst (Abschrift D3, Aufträge D6); jeder solche Schritt ergänzt sie dort samt Test.
+
+### Migration
+
+`002_apple_tokens.sql`: `apple_tokens (account_id, client_id, refresh_token_enc, created_at)`, Schlüssel `(account_id, client_id)`,
+Fremdschlüssel `ON DELETE CASCADE`.
+
+## Expected Behavior
+
+- **Input:** Identitätstoken, Nonce, Code einer zugelassenen Apple-Kennung. **Output:** 200 `{sessionToken}`, mit dem `GET /app/ping` 204 liefert.
+- **Side effects:** Konto (einmal je Kennung), verschlüsseltes Refresh-Token, Sitzung (Hash). Nie Klartext von Token oder E-Mail.
+
+## Acceptance Criteria
+
+- **AC-1** Gültiges Token einer zugelassenen Kennung → 200 mit Sitzungstoken; Konto je Kennung genau einmal (auch bei Gleichzeitigkeit); das Token öffnet `/app/ping`.
+- **AC-2** Das Identitätstoken wird selbst geprüft: falscher Aussteller, falscher Empfänger (nicht in `APPLE_CLIENT_IDS`, auch nicht die Web-Kennung), falsche Nonce, abgelaufen, noch nicht gültig, falsche Signatur/Algorithmus/`kid`, kaputt → je 401; Apples Schlüsselliste nicht erreichbar → 503. Jede Ablehnung ohne Körper, ohne Sitzung, ohne neues Konto.
+- **AC-3** Der Code wird eingelöst; lehnt Apple ab (401) oder ist nicht erreichbar (503), gibt es keine Sitzung; eine andere `sub` im Code als im Token → 401.
+- **AC-4** Sitzungen laufen 90 Tage gleitend: genutzt innerhalb der Frist verlängert sich; eine abgelaufene wird weder verlängert noch akzeptiert.
+- **AC-5** Die Tür ist Pflicht: Ohne `ALLOWED_APPLE_SUBS` beendet sich der Prozess mit Exit 1 (Meldung nennt nur den Namen, nie einen Wert), `start()` ohne Tür wirft. Mit Liste kommt nur hinein, wer darauf steht (auch bestehende Konten); mit `*` gilt die Tagesgrenze, bestehende Konten bleiben drin, ein gelöschtes Konto zählt nicht mehr.
+- **AC-6** Abmelden beendet genau diese Sitzung (andere bleiben), 204 auch für unbekannte Token, 401 ohne Bearer; Methode ≠ POST → 405.
+- **AC-7** Konto löschen entfernt alle Zeilen des Kontos (Konto, Sitzungen, Apple-Token, später ergänzte Tabellen); nach dem Aufruf bleibt in keiner Tabelle des Schemas eine Zeile mit der Konto-Kennung (Test sucht über alle Tabellen mit Spalte `account_id`); Konten anderer Kennungen bleiben unberührt; das Apple-Token wird mit der Client-Kennung widerrufen, für die es ausgestellt wurde (Schein-Apple belegt Aufruf und Form); scheitert Apple, bleibt die Antwort 204 und das Konto gelöscht; zweiter Aufruf 401.
+- **AC-8** Alle Fälle laufen gegen echtes Postgres; Apple ist ein Schein-Aussteller (eigenes RSA-Schlüsselpaar, Schein-`fetch`); es gibt keinen Testmodus-Schalter im Dienst.
+- **AC-9** Keine Geheimnisse im Repo (bestehender Schlüsselmuster-Test bleibt grün); der Testmodus (`dev-up.sh`) startet weiter, setzt nur Namen aus der Erlaubnisliste und die Tür.
+- **AC-10** Fehlerhafte `APPLE_*`-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Variablennamen.
+
+### Abgleich mit dem Issue
+
+Issue-Kriterium 1 → AC-1, AC-2, AC-3, AC-4; 2 → AC-5; 3 → AC-6, AC-7; 4 → AC-8.
+
+## Test Plan
+
+Gegen echtes Postgres: `accounts.test.ts` (Tür, Abmelden, Löschen, 002), `apple*.test.ts` (Prüfung, Einlösen, Schlüsselcache, Verschlüsselung; aus der Vorlage), `auth.test.ts` (HTTP-Wege mit Schein-Apple), `door.test.ts`
+(Umgebung), `main.test.ts` (Pflicht der Tür, Prozess-Exit), bestehende Tests mit Tür.
+
+## Known Limitations
+
+- Echtes Apple (Schlüssel, Services-ID) wird erst bei der Inbetriebnahme (B2) geprüft; hier nur der Schein-Aussteller.
+- Der Web-Anmeldefluss (D4) ist nicht gebaut.
+- `deleteAccount` kennt nur die Tabellen von D1/D2.
