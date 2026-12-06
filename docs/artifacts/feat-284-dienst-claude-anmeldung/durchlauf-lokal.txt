@@ -1,0 +1,203 @@
+Lokaler Durchlauf zu AC-22 (#284, D4), ohne Docker: der Dienst als echter Prozess (node src/main.ts) gegen ein Wegwerf-Postgres
+(Homebrew, nur 127.0.0.1), Anfragen mit curl. Die OAuth-Schluessel des Teils B entstanden zur Laufzeit und wurden nicht gespeichert.
+Gekuerzt sind nur: Zeitstempel im Log (<zeit>), die Koordinaten des oeffentlichen Schluessels (<gekuerzt>), die Endpunkt-Adressen im
+Discovery-Dokument (abgeschnitten nach 600 Zeichen). Stand des Codes: Arbeitsstand auf 7d421f9 vor dem Commit dieses Schritts.
+Nicht gelaufen: die Image-Pruefung aus server.yml (kein Docker auf diesem Rechner).
+
+Datum: 2026-12-06 19:49 CET, Commit-Basis: 7d421f9, Node v26.14.0
+Wegwerf-Postgres auf 127.0.0.1 (Port und Ordner nur fuer diesen Lauf)
+
+=== A: Dienst ohne OAuth-Schluessel (wie dev-up.sh)
+health erreichbar
+--- GET /health
+HTTP/1.1 200 OK
+content-type: application/json
+{"status":"ok","db":"up","migrated":true,"errorRate":0,"requests":0}
+--- POST /mcp ohne Token
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+www-authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://127.0.0.1:58460/.well-known/oauth-protected-resource/mcp"
+{"error":"invalid_token","error_description":"Missing Authorization header"}
+--- GET /mcp ohne Token
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+www-authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://127.0.0.1:58460/.well-known/oauth-protected-resource/mcp"
+{"error":"invalid_token","error_description":"Missing Authorization header"}
+--- GET Metadatenpfad der Ressource
+HTTP/1.1 200 OK
+content-type: application/json
+{"resource":"http://127.0.0.1:58460/mcp","authorization_servers":["http://127.0.0.1:58460"],"bearer_methods_supported":["header"]}
+--- POST Metadatenpfad (405 erwartet)
+HTTP/1.1 405 Method Not Allowed
+allow: GET
+--- GET /app/ping ohne Token
+HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer
+--- GET /.well-known/oauth-authorization-server (503 erwartet)
+HTTP/1.1 503 Service Unavailable
+--- GET /oauth/jwks (503 erwartet)
+HTTP/1.1 503 Service Unavailable
+SIGTERM -> Exit 0
+Log A:
+<zeit> listening
+<zeit> migrated
+<zeit> shutting down
+<zeit> stopped
+
+=== B: Dienst mit beiden OAuth-Schluesseln (zur Laufzeit erzeugt, nicht gespeichert)
+health erreichbar
+--- POST /mcp ohne Token
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+www-authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://127.0.0.1:58473/.well-known/oauth-protected-resource/mcp"
+{"error":"invalid_token","error_description":"Missing Authorization header"}
+--- GET /.well-known/oauth-authorization-server
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+{"claims_parameter_supported":false,"claims_supported":["sub","sid","auth_time","iss"],"code_challenge_methods_supported":["S256"],"grant_types_supported":["implicit","authorization_code","refresh_token"],"issuer":"http://127.0.0.1:58473","authorization_response_iss_parameter_supported":true,"response_modes_supported":["form_post","fragment","query"],"response_types_supported":["code id_token","code","id_token","none"],"scopes_supported":["openid","offline_access"],"subject_types_supported":["public"],"token_endpoint_auth_methods_supported":["none"],"id_token_signing_alg_values_supported":["ES
+--- GET /oauth/me (404 erwartet)
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+--- GET /oauth/jwks
+HTTP/1.1 200 OK
+Content-Type: application/jwk-set+json; charset=utf-8
+{"keys":[{"kty":"EC","use":"sig","kid":"M8AnD21xUQjaWjNsAH5Hs4hgMHNq7dYSZuKI26iT03o","alg":"ES256","crv":"P-256","x":"<gekuerzt>","y":"<gekuerzt>"}]}
+JWKS ohne privaten Teil (kein d)
+SIGTERM -> Exit 0
+Log B:
+<zeit> listening
+<zeit> migrated
+<zeit> shutting down
+<zeit> stopped
+
+=== C: nur OAUTH_COOKIE_KEYS gesetzt
+Exit 1
+<zeit> oauth config invalid: OAUTH_SIGNING_JWK
+Log nennt keinen Wert und keine Verbindungsdaten
+kein Port geoeffnet
+
+=== C: nur OAUTH_SIGNING_JWK gesetzt
+Exit 1
+<zeit> oauth config invalid: OAUTH_COOKIE_KEYS
+Log nennt keinen Wert und keine Verbindungsdaten
+kein Port geoeffnet
+
+=== C: Cookie-Schluessel unter 32 Zeichen
+Exit 1
+<zeit> oauth config invalid: OAUTH_COOKIE_KEYS
+Log nennt keinen Wert und keine Verbindungsdaten
+kein Port geoeffnet
+
+=== C: JWK ungueltig
+Exit 1
+<zeit> oauth config invalid: OAUTH_SIGNING_JWK
+Log nennt keinen Wert und keine Verbindungsdaten
+kein Port geoeffnet
+
+########## Nachtrag: Proben zur Gegenpruefung Runde 1 (F001, F002, F003, F007) ##########
+Zweiter Lauf nach den Korrekturen; die Teile A bis C oben stammen vom Stand davor (dort war der Widerruf noch 404 und PAR noch an).
+Die Probe zu F003 nutzt bewusst eine client_id ausserhalb von claude.ai, damit der Dienst nichts im Netz abruft.
+
+Datum: 2026-12-06 20:08 CET, Node v26.14.0
+
+=== F001: Umgebung genau wie der Schritt 'Starten' in server.yml (ALLOWED_APPLE_SUBS=ci.sub, PORT, HOST, PUBLIC_URL, DATABASE_URL)
+GET /health -> 200
+{"status":"ok","db":"up","migrated":true,"errorRate":0,"requests":0}
+GET /app/ping ohne Token -> 401
+SIGTERM -> Exit 0
+<zeit> listening
+<zeit> migrated
+<zeit> shutting down
+<zeit> stopped
+--- dieselbe Umgebung ohne ALLOWED_APPLE_SUBS (Schritt 'Start ohne ALLOWED_APPLE_SUBS verweigert')
+Exit 1
+<zeit> allowed subs missing or invalid: ALLOWED_APPLE_SUBS
+Log ohne Verbindungsdaten
+
+=== F002, F003, F007: Dienst mit beiden OAuth-Schluesseln (zur Laufzeit erzeugt), PUBLIC_URL = http://127.0.0.1:<port>
+--- F002: GET /.well-known/oauth-authorization-server mit Host: evil.example und X-Forwarded-Host: boese.example
+  authorization_endpoint = http://127.0.0.1:50651/oauth/auth
+  issuer = http://127.0.0.1:50651
+  jwks_uri = http://127.0.0.1:50651/oauth/jwks
+  token_endpoint = http://127.0.0.1:50651/oauth/token
+  revocation_endpoint = http://127.0.0.1:50651/oauth/token/revocation
+  kein fremder Host im Dokument
+--- F002: GET /.well-known/openid-configuration mit Host: evil.example und X-Forwarded-Host: boese.example
+  authorization_endpoint = http://127.0.0.1:50651/oauth/auth
+  issuer = http://127.0.0.1:50651
+  jwks_uri = http://127.0.0.1:50651/oauth/jwks
+  token_endpoint = http://127.0.0.1:50651/oauth/token
+  revocation_endpoint = http://127.0.0.1:50651/oauth/token/revocation
+  kein fremder Host im Dokument
+--- F003: POST /oauth/token/revocation mit unbekanntem Token (vorher 404)
+  Status 400
+  (bewusst mit einer client_id ausserhalb von claude.ai, damit die Probe nichts im Netz abruft: der Weg ist da und lehnt den Client ab;
+   den Widerruf mit gueltigem Client belegt der Test 'widerruf: ...' in anmeldung.test.ts gegen das Schein-claude.ai)
+--- F007: POST /oauth/request (PAR abgeschaltet)
+  Status 404
+SIGTERM -> Exit 0
+Log:
+<zeit> listening
+<zeit> migrated
+<zeit> shutting down
+<zeit> stopped
+
+########## Nachtrag 2: Proben zur Gegenpruefung Runde 2 (F002-R, F008) ##########
+F002-R: absolute Request-URI mit fremdem Host (curl --request-target), am Aussteller und zum Vergleich ausserhalb.
+F008: am Prozess nicht als Probe gefahren. Die Bibliothek ruft allowedPolicy erst, wenn sie ein gueltiges Token gefunden hat; das
+setzt eine volle Anmeldung mit Schein-Apple und Schein-claude.ai voraus. Beleg ist der Test in anmeldung.test.ts
+("widerruf: ein fremder client widerruft nichts, und die bibliothek schreibt keinen hinweis"), der den ersten Widerruf seines
+Testprozesses ausloest und die Konsole abgreift. Auch in der Ausgabe des Gesamtlaufs steht keine Zeile "oidc-provider NOTICE".
+
+Datum: 2026-12-06 20:15 CET, Node v26.14.0
+
+=== F002-R: absolute Request-URI am Aussteller (PUBLIC_URL = http://127.0.0.1:<port>)
+--- GET http://evil.example:8080/.well-known/oauth-authorization-server (Host: evil.example:8080)
+  authorization_endpoint = http://127.0.0.1:62528/oauth/auth
+  issuer = http://127.0.0.1:62528
+  jwks_uri = http://127.0.0.1:62528/oauth/jwks
+  token_endpoint = http://127.0.0.1:62528/oauth/token
+  revocation_endpoint = http://127.0.0.1:62528/oauth/token/revocation
+  kein fremder Host im Dokument
+--- GET http://evil.example:8080/.well-known/openid-configuration (Host: evil.example:8080)
+  authorization_endpoint = http://127.0.0.1:62528/oauth/auth
+  issuer = http://127.0.0.1:62528
+  jwks_uri = http://127.0.0.1:62528/oauth/jwks
+  token_endpoint = http://127.0.0.1:62528/oauth/token
+  revocation_endpoint = http://127.0.0.1:62528/oauth/token/revocation
+  kein fremder Host im Dokument
+--- GET https://evil.example:8443/.well-known/oauth-authorization-server (Host: evil.example:8080)
+  authorization_endpoint = http://127.0.0.1:62528/oauth/auth
+  issuer = http://127.0.0.1:62528
+  jwks_uri = http://127.0.0.1:62528/oauth/jwks
+  token_endpoint = http://127.0.0.1:62528/oauth/token
+  revocation_endpoint = http://127.0.0.1:62528/oauth/token/revocation
+  kein fremder Host im Dokument
+--- GET https://evil.example:8443/.well-known/openid-configuration (Host: evil.example:8080)
+  authorization_endpoint = http://127.0.0.1:62528/oauth/auth
+  issuer = http://127.0.0.1:62528
+  jwks_uri = http://127.0.0.1:62528/oauth/jwks
+  token_endpoint = http://127.0.0.1:62528/oauth/token
+  revocation_endpoint = http://127.0.0.1:62528/oauth/token/revocation
+  kein fremder Host im Dokument
+
+=== Ausserhalb des Ausstellers: dieselbe absolute Request-URI (nur beobachtet)
+--- GET http://evil.example:8080/.well-known/oauth-protected-resource/mcp
+HTTP/1.1 500 Internal Server Error
+--- GET http://evil.example:8080/mcp
+HTTP/1.1 500 Internal Server Error
+--- GET http://evil.example:8080/health
+HTTP/1.1 500 Internal Server Error
+--- Vergleich: GET /mcp mit Host: evil.example:8080 (relative URI)
+HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://127.0.0.1:62528/.well-known/oauth-protected-resource/mcp"
+{"error":"invalid_token","error_description":"Missing Authorization header"}
+--- Vergleich: GET Metadatenpfad mit Host: evil.example:8080 (relative URI)
+HTTP/1.1 200 OK
+{"resource":"http://127.0.0.1:62528/mcp","authorization_servers":["http://127.0.0.1:62528"],"bearer_methods_supported":["header"]}
+SIGTERM -> Exit 0
+Log:
+<zeit> listening
+<zeit> migrated
+<zeit> shutting down
+<zeit> stopped
