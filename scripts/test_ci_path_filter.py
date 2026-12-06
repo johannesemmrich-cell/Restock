@@ -40,7 +40,10 @@ class Rule(unittest.TestCase):
                      "SmartCart/README.md", "RestockShareExtension/Info.plist", "Restock.storekit",
                      # #318: die App liest den Vertrag (ClaudeTranscriptTests); ähnlich klingende Pfade bleiben macOS.
                      "contracts/claude/valid/a.json", "contracts/a.json", ".dockerignore.bak", "server.dockerignore",
-                     "x/.dockerignore", ".claudex/a", ".claude", ".gitignore"):
+                     "x/.dockerignore", ".claudex/a", ".claude", ".gitignore",
+                     # #318 F001: PrivacyManifestTests durchsucht das ganze Repo nach *.strings.
+                     ".claude/x/Localizable.strings", "docs/artifacts/x/Localizable.strings", "server/a.strings",
+                     "docs/x/Foo.xcstrings", ".claude/A.STRINGS"):
             self.assertTrue(ccp.needs_macos([path]), path)
             self.assertTrue(ccp.needs_macos(["docs/specs/a.md", path]), "gemischt: " + path)
 
@@ -174,6 +177,23 @@ def repo_claude_refs(text):
     return bad
 
 
+KNOWN_DIRECTORY_SCANS = {
+    "RestockTests/PrivacyManifestTests.swift": "ganzes Repo, nur *.strings; Regel: .strings/.xcstrings nie übersprungbar",
+    "RestockTests/ClaudeServiceTests.swift": "nur SmartCart/Claude, nicht übersprungbar",
+}
+SCAN_CALL = re.compile(r"enumerator\(at:|contentsOfDirectory\(")
+
+
+def directory_scans():
+    """Swift-Testdateien, die Ordner durchsuchen (sehen Pfade, die swift_repo_paths nicht findet)."""
+    found = set()
+    for folder in ("RestockTests", "RestockUITests"):
+        for f in sorted((R / folder).rglob("*.swift")):
+            if any(SCAN_CALL.search(line) for line in f.read_text(encoding="utf-8").splitlines()):
+                found.add(f.relative_to(R).as_posix())
+    return found
+
+
 class Watchdog(unittest.TestCase):
     """AC-8 (#318): Was ein macOS-Job liest, darf die Regel nie übersprungbar nennen."""
 
@@ -195,6 +215,15 @@ class Watchdog(unittest.TestCase):
             text = (R / path).read_text(encoding="utf-8")
             self.assertNotIn(".dockerignore", text, path)
             self.assertEqual(repo_claude_refs(text), [], path)
+
+    def test_directory_scans_are_known(self):
+        # #318 F001: jede neue Ordner-Durchsuchung braucht eine Begründung in KNOWN_DIRECTORY_SCANS
+        # und, falls sie übersprungbare Pfade sieht, eine Regel in ci_changed_paths.py.
+        self.assertEqual(directory_scans(), set(KNOWN_DIRECTORY_SCANS))
+
+    def test_strings_files_are_never_skippable(self):
+        for path in (".claude/a.strings", "docs/a.xcstrings"):
+            self.assertFalse(ccp.is_skippable(path), path)
 
     def test_helper_ignores_home_claude_only(self):
         self.assertEqual(repo_claude_refs('X="$HOME/.claude/uploads/a.png"'), [])

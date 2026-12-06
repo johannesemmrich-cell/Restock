@@ -24,7 +24,11 @@ zählen als übersprungbar. Eine leere Liste ergibt `true` (Diff nicht ermittelb
   macOS-Jobs, kein Swift-Test liest es, #318)
 
 Nicht übersprungbar: `contracts/**`, weil RestockTests/ClaudeTranscriptTests den
-Vertrag unter `contracts/claude/` liest (Lücke aus v1.2, #318). Der Wächter in
+Vertrag unter `contracts/claude/` liest (Lücke aus v1.2, #318).
+Ebenso nie übersprungbar: jede Datei mit Endung `.strings` oder `.xcstrings`
+(Groß/Klein egal), auch unter `docs/`, `server/` oder `.claude/`, weil
+RestockTests/PrivacyManifestTests (testStringsFilesContainNoSwiftEscapes) das
+ganze Repo samt versteckter Ordner nach `*.strings` durchsucht (#318). Der Wächter in
 scripts/test_ci_path_filter.py prüft, dass kein Pfad, den Swift-Code liest, hier
 übersprungbar ist und dass die macOS-Jobs `.dockerignore` und `.claude/` nicht
 lesen.
@@ -40,6 +44,8 @@ SKIP_DIR = ".claude/"
 def is_skippable(path: str) -> bool:
     p = path.strip()
     if not p or p.startswith("/") or ".." in p.split("/"):
+        return False
+    if p.lower().endswith((".strings", ".xcstrings")):
         return False
     if p.startswith("docs/"):
         return not p.startswith(KEEP_DOC_PREFIXES)

@@ -51,6 +51,9 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
   - `.dockerignore` (nur im Wurzelverzeichnis; liest nur der Docker-Build des Dienstes, #318),
   - `.claude/**` (Werkzeug der Claude-Sitzungen; kein Xcode-Ziel, keine Run-Script-Phase, kein Schritt der
     macOS-Jobs, kein Swift-Test liest es, #318).
+  **Nie** übersprungbar, egal wo: Dateien mit Endung `.strings` oder `.xcstrings` — `PrivacyManifestTests`
+  (`testStringsFilesContainNoSwiftEscapes`) durchsucht das ganze Repo (auch versteckte Ordner) nach ihnen
+  (Adversary F001, #318; die Lücke für `docs/**` und `server/**` bestand seit #114).
   **Nicht** übersprungbar: `contracts/**` — `RestockTests/ClaudeTranscriptTests` liest `contracts/claude/**`
   (Lücke aus v1.2, #318).
 - Wächter (#318): `test_ci_path_filter.py` sammelt jede Zeichenkette in `*.swift` unter `RestockTests/`,
@@ -59,7 +62,10 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
   Schreibziele unter `docs/artifacts/` aus UI-Aufnahmen). Außerdem nennt `ci.yml` weder `.claude` noch
   `.dockerignore`, kein Skript, das ein macOS-Job aufruft (`scripts/…` außer `test_*.py`; der Linux-Job `changes` mit der Regel selbst zählt nicht), nennt `.dockerignore` oder
   einen Repo-Pfad unter `.claude/` (`$HOME/.claude/…` liegt außerhalb des Repos und zählt nicht), und
-  `project.pbxproj` enthält weder Run-Script-Phasen noch synchronisierte Ordner.
+  `project.pbxproj` enthält weder Run-Script-Phasen noch synchronisierte Ordner. Jede Ordner-Durchsuchung in
+  Swift-Tests (`enumerator(at:`, `contentsOfDirectory(`) muss in einer bekannten Liste stehen, deren Abdeckung
+  begründet ist (heute: `PrivacyManifestTests` → `.strings`-Regel, `ClaudeServiceTests` → `SmartCart/Claude`);
+  eine neue Durchsuchung lässt den Wächter anschlagen.
   Leere Liste, absolute Pfade oder `..` ergeben `true`.
 - Die macOS-Jobs starten **immer** (`needs: changes`, `if: ${{ !cancelled() }}`). `runs-on` wählt
   `ubuntu-latest` nur bei `macos == 'false'`, sonst `macos-26` (auch wenn `changes` scheitert und die Ausgabe leer
@@ -100,7 +106,8 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
 - **AC-8 (#318):** Given eine Swift-Datei der App oder ihrer Tests verweist auf einen Repo-Pfad, den die Regel
   übersprungbar nennt (außer Schreibziel `docs/artifacts/`), oder `ci.yml` bzw. ein von einem macOS-Job aufgerufenes Skript nennt `.claude/`/`.dockerignore` als Repo-Pfad, oder
   `project.pbxproj` bekommt eine Run-Script-Phase bzw. einen synchronisierten Ordner, Then schlägt der Strukturtest
-  fehl. Ähnlich klingende Pfade (`.dockerignore.bak`, `x/.dockerignore`, `.claudex/a`) bleiben „macOS nötig“.
+  fehl; ebenso eine neue Ordner-Durchsuchung in Swift-Tests ohne Eintrag in der bekannten Liste.
+  `.strings`/`.xcstrings` unter `.claude/`, `docs/` oder `server/` ergeben „macOS nötig“. Ähnlich klingende Pfade (`.dockerignore.bak`, `x/.dockerignore`, `.claudex/a`) bleiben „macOS nötig“.
 
 ## Test Plan
 
@@ -147,7 +154,9 @@ CREATE `docs/context/fix-318-pfadpruefung-dienst.md`. Keine App-Datei, `ci.yml` 
 
 - Ein Doku-Pfad, den künftig ein Swift-Test liest, muss in `KEEP_DOC_PREFIXES` ergänzt werden; seit #318 fängt
   der Wächter (AC-8) das ab, solange der Pfad als Zeichenkette im Swift-Quelltext steht (zusammengesetzte Pfade aus
-  Variablen erkennt er nur am Anfangsstück).
+  Variablen erkennt er nur am Anfangsstück). Ebenso nicht erkannt (Adversary F002): mehrzeilige Zeichenketten,
+  Pfade aus Einzelteilen (`appendingPathComponent("docs").appendingPathComponent("specs/…")`), Verkettung mit `+`
+  und Zeichenketten, die mit einer Interpolation beginnen; heute kommt keiner dieser Fälle vor.
 - Dienst-PRs, die den Vertrag (`contracts/**`) ändern, fahren seit #318 wieder die macOS-Suite (gewollt).
 - Ob `ui-test` als Pflicht-Prüfung hinterlegt ist, ist für die Integration nicht lesbar (403); der Aufbau gilt
   unabhängig davon.
@@ -158,6 +167,7 @@ CREATE `docs/context/fix-318-pfadpruefung-dienst.md`. Keine App-Datei, `ci.yml` 
 - 2026-12-06: Initial (Cloud-Sitzung); v1.1 nach Übernahme: PyYAML auf Linux, test_ci_* in der CI-Liste,
   Rückfall bei scheiterndem Skript, Acceptance Criteria.
 - 2026-12-06: v1.3 (#318): `.dockerignore`, `.claude/**` übersprungbar; `contracts/**` wieder macOS
-  (liest `ClaudeTranscriptTests`); Wächtertest AC-8. Beleg am echten Lauf nach dem Zusammenführen.
+  (liest `ClaudeTranscriptTests`); Wächtertest AC-8; nach Adversary Runde 1: `.strings`/`.xcstrings` nie übersprungbar, Wächter kennt
+  Ordner-Durchsuchungen (F001), Grenzen des Wächters dokumentiert (F002). Beleg am echten Lauf nach dem Zusammenführen.
 - 2026-12-06: v1.2: Adversary F001/F003 (`--no-renames` und `core.quotePath=false` in beiden `git diff`,
   `apt-get update` vor der Installation von PyYAML auf Linux).

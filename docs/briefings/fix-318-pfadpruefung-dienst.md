@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/ci/pfadpruefung-macos-jobs.md
-spec_sha256: 5b7102a7a824a77bc5cbb2103c473d670fb2ce844026cb38d12960b46657b5e9
-spec_frozen_sha256: b4756ef45b2487a7bbf0d2ad9f95f04f803653f830a9227ba523e2644c354a99
+spec_sha256: 6b0bf577c272ffc7fb5e50aa541e2b31f9f79669a901b2b66b31e216eb8127a6
+spec_frozen_sha256: 47089ff5fc3eb35435d460f3d273e4383a259736ddbbce6ef2ac57f97d6daf43
 ---
 
 # PO-Briefing: fix-318-pfadpruefung-dienst
@@ -24,9 +24,9 @@ Automatische Prüfungen belegen die Regel und schlagen an, sobald App-Code oder 
 
 ## Kritische Anmerkungen
 
-- Zusätzlich: Änderungen an der Dienst-Schnittstellenbeschreibung lösen wieder die Mac-Prüfung aus, weil die App sie liest.
+- Zusätzlich verschärft: Schnittstellenbeschreibung und Übersetzungsdateien an jedem Ort lösen wieder die Mac-Prüfung aus, weil App-Tests sie lesen.
 - Der Nachweis am echten Lauf folgt erst nach dem Einbau, mit einem eigens angelegten Beleg-Vorschlag.
-- Aus Bausteinen zusammengesetzte Dateinamen im App-Code erkennt die Überwachung nur teilweise; die Spec nennt das selbst.
+- Einige seltene Schreibweisen von Dateinamen im App-Code erkennt die Überwachung nicht; heute kommt keine vor.
 
 ## Freigabe-Frage
 
