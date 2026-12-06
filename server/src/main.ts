@@ -11,6 +11,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { transcriptRoute } from "./app-routes.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
@@ -136,6 +137,8 @@ export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWi
 export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
+  // D3 (#283): answers 503 itself (with no-store); the clock is the one of start({ now }).
+  "/app/transcript": ({ pool, isReady, auth }) => transcriptRoute({ pool, isReady, now: auth.now, log: logError }),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
   "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
   "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),
