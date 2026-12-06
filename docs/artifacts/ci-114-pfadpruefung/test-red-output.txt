@@ -1,0 +1,29 @@
+RED-Lauf gegen ci.yml von main (vor der Änderung), 2026-12-06T09:52:27Z
+== scripts/test_ci_path_filter.py
+ERROR: test_changes_job_falls_back_to_macos_on_unknown_diff (__main__.Workflow.test_changes_job_falls_back_to_macos_on_unknown_diff)
+KeyError: 'changes'
+ERROR: test_changes_job_is_linux_and_exports_macos (__main__.Workflow.test_changes_job_is_linux_and_exports_macos)
+KeyError: 'changes'
+ERROR: test_macos_jobs_always_start_and_switch_runner (__main__.Workflow.test_macos_jobs_always_start_and_switch_runner)
+KeyError: 'needs'
+FAIL: test_every_macos_step_is_gated (__main__.Workflow.test_every_macos_step_is_gated)
+AssertionError: 'Pfadprüfung' not found in ['Regression-Testhinweis', 'actions/checkout@v4', 'Strukturtests (Python)', 'Select latest available Xcode', 'Show environment', 'Install xcpretty', 'Pick newest available iPhone simulator', 'Build and test', 'Coverage summary', 'Upload xcresult on failure'] : test
+FAIL: test_python_structure_tests_run_every_time_and_include_this_test (__main__.Workflow.test_python_structure_tests_run_every_time_and_include_this_test)
+AssertionError: 'scripts/test_ci_path_filter.py' not found in 'python3 -I scripts/build-price-catalog.py --check\n# test_asc_crashes_workflow.py parst asc-crashes.yml und braucht PyYAML (fehlt auf dem Runner)\npython3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\nfor t in scripts/test_price_catalog_build.py \\\n         scripts/test_open_prices_medians.py \\\n         scripts/test_ui_tests_discard_community_prices.py \\\n         scripts/test_inmemory_containers_no_cloudkit.py \\\n         scripts/test_asc_texts.py \\\n         scripts/test_asc_scripts.py \\\n         scripts/test_asc_check.py \\\n         scripts/test_asc_crashes.py \\\n         scripts/test_asc_crashes_workflow.py \\\n         scripts/test_asc_offer_codes.py \\\n         scripts/test_header_image.py; do\n  echo "== $t"; python3 -I "$t" || exit 1\ndone\n'
+Ran 10 tests in 0.119s
+FAILED (failures=2, errors=3)
+== scripts/test_ci_release_build.py
+ERROR: test_runs_in_parallel_with_the_other_jobs (__main__.ReleaseBuildJob.test_runs_in_parallel_with_the_other_jobs)
+KeyError: 'needs'
+Ran 5 tests in 0.043s
+FAILED (errors=1)
+== scripts/test_ci_share_extension.py
+ERROR: test_is_a_blocking_parallel_job (__main__.ShareExtensionJob.test_is_a_blocking_parallel_job)
+KeyError: 'needs'
+Ran 7 tests in 0.045s
+FAILED (errors=1)
+== scripts/test_ci_ui_retry.py
+FAIL: test_summary_step_always_and_never_fails_and_shows_retry (__main__.UITestRetry.test_summary_step_always_and_never_fails_and_shows_retry)
+AssertionError: 'always()' != "always() && env.RUN_MACOS != 'false'"
+Ran 8 tests in 0.108s
+FAILED (failures=1)
