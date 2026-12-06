@@ -38,9 +38,9 @@ jobs:
           MACOS=true
           CHANGED=""
           if [ "$EVENT" = "pull_request" ] && [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ]; then
-            CHANGED=$(git diff --name-only "$PR_BASE...$PR_HEAD") || CHANGED=""
+            CHANGED=$(git -c core.quotePath=false diff --no-renames --name-only "$PR_BASE...$PR_HEAD") || CHANGED=""
           elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            CHANGED=$(git diff --name-only "$PUSH_BEFORE..$PUSH_SHA") || CHANGED=""
+            CHANGED=$(git -c core.quotePath=false diff --no-renames --name-only "$PUSH_BEFORE..$PUSH_SHA") || CHANGED=""
           fi
           if [ -n "$CHANGED" ]; then
             MACOS=$(printf '%s\n' "$CHANGED" | python3 -I scripts/ci_changed_paths.py) || MACOS=true
@@ -93,6 +93,7 @@ jobs:
           # Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.
           if ! python3 -I -c "import yaml" 2>/dev/null; then
             if [ "$RUNNER_OS" = "Linux" ]; then
+              sudo apt-get update -q
               sudo apt-get install -y -q python3-yaml
             else
               python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml

@@ -46,6 +46,10 @@ class Rule(unittest.TestCase):
         self.assertTrue(ccp.needs_macos(["docs/../SmartCart/x.swift"]))
         self.assertTrue(ccp.needs_macos(["/docs/x.md"]))
 
+    def test_rename_out_of_appstore_needs_macos(self):
+        # Mit --no-renames meldet git eine Umbenennung als Löschung + Neuanlage: beide Pfade zählen.
+        self.assertTrue(ccp.needs_macos(["docs/appstore/de.md", "docs/x/de.md"]))
+
     def test_cli_prints_true_or_false(self):
         run = lambda text: subprocess.run([sys.executable, "-I", str(SCRIPT)], input=text, capture_output=True,
                                           text=True, check=True).stdout.strip()
@@ -66,6 +70,11 @@ class Workflow(unittest.TestCase):
         self.assertIn("python3 -I scripts/ci_changed_paths.py", run)
         self.assertIn('MACOS=true', run, "im Zweifel macOS")
         self.assertIn('"$PR_BASE...$PR_HEAD"', run)
+        self.assertIn('"$PUSH_BEFORE..$PUSH_SHA"', run)
+        # Umbenennung = alter und neuer Pfad; Pfade unquotiert (Adversary F001).
+        self.assertEqual(run.count("git -c core.quotePath=false diff --no-renames --name-only"), 2)
+        self.assertEqual(run.count("--no-renames"), 2)
+        self.assertEqual(run.count("core.quotePath=false"), 2)
         checkout = job["steps"][0]
         self.assertEqual(checkout.get("with", {}).get("fetch-depth"), 0)
 
@@ -95,7 +104,9 @@ class Workflow(unittest.TestCase):
                   "test_ci_ui_retry.py"):
             self.assertIn("scripts/" + t, step["run"])
         # Auf Linux liest `python3 -I` keine Nutzerinstallation von pip: PyYAML aus dem Systempaket.
-        self.assertIn("sudo apt-get install -y -q python3-yaml", step["run"])
+        self.assertIn("sudo apt-get update -q\n", step["run"])
+        self.assertLess(step["run"].index("sudo apt-get update -q"),
+                        step["run"].index("sudo apt-get install -y -q python3-yaml"))
         self.assertIn('python3 -I -c "import yaml"', step["run"])
 
     def test_changes_job_falls_back_to_macos_on_unknown_diff(self):

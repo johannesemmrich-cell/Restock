@@ -4,7 +4,7 @@ type: feature
 created: 2026-12-06
 updated: 2026-12-06
 status: draft
-version: "1.1"
+version: "1.2"
 tags: [ci, github-actions, laufzeit]
 issue: 114
 ---
@@ -37,7 +37,8 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
 ## Implementation Details
 
 - Job `changes` (ubuntu-latest, `fetch-depth: 0`) ermittelt die geänderten Pfade: PR `base...head`,
-  Push `before..sha`; `workflow_dispatch`, erster Push eines Zweigs (`before` = Nullen), ein scheiternder
+  Push `before..sha`, jeweils mit `git -c core.quotePath=false diff --no-renames` (Umbenennung zählt alten
+  und neuen Pfad); `workflow_dispatch`, erster Push eines Zweigs (`before` = Nullen), ein scheiternder
   `git diff` oder ein scheiterndes Skript ergeben immer `macos=true`; nur ein klares `false` überspringt.
 - Regel `needs_macos`: `false` nur, wenn **jeder** Pfad übersprungbar ist:
   - `docs/**` außer `docs/appstore/**` und `docs/cloudkit/**` (die lesen Swift-Unit-Tests),
@@ -121,3 +122,5 @@ der PR dieser Änderung (fährt die volle Suite, weil `ci.yml` geändert ist, AC
 
 - 2026-12-06: Initial (Cloud-Sitzung); v1.1 nach Übernahme: PyYAML auf Linux, test_ci_* in der CI-Liste,
   Rückfall bei scheiterndem Skript, Acceptance Criteria.
+- 2026-12-06: v1.2: Adversary F001/F003 (`--no-renames` und `core.quotePath=false` in beiden `git diff`,
+  `apt-get update` vor der Installation von PyYAML auf Linux).
