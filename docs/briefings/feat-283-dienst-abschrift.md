@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/services/claude-dienst-abschrift.md
-spec_sha256: e8b082d364284d8bbdfb182d021912c44caf8b6aa84e4fa2fa35e4bd2c195e97
-spec_frozen_sha256: 8212ab411d008bf57543a69d6776b2e02d61092649023b23341eb54044266719
+spec_sha256: f17059a0f130be9281fc60b618f1c022853f055c5a45fc95b71cfdf75b194907
+spec_frozen_sha256: aa8a19c84a361b94c49e01ba072787a7bf6e6e54cbad8fd1907df92ea47952c0
 ---
 
 # PO-Briefing: feat-283-dienst-abschrift
@@ -25,7 +25,7 @@ Automatische Tests mit echter Datenbank prüfen Annahme, Ablehnung, Grenzen und 
 ## Kritische Anmerkungen
 
 - Zusätzlich zum Ticket weist der Dienst doppelte Kennungen, unbekannte Läden, unmögliche Daten und Zeitstempel über 15 Minuten Zukunft ab.
-- Gestrichenen Apple-Konten wird der Zugang sofort entzogen; nicht im Ticket verlangt.
+- Gestrichene Apple-Konten behalten laufende Sitzungen bis zur Lösung in Ticket 310; bekannte, dokumentierte Grenze.
 - Ab etwa 1400 Artikeln lehnt der Dienst wegen Größe ab; die Grenze 2000 greift praktisch nie.
 
 ## Freigabe-Frage

@@ -28,9 +28,10 @@ Offenlegung für die Freigabe:
    falschen Artikel treffen, und eine einzige Abschrift mit falscher Geräteuhr sperrte alle späteren.
 4. **Keine neue Abhängigkeit:** Die Form prüft ein kleiner eigener Prüfer, der die Schema-Datei des Vertrags liest.
    *Alternative (verworfen):* die Bibliothek Ajv wie in der Vorlage Healthy Habits (fünf Pakete mehr im laufenden Dienst).
-5. **Tür je Anfrage (offene Grenze aus D2 geschlossen):** Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS` gestrichen,
-   lehnen `/app/ping` und `/app/transcript` ihre noch laufenden Sitzungen sofort ab (401). Abmelden und Konto löschen
-   gehen weiter.
+5. **Offene Grenze aus D2 bleibt, als eigenes Issue #310 (vor D5):** Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS`
+   gestrichen, bleiben ihre laufenden Sitzungen bis zu 90 Tage gültig und können weiter eine Abschrift ablegen.
+   *Alternative (verworfen):* in diesem Schritt mitlösen; es ändert das Verhalten von D2 und berührt Dateien, an denen
+   #284 parallel arbeitet.
 6. **Basis:** Zweig von PR #309 (D2). Der PR dieser Spec wird erst nach dessen Übernahme eingereicht. Parallel läuft #284
    im selben Ordner; Migration 003 gehört diesem Schritt, 004 gehört #284.
 
@@ -48,8 +49,7 @@ Vorlagen: Healthy Habits (`henemm/Meditationstimer` @ d3888a1: `transcripts.ts`,
 
 - **Neu:** `server/src/schema.ts`, `server/src/transcripts.ts`, `server/src/app-routes.ts`,
   `server/migrations/003_transcripts.sql`
-- **Erweitert:** `server/src/main.ts` (Route, Tür je Anfrage), `server/src/accounts.ts` (`resolveAdmitted`),
-  `server/Dockerfile`, `.dockerignore`, `.github/workflows/server.yml`, `docs/vertrag/claude-verbindung.md`, `CLAUDE.md`
+- **Erweitert:** `server/src/main.ts` (Route), `server/Dockerfile`, `.dockerignore`, `.github/workflows/server.yml`, `docs/vertrag/claude-verbindung.md`, `CLAUDE.md`
 - **Identifier:** `POST /app/transcript`; `checkTranscript`, `putTranscript`, `getTranscript`; Tabelle `transcripts`
 
 ## Dependencies
@@ -80,15 +80,14 @@ Dienst leitet aus der Abschrift nichts ab und speichert keinen Verlauf.
 | `server/src/transcripts.ts` | CREATE | Form und Zusatzregeln, Ablegen, Lesen |
 | `server/src/app-routes.ts` | CREATE | `POST /app/transcript` |
 | `server/migrations/003_transcripts.sql` | CREATE | Tabelle `transcripts` mit Prüfungen |
-| `server/src/main.ts` | MODIFY | Route in `ROUTES`, `/app/ping` mit Tür |
-| `server/src/accounts.ts` | MODIFY | `resolveAdmitted` (Sitzung und Tür in einem Statement) |
+| `server/src/main.ts` | MODIFY | Route in `ROUTES` |
 | `server/Dockerfile`, `.dockerignore`, `.github/workflows/server.yml` | MODIFY | Schema-Datei im Image, Prüfung |
 | `server/test/*.test.ts`, `server/test/fixtures.ts` | CREATE/MODIFY | siehe Test Plan |
 | `docs/vertrag/claude-verbindung.md`, `CLAUDE.md` | MODIFY | Ergänzung, Betriebswissen |
 
 ### Estimated Changes
 
-Rund 14 Dateien; etwa 260 Zeilen Dienst-Code und Migration, dazu Tests. Kein App-Code.
+Rund 13 Dateien; etwa 240 Zeilen Dienst-Code und Migration, dazu Tests. Kein App-Code.
 
 ## Implementation Details
 
@@ -99,8 +98,8 @@ Reihenfolge, die erste Verletzung ist die Antwort:
 1. Körper über 1 MiB: 413 schon in der Brücke (Bestand; sie liest den Körper, bevor irgendeine Route läuft, also auch vor
    503 und 401).
 2. Vor der Migration 503 (`gated`).
-3. Sitzung und Tür (`resolveAdmitted`): ohne gültige Sitzung oder mit gestrichener Kennung 401 mit `WWW-Authenticate: Bearer`,
-   bei jeder Methode (wie `/app/ping`).
+3. Sitzung (`resolveSession`): ohne gültige Sitzung 401 mit `WWW-Authenticate: Bearer`, bei jeder Methode (wie
+   `/app/ping`).
 4. Methode: nicht `POST` → 405 mit `Allow: POST`.
 5. Inhaltstyp: genau `application/json`, als Parameter höchstens `charset=utf-8` → sonst 415.
 6. Größe: mehr als 262144 Byte (256 KiB) → 413; genau 262144 Byte sind erlaubt.
@@ -154,13 +153,6 @@ timestamptz NOT NULL, received_at timestamptz NOT NULL DEFAULT now())` mit Prüf
 
 Die Schlüssellisten stehen damit an zwei Stellen (Schema, Migration); ein Test hält sie gleich.
 
-### Tür je Anfrage (`resolveAdmitted`)
-
-Ein Statement wie `resolveSession`, zusätzlich mit dem Konto verbunden: liefert Konto und Apple-Kennung; steht die Kennung
-nicht in der Liste, ist das Ergebnis `null` (die Sitzung wird dabei nicht verlängert). `/app/ping` und `/app/transcript`
-nutzen es; `/auth/logout` und `/auth/delete` bleiben bei `resolveSession` (wer gestrichen wurde, kann sich abmelden und
-löschen).
-
 ### Konto löschen, Image
 
 `transcripts` fällt beim Löschen des Kontos über den Fremdschlüssel; `fixtures.ts` führt die Tabelle in `OWN_TABLES` und
@@ -180,7 +172,7 @@ Job `image` prüft die Datei.
 
 - [ ] Alle Tests des Dienstes grün gegen echtes Postgres (`server/scripts/test-local.sh`: Typprüfung und Tests); CI-Ablauf
   `server.yml` grün (Jobs `test` und `image`).
-- [ ] AC-1 bis AC-14 durch Tests belegt; jedes Vertragsbeispiel `transcript*` ist Testfall.
+- [ ] AC-1 bis AC-13 durch Tests belegt; jedes Vertragsbeispiel `transcript*` ist Testfall.
 - [ ] Durchlauf gegen den lokal gestarteten Dienst (`server/scripts/dev-up.sh`): gültiges Beispiel 204 und in der Datenbank,
   ungültiges 400, ohne Sitzung 401; Beleg unter `docs/artifacts/feat-283-dienst-abschrift/`.
 - [ ] Übernommene Dateien nennen Herkunft und Anpassung in Zeile 1; Vertrag und `CLAUDE.md` ergänzt; kein Geheimnis im Repo.
@@ -199,28 +191,26 @@ Job `image` prüft die Datei.
 - **AC-9:** Given keine, eine unbekannte oder eine abgelaufene Sitzung / When irgendeine Methode auf `/app/transcript` / Then 401 mit `WWW-Authenticate: Bearer`; Given eine gültige Sitzung / When nicht `POST` / Then 405 mit `Allow: POST`; When der Inhaltstyp fehlt, `text/plain` ist oder einen anderen Parameter als `charset=utf-8` trägt / Then 415; vor der Migration 503. Jede Antwort trägt `cache-control: no-store`, keine hat einen Körper.
 - **AC-10:** Given ein Körper, der kein strenges UTF-8 ist, mit BOM beginnt, kein JSON ist, `null`, eine Liste oder ein Skalar ist, U+0000 oder ein einzelnes Surrogat enthält oder `__proto__` als Schlüssel führt / Then 400, nie 500.
 - **AC-11:** Given ein Konto mit Abschrift / When es gelöscht wird (`POST /auth/delete`) / Then ist die Abschrift weg und die des anderen Kontos unberührt; läuft das Löschen gleichzeitig mit dem Senden, ist die Antwort nie 500 und es bleibt keine Zeile.
-- **AC-12:** Given eine laufende Sitzung, deren Apple-Kennung nicht (mehr) in `ALLOWED_APPLE_SUBS` steht / When `GET /app/ping` oder `POST /app/transcript` / Then 401, nichts wird gespeichert; `POST /auth/logout` und `POST /auth/delete` gehen weiter.
-- **AC-13:** Given die Schema-Datei / When sie ein Wort enthält, das der Prüfer nicht kennt, einen Verweis, den er nicht auflöst, oder fehlt / Then scheitert das Laden mit einem Fehler; Given das Image / Then liegt die Datei unter `/app/contracts/claude/schema/` und der Dienst startet (`/health` 200).
-- **AC-14:** Given Schema und Migration / When der Abgleich-Test läuft / Then nennen beide je Ebene dieselben Schlüssel.
+- **AC-12:** Given die Schema-Datei / When sie ein Wort enthält, das der Prüfer nicht kennt, einen Verweis, den er nicht auflöst, oder fehlt / Then scheitert das Laden mit einem Fehler; Given das Image / Then liegt die Datei unter `/app/contracts/claude/schema/` und der Dienst startet (`/health` 200).
+- **AC-13:** Given Schema und Migration / When der Abgleich-Test läuft / Then nennen beide je Ebene dieselben Schlüssel.
 
 ### Abgleich mit dem Issue
 
 Issue-Kriterium 1 (nur Vertragsdokumente, unbekannte Felder abgelehnt, Datenbank-Prüfung) → AC-1, AC-2, AC-3, AC-8, AC-10,
-AC-14; 2 (genau eine, ältere überschreibt nie) → AC-4, AC-5, AC-11; 3 (Beispiele als Testfälle) → AC-1, AC-2; 4 (Größen-
-und Mengengrenzen) → AC-6, AC-7. Dazu AC-9 (Weg), AC-12 (Tür), AC-13 (Schema als einzige Quelle).
+AC-13; 2 (genau eine, ältere überschreibt nie) → AC-4, AC-5, AC-11; 3 (Beispiele als Testfälle) → AC-1, AC-2; 4 (Größen-
+und Mengengrenzen) → AC-6, AC-7. Dazu AC-9 (Weg) und AC-12 (Schema als einzige Quelle).
 
 ## Test Plan
 
 Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.sh`).
 
-- `schema.test.ts`: Prüfer je Schema-Wort, Grenzwerte (AC-7), unbekanntes Wort, Verweis, fehlende Datei (AC-13),
+- `schema.test.ts`: Prüfer je Schema-Wort, Grenzwerte (AC-7), unbekanntes Wort, Verweis, fehlende Datei (AC-12),
   `__proto__`.
 - `transcripts.test.ts`: Vertragsbeispiele gültig/ungültig am Prüfer, Zusatzregeln (AC-8), `putTranscript` stored/stale,
   Gleichstand, zwei Konten, gleichzeitige Aufrufe (AC-4, AC-5), `getTranscript`.
-- `transcripts-db.test.ts`: Wand der Datenbank per direktem SQL (AC-3), Abgleich Schema ↔ Migration (AC-14).
-- `app-transcript.test.ts`: ganzer Weg über HTTP (AC-1, AC-2, AC-6, AC-9, AC-10), Löschen gleichzeitig (AC-11), Tür (AC-12).
-- Angepasst: `fixtures.ts`/`konto.test.ts` (Tabelle `transcripts`), `testmodus.test.ts` (Routenliste), `ping.test.ts`
-  (gestrichene Kennung), `accounts.test.ts` (`resolveAdmitted`).
+- `transcripts-db.test.ts`: Wand der Datenbank per direktem SQL (AC-3), Abgleich Schema ↔ Migration (AC-13).
+- `app-transcript.test.ts`: ganzer Weg über HTTP (AC-1, AC-2, AC-6, AC-9, AC-10), Löschen gleichzeitig (AC-11).
+- Angepasst: `fixtures.ts`/`konto.test.ts` (Tabelle `transcripts`), `testmodus.test.ts` (Routenliste).
 - Durchlauf mit `dev-up.sh` und `curl` als Beleg (Definition of Done).
 
 ## Known Limitations
@@ -229,11 +219,14 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
   Dienst 413. Die Mengengrenze 2000 ist deshalb nur am Prüfer testbar; A5 (#292) muss den Fall behandeln.
 - Die App (A4) kann bei doppelten geteilten Läden doppelte Artikelkennungen liefern; der Dienst weist eine solche Abschrift
   ab. Folge-Issue für die App, vor A5.
+- Sitzungen einer aus `ALLOWED_APPLE_SUBS` gestrichenen Kennung können bis zum Ablauf weiter eine Abschrift ablegen
+  (Issue #310, vor D5).
 - Eine Geräteuhr, die mehr als 15 Minuten vorgeht, führt zu 400, bis sie stimmt.
-- Die Schlüssellisten stehen in Schema und Migration; eine Version 2 braucht eine neue Migration (der Test AC-14 schlägt an).
+- Die Schlüssellisten stehen in Schema und Migration; eine Version 2 braucht eine neue Migration (der Test AC-13 schlägt an).
 - Kein Verlauf, kein Lese-Weg über HTTP, keine Mengenbegrenzung je Zeit (Anfragen je Minute); echte App erst mit A5.
 - Nichts auf Hennings Geräten geprüft.
 
 ## Changelog
 
 - 2026-12-06: Erstfassung (Issue #283, Workflow `feat-283-dienst-abschrift`).
+- 2026-12-06: Tür je Anfrage herausgenommen, sie ist Issue #310.
