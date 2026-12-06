@@ -1,0 +1,34 @@
+Postgres on 127.0.0.1:53990, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.5EVQNRLbp9
+
+> typecheck
+> tsc --noEmit
+
+test/apple-client.test.ts(5,72): error TS2307: Cannot find module '../src/apple.ts' or its corresponding type declarations.
+test/apple-client.test.ts(6,85): error TS2307: Cannot find module '../src/apple-client.ts' or its corresponding type declarations.
+test/apple-jwks.test.ts(5,54): error TS2307: Cannot find module '../src/apple.ts' or its corresponding type declarations.
+test/apple-jwks.test.ts(6,28): error TS2307: Cannot find module '../src/apple-jwks.ts' or its corresponding type declarations.
+test/apple-vault.test.ts(7,10): error TS2305: Module '"../src/accounts.ts"' has no exported member 'deleteAccount'.
+test/apple-vault.test.ts(8,63): error TS2307: Cannot find module '../src/apple-vault.ts' or its corresponding type declarations.
+test/apple-vault.test.ts(211,37): error TS7006: Parameter 'token' implicitly has an 'any' type.
+test/apple-vault.test.ts(213,37): error TS7006: Parameter 'token' implicitly has an 'any' type.
+test/apple.test.ts(5,54): error TS2307: Cannot find module '../src/apple.ts' or its corresponding type declarations.
+test/auth.test.ts(8,25): error TS2305: Module '"../src/accounts.ts"' has no exported member 'deleteAccount'.
+test/auth.test.ts(8,40): error TS2305: Module '"../src/accounts.ts"' has no exported member 'endSession'.
+test/auth.test.ts(9,51): error TS2307: Cannot find module '../src/apple.ts' or its corresponding type declarations.
+test/auth.test.ts(10,63): error TS2307: Cannot find module '../src/apple-vault.ts' or its corresponding type declarations.
+test/auth.test.ts(11,56): error TS2307: Cannot find module '../src/auth.ts' or its corresponding type declarations.
+test/auth.test.ts(66,74): error TS7006: Parameter 'kid' implicitly has an 'any' type.
+test/auth.test.ts(490,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+test/auth.test.ts(558,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+test/auth.test.ts(675,98): error TS2353: Object literal may only specify known properties, and 'auth' does not exist in type 'StartOptions'.
+test/fixtures.ts(6,49): error TS2307: Cannot find module '../src/apple-vault.ts' or its corresponding type declarations.
+test/http.test.ts(7,33): error TS2307: Cannot find module '../src/apple.ts' or its corresponding type declarations.
+test/http.test.ts(49,54): error TS2353: Object literal may only specify known properties, and 'auth' does not exist in type 'Partial<StartOptions>'.
+test/konto.test.ts(6,10): error TS2305: Module '"../src/accounts.ts"' has no exported member 'admit'.
+test/konto.test.ts(6,17): error TS2305: Module '"../src/accounts.ts"' has no exported member 'allowedSubsFromEnv'.
+test/konto.test.ts(6,52): error TS2305: Module '"../src/accounts.ts"' has no exported member 'deleteAccount'.
+test/konto.test.ts(6,67): error TS2305: Module '"../src/accounts.ts"' has no exported member 'endSession'.
+test/konto.test.ts(7,49): error TS2307: Cannot find module '../src/apple-vault.ts' or its corresponding type declarations.
+test/main.test.ts(43,125): error TS2353: Object literal may only specify known properties, and 'auth' does not exist in type 'StartOptions'.
+test/ping.test.ts(64,104): error TS2353: Object literal may only specify known properties, and 'auth' does not exist in type 'StartOptions'.
+test/service.ts(23,115): error TS2353: Object literal may only specify known properties, and 'auth' does not exist in type 'StartOptions'.

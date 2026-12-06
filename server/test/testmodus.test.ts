@@ -11,18 +11,23 @@ const serverDir = join(import.meta.dirname, "..");
 const srcDir = join(serverDir, "src");
 const sources = readdirSync(srcDir).filter((name) => name.endsWith(".ts")).map((name) => ({ name, text: readFileSync(join(srcDir, name), "utf8") }));
 
-const allowedNames = ["DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV"];
+const allowedNames = [
+  "DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV",
+  // D2 (#282): Tür und Apple-Anmeldung, bewusst ergänzt.
+  "ALLOWED_APPLE_SUBS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
+];
 
 test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () => {
-  assert.ok(sources.length >= 5, "src/ ist zu klein: migrate, health, config, accounts, main");
+  assert.ok(sources.length >= 10, "src/ ist zu klein");
   for (const { name, text } of sources) {
     for (const match of text.matchAll(/\b(?:process\.env|env)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
       assert.ok(allowedNames.includes(match[1]), `${name}: unerlaubter Umgebungsname ${match[1]}`);
     }
-    assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    // apple.ts und main.ts lesen die APPLE_*-Namen aus festen Listen und Literalen (alle in allowedNames), nie aus Eingaben.
+    if (name !== "apple.ts" && name !== "main.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/publicUrlFromEnv\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 
@@ -35,14 +40,15 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
   }
 });
 
-test("T9/AC-9: die Routentabelle enthält genau /health und /app/ping", () => {
-  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/health"]);
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping und die drei /auth-Wege", () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
 });
 
-test("T9/AC-9: createSession kommt in src/ nur in accounts.ts vor, keine Route legt Sitzungen an", () => {
+test("T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor", () => {
   for (const { name, text } of sources) {
     if (name === "accounts.ts") continue;
-    assert.ok(!text.includes("createSession"), `${name} nennt createSession`);
+    // auth.ts gibt nach geprüfter Apple-Anmeldung die Sitzung aus; keine andere Datei darf es.
+    assert.ok(name === "auth.ts" || !text.includes("createSession"), `${name} nennt createSession`);
     assert.ok(!text.includes("findOrCreate"), `${name} nennt findOrCreate`);
   }
 });

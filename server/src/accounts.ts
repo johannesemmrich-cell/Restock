@@ -1,11 +1,11 @@
-// Aus dem Healthy-Habits-Dienst (server/src/accounts.ts @ d3888a1, dort aus loose-ends @ 24a6da6) gekürzt: nur Konto, Sitzung
-// anlegen und Sitzung auflösen; Anmeldung (admit), Abmelden und Löschen kommen mit D2.
+// Aus dem Healthy-Habits-Dienst (server/src/accounts.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: Tür nur als Pflicht-Liste
+// (kein „erstes Konto“, keine offene Tür), deleteAccount räumt nur Konto, Sitzungen und Apple-Token (Folgeschritte ergänzen ihre Tabellen hier).
 import { createHash, randomBytes } from "node:crypto";
 import type pg from "pg";
 
 const hash = (token: string): Buffer => createHash("sha256").update(token).digest();
 
-// Test and dev-fixture helper; no route of the service calls it.
+// Test and dev-fixture helper; the product goes through admit.
 // One statement: the same apple_sub gives the same account, also when two calls meet.
 export async function findOrCreate(pool: pg.Pool, appleSub: string): Promise<string> {
   const result = await pool.query(
@@ -16,7 +16,7 @@ export async function findOrCreate(pool: pg.Pool, appleSub: string): Promise<str
 }
 
 // 32 random bytes as base64url; only their SHA-256 is stored, the token leaves only as the return value.
-// Called only by tests and scripts/dev-fixture.ts, never by a route in src/.
+// Called by auth.ts after a checked Apple sign-in, by tests and by scripts/dev-fixture.ts.
 export async function createSession(pool: pg.Pool, accountId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   await pool.query("INSERT INTO sessions (token_hash, account_id) VALUES ($1, $2)", [hash(token), accountId]);
@@ -35,4 +35,66 @@ export async function resolveSession(pool: pg.Pool, token: string): Promise<stri
     [hash(token), SESSION_IDLE_DAYS],
   );
   return result.rows[0]?.account_id ?? null;
+}
+
+// The door: only Apple subs on the list get in (an existing account whose sub left the list does not). One statement; the same
+// sub gives the same account, also when two calls meet. null = refused, nothing written.
+export async function admit(pool: pg.Pool, appleSub: string, allowed: ReadonlySet<string>): Promise<string | null> {
+  if (!allowed.has(appleSub)) return null;
+  return findOrCreate(pool, appleSub);
+}
+
+// An error that carries only the variable's name: its stack holds no frames, so no fragment of the value can show up there.
+function invalid(variable: string): Error {
+  const error = new Error(variable);
+  error.stack = `Error: ${variable}`;
+  return error;
+}
+
+// ALLOWED_APPLE_SUBS is mandatory: missing or blank throws; else comma-separated, trimmed, no empty entry, no "*".
+// The error names only the variable, never its value.
+export function allowedSubsFromEnv(env: NodeJS.ProcessEnv): ReadonlySet<string> {
+  const raw = env.ALLOWED_APPLE_SUBS;
+  if (raw === undefined || raw.trim() === "") throw invalid("ALLOWED_APPLE_SUBS");
+  const subs = raw.split(",").map((entry) => entry.trim());
+  if (subs.some((entry) => entry === "" || entry === "*")) throw invalid("ALLOWED_APPLE_SUBS");
+  return new Set(subs);
+}
+
+// Ends exactly this one session; false if there was none.
+export async function endSession(pool: pg.Pool, token: string): Promise<boolean> {
+  if (typeof token !== "string" || token === "") return false;
+  const result = await pool.query("DELETE FROM sessions WHERE token_hash = $1", [hash(token)]);
+  return result.rowCount === 1;
+}
+
+export type Deletion = { deleted: boolean; tokens: { blob: Buffer; clientId: string }[] };
+
+// One transaction: lock the account first (a concurrent deletion waits and then finds nothing), read its Apple tokens ordered by
+// client id, remove the account; sessions and the Apple tokens follow by their foreign keys. Later steps add their own tables
+// here (and to test/fixtures.ts). An unknown account changes nothing.
+export async function deleteAccount(pool: pg.Pool, accountId: string): Promise<Deletion> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const locked = await client.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [accountId]);
+    if (locked.rowCount !== 1) {
+      await client.query("ROLLBACK");
+      return { deleted: false, tokens: [] };
+    }
+    // FOR UPDATE on the token rows too: an upsert that only changes a value takes no lock on accounts, and without it a fresh
+    // token could commit between this read and the cascade and stay unrevoked.
+    const found = await client.query(
+      "SELECT refresh_token_enc, client_id FROM apple_tokens WHERE account_id = $1 ORDER BY client_id FOR UPDATE",
+      [accountId],
+    );
+    await client.query("DELETE FROM accounts WHERE id = $1", [accountId]);
+    await client.query("COMMIT");
+    return { deleted: true, tokens: found.rows.map((row) => ({ blob: row.refresh_token_enc, clientId: row.client_id })) };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

@@ -1,3 +1,4 @@
+// Die Tür ist Pflicht: jeder Dienst der Tests bekommt eine Liste (Vorgabe sub.henning), Tests dürfen sie überschreiben.
 // Hilfe für Tests, die den Dienst im Prozess starten: eigenes Schema und eigener application_name je Dienst.
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -19,7 +20,7 @@ export async function service(t: T, options: Options = {}) {
   await admin.query(`CREATE SCHEMA ${schema}`);
   const url = new URL(databaseUrl!);
   url.searchParams.set("options", `-c search_path=${schema}`);
-  const running = await start({ databaseUrl: url.toString(), port: 0, migrationsDir: migrations, applicationName, ...options });
+  const running = await start({ databaseUrl: url.toString(), port: 0, migrationsDir: migrations, applicationName, auth: { allowedSubs: new Set(["sub.henning"]) }, ...options });
   t.after(async () => {
     await running.close();
     await admin.query(`DROP SCHEMA ${schema} CASCADE`);

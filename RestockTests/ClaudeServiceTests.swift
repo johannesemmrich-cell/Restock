@@ -106,7 +106,8 @@ final class ClaudeServiceTests: XCTestCase {
     func testT14_URLSessionOnlyInEphemeralURLSessionTransport() throws {
         let folder = Self.root.appending(path: "SmartCart/Claude")
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path()).filter { $0.hasSuffix(".swift") }
-        XCTAssertEqual(Set(names), Set(Self.claudeFiles))
+        // Dazu die Abschrift (A4, #291): sie nutzt kein Netz, das prüft die Schleife unten ebenfalls.
+        XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"]))
         for name in names where name != "ServiceClient.swift" {
             XCTAssertFalse(try source(name).contains("URLSession("), name)
             XCTAssertFalse(try source(name).contains("URLSession."), name)
