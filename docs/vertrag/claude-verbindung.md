@@ -24,7 +24,7 @@ als erwarteter Stand.
 | `contracts/claude/schema/result-v1.schema.json` | Form eines Ergebnisses |
 | `contracts/claude/valid/*.json` | gültige Beispiele; Testfälle für Dienst und App |
 | `contracts/claude/invalid/*.json` | ungültige Beispiele, je Datei ein Formfehler; Dienst muss sie abweisen |
-| `scripts/test_claude_contract.py` | Strukturtest (gehört in die CI-Liste „Strukturtests (Python)“, Eintrag offen, siehe #280): Beispiele gegen Schema und Zusatzregeln, Blöcke dieses Texts gegen die Beispiele |
+| `scripts/test_claude_contract.py` | Strukturtest (gehört in die CI-Liste „Strukturtests (Python)“): Beispiele gegen Schema und Zusatzregeln, Blöcke dieses Texts gegen die Beispiele |
 
 Die Dateinamen beginnen mit `transcript`, `order-<Art>` oder `result`. Die ` ```json`-Blöcke unten stehen wörtlich auch
 als Beispieldatei; weicht einer ab, schlägt der Strukturtest fehl.
