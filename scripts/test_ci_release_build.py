@@ -9,6 +9,7 @@ import yaml
 R = Path(__file__).resolve().parent.parent
 CI = R / ".github/workflows/ci.yml"
 PBX = R / "Restock.xcodeproj/project.pbxproj"
+MACOS_RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}"  # Issue #114
 
 
 class ReleaseBuildJob(unittest.TestCase):
@@ -25,8 +26,9 @@ class ReleaseBuildJob(unittest.TestCase):
         self.assertNotIn("-only-testing", self.build)
 
     def test_runs_in_parallel_with_the_other_jobs(self):
-        self.assertNotIn("needs", self.job, "eigener Job, keine Abhängigkeit: läuft parallel zu test und ui-test")
-        self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]), ("macos-26", 30))
+        # Seit #114 hängt jeder macOS-Job nur an der Pfadprüfung, nie an test oder ui-test.
+        self.assertEqual(self.job["needs"], "changes", "nur Pfadprüfung, sonst parallel zu test und ui-test")
+        self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]), (MACOS_RUNNER, 30))
 
     def test_xcode_step_matches_the_other_jobs(self):
         pick = lambda j: next(s for s in self.jobs[j]["steps"] if s.get("name") == "Select latest available Xcode")["run"]
