@@ -12,10 +12,14 @@
     "test:local": "./scripts/test-local.sh"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "oidc-provider": "9.13.3",
     "pg": "8.23.1"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "26.6.6",
+    "@types/oidc-provider": "9.13.1",
     "@types/pg": "8.23.1",
     "pg-connection-string": "2.14.1",
     "typescript": "7.0.2"

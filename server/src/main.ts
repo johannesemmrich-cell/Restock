@@ -1,7 +1,10 @@
 // Aus dem Healthy-Habits-Dienst (server/src/main.ts @ d3888a1, dort aus loose-ends @ 24a6da6) gekürzt auf das Gerüst: Pool, Migration
 // mit Wiederholung, Brücke node:http ↔ Request, /health, die Probe-Route /app/ping, 404/500, Fehlerfenster, Herunterfahren.
 // D2 (#282): dazu die Auth-Wege (Apple-Anmeldung, Abmelden, Löschen) nach auth.ts @ d3888a1 und die Tür (ALLOWED_APPLE_SUBS, Pflicht).
-// Ohne OAuth, MCP und fachliche App-Routen (D3–D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
+// D4 (#284): dazu der OAuth-Aussteller (Wege vor bridge(), mountIssuer, interactionFor, returnFor nach main.ts @ d3888a1), die Tür /mcp
+// (bearerGate, MCP-Handler ohne Werkzeuge) und die Metadaten der Ressource; statt doors() der Vorlage zwei Einträge in ROUTES.
+// Ohne MCP-Werkzeuge und fachliche App-Routen (D3, D5, D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
+import type { EventEmitter } from "node:events";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -10,13 +13,21 @@ import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
+import type { AuthInfo, McpHttpHandler, OAuthTokenVerifier } from "@modelcontextprotocol/server";
 import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
 import { publicUrlFromEnv } from "./config.ts";
 import { ErrorWindow, healthHandler } from "./health.ts";
+import { mcpHandler } from "./mcp.ts";
 import { migrate } from "./migrate.ts";
+import { appleInteraction } from "./oauth-interaction.ts";
+import {
+  createProvider, type Interaction, type OAuthKeys, oauthKeysFromEnv, productInteraction, providerVerifier,
+} from "./oauth-provider.ts";
+import { bearerGate, METADATA_PATH, metadataRoute, rejectAll as rejectVerifier } from "./oauth-resource.ts";
+import { appleReturn, type ReturnHandler } from "./oauth-return.ts";
 
 export type Route = (request: Request) => Promise<Response>;
 export type StartOptions = {
@@ -24,6 +35,11 @@ export type StartOptions = {
   now?: () => number; applicationName?: string; extraRoutes?: Record<string, Route>;
   // The door is mandatory: the list of Apple subs that may get an account. config: Apple's settings, without them /auth/apple answers 503.
   auth: { allowedSubs: ReadonlySet<string>; config?: AppleConfig; fetch?: typeof fetch };
+  // The issuer and the door /mcp. publicUrl: the service's public origin (issuer, resource); keys: without them the issuer answers
+  // 503 and no token is valid. verifier, interaction and appleReturn replace the product's own (tests).
+  oauth?: { publicUrl?: string; keys?: OAuthKeys; fetch?: typeof fetch; verifier?: OAuthTokenVerifier; interaction?: Interaction;
+    appleReturn?: ReturnHandler;
+  };
 };
 export type Running = { url: string; ready: Promise<void>; close: () => Promise<void> };
 
@@ -130,10 +146,35 @@ export function pingRoute(pool: pg.Pool): Route {
   };
 }
 
-export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps };
+// Checks a request's token: a Response is a finished refusal, an AuthInfo (account in extra.account) lets the request through.
+export type Authenticate = (request: Request) => Promise<AuthInfo | Response>;
 
-// The route table of the running service: exactly these paths, nothing else is reachable.
+// Without a public address (and so without an issuer) nothing is valid: every method answers 401.
+export const rejectAll: Authenticate = async () =>
+  new Response(null, { status: 401, headers: { "www-authenticate": "Bearer", "cache-control": "no-store" } });
+
+// /mcp behind the check; the handler gets the account only from the checked token.
+export function mcpRoute(handler: Pick<McpHttpHandler, "fetch">, authenticate: Authenticate): Route {
+  return async (request) => {
+    const checked = await authenticate(request);
+    return checked instanceof Response ? checked : handler.fetch(request, { authInfo: checked });
+  };
+}
+
+const notFound: Route = async () => new Response(null, { status: 404 });
+
+// D4 adds publicUrl, authenticate and mcp; later steps only add fields, none is removed.
+export type RouteDeps = {
+  pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps;
+  publicUrl?: string; authenticate: Authenticate; mcp: Pick<McpHttpHandler, "fetch">;
+};
+
+// The route table of the running service: exactly these paths, nothing else is reachable through dispatch. The issuer's
+// paths (/oauth/*, the two discovery documents) branch off before bridge() and are not listed here.
 export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
+  "/mcp": ({ mcp, authenticate, isReady }) => gated(isReady, mcpRoute(mcp, authenticate)),
+  // Needs no database, so it is not gated; without a public address there is no resource to describe.
+  [METADATA_PATH]: ({ publicUrl }) => (publicUrl === undefined ? notFound : metadataRoute(publicUrl)),
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
@@ -146,18 +187,31 @@ export async function start(options: StartOptions): Promise<Running> {
   const { databaseUrl, port, host = "127.0.0.1", migrationsDir, retryMs = 2000, maxAttempts = 60 } = options;
   // The door is mandatory: refused before pool and port, the message names no value.
   if (!(options.auth?.allowedSubs instanceof Set)) throw new Error("allowedSubs");
+  // OAuth keys without a public address would make the issuer guess its own origin: refused before pool and port.
+  if (options.oauth?.keys !== undefined && options.oauth.publicUrl === undefined) throw new Error("PUBLIC_URL");
   const pool = createPool(databaseUrl, options.applicationName);
   const window = new ErrorWindow(options.now ?? Date.now);
+  const mcp = mcpHandler();
   let migrated = false;
+  const isReady = () => migrated;
   const now = options.now ?? Date.now;
   const { config, allowedSubs } = options.auth;
+  // One lazy JWKS instance per start, only with a config; shared by the auth routes and the issuer's interaction.
   const keys: KeyLookup | undefined = config === undefined ? undefined : createJwks({ fetch: options.auth.fetch ?? globalThis.fetch, now }).keys;
   const auth: AuthDeps = { pool, config, keys, fetch: options.auth.fetch ?? globalThis.fetch, now, log: logError, allowedSubs };
-  const deps: RouteDeps = { pool, isReady: () => migrated, window, auth };
+  const { publicUrl } = options.oauth ?? {};
+  const issuer = mountIssuer(options, pool, isReady, window, keys);
+  const verifier = options.oauth?.verifier ?? (issuer.provider && publicUrl ? providerVerifier(issuer.provider, publicUrl) : rejectVerifier);
+  const authenticate = publicUrl === undefined ? rejectAll : bearerGate(publicUrl, verifier);
+  const deps: RouteDeps = { pool, isReady, window, auth, publicUrl, authenticate, mcp };
   const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
-  // extraRoutes (tests) may replace the auth and ping routes, never /health.
-  const routes: Record<string, Route> = { ...table, ...options.extraRoutes, "/health": table["/health"] };
-  const server = http.createServer((req, res) => void bridge(req, res, (request) => dispatch(routes, window, request)));
+  // extraRoutes (tests) may replace the auth and ping routes, never /health, /mcp or the resource metadata.
+  const routes: Record<string, Route> = {
+    ...table, ...options.extraRoutes, "/health": table["/health"], "/mcp": table["/mcp"], [METADATA_PATH]: table[METADATA_PATH],
+  };
+  const server = http.createServer((req, res) => isIssuerPath(req.url)
+    ? issuer.handle(req, res)
+    : void bridge(req, res, (request) => dispatch(routes, window, request)));
   try {
     await new Promise<void>((done, fail) => { server.once("error", fail); server.listen(port, host, done); });
   } catch (error) {
@@ -170,17 +224,71 @@ export async function start(options: StartOptions): Promise<Running> {
     .then(() => { migrated = true; log("migrated"); });
   ready.catch(() => {});
   let closing: Promise<void> | undefined;
-  const close = () => (closing ??= shutdown(server, pool, stop));
+  const close = () => (closing ??= shutdown(server, pool, mcp.close, stop));
   return { url: `http://${host}:${(server.address() as AddressInfo).port}`, ready, close };
 }
 
 // Server first (open keep-alive connections are cut), then the pool; never throws.
-async function shutdown(server: http.Server, pool: pg.Pool, stop: AbortController) {
+async function shutdown(server: http.Server, pool: pg.Pool, closeMcp: () => Promise<void>, stop: AbortController) {
   stop.abort();
   const closed = new Promise<void>((done) => server.close(() => done()));
   server.closeAllConnections();
   await closed;
   await pool.end().catch(() => logError("pool end failed"));
+  await closeMcp().catch(() => logError("mcp close failed"));
+}
+
+const DISCOVERY = new Set(["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]);
+type NodeHandler = (req: IncomingMessage, res: ServerResponse) => void;
+const unavailable: NodeHandler = (_req, res) => void res.writeHead(503).end();
+
+// The issuer's paths: everything under /oauth/ and the two discovery documents.
+function isIssuerPath(url: string | undefined): boolean {
+  const path = URL.parse(url ?? "/", "http://localhost")?.pathname ?? "/";
+  return path.startsWith("/oauth/") || DISCOVERY.has(path);
+}
+
+// A handed-in interaction wins (tests); with an Apple web client id the login goes to Apple; else the fixed 501.
+function interactionFor(options: StartOptions, pool: pg.Pool, now: () => Date, keys: KeyLookup | undefined): Interaction {
+  const { publicUrl = "", interaction } = options.oauth ?? {};
+  const { config } = options.auth;
+  if (interaction !== undefined) return interaction;
+  if (config?.webClientId === undefined || keys === undefined) return productInteraction;
+  return appleInteraction({ pool, config, publicUrl, now, fallback: productInteraction, keys, log: logError, consent: { publicUrl, log: logError } });
+}
+
+// Apple's way back, under exactly the conditions of appleInteraction; a handed-in one wins (tests). The door is the same list
+// as for the app's sign-in.
+function returnFor(options: StartOptions, pool: pg.Pool, now: () => Date, keys: KeyLookup | undefined): ReturnHandler | undefined {
+  const { publicUrl = "", interaction, appleReturn: handedIn } = options.oauth ?? {};
+  const { config, allowedSubs } = options.auth;
+  if (handedIn !== undefined) return handedIn;
+  if (interaction !== undefined || config?.webClientId === undefined || keys === undefined) return undefined;
+  const fetch = options.auth.fetch ?? globalThis.fetch;
+  return appleReturn({ pool, config, publicUrl, now, fetch, keys, log: logError, allowedSubs });
+}
+
+// The issuer gets the raw request (it reads the body itself); 503 without a body before migrate or without keys.
+// Its answers count in the error window, except the product interaction's deliberate 501. Library errors are logged
+// as fixed event names only: an error object can carry values (the FK detail names the account).
+function mountIssuer(options: StartOptions, pool: pg.Pool, isReady: () => boolean, window: ErrorWindow, jwks: KeyLookup | undefined) {
+  const { publicUrl, keys, fetch = globalThis.fetch } = options.oauth ?? {};
+  if (keys === undefined || publicUrl === undefined) return { handle: unavailable, provider: undefined };
+  const clock = options.now ?? Date.now;
+  const now = () => new Date(clock());
+  const interaction = interactionFor(options, pool, now, jwks);
+  const returnHandler = returnFor(options, pool, now, jwks);
+  const provider = createProvider({ publicUrl, pool, now, fetch, keys, interaction, appleReturn: returnHandler });
+  provider.on("server_error", () => logError("oauth server error"));
+  // Koa's own "error" event (missing from the provider's types); a listener replaces Koa's default console output.
+  (provider as unknown as EventEmitter).on("error", () => logError("oauth error"));
+  const callback = provider.callback();
+  const handle: NodeHandler = (req, res) => {
+    if (!isReady()) return unavailable(req, res);
+    res.once("finish", () => { if (res.statusCode !== 501) window.record(res.statusCode); });
+    void callback(req, res);
+  };
+  return { handle, provider };
 }
 
 // The door's list and Apple's settings, read before pool and port. An invalid or missing value ends the process with exit 1 and the
@@ -209,8 +317,9 @@ function authFromEnvOrExit(): { allowedSubs: ReadonlySet<string>; config?: Apple
 // The process: PUBLIC_URL and DATABASE_URL before pool and port, one shutdown on SIGTERM or SIGINT, exit 1 when migrate gives up.
 // An invalid setting ends the process with exit 1, the message names only the variable, never its value.
 async function main(): Promise<void> {
+  let publicUrl: string;
   try {
-    publicUrlFromEnv(process.env);
+    publicUrl = publicUrlFromEnv(process.env);
   } catch {
     logError("public url missing or invalid: PUBLIC_URL");
     process.exit(1);
@@ -221,8 +330,16 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const { config, allowedSubs } = authFromEnvOrExit();
+  // Both OAuth keys or none: one alone or an invalid value ends the process, the message is only the variable's name.
+  let keys: OAuthKeys | undefined;
+  try {
+    keys = oauthKeysFromEnv(process.env);
+  } catch (error) {
+    logError(`oauth config invalid: ${(error as Error).message}`);
+    process.exit(1);
+  }
   const running = await start({
-    auth: { allowedSubs, config },
+    auth: { allowedSubs, config }, oauth: { publicUrl, keys },
     databaseUrl, port: Number(process.env.PORT ?? 8080), host: process.env.HOST ?? "127.0.0.1",
     migrationsDir: join(import.meta.dirname, "../migrations"),
   });

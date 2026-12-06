@@ -1,5 +1,5 @@
 // Aus dem Healthy-Habits-Dienst (server/src/accounts.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: Tür nur als Pflicht-Liste
-// (kein „erstes Konto“, keine offene Tür), deleteAccount räumt nur Konto, Sitzungen und Apple-Token (Folgeschritte ergänzen ihre Tabellen hier).
+// (kein „erstes Konto“, keine offene Tür), deleteAccount räumt Konto, Sitzungen, Apple-Token und seit D4 (#284) die OAuth-Zeilen des Ausstellers (Folgeschritte ergänzen ihre Tabellen hier).
 import { createHash, randomBytes } from "node:crypto";
 import type pg from "pg";
 
@@ -86,6 +86,18 @@ export async function deleteAccount(pool: pg.Pool, accountId: string): Promise<D
     // token could commit between this read and the cascade and stay unrevoked.
     const found = await client.query(
       "SELECT refresh_token_enc, client_id FROM apple_tokens WHERE account_id = $1 ORDER BY client_id FOR UPDATE",
+      [accountId],
+    );
+    // D4 (#284): OAuth rows known only by one of the account's grants (Interaction); rows with account_id follow by cascade.
+    await client.query(
+      "DELETE FROM oauth_records WHERE grant_id IN (SELECT grant_id FROM oauth_records WHERE account_id = $1 AND grant_id IS NOT NULL)",
+      [accountId],
+    );
+    // An interaction between sign-in and consent has neither account_id nor grant_id: the library keeps the account only in
+    // its payload (session, result of the login, last submission). Exact JSON paths, no text pattern.
+    await client.query(
+      `DELETE FROM oauth_records WHERE model = 'Interaction' AND $1 IN (
+         payload #>> '{session,accountId}', payload #>> '{result,login,accountId}', payload #>> '{lastSubmission,login,accountId}')`,
       [accountId],
     );
     await client.query("DELETE FROM accounts WHERE id = $1", [accountId]);
