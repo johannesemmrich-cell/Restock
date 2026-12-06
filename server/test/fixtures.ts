@@ -1,13 +1,15 @@
 // Aus dem Healthy-Habits-Dienst (server/test/fixtures.ts @ d3888a1); angepasst: nur die Tabellen von D2 (Konto, Sitzung, Apple-Token).
 // Jeder spätere Dienstschritt (Abschrift D3, Aufträge D6) ergänzt hier seine Tabellen samt Zeilen für fillAccount.
+import { randomBytes, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { createSession } from "../src/accounts.ts";
 
-export const OWN_TABLES = ["accounts", "sessions", "apple_tokens"] as const;
+export const OWN_TABLES = ["accounts", "sessions", "apple_tokens", "device_tokens"] as const;
 
 // Eine zusätzliche Sitzung; Apple-Token legt die Anmeldung an (oder der Test selbst mit storeRefreshToken).
 export async function fillAccount(pool: pg.Pool, account: string): Promise<void> {
   await createSession(pool, account);
+  await pool.query("INSERT INTO device_tokens (account_id, device, token, environment) VALUES ($1, $2, $3, 'sandbox')", [account, randomUUID(), randomBytes(32).toString("hex")]);
 }
 
 // Zeilen je Tabelle für ein Konto.

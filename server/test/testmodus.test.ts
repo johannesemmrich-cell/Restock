@@ -15,6 +15,8 @@ const allowedNames = [
   "DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV",
   // D2 (#282): Tür und Apple-Anmeldung, bewusst ergänzt.
   "ALLOWED_APPLE_SUBS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
+  // D7 (#287): Weckruf (APNs), bewusst ergänzt.
+  "APNS_TEAM_ID", "APNS_KEY_ID", "APNS_PRIVATE_KEY", "APNS_TOPIC",
 ];
 
 test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () => {
@@ -24,10 +26,10 @@ test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () =
       assert.ok(allowedNames.includes(match[1]), `${name}: unerlaubter Umgebungsname ${match[1]}`);
     }
     // apple.ts und main.ts lesen die APPLE_*-Namen aus festen Listen und Literalen (alle in allowedNames), nie aus Eingaben.
-    if (name !== "apple.ts" && name !== "main.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    if (name !== "apple.ts" && name !== "main.ts" && name !== "apns.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 
@@ -40,8 +42,8 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
   }
 });
 
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping und die drei /auth-Wege", () => {
-  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/device und die drei /auth-Wege", () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/device", "/app/ping", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
 });
 
 test("T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor", () => {
