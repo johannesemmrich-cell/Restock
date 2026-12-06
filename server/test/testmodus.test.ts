@@ -40,8 +40,8 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
   }
 });
 
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping und die drei /auth-Wege", () => {
-  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283) und die drei /auth-Wege", () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
 });
 
 test("T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor", () => {
