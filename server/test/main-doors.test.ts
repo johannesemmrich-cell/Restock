@@ -1,0 +1,58 @@
+// Übernommen aus dem Healthy-Habits-Dienst (server/test/main-doors.test.ts @ d3888a1); angepasst (#284, D4, AC-22): Türen sind /mcp (POST, GET) und GET /app/ping; der Prozess bekommt PUBLIC_URL und die Pflicht-Tür ALLOWED_APPLE_SUBS, Apple- und OAuth-Variablen der Shell werden entfernt.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:net";
+import { spawn } from "node:child_process";
+import { join } from "node:path";
+import pg from "pg";
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL fehlt: die Tests laufen nur gegen echtes Postgres");
+const MAIN = join(import.meta.dirname, "../src/main.ts");
+const META = "/.well-known/oauth-protected-resource/mcp";
+
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((done) => probe.listen(0, "127.0.0.1", done));
+  const port = (probe.address() as { port: number }).port;
+  await new Promise((done) => probe.close(done));
+  return port;
+}
+
+test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401", async (t) => {
+  const schema = `t_${randomUUID().replaceAll("-", "")}`;
+  const admin = new pg.Pool({ connectionString: databaseUrl });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  t.after(async () => { await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end(); });
+  const url = new URL(databaseUrl!);
+  url.searchParams.set("options", `-c search_path=${schema}`);
+  const port = await freePort();
+  const root = `http://127.0.0.1:${port}`;
+  // Ohne den Kontext des Testläufers und ohne Apple- oder OAuth-Variablen dieser Shell; PUBLIC_URL und die Tür sind in Restock Pflicht.
+  const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_"));
+  const settings = { ...Object.fromEntries(inherited), HOST: "127.0.0.1", DATABASE_URL: url.toString(), PORT: String(port), PUBLIC_URL: root, ALLOWED_APPLE_SUBS: "sub.henning" };
+  const proc = spawn(process.execPath, [MAIN], { env: settings, stdio: ["ignore", "pipe", "pipe"] });
+  let output = "";
+  proc.stdout.on("data", (c) => { output += c; });
+  proc.stderr.on("data", (c) => { output += c; });
+  t.after(() => { proc.kill("SIGKILL"); });
+  let up = false;
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && !up) {
+    up = (await fetch(`${root}/health`).catch(() => undefined))?.status === 200;
+    if (!up) await new Promise((done) => setTimeout(done, 100));
+  }
+  assert.ok(up, output);
+
+  const mcpPost = await fetch(`${root}/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "probe", version: "1" } } }) });
+  assert.equal(mcpPost.status, 401, "POST /mcp");
+  // Prüfliste Nr. 1: der Verbinden-Knopf erscheint nur bei 401 mit WWW-Authenticate samt resource_metadata.
+  const challenge = String(mcpPost.headers.get("www-authenticate"));
+  assert.ok(challenge.includes(`resource_metadata="${root}${META}"`), challenge);
+  assert.equal((await fetch(`${root}/mcp`, { headers: { Accept: "text/event-stream" } })).status, 401, "GET /mcp");
+  assert.equal((await fetch(`${root}/app/ping`)).status, 401, "GET /app/ping");
+  assert.equal((await fetch(`${root}${META}`)).status, 200, "Metadaten der Ressource");
+});

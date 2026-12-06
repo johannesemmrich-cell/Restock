@@ -1,0 +1,1113 @@
+# TDD RED, Issue #284 (D4): server/scripts/test-local.sh, Stand 7cdde07 + ungespeicherte Tests, 2026-12-06 19:37 CET
+# Abweichung vom Skript: nach roter Typprüfung läuft der Testlauf weiter (das Skript bräche mit set -e vor den Tests ab).
+Postgres on 127.0.0.1:55752, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.QevZRm3OCI
+
+added 19 packages, and audited 20 packages in 506ms
+
+found 0 vulnerabilities
+
+> typecheck
+> tsc --noEmit
+
+test/anmeldung-kreuz.test.ts(12,34): error TS2307: Cannot find module '../src/oauth-provider.ts' or its corresponding type declarations.
+test/anmeldung-rand.test.ts(9,59): error TS2307: Cannot find module '@modelcontextprotocol/server' or its corresponding type declarations.
+test/anmeldung-rand.test.ts(12,34): error TS2307: Cannot find module '../src/oauth-provider.ts' or its corresponding type declarations.
+test/anmeldung.test.ts(10,55): error TS2307: Cannot find module '@modelcontextprotocol/client' or its corresponding type declarations.
+test/anmeldung.test.ts(13,34): error TS2307: Cannot find module '../src/oauth-provider.ts' or its corresponding type declarations.
+test/oauth-adapter.test.ts(9,27): error TS2307: Cannot find module '../src/oauth-adapter.ts' or its corresponding type declarations.
+test/oauth-interaction.test.ts(11,27): error TS2307: Cannot find module '../src/oauth-adapter.ts' or its corresponding type declarations.
+test/oauth-interaction.test.ts(12,54): error TS2307: Cannot find module '../src/oauth-provider.ts' or its corresponding type declarations.
+test/oauth-interaction.test.ts(89,5): error TS2561: Object literal may only specify known properties, but 'oauth' does not exist in type 'StartOptions'. Did you mean to write 'auth'?
+test/oauth-provider.test.ts(9,55): error TS2307: Cannot find module '@modelcontextprotocol/client' or its corresponding type declarations.
+test/oauth-provider.test.ts(12,27): error TS2307: Cannot find module '../src/oauth-adapter.ts' or its corresponding type declarations.
+test/oauth-resource.test.ts(10,84): error TS2307: Cannot find module '@modelcontextprotocol/server' or its corresponding type declarations.
+test/oauth-resource.test.ts(145,17): error TS2561: Object literal may only specify known properties, but 'oauth' does not exist in type 'StartOptions'. Did you mean to write 'auth'?
+test/oauth-return.test.ts(13,27): error TS2307: Cannot find module '../src/oauth-adapter.ts' or its corresponding type declarations.
+test/oauth-return.test.ts(14,54): error TS2307: Cannot find module '../src/oauth-provider.ts' or its corresponding type declarations.
+test/oauth-return.test.ts(112,5): error TS2561: Object literal may only specify known properties, but 'oauth' does not exist in type 'StartOptions'. Did you mean to write 'auth'?
+TYPECHECK ROT (in TDD RED erwartet, Lauf geht weiter)
+
+> test
+> node --test 'test/*.test.ts'
+
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (48.649917ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (19.652167ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (15.267083ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (20.352583ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (21.34475ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (23.413541ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (30.356792ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-provider.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/anmeldung-kreuz.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-provider.ts'
+}
+
+Node.js v26.14.0
+✖ test/anmeldung-kreuz.test.ts (213.844125ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/server' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/anmeldung-rand.test.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:378:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.14.0
+✖ test/anmeldung-rand.test.ts (157.294ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/client' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/anmeldung.test.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:378:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.14.0
+✖ test/anmeldung.test.ts (193.402291ms)
+✔ secret: kopf, nutzlast, signatur (4.054334ms)
+✔ secret: je aufruf neu, manipulation fällt auf (0.680666ms)
+✔ fehlbedienung: wirft ohne netz (1.233208ms)
+✔ redeem: anfrage (24.426459ms)
+✔ redeem: erfolg (3.88575ms)
+✔ redeem: apple-fehler und status (Fallliste) (6.657042ms)
+✔ redeem: malformed 200 (Fallliste) (10.140375ms)
+✔ redeem: id_token geprüft (Fallliste) (11.693167ms)
+✔ redeem: unavailable und zeitlimit (Fallliste) (4.519666ms)
+✔ revoke: anfrage (3.987875ms)
+✔ revoke: erfolg (1.148291ms)
+✔ revoke: apple-fehler und status (Fallliste) (4.333125ms)
+✔ revoke: unavailable und zeitlimit (Fallliste) (3.310167ms)
+✔ revoke fehlbedienung: wirft ohne netz (0.741292ms)
+✔ reason: feste menge, keine geheimnisse (6.403541ms)
+✔ silence (51.702708ms)
+✔ revoke: silence (7.819125ms)
+✔ redeem: app-formular bytegleich ohne redirect_uri (0.660875ms)
+✔ redeem: redirect_uri nur mit option, leer wirft (0.949291ms)
+✔ redeem: id_token aud gleich web-id (2.876875ms)
+✔ client: web-id zugelassen, fremde id wirft (1.599459ms)
+✔ authorizeUrl: parameter vollständig, ohne scope (0.310042ms)
+✔ authorizeUrl: nonce passt zu verifyIdentityToken (0.726833ms)
+✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.057334ms)
+✔ appleReturnUrl: origin plus fester pfad (0.068292ms)
+✔ silence: web-bausteine (0.619792ms)
+✔ cache: laden und wiederverwenden (15.283375ms)
+✔ kid: unbekannt lädt einmal nach (0.326208ms)
+✔ sperre: 59 s und 60 s (0.252167ms)
+✔ parallel: ein Abruf (1.247125ms)
+✔ fehlschlag: ohne Cache (0.431625ms)
+✔ fehlschlag: alter Cache bleibt (0.476ms)
+✔ sperre: auch nach Fehlschlag (0.145917ms)
+✔ ttl: nach einer Stunde neuer Stand (0.102917ms)
+✔ ttl: abgelaufen und Abruf misslingt (0.118458ms)
+✔ rotation: entfernter kid (0.129916ms)
+✔ einträge: ungültige übersprungen (0.090458ms)
+✔ fetch: url und signal (0.106292ms)
+✔ zusammenspiel: verifyIdentityToken (5.245834ms)
+✔ silence und feste Werte (2.637209ms)
+✔ roundtrip: blobform (0.778709ms)
+✔ attack: manipuliert, falsch, zu kurz (0.493958ms)
+✔ attack: kein Buffer (0.855209ms)
+✔ decrypt: schlüssellänge (0.178208ms)
+✔ decrypt: 29 Byte (0.169209ms)
+✔ encrypt: wirft bei Fehleingabe (0.573167ms)
+✔ encrypt: iv je blob verschieden (17.3135ms)
+✔ encrypt: kein klartext im blob (0.208541ms)
+✔ store: überschreibt (30.592416ms)
+✔ store: gleiches paar ersetzt blob und created_at (16.546292ms)
+✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (23.986125ms)
+✔ vault fehlbedienung: client_id (17.408333ms)
+✔ store: unbekanntes konto (22.849583ms)
+✔ store: rundweg ueber deleteAccount mit zwei clients (21.555667ms)
+✔ store: blob gehört zum konto (52.357542ms)
+✔ silence (51.928583ms)
+✔ config: gültige Umgebung (2.05425ms)
+✔ config: fehlend und ungültig (3.539417ms)
+✔ verify: aud im erfolg (7.291458ms)
+✔ verify: gültiges Token (6.330667ms)
+✔ attack: malformed (5.041667ms)
+✔ attack: alg none (6.690541ms)
+✔ attack: HS256 mit öffentlichem Schlüssel (2.505459ms)
+✔ attack: ES256 (0.372458ms)
+✔ attack: kid und Schlüsselsuche (2.297666ms)
+✔ attack: JWK mit fremdem alg oder kty (2.367833ms)
+✔ attack: Signatur (6.205084ms)
+✔ attack: iss (4.928834ms)
+✔ attack: aud (5.350125ms)
+✔ attack: abgelaufen (5.528625ms)
+✔ attack: iat (1.898667ms)
+✔ attack: nonce (3.724583ms)
+✔ reasons: feste Liste (0.113292ms)
+✔ verify: fehlerformen (0.046458ms)
+✔ silence (4.78675ms)
+✔ config: web-id leer (0.572959ms)
+✔ config: web-id gültig und nicht in clientIds (0.237667ms)
+✔ config: web-id gleich app-id oder mit komma wirft (0.930125ms)
+✔ verify: web-token ohne audiences abgelehnt (1.789875ms)
+✔ verify: web-token mit audiences angenommen (3.365375ms)
+✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (1.535042ms)
+✔ auth: web-token am app-weg abgelehnt (0.796042ms)
+✔ auth: rundweg anmelden (55.812916ms)
+✔ auth: zweite anmeldung ersetzt schluessel nur je client (109.980875ms)
+✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (75.302583ms)
+✔ auth: eingabe abgelehnt, nichts angefasst (63.764958ms)
+✔ auth: identity-token abgelehnt (55.730917ms)
+✔ auth: einloesen scheitert, nichts abgelegt (58.870167ms)
+✔ auth: sub weicht ab (52.594209ms)
+✔ auth: createSession zuletzt (44.970333ms)
+✔ auth: ohne apple-konfiguration (40.0195ms)
+✔ auth: abmelden (329.580542ms)
+✔ auth: bearerToken (0.428917ms)
+✔ auth: stille und einheitliche ablehnung (322.536083ms)
+✖ auth: rundweg loeschen (26.883916ms)
+✖ auth: loeschen widerruft einmal (24.754333ms)
+✖ auth: loeschen beruehrt kein anderes konto (22.050083ms)
+✖ auth: loeschen abgelehnt, nichts angefasst (20.59625ms)
+✖ auth: loeschen rennen (16.699667ms)
+✖ auth: zwei loeschungen gleichzeitig (13.686917ms)
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (12.686792ms)
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (15.266458ms)
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (16.59125ms)
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (13.67775ms)
+✖ auth: widerruf scheitert, konto weg (12.291583ms)
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (12.209917ms)
+✖ auth: log ohne geheimnisse (12.148208ms)
+✖ auth: stille und einheitliche ablehnung loeschen (11.6485ms)
+✖ auth: loeschen datenbankfehler (12.306292ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.412667ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (0.523208ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (132.139417ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (167.139916ms)
+✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (519.053917ms)
+✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (102.188584ms)
+2026-12-06T18:37:15.345Z listening
+2026-12-06T18:37:15.399Z migrated
+✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (136.087ms)
+2026-12-06T18:37:15.482Z listening
+2026-12-06T18:37:15.512Z migrated
+✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (79.592833ms)
+2026-12-06T18:37:15.556Z listening
+2026-12-06T18:37:15.598Z migrated
+✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (56.886375ms)
+2026-12-06T18:37:15.611Z listening
+2026-12-06T18:37:15.647Z migrated
+✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (57.553875ms)
+2026-12-06T18:37:15.667Z listening
+2026-12-06T18:37:15.698Z migrated
+2026-12-06T18:37:15.701Z account refused
+✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (43.571792ms)
+2026-12-06T18:37:15.715Z listening
+2026-12-06T18:37:15.747Z migrated
+✔ AC-6: abmelden beendet genau diese Sitzung (73.169583ms)
+2026-12-06T18:37:15.786Z listening
+2026-12-06T18:37:15.812Z migrated
+✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (55.352333ms)
+2026-12-06T18:37:15.839Z listening
+2026-12-06T18:37:15.853Z migrated
+2026-12-06T18:37:15.866Z apple revoke failed
+✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (37.256333ms)
+2026-12-06T18:37:15.877Z listening
+2026-12-06T18:37:16.193Z migrated
+✔ AC-4: eine Sitzung läuft 90 Tage gleitend (331.40325ms)
+✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (65.381917ms)
+✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (88.149083ms)
+✔ AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert (1.60875ms)
+✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.393417ms)
+✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (83.958209ms)
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (60.962417ms)
+✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (61.132625ms)
+✖ Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401 (274.724709ms)
+2026-12-06T18:37:15.485Z listening
+2026-12-06T18:37:15.540Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (100.686375ms)
+2026-12-06T18:37:15.564Z listening
+2026-12-06T18:37:15.567Z migrate failed, retrying (1/20)
+2026-12-06T18:37:15.621Z migrate failed, retrying (2/20)
+2026-12-06T18:37:15.675Z migrate failed, retrying (3/20)
+2026-12-06T18:37:15.729Z migrate failed, retrying (4/20)
+2026-12-06T18:37:15.786Z migrate failed, retrying (5/20)
+2026-12-06T18:37:15.839Z migrate failed, retrying (6/20)
+2026-12-06T18:37:15.892Z migrate failed, retrying (7/20)
+2026-12-06T18:37:15.944Z migrate failed, retrying (8/20)
+2026-12-06T18:37:15.997Z migrate failed, retrying (9/20)
+2026-12-06T18:37:16.049Z migrate failed, retrying (10/20)
+2026-12-06T18:37:16.102Z migrate failed, retrying (11/20)
+2026-12-06T18:37:16.155Z migrate failed, retrying (12/20)
+2026-12-06T18:37:16.208Z migrate failed, retrying (13/20)
+2026-12-06T18:37:16.260Z migrate failed, retrying (14/20)
+2026-12-06T18:37:16.313Z migrate failed, retrying (15/20)
+2026-12-06T18:37:16.365Z migrate failed, retrying (16/20)
+2026-12-06T18:37:16.416Z migrate failed, retrying (17/20)
+2026-12-06T18:37:16.469Z migrate failed, retrying (18/20)
+2026-12-06T18:37:16.522Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1008.840292ms)
+2026-12-06T18:37:16.575Z listening
+2026-12-06T18:37:16.586Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (22.118417ms)
+2026-12-06T18:37:16.597Z listening
+2026-12-06T18:37:16.607Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (23.7865ms)
+2026-12-06T18:37:16.621Z listening
+2026-12-06T18:37:16.630Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (18.577333ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.161583ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (116.691417ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (137.037ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (51.134958ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (19.060667ms)
+✔ AC-4: a duplicate number is refused before anything is applied (22.92325ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (7.567875ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (26.975958ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (8.802833ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (328.715583ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (331.415625ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (22.832625ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (1.050834ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (1.053792ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (163.526041ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/oauth-adapter.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts'
+}
+
+Node.js v26.14.0
+✖ test/oauth-adapter.test.ts (130.2325ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/oauth-interaction.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts'
+}
+
+Node.js v26.14.0
+✖ test/oauth-interaction.test.ts (144.79475ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/client' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/oauth-provider.test.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:378:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.14.0
+✖ test/oauth-provider.test.ts (131.61675ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/server' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/oauth-resource.test.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:378:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.14.0
+✖ test/oauth-resource.test.ts (124.192375ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/oauth-return.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/src/oauth-adapter.ts'
+}
+
+Node.js v26.14.0
+✖ test/oauth-return.test.ts (124.508542ms)
+2026-12-06T18:37:15.808Z listening
+2026-12-06T18:37:15.834Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (64.615291ms)
+2026-12-06T18:37:15.872Z listening
+2026-12-06T18:37:16.184Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (330.564167ms)
+2026-12-06T18:37:16.198Z listening
+2026-12-06T18:37:16.202Z migrate failed, retrying (1/20)
+2026-12-06T18:37:16.253Z migrate failed, retrying (2/20)
+2026-12-06T18:37:16.305Z migrate failed, retrying (3/20)
+2026-12-06T18:37:16.358Z migrate failed, retrying (4/20)
+2026-12-06T18:37:16.410Z migrate failed, retrying (5/20)
+2026-12-06T18:37:16.463Z migrate failed, retrying (6/20)
+2026-12-06T18:37:16.515Z migrate failed, retrying (7/20)
+2026-12-06T18:37:16.567Z migrate failed, retrying (8/20)
+2026-12-06T18:37:16.618Z migrate failed, retrying (9/20)
+2026-12-06T18:37:16.671Z migrate failed, retrying (10/20)
+2026-12-06T18:37:16.723Z migrate failed, retrying (11/20)
+2026-12-06T18:37:16.775Z migrate failed, retrying (12/20)
+2026-12-06T18:37:16.828Z migrate failed, retrying (13/20)
+2026-12-06T18:37:16.880Z migrate failed, retrying (14/20)
+2026-12-06T18:37:16.933Z migrate failed, retrying (15/20)
+2026-12-06T18:37:16.986Z migrate failed, retrying (16/20)
+2026-12-06T18:37:17.041Z migrate failed, retrying (17/20)
+2026-12-06T18:37:17.094Z migrate failed, retrying (18/20)
+2026-12-06T18:37:17.149Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1006.816292ms)
+✖ pruefliste: 30 nummerierte zeilen, jede mit test, betriebsschritt oder vermerk (0.606166ms)
+✖ pruefliste: jede genannte testdatei existiert und jeder genannte testname kommt dort vor (0.090666ms)
+✖ pruefliste: nennt keine werkzeuge und wege der vorlage (0.063ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (0.76ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.074375ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (653.80525ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (1.18125ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.617541ms)
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource (1.122916ms)
+✖ AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal (0.113375ms)
+✖ AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und in mcp.ts nicht vor (0.059083ms)
+✖ AC-4: mcp.ts registriert keine Werkzeuge und heißt restock (0.06825ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.157958ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (270.847708ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (258.758416ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (88.9065ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (90.178959ms)
+ℹ tests 187
+ℹ suites 0
+ℹ pass 155
+ℹ fail 32
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2266.955958
+
+✖ failing tests:
+
+test at test/anmeldung-kreuz.test.ts:1:1
+✖ test/anmeldung-kreuz.test.ts (213.844125ms)
+  'test failed'
+
+test at test/anmeldung-rand.test.ts:1:1
+✖ test/anmeldung-rand.test.ts (157.294ms)
+  'test failed'
+
+test at test/anmeldung.test.ts:1:1
+✖ test/anmeldung.test.ts (193.402291ms)
+  'test failed'
+
+test at test/auth.test.ts:411:1
+✖ auth: rundweg loeschen (26.883916ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:413:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:421:1
+✖ auth: loeschen widerruft einmal (24.754333ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:423:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:440:1
+✖ auth: loeschen beruehrt kein anderes konto (22.050083ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:442:24)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:450:1
+✖ auth: loeschen abgelehnt, nichts angefasst (20.59625ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:452:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:474:1
+✖ auth: loeschen rennen (16.699667ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:476:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:485:1
+✖ auth: zwei loeschungen gleichzeitig (13.686917ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:487:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:495:1
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (12.686792ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:497:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:516:1
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (15.266458ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:522:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:537:1
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (16.59125ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:539:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:551:1
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (13.67775ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:553:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:565:1
+✖ auth: widerruf scheitert, konto weg (12.291583ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:576:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:587:1
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (12.209917ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:602:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:614:1
+✖ auth: log ohne geheimnisse (12.148208ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:626:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:641:1
+✖ auth: stille und einheitliche ablehnung loeschen (11.6485ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:646:22)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:668:1
+✖ auth: loeschen datenbankfehler (12.306292ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async member (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/auth.test.ts:670:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/konto.test.ts:89:1
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (60.962417ms)
+  error: Relation »oauth_records« existiert nicht
+      at /Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/fixtures.ts:24:5)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/konto.test.ts:93:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 116,
+    severity: 'FEHLER',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at test/main-doors.test.ts:23:1
+✖ Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401 (274.724709ms)
+  AssertionError [ERR_ASSERTION]: POST /mcp
+  
+  404 !== 401
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/main-doors.test.ts:51:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/oauth-adapter.test.ts:1:1
+✖ test/oauth-adapter.test.ts (130.2325ms)
+  'test failed'
+
+test at test/oauth-interaction.test.ts:1:1
+✖ test/oauth-interaction.test.ts (144.79475ms)
+  'test failed'
+
+test at test/oauth-provider.test.ts:1:1
+✖ test/oauth-provider.test.ts (131.61675ms)
+  'test failed'
+
+test at test/oauth-resource.test.ts:1:1
+✖ test/oauth-resource.test.ts (124.192375ms)
+  'test failed'
+
+test at test/oauth-return.test.ts:1:1
+✖ test/oauth-return.test.ts (124.508542ms)
+  'test failed'
+
+test at test/pruefliste.test.ts:42:1
+✖ pruefliste: 30 nummerierte zeilen, jede mit test, betriebsschritt oder vermerk (0.606166ms)
+  AssertionError [ERR_ASSERTION]: docs/claude-anmeldung-pruefliste.md fehlt
+      at list (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:14:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:43:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/pruefliste.test.ts:57:1
+✖ pruefliste: jede genannte testdatei existiert und jeder genannte testname kommt dort vor (0.090666ms)
+  AssertionError [ERR_ASSERTION]: docs/claude-anmeldung-pruefliste.md fehlt
+      at list (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:14:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:58:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/pruefliste.test.ts:74:1
+✖ pruefliste: nennt keine werkzeuge und wege der vorlage (0.063ms)
+  AssertionError [ERR_ASSERTION]: docs/claude-anmeldung-pruefliste.md fehlt
+      at list (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:14:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/pruefliste.test.ts:75:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:58:1
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource (1.122916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   '/.well-known/oauth-protected-resource/mcp',
+      '/app/ping',
+      '/auth/apple',
+      '/auth/delete',
+      '/auth/logout',
+      '/health',
+  -   '/mcp'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:59:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    expected: [ '/.well-known/oauth-protected-resource/mcp', '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health', '/mcp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:63:1
+✖ AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal (0.113375ms)
+  AssertionError [ERR_ASSERTION]: server/src/oauth-adapter.ts fehlt: der Quelltest kann die Datei nicht prüfen
+      at mustRead (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:29:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:65:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:76:1
+✖ AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und in mcp.ts nicht vor (0.059083ms)
+  AssertionError [ERR_ASSERTION]: server/src/oauth-adapter.ts fehlt: der Quelltest kann die Datei nicht prüfen
+      at mustRead (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:29:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:78:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:86:1
+✖ AC-4: mcp.ts registriert keine Werkzeuge und heißt restock (0.06825ms)
+  AssertionError [ERR_ASSERTION]: server/src/mcp.ts fehlt: der Quelltest kann die Datei nicht prüfen
+      at mustRead (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:29:10)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-284-dienst-claude-anmeldung/server/test/testmodus.test.ts:87:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+TESTS ROT (Exit 1)

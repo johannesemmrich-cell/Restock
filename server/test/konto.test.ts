@@ -8,7 +8,7 @@ import { encryptToken, storeRefreshToken } from "../src/apple-vault.ts";
 import { migrate } from "../src/migrate.ts";
 import { start } from "../src/main.ts";
 import { freshPool } from "./db.ts";
-import { fillAccount, noRows, OWN_TABLES, ownRows } from "./fixtures.ts";
+import { fillAccount, fillGrantId, noRows, OWN_TABLES, ownRows } from "./fixtures.ts";
 
 const migrations = join(import.meta.dirname, "../migrations");
 async function migrated(t: Parameters<typeof freshPool>[0]): Promise<pg.Pool> {
@@ -105,6 +105,11 @@ test("AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zur
     assert.equal(Number((await pool.query(`SELECT count(*) FROM ${table} WHERE account_id = $1`, [doomed])).rows[0].count), 0, table);
   }
   assert.deepEqual(await ownRows(pool, other), before, "das andere Konto bleibt unberührt");
+  // D4 (#284, AC-16): die Interaktion der Füllung hängt nur über grant_id am Konto (account_id NULL) und muss trotzdem weg sein;
+  // die vier OAuth-Zeilen des anderen Kontos (Grant, Access-, Refresh-Token, Interaktion) bleiben.
+  const byGrant = async (grant: string) => Number((await pool.query("SELECT count(*) FROM oauth_records WHERE grant_id = $1", [grant])).rows[0].count);
+  assert.equal(await byGrant(fillGrantId(doomed)), 0, "OAuth-Zeile des gelöschten Kontos übrig (nur über grant_id)");
+  assert.equal(await byGrant(fillGrantId(other)), 4, "OAuth-Zeilen des anderen Kontos");
   assert.deepEqual((await accountTables(pool)).filter((name) => !(OWN_TABLES as readonly string[]).includes(name)), [],
     "eine neue Tabelle mit account_id gehört in OWN_TABLES und in deleteAccount");
 });

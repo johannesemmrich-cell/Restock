@@ -1,19 +1,41 @@
 // Aus dem Healthy-Habits-Dienst (server/test/fixtures.ts @ d3888a1); angepasst: nur die Tabellen von D2 (Konto, Sitzung, Apple-Token).
-// Jeder spätere Dienstschritt (Abschrift D3, Aufträge D6) ergänzt hier seine Tabellen samt Zeilen für fillAccount.
+// D4 (#284): dazu oauth_records des Ausstellers. Jeder spätere Dienstschritt (Abschrift D3, Aufträge D6) ergänzt hier seine Tabellen
+// samt Zeilen für fillAccount.
+import { createHash, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { createSession } from "../src/accounts.ts";
 
-export const OWN_TABLES = ["accounts", "sessions", "apple_tokens"] as const;
+export const OWN_TABLES = ["accounts", "sessions", "apple_tokens", "oauth_records"] as const;
+
+// Die Erlaubnis (grant_id) der Füllung: fest je Konto, damit ownRows auch Zeilen findet, die nur über sie am Konto hängen.
+export const fillGrantId = (account: string): string => `fill-grant-${account}`;
+const OAUTH_OF_ACCOUNT = `SELECT count(*)::int AS n FROM oauth_records WHERE account_id = $1 OR grant_id = $2
+  OR grant_id IN (SELECT grant_id FROM oauth_records WHERE account_id = $1 AND grant_id IS NOT NULL)`;
 
 // Eine zusätzliche Sitzung; Apple-Token legt die Anmeldung an (oder der Test selbst mit storeRefreshToken).
+// Dazu die Zeilen des Ausstellers, wie PgAdapter sie ablegt (Schema: Spec claude-dienst-anmeldung.md, Abschnitt „Migration“):
+// Grant, Access- und Refresh-Token mit account_id, eine Interaktion nur mit grant_id (account_id NULL).
 export async function fillAccount(pool: pg.Pool, account: string): Promise<void> {
   await createSession(pool, account);
+  const rows: [string, string | null, string | null][] = [
+    ["Grant", account, null], ["AccessToken", account, null], ["RefreshToken", account, null], ["Interaction", null, `fill-uid-${randomUUID()}`],
+  ];
+  for (const [model, owner, uid] of rows) {
+    await pool.query(
+      "INSERT INTO oauth_records (model, id_hash, payload, grant_id, uid, account_id, expires_at) VALUES ($1, $2, $3, $4, $5, $6, now() + interval '1 hour')",
+      [model, createHash("sha256").update(randomUUID()).digest(), JSON.stringify({ kind: model }), fillGrantId(account), uid, owner],
+    );
+  }
 }
 
-// Zeilen je Tabelle für ein Konto.
+// Zeilen je Tabelle für ein Konto (oauth_records auch über die Erlaubnisse des Kontos und der Füllung).
 export async function ownRows(pool: pg.Pool, account: string): Promise<Record<string, number>> {
   const result: Record<string, number> = {};
   for (const table of OWN_TABLES) {
+    if (table === "oauth_records") {
+      result[table] = (await pool.query(OAUTH_OF_ACCOUNT, [account, fillGrantId(account)])).rows[0].n;
+      continue;
+    }
     const sql = table === "accounts" ? "SELECT count(*)::int AS n FROM accounts WHERE id = $1"
       : `SELECT count(*)::int AS n FROM ${table} WHERE account_id = $1`;
     result[table] = (await pool.query(sql, [account])).rows[0].n;
