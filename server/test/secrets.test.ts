@@ -8,7 +8,7 @@ import { basename, extname, join } from "node:path";
 
 const repoRoot = join(import.meta.dirname, "../..");
 
-type Pattern = { name: string; hit: (text: string) => boolean; scope?: (path: string) => boolean; positive: string; negatives: string[] };
+type Pattern = { name: string; hit: (text: string) => boolean; scope?: (path: string) => boolean; positive: string; positives?: string[]; negatives: string[] };
 
 const re = (...parts: string[]) => new RegExp(parts.join(""));
 const matches = (expression: RegExp) => (text: string) => expression.test(text);
@@ -69,15 +69,20 @@ const patterns: Pattern[] = [
       }
       return false;
     },
-    positive: "postgres://admin:s3cret@db.example.com:5432/app",
+    positive: "postgres" + "://admin:s3cret@db.example.com:5432/app",
     negatives: ["postgres://postgres:postgres@127.0.0.1:5432/postgres", "postgres://postgres:postgres@localhost/x", "postgres://postgres:postgres@$db:5432/postgres", "postgres://postgres@127.0.0.1/x"],
   },
   {
     name: "langer Wert hinter SECRET/TOKEN/PASSWORD/KEY",
     scope: configFile,
-    hit: matches(re("(?:SECRET|TOKEN|PASS", "WORD|KEY)[A-Z_]*\\s*[=:]\\s*[\"']?[A-Za-z0-9+_=-]{24,}[\"']?")),
+    // Ausnahme: der Name eines UserDefaults-Schlüssels (kein Geheimnis), nur dieser eine Wert.
+    // Removed only as a whole value: in quotes, or bare up to whitespace or the end of the line.
+    hit: (text) => matches(re("(?:SECRET|TOKEN|PASS", "WORD|KEY)[A-Z_]*\\s*[=:]\\s*[\"']?[A-Za-z0-9+_=-]{24,}[\"']?"))(
+      text.replace(/(=\s*)(?:"pendingShareExtensionReceipt"|'pendingShareExtensionReceipt'|pendingShareExtensionReceipt(?=\s|$))/gm, "$1"),
+    ),
     positive: "API_" + "TOKEN=" + "a".repeat(32),
-    negatives: ["API_" + "TOKEN=${API_TOKEN}", "API_" + "TOKEN=kurz", "ASC_KEY_" + "PATH=/home/x/AuthKey.p8", "secret: ${{ secrets.X }}"],
+    positives: ["PASS" + "WORD=pendingShareExtensionReceipt" + "Abc123XYZ", "PASS" + "WORD=\"pendingShareExtensionReceipt" + "Abc123XYZ\"", "PASS" + "WORD=pendingShareExtensionReceipt" + "_" + "a".repeat(10)],
+    negatives: ["PAYLOAD_" + "KEY=pendingShareExtensionReceipt", "PAYLOAD_" + "KEY='pendingShareExtensionReceipt'\n", "PAYLOAD_" + "KEY=\"pendingShareExtensionReceipt\"", "API_" + "TOKEN=${API_TOKEN}", "API_" + "TOKEN=kurz", "ASC_KEY_" + "PATH=/home/x/AuthKey.p8", "secret: ${{ secrets.X }}"],
   },
 ];
 
@@ -108,6 +113,7 @@ function textOf(path: string): string | null {
 test("T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen", () => {
   for (const pattern of patterns) {
     assert.equal(pattern.hit(pattern.positive), true, `${pattern.name}: Positivfall`);
+    for (const positive of pattern.positives ?? []) assert.equal(pattern.hit(positive), true, `${pattern.name}: Positivfall ${positive}`);
     for (const negative of pattern.negatives) assert.equal(pattern.hit(negative), false, `${pattern.name}: Negativfall ${negative}`);
   }
 });

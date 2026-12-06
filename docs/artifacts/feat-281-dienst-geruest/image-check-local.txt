@@ -1,0 +1,29 @@
+== Bauen
+sha256:f562e694eb7652002c912251ae1c96e209eb0953cb1038879bf55bd1aad2a49f
+uid=1000
+UID_OK
+== Dateien
+FILES_OK
+.
+..
+migrations
+node_modules
+package-lock.json
+package.json
+src
+== Start ohne PUBLIC_URL
+exit=1
+2026-12-06T11:17:21.238Z public url missing or invalid: PUBLIC_URL
+== Start mit PUBLIC_URL
+health 200 {"status":"ok","db":"up","migrated":true,"errorRate":0,"requests":0}
+ping ohne Token 401
+ping falsches Token 401
+== SIGTERM
+exit=0
+2026-12-06T11:17:22.164Z listening
+2026-12-06T11:17:22.187Z migrated
+2026-12-06T11:17:23.645Z shutting down
+2026-12-06T11:17:23.646Z stopped
+ISO_OK
+NO_CONN_DATA_OK
+LOG_EVENTS_OK

@@ -1,0 +1,121 @@
+
+added 19 packages in 1s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> typecheck
+> tsc --noEmit
+
+
+> test
+> node --test 'test/*.test.ts'
+
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (151.73712ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (150.043807ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (140.776789ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (76.052465ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (113.132431ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (70.523639ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (87.993007ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.953001ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (1.219582ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (515.310846ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (263.32389ms)
+2026-12-06T13:30:04.244Z listening
+2026-12-06T13:30:04.386Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (365.92245ms)
+2026-12-06T13:30:04.491Z listening
+2026-12-06T13:30:04.509Z migrate failed, retrying (1/20)
+2026-12-06T13:30:04.569Z migrate failed, retrying (2/20)
+2026-12-06T13:30:04.627Z migrate failed, retrying (3/20)
+2026-12-06T13:30:04.679Z migrate failed, retrying (4/20)
+2026-12-06T13:30:04.732Z migrate failed, retrying (5/20)
+2026-12-06T13:30:04.788Z migrate failed, retrying (6/20)
+2026-12-06T13:30:04.841Z migrate failed, retrying (7/20)
+2026-12-06T13:30:04.895Z migrate failed, retrying (8/20)
+2026-12-06T13:30:04.946Z migrate failed, retrying (9/20)
+2026-12-06T13:30:05.002Z migrate failed, retrying (10/20)
+2026-12-06T13:30:05.054Z migrate failed, retrying (11/20)
+2026-12-06T13:30:05.116Z migrate failed, retrying (12/20)
+2026-12-06T13:30:05.167Z migrate failed, retrying (13/20)
+2026-12-06T13:30:05.221Z migrate failed, retrying (14/20)
+2026-12-06T13:30:05.272Z migrate failed, retrying (15/20)
+2026-12-06T13:30:05.328Z migrate failed, retrying (16/20)
+2026-12-06T13:30:05.380Z migrate failed, retrying (17/20)
+2026-12-06T13:30:05.432Z migrate failed, retrying (18/20)
+2026-12-06T13:30:05.484Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1048.43387ms)
+2026-12-06T13:30:05.543Z listening
+2026-12-06T13:30:05.736Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (222.835249ms)
+2026-12-06T13:30:05.772Z listening
+2026-12-06T13:30:06.121Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (398.878883ms)
+2026-12-06T13:30:06.177Z listening
+2026-12-06T13:30:06.202Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (59.97584ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.995001ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (101.48912ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (68.094866ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (36.054875ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (19.6324ms)
+✔ AC-4: a duplicate number is refused before anything is applied (32.756823ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (46.061997ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (37.905556ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (25.425836ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (335.661891ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (384.265068ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (69.908349ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (2.460313ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (0.871581ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (151.484899ms)
+2026-12-06T13:30:05.216Z listening
+2026-12-06T13:30:05.246Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (115.234083ms)
+2026-12-06T13:30:05.326Z listening
+2026-12-06T13:30:05.348Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (89.426537ms)
+2026-12-06T13:30:05.396Z listening
+2026-12-06T13:30:05.403Z migrate failed, retrying (1/20)
+2026-12-06T13:30:05.455Z migrate failed, retrying (2/20)
+2026-12-06T13:30:05.505Z migrate failed, retrying (3/20)
+2026-12-06T13:30:05.556Z migrate failed, retrying (4/20)
+2026-12-06T13:30:05.607Z migrate failed, retrying (5/20)
+2026-12-06T13:30:05.660Z migrate failed, retrying (6/20)
+2026-12-06T13:30:05.710Z migrate failed, retrying (7/20)
+2026-12-06T13:30:05.764Z migrate failed, retrying (8/20)
+2026-12-06T13:30:05.817Z migrate failed, retrying (9/20)
+2026-12-06T13:30:05.869Z migrate failed, retrying (10/20)
+2026-12-06T13:30:05.921Z migrate failed, retrying (11/20)
+2026-12-06T13:30:05.972Z migrate failed, retrying (12/20)
+2026-12-06T13:30:06.023Z migrate failed, retrying (13/20)
+2026-12-06T13:30:06.076Z migrate failed, retrying (14/20)
+2026-12-06T13:30:06.129Z migrate failed, retrying (15/20)
+2026-12-06T13:30:06.181Z migrate failed, retrying (16/20)
+2026-12-06T13:30:06.232Z migrate failed, retrying (17/20)
+2026-12-06T13:30:06.283Z migrate failed, retrying (18/20)
+2026-12-06T13:30:06.334Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (992.148385ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (1.534631ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.215201ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (1589.150612ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (1.810942ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.660121ms)
+✔ T9/AC-9: die Routentabelle enthält genau /health und /app/ping (0.652421ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts vor, keine Route legt Sitzungen an (0.142201ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (274.812841ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (294.942771ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (84.342353ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (91.932731ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3972.587367
+exit=0

@@ -35,11 +35,24 @@ test("T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401", async (t) => {
   assert.equal((await ping(url, token)).status, 401, "abgelaufene Sitzung");
 });
 
-test("T4/AC-6: nur GET ist erlaubt", async (t) => {
-  const { url, ready } = await service(t);
+test("T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405", async (t) => {
+  const { url, ready, schema } = await service(t);
   await ready;
-  const answer = await fetch(`${url}/app/ping`, { method: "POST" });
-  assert.ok([404, 405].includes(answer.status), String(answer.status));
+  const pool = new pg.Pool({ connectionString: databaseUrl, options: `-c search_path=${schema}` });
+  t.after(() => pool.end());
+  const token = await createSession(pool, await findOrCreate(pool, "sub.henning"));
+
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    for (const headers of [{}, { authorization: "Bearer unbekannt" }] as Record<string, string>[]) {
+      const answer = await fetch(`${url}/app/ping`, { method, headers });
+      assert.equal(answer.status, 401, `${method} ohne gültige Sitzung`);
+      assert.equal(await answer.text(), "");
+    }
+    const allowed = await fetch(`${url}/app/ping`, { method, headers: { authorization: `Bearer ${token}` } });
+    assert.equal(allowed.status, 405, `${method} mit Sitzung`);
+    assert.equal(allowed.headers.get("allow"), "GET");
+    assert.equal(await allowed.text(), "");
+  }
 });
 
 test("T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503", async () => {

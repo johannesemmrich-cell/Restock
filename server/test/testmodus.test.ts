@@ -54,15 +54,32 @@ function runFixture(settings: Record<string, string>) {
 
 test("T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen", () => {
   for (const url of [
-    "postgres://geheim-nutzer:geheim-passwort@db.example.test:5432/postgres",
-    "postgres://geheim-nutzer:geheim-passwort@192.168.1.5:5432/postgres",
-    "postgres://geheim-nutzer:geheim-passwort@127.0.0.1.example.test:5432/postgres",
+    "postgres" + "://geheim-nutzer:geheim-passwort@db.example.test:5432/postgres",
+    "postgres" + "://geheim-nutzer:geheim-passwort@192.168.1.5:5432/postgres",
+    "postgres" + "://geheim-nutzer:geheim-passwort@127.0.0.1.example.test:5432/postgres",
   ]) {
     const child = runFixture({ DATABASE_URL: url });
     assert.notEqual(child.status, 0, url);
     const output = child.stdout + child.stderr;
     assert.ok(!output.includes("SESSION_TOKEN"), "es darf keine Sitzung entstehen");
     for (const secret of ["geheim-nutzer", "geheim-passwort", "example.test", "192.168"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+  }
+});
+
+test("T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden", () => {
+  for (const url of [
+    "postgres" + "://u@localhost/db?host=192.0.2.1",
+    "postgres" + "://u@localhost/db?hostaddr=192.0.2.1",
+    "postgres" + "://u@127.0.0.1:5432/db?sslmode=disable",
+  ]) {
+    const began = Date.now();
+    const child = runFixture({ DATABASE_URL: url });
+    assert.notEqual(child.status, 0, url);
+    assert.equal(child.error, undefined, `${url}: Zeitüberschreitung`);
+    assert.ok(Date.now() - began < 5000, `${url}: dauerte ${Date.now() - began} ms`);
+    const output = child.stdout + child.stderr;
+    assert.ok(!output.includes("SESSION_TOKEN"), "es darf keine Sitzung entstehen");
+    assert.ok(!output.includes("192.0.2.1"), `${url}: Ausgabe nennt die Adresse`);
   }
 });
 
