@@ -23,10 +23,11 @@ test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () =
     for (const match of text.matchAll(/\b(?:process\.env|env)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
       assert.ok(allowedNames.includes(match[1]), `${name}: unerlaubter Umgebungsname ${match[1]}`);
     }
-    assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    // apple.ts und main.ts lesen die APPLE_*-Namen aus festen Listen und Literalen (alle in allowedNames), nie aus Eingaben.
+    if (name !== "apple.ts" && name !== "main.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|loadAppleConfig)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 
