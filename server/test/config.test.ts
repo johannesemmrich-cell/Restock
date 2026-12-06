@@ -51,3 +51,28 @@ test("T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 
   assert.match(output, /PUBLIC_URL/);
   for (const secret of ["passwort", "example.test", "geheim-passwort"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
 });
+
+// D2 (#282, AC-5, AC-10): Tür und Apple-Einstellungen beenden den Prozess mit Exit 1 und nennen nie einen Wert.
+const base = { PUBLIC_URL: "https://claude.example.test" };
+
+test("AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen", () => {
+  const cases: Record<string, string>[] = [{}, { ALLOWED_APPLE_SUBS: "" }, { ALLOWED_APPLE_SUBS: "a,,b" }, { ALLOWED_APPLE_SUBS: "*" }];
+  for (const extra of cases) {
+    const child = runService({ ...base, ...extra });
+    assert.equal(child.status, 1, JSON.stringify(extra));
+    const output = child.stdout + child.stderr;
+    assert.match(output, /ALLOWED_APPLE_SUBS/);
+    for (const secret of ["geheim-nutzer", "geheim-passwort", "a,,b"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+  }
+});
+
+test("AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen", () => {
+  const child = runService({
+    ...base, ALLOWED_APPLE_SUBS: "sub.a", APPLE_TEAM_ID: "TEAM123456", APPLE_KEY_ID: "KEY1234567", APPLE_CLIENT_IDS: "com.johannesemmrich.Restock",
+    APPLE_PRIVATE_KEY: "GEHEIMER-SCHLUESSEL-KEIN-PEM", APPLE_TOKEN_KEY: "GEHEIMER-TOKENSCHLUESSEL",
+  });
+  assert.equal(child.status, 1);
+  const output = child.stdout + child.stderr;
+  assert.match(output, /APPLE_PRIVATE_KEY/);
+  for (const secret of ["GEHEIMER-SCHLUESSEL", "GEHEIMER-TOKENSCHLUESSEL"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+});

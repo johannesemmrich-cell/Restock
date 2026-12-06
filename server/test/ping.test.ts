@@ -61,7 +61,7 @@ test("T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503", async () 
   const port = (probe.address() as { port: number }).port;
   await new Promise((done) => probe.close(done));
   const running = await start({
-    databaseUrl: `postgres://postgres@127.0.0.1:${port}/postgres`, port: 0, migrationsDir: migrations, retryMs: 50, maxAttempts: 20,
+    databaseUrl: `postgres://postgres@127.0.0.1:${port}/postgres`, port: 0, migrationsDir: migrations, auth: { allowedSubs: new Set(["sub.henning"]) }, retryMs: 50, maxAttempts: 20,
   });
   const refused = assert.rejects(running.ready);
   const answer = await fetch(`${running.url}/app/ping`, { headers: { authorization: "Bearer irgendein-token" } });

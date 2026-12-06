@@ -40,7 +40,7 @@ test("T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln"
 test("T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht", async () => {
   const port = await freePort();
   const running = await start({
-    databaseUrl: `postgres://geheim-nutzer:geheim-passwort@127.0.0.1:${port}/postgres`, port: 0, migrationsDir: migrations,
+    databaseUrl: `postgres://geheim-nutzer:geheim-passwort@127.0.0.1:${port}/postgres`, port: 0, migrationsDir: migrations, auth: { allowedSubs: new Set(["sub.henning"]) },
     retryMs: 50, maxAttempts: 20,
   });
   const refused = assert.rejects(running.ready);
