@@ -1,0 +1,408 @@
+# Vertrag Claude-Verbindung, Version 1 (Issue #280, Epic #279)
+
+Restock zeigt Claude seine Einkaufslisten und nimmt Änderungen von Claude an, ohne dass iCloud aufhört, die einzige
+Datenhaltung zu sein (ADR `docs/adr/0001-claude-verbindung.md`). Ein eigener Dienst hält je Konto nur zwei Dinge: die
+**Abschrift** (was Claude sehen darf; die App rechnet und sendet sie) und die **Auftragswarteschlange** (was Claude ändern will;
+die App holt ab, führt auf dem Gerät aus und meldet ein **Ergebnis**). Dieser Text legt Form und Bedeutung aller drei fest.
+Dienst (D1–D7) und App (A1–A8) halten sich an ihn; eine Änderung am Format ist eine neue Version oder eine Ergänzung, die
+zuerst hier samt Beispiel unter `contracts/claude/` steht, nie zuerst im Code.
+
+Freigabe des Product Owners: 2026-12-06 (Abfrage in der Sitzung zu #280, Kommentar am Issue). Freigegeben sind die Liste
+„was das Gerät verlässt“, die Werkzeugliste, „Doppelte überspringen und melden“ und „Absender ist der Nutzer“.
+
+Vorlagen: Loose Ends `docs/reference/claude-abschrift-vertrag.md` (Stand df675ef), Healthy Habits
+`DOCS/vertrag/lieferformat.md` (Stand d3888a1). Übernommen sind Grundregeln, Ablehnungsgründe, „höchstens einmal
+wirksam“ und „erwarteter Stand“; neu für Restock sind Läden, Stapel-Auftrag, Doppelte, geteilte Läden und `lastModified`
+als erwarteter Stand.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `contracts/claude/schema/transcript-v1.schema.json` | Form der Abschrift (JSON Schema 2020-12) |
+| `contracts/claude/schema/order-v1.schema.json` | Form eines Auftrags, genau eine der sechs Arten |
+| `contracts/claude/schema/result-v1.schema.json` | Form eines Ergebnisses |
+| `contracts/claude/valid/*.json` | gültige Beispiele; Testfälle für Dienst und App |
+| `contracts/claude/invalid/*.json` | ungültige Beispiele, je Datei ein Formfehler; Dienst muss sie abweisen |
+| `scripts/test_claude_contract.py` | Strukturtest (gehört in die CI-Liste „Strukturtests (Python)“, Eintrag offen, siehe #280): Beispiele gegen Schema und Zusatzregeln, Blöcke dieses Texts gegen die Beispiele |
+
+Die Dateinamen beginnen mit `transcript`, `order-<Art>` oder `result`. Die ` ```json`-Blöcke unten stehen wörtlich auch
+als Beispieldatei; weicht einer ab, schlägt der Strukturtest fehl.
+
+## Allgemein
+
+- JSON in UTF-8, Schlüssel sortiert. Zeitpunkte in ISO 8601, UTC, ganze Sekunden (`2026-12-06T09:00:00Z`), ohne
+  Bruchteile; verglichen wird in ganzen Sekunden.
+- Kennungen sind UUIDs in Großbuchstaben, wie die App sie führt (`ShoppingItem.id`, `Store.id`).
+- Ein fehlender optionaler Wert fehlt als Schlüssel; nie `null`. Ein unbekannter Schlüssel ist ein Formfehler.
+- `version` ist 1. Der Dienst weist eine andere Version und jede andere Form schon beim Annehmen ab; die App prüft
+  dieselbe Form noch einmal (zweite Wand) und meldet dann `invalid`.
+
+## Was das Gerät verlässt (Abschrift)
+
+Die App rechnet die Abschrift auf dem Gerät, mit denselben Regeln wie ihre Ansichten; der Dienst rechnet nichts nach und
+leitet nichts ab. Eine Abschrift je Konto; der Dienst ersetzt sie nur durch eine mit neuerem `generatedAt`, eine gleich
+alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB.
+
+- `version`, `generatedAt` (Zeitpunkt der Berechnung).
+- `stores`: alle aktiven Läden in der Reihenfolge der Startseite. Je Laden `id`, `name`, `emoji` (darf leer sein),
+  `shared` (ist ein geteilter Laden) und `openCount` (Zahl seiner offenen Artikel in `items`). Deaktivierte Läden fehlen
+  ganz, samt ihren Artikeln.
+- `items`: alle offenen Artikel. Je Artikel `id`, `storeID` (fehlt = Artikel ohne Laden, wie die Karte „Ohne Laden“ der
+  Startseite), `name`, `quantity` (Zahl, wie `quantityAmount`), `unit` (darf leer sein), `category` (in einem Laden mit
+  Gängen der Name des Gangs oder „Sonstiges“, sonst die angezeigte Kategorie), `urgent`, `note` (fehlt, wenn leer),
+  `lastModified` (Änderungszeitpunkt des Artikels, siehe unten) und `addedByClaude` (der Artikel kam über einen Auftrag
+  `add_items` auf diesem Gerät, siehe „Absender“).
+- `recentlyCompleted`: Artikel, die in den letzten 7 Tagen vor `generatedAt` abgehakt wurden, jüngste zuerst. Je Eintrag
+  `id`, `storeID` (optional), `name`, `completedAt`, `lastModified`. Sie sind nötig, damit Claude ein Abhaken
+  zurücknehmen kann (`uncheck`).
+- `dueSoon`: fällige Nachkäufe, genau die des Banners „Bald nachkaufen“ (dieselben Filter: ausgeblendet, „Hab noch“,
+  schon auf der Liste). Je Eintrag `name`, `storeID` (der Laden, den die App für diesen Artikel wählen würde; fehlt, wenn
+  sie keinen wählt) und `dueSince` (der Tag, ab dem der Nachkauf fällig ist; liegt bei „bald fällig“ bis zum Ende des
+  Fälligkeitsfensters in der Zukunft).
+
+**Nie in der Abschrift, nie beim Dienst:** Fotos, Mitgliedernamen geteilter Läden (auch nicht „hinzugefügt von“,
+„abgehakt von“, „zugewiesen an“), Preise jeder Art (geschätzt, gelernt, aus Bons, Community), Bons und ihr Text, die
+vollständige Kaufhistorie (Kaufdatensätze, Kaufabstände, Statistik), Menüplan und Rezepte, Entwickler-Daten (Feedback,
+Todos, Diagnose, Entwicklermodus), Einstellungen, Gerätename und Anzeigename. Die ungültigen Beispiele
+`transcript-preis`, `-foto`, `-mitglieder`, `-hinzugefuegt-von` und `-kaufhistorie` halten das fest. Mehr Felder sind
+eine Version 2 und brauchen vorher die Freigabe des PO und den Datenschutztext (F1).
+
+Geteilte Läden: Ihre Artikel stehen in der Abschrift wie die eigenen, auch die von anderen Mitgliedern eingetragenen,
+aber ohne jeden Namen eines Mitglieds (PO 2026-12-06).
+
+```json
+{
+  "dueSoon": [
+    {
+      "dueSince": "2026-12-04T00:00:00Z",
+      "name": "Kaffee",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    },
+    {
+      "dueSince": "2026-12-08T00:00:00Z",
+      "name": "Duschgel"
+    }
+  ],
+  "generatedAt": "2026-12-06T09:00:00Z",
+  "items": [
+    {
+      "addedByClaude": false,
+      "category": "Kühlregal",
+      "id": "1E7E0000-0000-4000-8000-000000000001",
+      "lastModified": "2026-12-05T18:12:40Z",
+      "name": "Milch",
+      "quantity": 2,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "l",
+      "urgent": false
+    },
+    {
+      "addedByClaude": true,
+      "category": "Fleisch & Wurst",
+      "id": "1E7E0000-0000-4000-8000-000000000002",
+      "lastModified": "2026-12-06T08:55:02Z",
+      "name": "Hackfleisch",
+      "note": "für Lasagne",
+      "quantity": 500,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "g",
+      "urgent": true
+    },
+    {
+      "addedByClaude": false,
+      "category": "Sonstiges",
+      "id": "1E7E0000-0000-4000-8000-000000000003",
+      "lastModified": "2026-12-04T07:30:00Z",
+      "name": "Bananen",
+      "quantity": 1,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "",
+      "urgent": false
+    },
+    {
+      "addedByClaude": false,
+      "category": "Zahnpflege",
+      "id": "1E7E0000-0000-4000-8000-000000000004",
+      "lastModified": "2026-12-03T20:01:15Z",
+      "name": "Zahnpasta",
+      "quantity": 1,
+      "storeID": "5A0C0000-0000-4000-8000-000000000002",
+      "unit": "",
+      "urgent": false
+    },
+    {
+      "addedByClaude": false,
+      "category": "Lebensmittel",
+      "id": "1E7E0000-0000-4000-8000-000000000005",
+      "lastModified": "2026-12-06T07:45:00Z",
+      "name": "Geschenkpapier",
+      "quantity": 1,
+      "unit": "",
+      "urgent": false
+    }
+  ],
+  "recentlyCompleted": [
+    {
+      "completedAt": "2026-12-05T17:40:00Z",
+      "id": "1E7E0000-0000-4000-8000-000000000006",
+      "lastModified": "2026-12-05T17:40:00Z",
+      "name": "Butter",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    }
+  ],
+  "stores": [
+    {
+      "emoji": "🛒",
+      "id": "5A0C0000-0000-4000-8000-000000000001",
+      "name": "Lidl",
+      "openCount": 3,
+      "shared": false
+    },
+    {
+      "emoji": "🧴",
+      "id": "5A0C0000-0000-4000-8000-000000000002",
+      "name": "dm",
+      "openCount": 1,
+      "shared": true
+    }
+  ],
+  "version": 1
+}
+```
+
+## Aufträge
+
+Ein Auftrag ist eine Änderung, die Claude auslöst. Jeder trägt `version`, `id` (feste Kennung, von Claude bzw. dem Dienst
+vergeben) und `kind`. Die App führt ihn auf dem Gerät **wie eine Änderung des Nutzers** aus: über dieselben Wege wie die
+Ansichten (Hinzufügen wie die Schnell-Eingabe, Abhaken wie der Tipp auf die Zeile samt Kaufdatensatz, Widget-Aktualisierung
+und Push geteilter Läden). Es gibt genau sechs Arten; Löschen fremder Artikel, Läden anlegen, Preise, Namen und
+Kategorien ändern gibt es nicht.
+
+| Art | Felder | Wirkung |
+|---|---|---|
+| `add_items` | `lines` (1–50, je `id` und `text`), optional `storeID` | jede Zeile wird wie eine Eingabe der Schnell-Eingabe erfasst |
+| `check_off` | `itemID`, `expectedLastModified` | ein offener Artikel wird abgehakt |
+| `uncheck` | `itemID`, `expectedLastModified` | ein abgehakter Artikel wird wieder offen |
+| `update_item` | `itemID`, `expectedLastModified`, `fields` (mindestens einer von `quantity`, `unit`, `note`, `urgent`) | Menge, Einheit, Notiz (leer = entfernen), dringend |
+| `move_item` | `itemID`, `expectedLastModified`, `storeID` | ein offener Artikel wechselt in einen anderen aktiven Laden |
+| `withdraw_item` | `itemID`, `expectedLastModified` | ein von Claude hinzugefügter, noch offener Artikel wird entfernt |
+
+### `add_items`
+
+- `text` ist eine Zeile wie in der Schnell-Eingabe (`500 g Hackfleisch`, `2 Dosen Tomaten`); die App zerlegt sie mit
+  derselben Regel (`QuickAddParser`). Bleibt danach kein Name übrig, ist die Zeile `invalid`, die anderen Zeilen laufen
+  trotzdem.
+- Mit `storeID` landen alle Zeilen in diesem Laden; ohne entscheidet die App je Zeile wie die Schnell-Eingabe
+  (`AssignmentService`, Standard-Läden, gemerkte Korrekturen). Findet sie keinen Laden, landet der Artikel ohne Laden.
+  Ein unbekannter oder deaktivierter `storeID` lehnt den ganzen Auftrag mit `missing` ab.
+- **Doppelte** (PO 2026-12-06): Steht im Ziel-Laden schon ein offener Artikel mit demselben Namen, entsteht kein zweiter
+  Eintrag; die Zeile meldet `duplicate` mit der Kennung des vorhandenen Artikels, und Claude kann die Menge per
+  `update_item` ändern. „Derselbe Name“ heißt: gleich nach der formalen Regel der Nachkauf-Logik
+  (`ReplenishmentItemIdentity.formalKey`: Groß-/Kleinschreibung, Leerraum, Satzzeichen an den Rändern), nie unscharf.
+  Bei Artikeln ohne Laden gilt dasselbe unter den Artikeln ohne Laden. Zwei gleiche Zeilen im selben Auftrag: die
+  zweite meldet `duplicate` auf die erste.
+- **Jede Zeile höchstens einmal wirksam:** Die App merkt sich je ausgeführter Zeilenkennung das Ergebnis (lokal in der
+  App-Gruppe, mindestens 30 Tage). Kommt derselbe Auftrag oder dieselbe Zeile noch einmal (Rückholen nach 10 min,
+  zweites Gerät, Wiederholung), liefert die App das gemerkte Ergebnis und legt nichts an. Das schließt die Lücke aus
+  Loose Ends, wo ein zurückgeholtes `capture` doppelt erfasst werden konnte.
+- Kein Mengenvorschlag aus der Kaufhistorie, keine Preise von Claude; der Preis entsteht wie bei der Schnell-Eingabe.
+
+```json
+{
+  "id": "0D0E0000-0000-4000-8000-000000000001",
+  "kind": "add_items",
+  "lines": [
+    {
+      "id": "11AE0000-0000-4000-8000-000000000001",
+      "text": "500 g Hackfleisch"
+    },
+    {
+      "id": "11AE0000-0000-4000-8000-000000000002",
+      "text": "2 Dosen Tomaten"
+    },
+    {
+      "id": "11AE0000-0000-4000-8000-000000000003",
+      "text": "Lasagneplatten"
+    },
+    {
+      "id": "11AE0000-0000-4000-8000-000000000004",
+      "text": "Milch"
+    }
+  ],
+  "version": 1
+}
+```
+
+### Aufträge auf vorhandene Artikel
+
+`check_off`, `uncheck`, `update_item`, `move_item` und `withdraw_item` tragen den **erwarteten Stand**
+`expectedLastModified`: den `lastModified` des Artikels aus der Abschrift. Stimmt er auf dem Gerät nicht mehr (in ganzen
+Sekunden), wird nichts geändert und der Auftrag ist `stale`; Claude liest die Abschrift neu und entscheidet erneut. So
+wird auch ein Auftrag, der ein zweites Mal ankommt, nie ein zweites Mal wirksam: die erste Ausführung hat `lastModified`
+schon weitergesetzt.
+
+Zusätzlich zur Form prüft die App die Bedeutung, in dieser Reihenfolge, und schreibt erst danach in einem Zug:
+
+1. Form (`invalid`).
+2. Artikel bzw. Ziel-Laden auf dem Gerät vorhanden und aktiv (`missing`).
+3. Erwarteter Stand (`stale`).
+4. Zustand passt zur Art (`invalid`): `check_off`, `update_item`, `move_item` und `withdraw_item` nur an offenen
+   Artikeln, `uncheck` nur an abgehakten; `move_item` nicht in den Laden, in dem der Artikel schon steht;
+   `withdraw_item` nur an Artikeln mit `addedByClaude`; `update_item` ohne jede tatsächliche Änderung.
+
+`update_item`: `quantity` größer 0 bis 9999 (die App schreibt `quantityAmount` und die Anzeige `quantity`, die Mengenquelle
+wird „vom Nutzer“), `unit` eine Einheit der Schnell-Eingabe oder leer (eine unbekannte ist `invalid`), `note` bis 500 Zeichen
+(leer entfernt die Notiz), `urgent`. Namen, Kategorie, Laden und Preis ändert `update_item` nicht.
+
+`move_item`: wie „Laden ändern“ in der App, ohne die Wahl als Korrektur für künftige Zuordnungen zu merken (die Korrektur
+merkt sich nur eine Entscheidung des Nutzers in der App).
+
+`withdraw_item`: entfernt den Artikel wie das Löschen in der App. Nur eigene Einträge von Claude; Artikel, die der Nutzer
+oder andere Mitglieder eingetragen haben, löscht Claude nie.
+
+```json
+{
+  "expectedLastModified": "2026-12-05T18:12:40Z",
+  "fields": {
+    "note": "",
+    "quantity": 3,
+    "unit": "l",
+    "urgent": true
+  },
+  "id": "0D0E0000-0000-4000-8000-000000000005",
+  "itemID": "1E7E0000-0000-4000-8000-000000000001",
+  "kind": "update_item",
+  "version": 1
+}
+```
+
+### Absender
+
+Ein Auftrag ist eine Änderung des Nutzers (PO 2026-12-06): „hinzugefügt von“ und „abgehakt von“ tragen den Namen des
+Nutzers wie bei einer Eingabe in der App; andere Mitglieder geteilter Läden sehen keinen Unterschied. Dass ein Artikel
+über Claude kam, merkt sich die App nur lokal (App-Gruppe, Liste der Artikelkennungen aus `add_items`), nicht in
+SwiftData und nicht in CloudKit; daraus entsteht `addedByClaude`. Folge: Auf einem zweiten Gerät desselben Kontos ist
+`addedByClaude` falsch, und dort kann Claude einen eigenen Eintrag nicht zurückziehen. Restock ist iPhone-only; das ist
+in Version 1 hingenommen.
+
+### Geteilte Läden
+
+Ein Auftrag läuft auf dem Gerät wie eine Änderung des Nutzers und reist danach über den bestehenden Abgleich geteilter
+Läden (`SyncCoordinator`, öffentliche CloudKit-Datenbank) zu den anderen Mitgliedern. Der Dienst spricht nie mit
+CloudKit, weder privat noch öffentlich. Eine Änderung eines anderen Mitglieds, die nach der Abschrift eintrifft, setzt
+`lastModified` (der Abgleich übernimmt den Zeitpunkt des Absenders) und macht einen Auftrag auf denselben Artikel `stale`.
+
+### Zustellung
+
+Der Dienst vergibt jeden Auftrag an genau ein Gerät, ohne zugesagte Reihenfolge. Ein vergebener Auftrag ohne Ergebnis
+geht nach 10 Minuten beim nächsten Abholen erneut hinaus (Muster Loose Ends); deshalb ist „höchstens einmal wirksam“
+Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen). Ein zweites Ergebnis zum selben
+Auftrag ändert beim Dienst nichts.
+
+## Ergebnis
+
+Jeder Auftrag bekommt genau ein Ergebnis: `orderID`, `outcome` (`done` oder `rejected`), bei Ablehnung `reason`
+(`invalid`, `missing`, `stale`), wo ein Artikel betroffen ist `itemID`, und bei `add_items` statt `itemID` die Liste `lines`
+mit je `lineID`, `outcome` (`added`, `duplicate`, `invalid`), bei `added` und `duplicate` `itemID` und, wenn der Artikel in
+einem Laden steht, `storeID`.
+
+- `invalid`: Form verletzt (falsche Version, Pflichtfeld fehlt, unbekannter Schlüssel, unbekannte Einheit) oder der
+  Zustand passt nicht zur Art (siehe Prüfreihenfolge).
+- `missing`: Auf dem Gerät gibt es den Artikel oder den Ziel-Laden nicht (mehr), oder der Laden ist deaktiviert.
+- `stale`: Der erwartete Stand stimmt nicht mehr.
+
+Bei jeder Ablehnung bleibt das Gerät unverändert. `add_items` ist `done`, sobald die Form stimmt und der Laden (falls
+genannt) existiert, auch wenn einzelne Zeilen `invalid` oder `duplicate` sind.
+
+```json
+{
+  "lines": [
+    {
+      "itemID": "1E7E0000-0000-4000-8000-000000000002",
+      "lineID": "11AE0000-0000-4000-8000-000000000001",
+      "outcome": "duplicate",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    },
+    {
+      "itemID": "1E7E0000-0000-4000-8000-000000000007",
+      "lineID": "11AE0000-0000-4000-8000-000000000002",
+      "outcome": "added",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    },
+    {
+      "itemID": "1E7E0000-0000-4000-8000-000000000008",
+      "lineID": "11AE0000-0000-4000-8000-000000000003",
+      "outcome": "added",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    },
+    {
+      "itemID": "1E7E0000-0000-4000-8000-000000000001",
+      "lineID": "11AE0000-0000-4000-8000-000000000004",
+      "outcome": "duplicate",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    }
+  ],
+  "orderID": "0D0E0000-0000-4000-8000-000000000001",
+  "outcome": "done"
+}
+```
+
+```json
+{
+  "itemID": "1E7E0000-0000-4000-8000-000000000001",
+  "orderID": "0D0E0000-0000-4000-8000-000000000003",
+  "outcome": "rejected",
+  "reason": "stale"
+}
+```
+
+## Werkzeuge für Claude
+
+Der Dienst (D5, D6) bietet Claude genau diese Werkzeuge. Lesende antworten aus der zuletzt gesendeten Abschrift und nennen
+ihr `generatedAt`; schreibende legen einen Auftrag ab und antworten mit seiner Kennung, nicht mit dem Ergebnis (das
+liefert die App später, abzufragen mit `get_order_result`).
+
+| Werkzeug | Art | Was es tut |
+|---|---|---|
+| `overview` | lesen | Läden mit Zahl offener Artikel, dringende Artikel und fällige Nachkäufe auf einen Blick. |
+| `list_items` | lesen | Offene Artikel eines Ladens (oder aller Läden, oder ohne Laden), optional mit den in 7 Tagen erledigten. |
+| `search_items` | lesen | Sucht offene und kürzlich erledigte Artikel über alle Läden nach einem Wort im Namen. |
+| `due_soon` | lesen | Fällige und bald fällige Nachkäufe mit dem Laden, den die App wählen würde. |
+| `get_order_result` | lesen | Stand eines Auftrags: wartet, erledigt (je Zeile bei `add_items`) oder abgelehnt mit Grund. |
+| `add_items` | schreiben | Trägt eine oder mehrere Zeilen ein (z. B. die Zutaten eines Rezepts), optional in einen bestimmten Laden. |
+| `check_off` | schreiben | Hakt einen offenen Artikel ab; mit `undo` hebt es ein Abhaken wieder auf (Auftrag `uncheck`). |
+| `update_item` | schreiben | Ändert Menge, Einheit, Notiz oder „dringend“ eines offenen Artikels. |
+| `move_item` | schreiben | Verschiebt einen offenen Artikel in einen anderen Laden. |
+| `withdraw_item` | schreiben | Zieht einen eigenen, noch offenen Eintrag von Claude zurück. |
+
+Nicht vorgesehen: Löschen fremder Artikel, Läden anlegen, ändern oder deaktivieren, Preise lesen oder setzen, Namen oder
+Kategorien ändern, Menüplan, Rezepte, Kaufhistorie (späterer Ausbau nach der Abnahme E1, eigenes Issue).
+
+## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
+
+Der erwartete Stand trägt nur, wenn jede Änderung eines Artikels `lastModified` setzt. Geprüft wurden alle Schreibstellen
+an `ShoppingItem` in `SmartCart/`.
+
+Setzen `lastModified`: Anlegen (`ShoppingItem.init`), Abhaken und Aufheben (`markCompleted`, `markPending`; dahin laufen
+Liste, Alle-Artikel, Widget-Warteschlange und Intent), Bearbeiten (`EditItemView.save`), Dringend und Zuweisen per Wischen
+(`StoreDetailView`), Kategorie- und Gang-Änderungen in `Store` (Umbenennen, Löschen, Übernehmen), KI-Preisschätzung,
+Abgleich geteilter Läden (übernimmt den Zeitpunkt des Absenders).
+
+**Lücken, Aufgabe für A6 (vor dem ersten Schreibauftrag zu schließen, mit Test):**
+
+1. `QuickAddTargetViews.swift`, `assign(_:to:remember:)`: Artikel ohne Laden bekommt einen Laden, ohne `lastModified`.
+2. `HomeView.swift`, `correctQuickAddStore(to:)`: „Laden ändern“ im Hinweis nach der Schnell-Eingabe, ohne `lastModified`.
+3. `ReceiptScannerView.swift` (Lernen aus dem Bon, Fall `.rateOnly`): setzt `unit = "g"`, ohne `lastModified`.
+4. `CommunityPriceService.apply`: setzt bei `unitOverride` die Einheit, ohne `lastModified`.
+
+1 und 2 ändern den Laden, 3 und 4 die Einheit; beides sind Felder der Abschrift. Ohne Korrektur könnte ein `update_item`
+oder `move_item` auf einem veralteten Stand durchgehen. Reine Preisänderungen ohne Einheit setzen `lastModified` nicht;
+das ist richtig, weil Preise nicht in der Abschrift stehen. Grenze: Zwei Änderungen in derselben Sekunde sind nicht
+unterscheidbar (Genauigkeit der Abschrift).
+
+## Was dieser Vertrag nicht regelt
+
+Die HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen, Weckruf) übernimmt D1/D3/D6 aus Loose Ends
+(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`, `/app/device`) und schreibt sie hier ergänzend fort, sobald
+sie gebaut sind. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs.
