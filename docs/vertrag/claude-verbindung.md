@@ -439,8 +439,37 @@ oder `move_item` auf einem veralteten Stand durchgehen. Reine Preisänderungen o
 das ist richtig, weil Preise nicht in der Abschrift stehen. Grenze: Zwei Änderungen in derselben Sekunde sind nicht
 unterscheidbar (Genauigkeit der Abschrift).
 
+## Weckruf (D7, Issue #287)
+
+Der Weckruf beschleunigt das Abholen, er ersetzt es nie: Die App holt Aufträge immer auch beim Öffnen ab. Ob und wann iOS
+die App nach einer stillen Mitteilung wirklich weckt, entscheidet das System (Stromsparmodus, vom Nutzer beendete App);
+der Dienst sagt nichts zu.
+
+**Gerät anmelden:** `POST /app/device` mit Sitzung (`Authorization: Bearer …`), Kopf `X-Device` (UUID der Installation,
+beliebige Schreibung, gespeichert klein) und JSON-Körper `{"environment": "sandbox" | "production", "token": "<hex>"}`;
+`token` ist das APNs-Gerätetoken als Hex, gerade Länge, 64 bis 200 Zeichen. Keine weiteren Schlüssel nötig, unbekannte
+werden nicht gelesen. Prüfreihenfolge, erste Verletzung antwortet: andere Methode 405 (`allow: POST`), keine oder
+ungültige Sitzung 401, `X-Device` fehlt oder keine UUID 400, Content-Type nicht `application/json` 415, Körper über
+16 KiB 413, kein JSON, kein Objekt oder falsche Form 400. Erfolg 204. Jede Antwort ohne Körper und mit
+`cache-control: no-store`; eine Ablehnung nennt nie die gescheiterte Prüfung und speichert nichts.
+
+**Speichern:** eine Zeile je (Konto, Gerät); dasselbe Gerät erneut ersetzt Token und Umgebung (der Zeitpunkt des letzten
+Weckrufs bleibt). Ein Token gehört genau einem Gerät: meldet es ein anderes Gerät oder Konto an, zieht es dorthin um. Über
+10 Geräte je Konto weichen die ältesten, nie das gerade gemeldete. Konto löschen (`POST /auth/delete`) entfernt alle
+Geräte des Kontos. Die App meldet ihr Token nach jeder Vergabe durch iOS neu (auch unverändert, das ist harmlos).
+
+**Senden:** Legt der Dienst einen Auftrag an (D6), weckt er jedes Gerät des Kontos mit einer stillen Mitteilung: Nutzlast
+`{"aps": {"content-available": 1}, "restock": {"v": 1}}`, `apns-push-type: background`, `apns-priority: 5`, Thema = Bundle-ID
+der App. Je Gerät höchstens eine Mitteilung in 15 Minuten (Grenze in der Datenbank, sie übersteht einen Neustart des
+Dienstes); ein Weckruf innerhalb des Fensters plant genau einen späteren zum Fensterende (nur im Speicher). Antwortet Apple
+`410 Unregistered`, `400 BadDeviceToken` oder `400 DeviceTokenNotForTopic`, löscht der Dienst genau diese Zeile; jede
+andere Antwort lässt sie stehen. Die App wertet den Schlüssel `restock` nur als Anstoß zum Abholen, nie als Inhalt.
+
+**Ohne APNs-Einstellungen** (`APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY`, `APNS_TOPIC`: alle oder keine) speichert der
+Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer späterem Abholen.
+
 ## Was dieser Vertrag nicht regelt
 
-Die HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen, Weckruf) übernimmt D1/D3/D6 aus Loose Ends
-(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`, `/app/device`) und schreibt sie hier ergänzend fort, sobald
-sie gebaut sind. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs.
+Die übrigen HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen) übernimmt D1/D3/D6 aus Loose Ends
+(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`) und schreibt sie hier ergänzend fort, sobald
+sie gebaut sind; `/app/device` steht oben unter „Weckruf“. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs.

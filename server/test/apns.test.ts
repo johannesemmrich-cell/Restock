@@ -104,7 +104,7 @@ test("AC-3: wake sendet an jedes Gerät des Kontos genau eine stille Mitteilung,
     assert.deepEqual(decode(head), { alg: "ES256", kid: "KEY1234567" });
     assert.equal(decode(claims).iss, "TEAM123456");
     assert.equal(decode(claims).iat, Math.floor(T0 / 1000));
-    assert.ok(verify("sha256", Buffer.from(`${head}.${claims}`), { key: createPublicKey(pair.publicKey), dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url")), "Signatur gültig");
+    assert.ok(verify("sha256", Buffer.from(`${head}.${claims}`), { key: pair.publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url")), "Signatur gültig");
   }
 });
 
@@ -303,7 +303,7 @@ test("AC-9: Logzeilen nennen weder Token noch Konto, Gerät, Schlüssel oder Nut
 async function h2Server(t: Parameters<typeof freshPool>[0], handler: (headers: http2.IncomingHttpHeaders, body: string, respond: (status: number, body?: string) => void) => void) {
   const seen: { headers: http2.IncomingHttpHeaders; body: string }[] = [];
   const server = http2.createServer();
-  server.on("stream", (stream, headers) => {
+  server.on("stream", (stream: http2.ServerHttp2Stream, headers) => {
     let body = "";
     stream.setEncoding("utf8");
     stream.on("data", (chunk) => { body += chunk; });
@@ -313,7 +313,7 @@ async function h2Server(t: Parameters<typeof freshPool>[0], handler: (headers: h
     });
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  t.after(async () => { server.closeAllConnections?.(); await new Promise((done) => server.close(done)); });
+  t.after(async () => { await new Promise((done) => server.close(done)); });
   return { origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`, seen };
 }
 
