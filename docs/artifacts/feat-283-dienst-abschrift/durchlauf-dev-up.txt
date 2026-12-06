@@ -1,0 +1,22 @@
+Durchlauf POST /app/transcript gegen dev-up.sh, 2026-12-06 17:53:05 CET, Commit c8d98ba
+Dienst: http://127.0.0.1:62734 (Sitzungstoken aus STATE, hier nicht ausgegeben)
+0. Datenbank vorher: 0 Zeile(n); generated_at=-; Läden=-; Artikel=-
+1. gültig (valid/transcript.json), mit Sitzung: HTTP/1.1 204 No Content cache-control: no-store
+   Datenbank: 1 Zeile(n); generated_at=2026-12-06T09:00:00Z; Läden=2; Artikel=5
+   gespeichertes Dokument gleicht der Datei: True
+2. ungültig (invalid/transcript-preis.json), mit Sitzung: HTTP/1.1 400 Bad Request cache-control: no-store
+   ungültig (invalid/transcript-version-2.json): HTTP/1.1 400 Bad Request cache-control: no-store
+   Datenbank unverändert: 1 Zeile(n); generated_at=2026-12-06T09:00:00Z; Läden=2; Artikel=5
+3. gültig, ohne Sitzung: HTTP/1.1 401 Unauthorized cache-control: no-store www-authenticate: Bearer
+   gültig, unbekanntes Token: HTTP/1.1 401 Unauthorized cache-control: no-store www-authenticate: Bearer
+4. dieselbe Abschrift noch einmal (gleich alt): HTTP/1.1 204 No Content cache-control: no-store
+   Datenbank: 1 Zeile(n); generated_at=2026-12-06T09:00:00Z; Läden=2; Artikel=5
+5. falscher Inhaltstyp text/plain: HTTP/1.1 415 Unsupported Media Type cache-control: no-store
+   GET mit Sitzung: HTTP/1.1 405 Method Not Allowed allow: POST cache-control: no-store
+6. Dienst-Log (ohne Daten der Abschrift):
+   2026-12-06T16:53:05.351Z listening
+   2026-12-06T16:53:05.376Z migrated
+7. dev-up.sh beendet mit Exit 143 (143 = SIGTERM)
+   übrige Prozesse von dev-up (pids geprüft: 50964 51017): keine
+   Postgres/Dienst mit dem Wegwerf-Ordner noch aktiv: 0
+   Wegwerf-Ordner noch da: nein
