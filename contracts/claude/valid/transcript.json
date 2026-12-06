@@ -1,0 +1,97 @@
+{
+  "dueSoon": [
+    {
+      "dueSince": "2026-12-04T00:00:00Z",
+      "name": "Kaffee",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    },
+    {
+      "dueSince": "2026-12-08T00:00:00Z",
+      "name": "Duschgel"
+    }
+  ],
+  "generatedAt": "2026-12-06T09:00:00Z",
+  "items": [
+    {
+      "addedByClaude": false,
+      "category": "Kühlregal",
+      "id": "1E7E0000-0000-4000-8000-000000000001",
+      "lastModified": "2026-12-05T18:12:40Z",
+      "name": "Milch",
+      "quantity": 2,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "l",
+      "urgent": false
+    },
+    {
+      "addedByClaude": true,
+      "category": "Fleisch & Wurst",
+      "id": "1E7E0000-0000-4000-8000-000000000002",
+      "lastModified": "2026-12-06T08:55:02Z",
+      "name": "Hackfleisch",
+      "note": "für Lasagne",
+      "quantity": 500,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "g",
+      "urgent": true
+    },
+    {
+      "addedByClaude": false,
+      "category": "Sonstiges",
+      "id": "1E7E0000-0000-4000-8000-000000000003",
+      "lastModified": "2026-12-04T07:30:00Z",
+      "name": "Bananen",
+      "quantity": 1,
+      "storeID": "5A0C0000-0000-4000-8000-000000000001",
+      "unit": "",
+      "urgent": false
+    },
+    {
+      "addedByClaude": false,
+      "category": "Zahnpflege",
+      "id": "1E7E0000-0000-4000-8000-000000000004",
+      "lastModified": "2026-12-03T20:01:15Z",
+      "name": "Zahnpasta",
+      "quantity": 1,
+      "storeID": "5A0C0000-0000-4000-8000-000000000002",
+      "unit": "",
+      "urgent": false
+    },
+    {
+      "addedByClaude": false,
+      "category": "Lebensmittel",
+      "id": "1E7E0000-0000-4000-8000-000000000005",
+      "lastModified": "2026-12-06T07:45:00Z",
+      "name": "Geschenkpapier",
+      "quantity": 1,
+      "unit": "",
+      "urgent": false
+    }
+  ],
+  "recentlyCompleted": [
+    {
+      "completedAt": "2026-12-05T17:40:00Z",
+      "id": "1E7E0000-0000-4000-8000-000000000006",
+      "lastModified": "2026-12-05T17:40:00Z",
+      "name": "Butter",
+      "storeID": "5A0C0000-0000-4000-8000-000000000001"
+    }
+  ],
+  "stores": [
+    {
+      "emoji": "🛒",
+      "id": "5A0C0000-0000-4000-8000-000000000001",
+      "name": "Lidl",
+      "openCount": 3,
+      "shared": false
+    },
+    {
+      "emoji": "🧴",
+      "id": "5A0C0000-0000-4000-8000-000000000002",
+      "name": "dm",
+      "openCount": 1,
+      "shared": true
+    }
+  ],
+  "version": 1
+}
