@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/services/claude-kontozustand.md
+spec_sha256: 4844703707184cedf39dfb003a46901cfb7a6f6de92923c8eb02a7da343ced8e
+spec_frozen_sha256: 22eb6e53d2df97eac4b309d2e8767a449a330a9296c46833a98e952a91b245c1
+---
+
 # PO-Briefing: feat-289-apple-anmeldung
 
 - **Spec:** docs/specs/services/claude-kontozustand.md
