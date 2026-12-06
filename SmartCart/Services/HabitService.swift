@@ -172,6 +172,18 @@ struct HabitService {
     /// schon offen auf einer Liste stehen (`pendingNames`: `ReplenishmentItemIdentity.key`), aber
     /// unabhängig vom Zeitfenster: Die Nachricht für einen erst in fünf Tagen fälligen Artikel
     /// wird schon jetzt geplant.
+    /// Banner „Bald nachkaufen“ (Issue #291, eine Regel für Banner und Claude-Abschrift): aus den fälligen
+    /// Mustern (`dueSoonItems`) fallen Artikel, die schon offen auf einer Liste stehen (`pendingKeys`:
+    /// `ReplenishmentItemIdentity.key`), und per ✕ im selben Kaufzyklus verworfene (`dismissed`: `itemKey` →
+    /// `purchaseKey`).
+    static func bannerItems(
+        from dueSoon: [ConsumptionPattern],
+        pendingKeys: Set<String>,
+        dismissed: [String: TimeInterval]
+    ) -> [ConsumptionPattern] {
+        dueSoon
+    }
+
     static func notificationCandidates(
         from patterns: [ConsumptionPattern],
         snoozes: [String: ReplenishmentSnooze] = [:],

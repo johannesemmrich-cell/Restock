@@ -93,6 +93,8 @@
 		6BA9AE00008A24FF621597EE /* ClashDisplay-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 984CA66C3B260EF487FA4218 /* ClashDisplay-Semibold.ttf */; };
 		708347169C9B1DF2C1D474FF /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15ED485E807ADF771EE3C623 /* LiveActivityService.swift */; };
 		8568BF23172E656D6C164958 /* ReplenishmentDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58860961F63EEDA68162492D /* ReplenishmentDigest.swift */; };
+		49DD556DB39FED67357E9B96 /* ClaudeTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */; };
+		06BB8EB353A63ACF5B4471BA /* ClaudeTranscriptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BC2AB7D9952D30C4065A95B /* ClaudeTranscriptTests.swift */; };
 		716005436031FFBC9466BE23 /* HabitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B1060B802DB6BB5B27C69F /* HabitService.swift */; };
 		724971FF469D398F3392EE4D /* ProductSuggestionChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C3B4437166F2F65BE05DFA /* ProductSuggestionChips.swift */; };
 		76231DDEAAE5FCB046639E2C /* TodoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B54EB99B9957838C1031AD /* TodoItem.swift */; };
@@ -417,6 +419,8 @@
 		BC3AE2CD051F27D5809DC417 /* QuantityStepperField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityStepperField.swift; sourceTree = "<group>"; };
 		BCD924269EE28D045DBDAE33 /* RecipeRecognitionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRecognitionService.swift; sourceTree = "<group>"; };
 		BD41AB8DD4E930B591A67F4C /* ReceiptShareHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptShareHandoff.swift; sourceTree = "<group>"; };
+		0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTranscript.swift; sourceTree = "<group>"; };
+		4BC2AB7D9952D30C4065A95B /* ClaudeTranscriptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTranscriptTests.swift; sourceTree = "<group>"; };
 		C6B1060B802DB6BB5B27C69F /* HabitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitService.swift; sourceTree = "<group>"; };
 		58860961F63EEDA68162492D /* ReplenishmentDigest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplenishmentDigest.swift; sourceTree = "<group>"; };
 		CA2730EA5F83449C914C7C9D /* ShoppingItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingItem.swift; sourceTree = "<group>"; };
@@ -579,6 +583,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		09ED7F05F6641551D208ADC7 /* Claude */ = {
+			isa = PBXGroup;
+			children = (
+				0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */,
+			);
+			path = Claude;
+			sourceTree = "<group>";
+		};
 		3FC18A39EA061449B5AB9850 /* Intents */ = {
 			isa = PBXGroup;
 			children = (
@@ -601,6 +613,7 @@
 				413B97577F2E4B603EC6E01F /* SmartCart.entitlements */,
 				7F284820C68BD8D5DFB6B618 /* SmartCartApp.swift */,
 				1A6595DCDBBB484F6FBDC70E /* Extensions */,
+				09ED7F05F6641551D208ADC7 /* Claude */,
 				3FC18A39EA061449B5AB9850 /* Intents */,
 				5A8F46B5EC4BAD46F437F8A2 /* Models */,
 				510DFF53A5B24CD72C331DBA /* Preview Content */,
@@ -873,6 +886,7 @@
 				5B4A39281706F5E4D3C2B1A0 /* StorePresetsTests.swift */,
 				BCB9D0D5843AF9CA02B07834 /* ShoppingRouteManualOrderTests.swift */,
 				CE794905325336625E09283A /* StoreCategoriesTests.swift */,
+				4BC2AB7D9952D30C4065A95B /* ClaudeTranscriptTests.swift */,
 				18D3D35D7B3ABD37FBC69B97 /* StoreStationsTests.swift */,
 				B5DEEE5B1826E6FE9E6A352F /* ShoppingRouteTests.swift */,
 				6C5B4A39281706F5E4D3C2B1 /* AssignmentServiceTests.swift */,
@@ -1161,6 +1175,7 @@
 				BE9AF6FCF4A08ECEFF1C5BBC /* FeedbackItem.swift in Sources */,
 				161C7C6FBB0938E5EB79A1CB /* FeedbackListView.swift in Sources */,
 				0D82EF580C3A6433AD4D11E7 /* FeedbackView.swift in Sources */,
+				49DD556DB39FED67357E9B96 /* ClaudeTranscript.swift in Sources */,
 				716005436031FFBC9466BE23 /* HabitService.swift in Sources */,
 				8568BF23172E656D6C164958 /* ReplenishmentDigest.swift in Sources */,
 				BFCE4CAEF3AF26A468B81FEB /* HomeView.swift in Sources */,
@@ -1321,6 +1336,7 @@
 				1A2B3C4D5E6F70819293A4B5 /* StorePresetsTests.swift in Sources */,
 				13F67D467B23DDA3BB3A1FA0 /* ShoppingRouteManualOrderTests.swift in Sources */,
 				69AADF61E72B2D751B41B938 /* StoreCategoriesTests.swift in Sources */,
+				06BB8EB353A63ACF5B4471BA /* ClaudeTranscriptTests.swift in Sources */,
 				D15893711DAFD8075BBA32A3 /* StoreStationsTests.swift in Sources */,
 				F3659939361099C47FDFC7FF /* ShoppingRouteTests.swift in Sources */,
 				2C3D4E5F60718293A4B5C6D7 /* AssignmentServiceTests.swift in Sources */,
