@@ -377,6 +377,48 @@ final class ClaudeTranscriptTests: XCTestCase {
         XCTAssertEqual(made.stores.first?.openCount, 0)
     }
 
+    /// F001 (Gegenprüfung): Der fällige Tag ist der Kalendertag der App, geschrieben als 00:00 UTC.
+    func testDueSinceIsLocalDayAsUTCMidnight() throws {
+        let lidl = store("Lidl")
+        let all = records("Kaffee", store: "Lidl", daysAgo: [15, 10, 5])
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let made = ClaudeTranscript.make(stores: [lidl], items: [], records: all, now: now,
+                                         banner: .init(), calendar: berlin)
+        let coffee = try XCTUnwrap(HabitService.patterns(allRecords: all).first { $0.itemName == "Kaffee" })
+        let day = berlin.dateComponents([.year, .month, .day], from: coffee.estimatedNextPurchaseDate)
+        let expected = String(format: "%04d-%02d-%02dT00:00:00Z", day.year!, day.month!, day.day!)
+        XCTAssertEqual(made.dueSoon.first?.dueSince, date(expected))
+        XCTAssertTrue(try encoded(made).contains("\"dueSince\":\"\(expected)\""))
+    }
+
+    /// F002 (Gegenprüfung): Listen halten `maxItems` des Schemas; die jüngsten Haken bleiben.
+    func testListsKeepSchemaMaxItems() throws {
+        let lidl = store("Lidl")
+        let done = (0..<505).map { index -> ShoppingItem in
+            let made = item("Haken \(index)", in: lidl)
+            made.isCompleted = true
+            made.completedDate = now.addingTimeInterval(-Double(index) * 60)
+            return made
+        }
+        let made = make(stores: [lidl], items: done)
+        XCTAssertEqual(made.recentlyCompleted.count, 500)
+        XCTAssertEqual(made.recentlyCompleted.first?.name, "Haken 0")
+        XCTAssertEqual(made.recentlyCompleted.last?.name, "Haken 499")
+        let many = (0..<105).map { store("Laden \($0)", sortIndex: $0) }
+        XCTAssertEqual(make(stores: many, items: []).stores.count, 100)
+    }
+
+    /// F003 (Gegenprüfung): Ein Laden ohne Namen bleibt sichtbar, verletzt aber nicht `minLength`.
+    func testStoreWithoutNameKeepsSchema() throws {
+        let nameless = store("  ")
+        let milk = item("Milch", in: nameless)
+        let made = make(stores: [nameless], items: [milk])
+        XCTAssertEqual(made.stores.first?.name, "–")
+        XCTAssertEqual(made.items.first?.storeID, nameless.id.uuidString)
+        XCTAssertEqual(try schemaViolations(ClaudeTranscript.encode(made)), [])
+    }
+
     // MARK: - Grenzen des Schemas
 
     func testSchemaLimitsAreKept() throws {

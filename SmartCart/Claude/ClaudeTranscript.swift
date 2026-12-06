@@ -50,8 +50,8 @@ struct ClaudeTranscript: Codable, Equatable {
         static func current(defaults: UserDefaults = .standard) -> BannerState {
             let data = defaults.data(forKey: ReplenishmentKeyMigration.dismissedKey) ?? Data()
             return BannerState(
-                snoozes: ReplenishmentSnoozes().entries(),
-                blocked: ReplenishmentBlocklist().keys,
+                snoozes: ReplenishmentSnoozes(defaults: defaults).entries(),
+                blocked: ReplenishmentBlocklist(defaults: defaults).keys,
                 dismissed: (try? JSONDecoder().decode([String: TimeInterval].self, from: data)) ?? [:]
             )
         }
@@ -73,31 +73,33 @@ struct ClaudeTranscript: Codable, Equatable {
         addedByClaude: Set<UUID> = [],
         calendar: Calendar = .current
     ) -> ClaudeTranscript {
-        let active = stores.filter(\.isActive).sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
-        let rank = Dictionary(uniqueKeysWithValues: active.enumerated().map { ($1.id, $0) })
+        let active = Array(stores.filter(\.isActive).sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
+            .prefix(100))
+        let rank = Dictionary(active.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
         func visible(_ item: ShoppingItem) -> Bool {
             !clipped(item.name, 200).isEmpty && (item.store.map { rank[$0.id] != nil } ?? true)
         }
         func order(_ item: ShoppingItem) -> Int { item.store.flatMap { rank[$0.id] } ?? Int.max }
-        let open = items.filter { !$0.isCompleted && visible($0) }.sorted {
+        let allOpen = items.filter { !$0.isCompleted && visible($0) }.sorted {
             (order($0), $0.name, $0.id.uuidString) < (order($1), $1.name, $1.id.uuidString)
         }
+        let open = Array(allOpen.prefix(2000))
         let weekAgo = now.addingTimeInterval(-7 * 86400)
         let done = items.compactMap { item -> (ShoppingItem, Date)? in
             guard item.isCompleted, visible(item), let at = item.completedDate, at >= weekAgo, at <= now else { return nil }
             return (item, at)
-        }.sorted { ($0.1, $0.0.id.uuidString) > ($1.1, $1.0.id.uuidString) }
+        }.sorted { ($0.1, $0.0.id.uuidString) > ($1.1, $1.0.id.uuidString) }.prefix(500)
         let identity = ReplenishmentItemIdentity.current
         let due = HabitService.bannerItems(
             from: HabitService.dueSoonItems(from: HabitService.patterns(allRecords: records), now: now,
                                             snoozes: banner.snoozes, blocked: banner.blocked),
-            pendingKeys: Set(open.map { identity.key($0.name) }),
+            pendingKeys: Set(allOpen.map { identity.key($0.name) }),
             dismissed: banner.dismissed
-        )
+        ).filter { !clipped($0.itemName, 200).isEmpty }.prefix(200)
         return ClaudeTranscript(
             generatedAt: seconds(now),
             stores: active.map { store in
-                StoreEntry(id: store.id.uuidString, name: clipped(store.name, 200), emoji: clipped(store.emoji, 16),
+                StoreEntry(id: store.id.uuidString, name: clipped(store.name, 200).isEmpty ? "–" : clipped(store.name, 200), emoji: clipped(store.emoji, 16),
                            shared: store.shareID != nil, openCount: open.filter { $0.store?.id == store.id }.count)
             },
             items: open.map { entry($0, claude: addedByClaude.contains($0.id)) },
@@ -108,7 +110,7 @@ struct ClaudeTranscript: Codable, Equatable {
             dueSoon: due.map { pattern in
                 DueEntry(name: clipped(pattern.itemName, 200),
                          storeID: AssignmentService.assign(itemName: pattern.itemName, to: active, purchaseRecords: records)?.id.uuidString,
-                         dueSince: calendar.startOfDay(for: pattern.estimatedNextPurchaseDate))
+                         dueSince: utcMidnight(of: pattern.estimatedNextPurchaseDate, in: calendar))
             }
         )
     }
@@ -139,6 +141,13 @@ struct ClaudeTranscript: Codable, Equatable {
         var scalars = String.UnicodeScalarView()
         scalars.append(contentsOf: trimmed.unicodeScalars.prefix(limit))
         return String(scalars)
+    }
+
+    /// Der Kalendertag im Kalender der App, geschrieben als 00:00 UTC dieses Tages (Vertrag: „der Tag, ab dem …“).
+    private static func utcMidnight(of date: Date, in calendar: Calendar) -> Date {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        return utc.date(from: calendar.dateComponents([.year, .month, .day], from: date)) ?? seconds(date)
     }
 
     private static func seconds(_ date: Date) -> Date {
