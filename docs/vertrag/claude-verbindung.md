@@ -190,6 +190,7 @@ Reihenfolge ist die Antwort:
 | 413 | Körper über 262144 Byte |
 | 400 | Inhalt abgewiesen (siehe unten) |
 | 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
+| 500 | Fehler des Dienstes (jede unerwartete Ausnahme, auch eine Prüfung der Datenbank, die der Dienst-Prüfer nicht kannte); der Dienst loggt nur „transcript failed“, nie Inhalt |
 
 Eine Anfrage, die schon der HTTP-Parser des Dienstes abweist (unbekannte oder kleingeschriebene Methode wie `TRACK`,
 fehlender `Host`), bekommt 400 ohne `Cache-Control`; bei `CONNECT` endet die Verbindung ohne Antwort.
