@@ -1,0 +1,53 @@
+// T6, T7 (AC-7): PUBLIC_URL ist Pflicht ohne Vorgabewert
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { publicUrlFromEnv } from "../src/config.ts";
+
+const valid = ["https://example.test", "https://claude.example.test", "http://127.0.0.1:8080", "http://localhost:3000", "http://[::1]:8080"];
+const invalid = [
+  undefined, "", "   ", "example.test", "ftp://example.test", "http://example.test", "http://192.168.1.5:8080",
+  "https://example.test/pfad", "https://example.test/?q=1", "https://example.test#frag", "https://nutzer:passwort@example.test",
+  "https://nutzer@example.test", "not a url",
+];
+
+test("T6/AC-7: gültige Adressen werden angenommen", () => {
+  for (const value of valid) assert.equal(typeof publicUrlFromEnv({ PUBLIC_URL: value }), "string", value);
+  assert.equal(new URL(publicUrlFromEnv({ PUBLIC_URL: "https://example.test" })).hostname, "example.test");
+});
+
+test("T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt", () => {
+  for (const value of invalid) {
+    assert.throws(() => publicUrlFromEnv(value === undefined ? {} : { PUBLIC_URL: value }), (error: Error) => {
+      assert.equal(error.message, "PUBLIC_URL", String(value));
+      for (const part of ["passwort", "nutzer", "example.test", "192.168"]) assert.ok(!String(error.stack).includes(part), `${value}: ${part} im Stack`);
+      return true;
+    }, String(value));
+  }
+});
+
+function runService(extra: Record<string, string>) {
+  const settings: Record<string, string> = {
+    PATH: process.env.PATH ?? "",
+    DATABASE_URL: "postgres://geheim-nutzer:geheim-passwort@127.0.0.1:1/postgres",
+    ...extra,
+  };
+  return spawnSync(process.execPath, [join(import.meta.dirname, "../src/main.ts")], { env: settings, encoding: "utf8", timeout: 20_000 });
+}
+
+test("T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus", () => {
+  const child = runService({});
+  assert.equal(child.status, 1);
+  const output = child.stdout + child.stderr;
+  assert.match(output, /PUBLIC_URL/);
+  for (const secret of ["geheim-nutzer", "geheim-passwort", "127.0.0.1:1"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+});
+
+test("T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht", () => {
+  const child = runService({ PUBLIC_URL: "http://nutzer:passwort@example.test/pfad" });
+  assert.equal(child.status, 1);
+  const output = child.stdout + child.stderr;
+  assert.match(output, /PUBLIC_URL/);
+  for (const secret of ["passwort", "example.test", "geheim-passwort"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+});

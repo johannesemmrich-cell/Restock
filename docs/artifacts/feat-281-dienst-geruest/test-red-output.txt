@@ -1,0 +1,21 @@
+
+added 19 packages in 3s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> typecheck
+> tsc --noEmit
+
+test/accounts.test.ts(8,80): error TS2307: Cannot find module '../src/accounts.ts' or its corresponding type declarations.
+test/accounts.test.ts(9,25): error TS2307: Cannot find module '../src/migrate.ts' or its corresponding type declarations.
+test/config.test.ts(6,34): error TS2307: Cannot find module '../src/config.ts' or its corresponding type declarations.
+test/main.test.ts(7,23): error TS2307: Cannot find module '../src/main.ts' or its corresponding type declarations.
+test/main.test.ts(8,29): error TS2307: Cannot find module '../src/health.ts' or its corresponding type declarations.
+test/migrate.test.ts(9,29): error TS2307: Cannot find module '../src/migrate.ts' or its corresponding type declarations.
+test/ping.test.ts(6,45): error TS2307: Cannot find module '../src/accounts.ts' or its corresponding type declarations.
+test/ping.test.ts(7,23): error TS2307: Cannot find module '../src/main.ts' or its corresponding type declarations.
+test/service.ts(5,23): error TS2307: Cannot find module '../src/main.ts' or its corresponding type declarations.
+test/testmodus.test.ts(8,24): error TS2307: Cannot find module '../src/main.ts' or its corresponding type declarations.
