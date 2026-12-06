@@ -11,6 +11,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { transcriptRoute } from "./app-routes.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
@@ -86,21 +87,40 @@ function buffered(req: IncomingMessage): Promise<Buffer | null> {
   });
 }
 
-// node:http in, Request and Response through the route, node:http out; the body is streamed.
-async function bridge(req: IncomingMessage, res: ServerResponse, handle: Route): Promise<void> {
+// The bridge's own answers: bare, never cached.
+const bare = (res: ServerResponse, status: number, headers: Record<string, string> = {}) =>
+  void res.writeHead(status, { ...headers, "cache-control": "no-store" }).end();
+// Request refuses to carry these methods.
+const UNBUILDABLE = ["TRACE", "TRACK", "CONNECT"];
+
+// null for a request Request cannot express (broken Host, a request line that gives no usable URL).
+function buildRequest(req: IncomingMessage, method: string, raw: Buffer | undefined): Request | null {
   try {
     const headers = new Headers();
     for (let i = 0; i < req.rawHeaders.length; i += 2) headers.append(req.rawHeaders[i], req.rawHeaders[i + 1]);
-    const method = req.method ?? "GET";
-    const raw = method === "GET" || method === "HEAD" ? undefined : await buffered(req);
-    if (raw === null) return void res.writeHead(413, { connection: "close" }).end();
     const body = raw === undefined ? undefined : new Uint8Array(raw);
-    const response = await handle(new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { method, headers, body }));
+    return new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { method, headers, body });
+  } catch {
+    return null;
+  }
+}
+
+// node:http in, Request and Response through the route, node:http out; the body is streamed. Before any route: 501 for a
+// method Request cannot carry, 413 past the body limit, 400 for a request that cannot be built; all with no-store.
+async function bridge(req: IncomingMessage, res: ServerResponse, handle: Route): Promise<void> {
+  try {
+    const method = req.method ?? "GET";
+    if (UNBUILDABLE.includes(method.toUpperCase())) return bare(res, 501, { connection: "close" });
+    const raw = method === "GET" || method === "HEAD" ? undefined : await buffered(req);
+    if (raw === null) return bare(res, 413, { connection: "close" });
+    const request = buildRequest(req, method, raw);
+    if (request === null) return bare(res, 400);
+    const response = await handle(request);
     res.writeHead(response.status, [...response.headers].flat());
     if (response.body === null) res.end();
     else await pipeline(Readable.fromWeb(response.body as NodeReadableStream), res);
   } catch {
-    if (!res.headersSent) res.writeHead(500).end();
+    if (!res.headersSent) bare(res, 500);
     else res.destroy();
   }
 }
@@ -136,6 +156,8 @@ export type RouteDeps = { pool: pg.Pool; isReady: () => boolean; window: ErrorWi
 export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
+  // D3 (#283): answers 503 itself (with no-store); the clock is the one of start({ now }).
+  "/app/transcript": ({ pool, isReady, auth }) => transcriptRoute({ pool, isReady, now: auth.now, log: logError }),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
   "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
   "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),

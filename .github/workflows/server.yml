@@ -50,7 +50,7 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
 
-  # Das Image baut, läuft als uid ≠ 0, enthält keine Hilfsskripte, startet gegen Postgres 18, beantwortet /health und /app/ping,
+  # Das Image baut, läuft als uid ≠ 0, enthält keine Hilfsskripte, führt die Schema-Datei der Abschrift (D3, #283), startet gegen Postgres 18, beantwortet /health und /app/ping,
   # verweigert den Start ohne PUBLIC_URL und endet auf SIGTERM mit Exit 0.
   image:
     name: Image (Docker, Postgres 18)
@@ -84,6 +84,10 @@ jobs:
             test "$(grep -rl createSession /app/server/src | sort | paste -sd, -)" = "/app/server/src/accounts.ts,/app/server/src/auth.ts"
             test -f /app/server/src/main.ts
             test -f /app/server/migrations/001_accounts.sql
+            test -f /app/server/migrations/003_transcripts.sql
+            test -f /app/contracts/claude/schema/transcript-v1.schema.json
+            test ! -e /app/contracts/claude/valid
+            test ! -e /app/contracts/claude/invalid
             test -f /app/server/node_modules/pg/package.json
             test ! -e /app/server/node_modules/typescript
             ! ls -a /app /app/server | grep -q "^\.env"
@@ -137,6 +141,8 @@ jobs:
           echo "GET /app/ping ohne Token -> $code"; test "$code" = "401"
           code=$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'Authorization: Bearer unbekannt' http://127.0.0.1:18080/app/ping)
           echo "GET /app/ping mit falschem Token -> $code"; test "$code" = "401"
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:18080/app/transcript)
+          echo "POST /app/transcript ohne Token -> $code"; test "$code" = "401"
       - name: Log prüfen
         run: |
           docker logs restock-server > server.log 2>&1
