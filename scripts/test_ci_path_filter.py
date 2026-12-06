@@ -91,7 +91,18 @@ class Workflow(unittest.TestCase):
     def test_python_structure_tests_run_every_time_and_include_this_test(self):
         step = next(s for s in self.jobs["test"]["steps"] if s.get("name") == "Strukturtests (Python)")
         self.assertNotIn("if", step)
-        self.assertIn("scripts/test_ci_path_filter.py", step["run"])
+        for t in ("test_ci_path_filter.py", "test_ci_release_build.py", "test_ci_share_extension.py",
+                  "test_ci_ui_retry.py"):
+            self.assertIn("scripts/" + t, step["run"])
+        # Auf Linux liest `python3 -I` keine Nutzerinstallation von pip: PyYAML aus dem Systempaket.
+        self.assertIn("sudo apt-get install -y -q python3-yaml", step["run"])
+        self.assertIn('python3 -I -c "import yaml"', step["run"])
+
+    def test_changes_job_falls_back_to_macos_on_unknown_diff(self):
+        run = next(s for s in self.jobs["changes"]["steps"] if s.get("id") == "filter")["run"]
+        self.assertIn("|| MACOS=true", run, "Skriptfehler = macOS")
+        self.assertIn('[ "$MACOS" = "false" ] || MACOS=true', run, "nur ein klares false überspringt")
+        self.assertIn("0000000000000000000000000000000000000000", run, "erster Push eines Zweigs = macOS")
 
     def test_ui_matrix_unchanged(self):
         self.assertEqual(self.jobs["ui-test"]["strategy"]["matrix"]["half"], ["A", "B", "C", "D"])
