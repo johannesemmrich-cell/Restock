@@ -158,9 +158,11 @@ def swift_repo_paths():
 
 
 def ci_scripts():
-    """Skripte, die ci.yml aufruft (Python-Strukturtests ausgenommen, sie laufen immer)."""
-    return sorted({m for m in re.findall(r"scripts/[\w.-]+", CI.read_text(encoding="utf-8"))
-                   if not Path(m).name.startswith("test_")})
+    """Skripte, die die macOS-Jobs aufrufen (Python-Strukturtests ausgenommen, sie laufen immer; der Job
+    `changes` mit der Regel selbst läuft auf Linux und ist kein Eingang der macOS-Jobs)."""
+    jobs = yaml.safe_load(CI.read_text(encoding="utf-8"))["jobs"]
+    text = yaml.safe_dump({name: jobs[name] for name in MACOS_JOBS}, allow_unicode=True)
+    return sorted({m for m in re.findall(r"scripts/[\w.-]+", text) if not Path(m).name.startswith("test_")})
 
 
 def repo_claude_refs(text):

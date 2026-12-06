@@ -57,7 +57,7 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
   `RestockUITests/`, `SmartCart/`, `SmartCartWidgets/`, `RestockShareExtension/`, die mit einem versionierten
   Ordner- oder Dateinamen der Repo-Wurzel beginnt, und verlangt `is_skippable(...) == False` (Ausnahme: reine
   Schreibziele unter `docs/artifacts/` aus UI-Aufnahmen). Außerdem nennt `ci.yml` weder `.claude` noch
-  `.dockerignore`, kein Skript, das `ci.yml` aufruft (`scripts/…` außer `test_*.py`), nennt `.dockerignore` oder
+  `.dockerignore`, kein Skript, das ein macOS-Job aufruft (`scripts/…` außer `test_*.py`; der Linux-Job `changes` mit der Regel selbst zählt nicht), nennt `.dockerignore` oder
   einen Repo-Pfad unter `.claude/` (`$HOME/.claude/…` liegt außerhalb des Repos und zählt nicht), und
   `project.pbxproj` enthält weder Run-Script-Phasen noch synchronisierte Ordner.
   Leere Liste, absolute Pfade oder `..` ergeben `true`.
@@ -98,7 +98,7 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
   Then `macos=false`.
 - **AC-7 (#318):** Given ein PR mit einer Änderung unter `contracts/**`, Then läuft die volle macOS-Suite.
 - **AC-8 (#318):** Given eine Swift-Datei der App oder ihrer Tests verweist auf einen Repo-Pfad, den die Regel
-  übersprungbar nennt (außer Schreibziel `docs/artifacts/`), oder `ci.yml` bzw. ein von ihr aufgerufenes Skript nennt `.claude/`/`.dockerignore` als Repo-Pfad, oder
+  übersprungbar nennt (außer Schreibziel `docs/artifacts/`), oder `ci.yml` bzw. ein von einem macOS-Job aufgerufenes Skript nennt `.claude/`/`.dockerignore` als Repo-Pfad, oder
   `project.pbxproj` bekommt eine Run-Script-Phase bzw. einen synchronisierten Ordner, Then schlägt der Strukturtest
   fehl. Ähnlich klingende Pfade (`.dockerignore.bak`, `x/.dockerignore`, `.claudex/a`) bleiben „macOS nötig“.
 

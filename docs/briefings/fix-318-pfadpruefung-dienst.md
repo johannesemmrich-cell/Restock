@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/ci/pfadpruefung-macos-jobs.md
-spec_sha256: 4151750341bdc69fbf3691a6eaa85a1381fd31d950f2ddcd1152a2715f8c5699
-spec_frozen_sha256: 1cb1abe824c3398defafa2a1ee7f7b88adf624d503101096fa33f3d33fdef45c
+spec_sha256: 5b7102a7a824a77bc5cbb2103c473d670fb2ce844026cb38d12960b46657b5e9
+spec_frozen_sha256: b4756ef45b2487a7bbf0d2ad9f95f04f803653f830a9227ba523e2644c354a99
 ---
 
 # PO-Briefing: fix-318-pfadpruefung-dienst

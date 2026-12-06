@@ -13,16 +13,28 @@ zählen als übersprungbar. Eine leere Liste ergibt `true` (Diff nicht ermittelb
   Swift-Unit-Tests: PaywallLegalLinksTests, PrivacyManifestTests,
   MirroredSchemaSnapshotTests, SharedStoreSchemaTests, CommunityPriceTests)
 - Markdown-Dateien im Repo-Wurzelverzeichnis (CLAUDE.md, BACKLOG.md, …)
-- `server/**`, `contracts/**` (Dienst und Vertrag aus Epic #279, eigener Linux-Ablauf #281)
+- `server/**` (Dienst aus Epic #279, eigener Linux-Ablauf #281)
 - `.github/**` außer `.github/workflows/ci.yml` (die Strukturtests in Python
   laufen weiter bei jedem Lauf, auch ohne macOS)
 - `scripts/test_*.py` und `scripts/asc_*.py` (nur von den Python-Strukturtests
   gelesen, die immer laufen)
+- genau `.dockerignore` im Wurzelverzeichnis (liest nur der Docker-Bau des
+  Dienstes, #318)
+- `.claude/**` (Werkzeug der Claude-Sitzungen, kein Xcode-Ziel, kein Schritt der
+  macOS-Jobs, kein Swift-Test liest es, #318)
+
+Nicht übersprungbar: `contracts/**`, weil RestockTests/ClaudeTranscriptTests den
+Vertrag unter `contracts/claude/` liest (Lücke aus v1.2, #318). Der Wächter in
+scripts/test_ci_path_filter.py prüft, dass kein Pfad, den Swift-Code liest, hier
+übersprungbar ist und dass die macOS-Jobs `.dockerignore` und `.claude/` nicht
+lesen.
 """
 import sys
 
 KEEP_DOC_PREFIXES = ("docs/appstore/", "docs/cloudkit/")
-SKIP_PREFIXES = ("server/", "contracts/")
+SKIP_PREFIXES = ("server/",)
+SKIP_EXACT = (".dockerignore",)
+SKIP_DIR = ".claude/"
 
 
 def is_skippable(path: str) -> bool:
@@ -32,6 +44,10 @@ def is_skippable(path: str) -> bool:
     if p.startswith("docs/"):
         return not p.startswith(KEEP_DOC_PREFIXES)
     if "/" not in p and p.lower().endswith(".md"):
+        return True
+    if p in SKIP_EXACT:
+        return True
+    if p.startswith(SKIP_DIR) and len(p) > len(SKIP_DIR):
         return True
     if p.startswith(SKIP_PREFIXES):
         return True
