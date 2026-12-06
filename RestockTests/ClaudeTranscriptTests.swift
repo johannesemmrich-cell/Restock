@@ -251,7 +251,8 @@ final class ClaudeTranscriptTests: XCTestCase {
         done.completedBy = "Carla Mitglied"
         let text = try encoded(make(stores: [dm], items: [open, done]))
         XCTAssertTrue(text.contains("Zahnpasta") && text.contains("Seife"))
-        for forbidden in ["Mitglied", "addedBy", "assignedTo", "completedBy", "members"] {
+        // Schlüssel in Anführungszeichen: `addedByClaude` ist erlaubt, `addedBy` nicht.
+        for forbidden in ["Mitglied", "\"addedBy\"", "\"assignedTo\"", "\"completedBy\"", "\"members\""] {
             XCTAssertFalse(text.contains(forbidden), forbidden)
         }
     }

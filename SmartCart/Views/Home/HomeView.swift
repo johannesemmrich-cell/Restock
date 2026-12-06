@@ -1661,10 +1661,7 @@ struct HomeView: View {
         )
         resolveAcceptedReplenishments(pendingNames: pendingNames, patterns: allPatterns)
         let dismissed = dismissedReplenishments()
-        dueSoonItems = allPatterns.filter { pattern in
-            guard !pendingNames.contains(pattern.itemKey) else { return false }
-            return dismissed[pattern.itemKey] != pattern.purchaseKey
-        }
+        dueSoonItems = HabitService.bannerItems(from: allPatterns, pendingKeys: pendingNames, dismissed: dismissed)
         pruneDismissedReplenishments(keeping: allPatterns)
         ReplenishmentMetrics().recordShown(dueSoonItems)
         if notificationsEnabled {

@@ -73,7 +73,76 @@ struct ClaudeTranscript: Codable, Equatable {
         addedByClaude: Set<UUID> = [],
         calendar: Calendar = .current
     ) -> ClaudeTranscript {
-        ClaudeTranscript(generatedAt: now, stores: [], items: [], recentlyCompleted: [], dueSoon: [])
+        let active = stores.filter(\.isActive).sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
+        let rank = Dictionary(uniqueKeysWithValues: active.enumerated().map { ($1.id, $0) })
+        func visible(_ item: ShoppingItem) -> Bool {
+            !clipped(item.name, 200).isEmpty && (item.store.map { rank[$0.id] != nil } ?? true)
+        }
+        func order(_ item: ShoppingItem) -> Int { item.store.flatMap { rank[$0.id] } ?? Int.max }
+        let open = items.filter { !$0.isCompleted && visible($0) }.sorted {
+            (order($0), $0.name, $0.id.uuidString) < (order($1), $1.name, $1.id.uuidString)
+        }
+        let weekAgo = now.addingTimeInterval(-7 * 86400)
+        let done = items.compactMap { item -> (ShoppingItem, Date)? in
+            guard item.isCompleted, visible(item), let at = item.completedDate, at >= weekAgo, at <= now else { return nil }
+            return (item, at)
+        }.sorted { ($0.1, $0.0.id.uuidString) > ($1.1, $1.0.id.uuidString) }
+        let identity = ReplenishmentItemIdentity.current
+        let due = HabitService.bannerItems(
+            from: HabitService.dueSoonItems(from: HabitService.patterns(allRecords: records), now: now,
+                                            snoozes: banner.snoozes, blocked: banner.blocked),
+            pendingKeys: Set(open.map { identity.key($0.name) }),
+            dismissed: banner.dismissed
+        )
+        return ClaudeTranscript(
+            generatedAt: seconds(now),
+            stores: active.map { store in
+                StoreEntry(id: store.id.uuidString, name: clipped(store.name, 200), emoji: clipped(store.emoji, 16),
+                           shared: store.shareID != nil, openCount: open.filter { $0.store?.id == store.id }.count)
+            },
+            items: open.map { entry($0, claude: addedByClaude.contains($0.id)) },
+            recentlyCompleted: done.map { item, at in
+                CompletedEntry(id: item.id.uuidString, storeID: item.store?.id.uuidString, name: clipped(item.name, 200),
+                               completedAt: seconds(at), lastModified: seconds(item.lastModified))
+            },
+            dueSoon: due.map { pattern in
+                DueEntry(name: clipped(pattern.itemName, 200),
+                         storeID: AssignmentService.assign(itemName: pattern.itemName, to: active, purchaseRecords: records)?.id.uuidString,
+                         dueSince: calendar.startOfDay(for: pattern.estimatedNextPurchaseDate))
+            }
+        )
+    }
+
+    private static func entry(_ item: ShoppingItem, claude: Bool) -> ItemEntry {
+        let note = clipped(item.note, 500)
+        return ItemEntry(
+            id: item.id.uuidString, storeID: item.store?.id.uuidString, name: clipped(item.name, 200),
+            quantity: item.quantityAmount > 0 ? min(item.quantityAmount, 9999) : 1,
+            unit: clipped(item.unit, 20), category: clipped(category(of: item), 100), urgent: item.isUrgent,
+            note: note.isEmpty ? nil : note, lastModified: seconds(item.lastModified), addedByClaude: claude
+        )
+    }
+
+    /// Wie die Listenzeile (`ItemRow`, `StoreDetailView`): Gang bzw. „Sonstiges“, sonst die angezeigte Kategorie.
+    static func category(of item: ShoppingItem) -> String {
+        if let store = item.store, store.hasStations {
+            return store.stationName(of: item).map(AssignmentService.displayCategory) ?? String(localized: "station.other")
+        }
+        let category = Store.displayCategory(of: item)
+        return item.store?.isCustomCategory(category) == true ? category : AssignmentService.displayCategory(category)
+    }
+
+    /// Ohne Rand-Leerzeichen, höchstens `limit` Unicode-Zeichen (Zählweise von JSON Schema `maxLength`).
+    private static func clipped(_ text: String, _ limit: Int) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.unicodeScalars.count > limit else { return trimmed }
+        var scalars = String.UnicodeScalarView()
+        scalars.append(contentsOf: trimmed.unicodeScalars.prefix(limit))
+        return String(scalars)
+    }
+
+    private static func seconds(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))
     }
 
     static func encode(_ transcript: ClaudeTranscript) throws -> Data {

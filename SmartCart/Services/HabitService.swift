@@ -181,7 +181,7 @@ struct HabitService {
         pendingKeys: Set<String>,
         dismissed: [String: TimeInterval]
     ) -> [ConsumptionPattern] {
-        dueSoon
+        dueSoon.filter { !pendingKeys.contains($0.itemKey) && dismissed[$0.itemKey] != $0.purchaseKey }
     }
 
     static func notificationCandidates(
