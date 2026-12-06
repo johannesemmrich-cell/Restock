@@ -52,6 +52,16 @@ Datum: 2026-12-06 15:11
 
 keine (alle Beweise stammen aus eigenen Läufen: Suite 172/172 und dev-up.sh; kein Zustand aus dem Verlauf des Implementierers übernommen).
 
+## Belegte Codestellen (Zitate, je Zeile)
+
+Code reference: server/src/accounts.ts:42
+Code reference: server/src/apple-client.ts:90
+Code reference: server/src/apple-jwks.ts:53
+Code reference: server/src/apple-vault.ts:40
+Code reference: server/src/apple.ts:76
+Code reference: server/src/auth.ts:65
+Code reference: server/src/main.ts:148
+
 ## Verdict
 
 **VERIFIED** (mit Hinweisen, kein AC verletzt).
@@ -61,3 +71,24 @@ Findings:
 - id: F2; severity: LOW; category: Apple-Token; description: Das Refresh-Token, das Apple bei abgelehnter Kennung, abweichender sub oder zwischendurch gelöschtem Konto ausgibt, wird nicht widerrufen; evidence: Code reference: server/src/auth.ts:68-78; remediation: bei Ablehnung nach erfolgreichem Einlösen best-effort `revokeToken` oder Tür vor Einlösen (Spec legt Reihenfolge fest, dann Spec ändern).
 - id: F3; severity: LOW; category: Löschen; description: Absturz zwischen COMMIT und Widerruf lässt das Apple-Token ungewidert (kein Wiederholungsweg); evidence: Code reference: server/src/auth.ts:136-139, server/src/accounts.ts:92; remediation: als bekannte Grenze in die Spec (Known Limitations) aufnehmen.
 - id: F4; severity: LOW; category: Nonce; description: Kein Nonce-Speicher; Schutz gegen Wiedervorlage ruht allein auf der Einmaligkeit des Codes bei Apple, im Test mit Schein-Apple nicht prüfbar; evidence: Code reference: server/src/apple.ts:76; remediation: in Known Limitations nennen, echte Prüfung bei B2.
+
+## Geprüfte Dateien
+
+- sha256:49220a9001b87de6477f5d6e10a76f178387a398435bf11f7428d2a086989d6b  server/src/accounts.ts
+- sha256:1d7b80e692f464b1bbae9da1c57992a4168768ee2501818bf3eb2e1380b36f44  server/src/apple-client.ts
+- sha256:5f65599dca389d95c2e497abf2d1b957239c4479941e52d58ef12dededb657d7  server/src/apple-jwks.ts
+- sha256:04bd05f3915d7b055aa06b1710bdbaf2e083ac394340a6f4233e8b3b63b3ec0e  server/src/apple-vault.ts
+- sha256:5883f73ccbc1dbb3e5d4cab0d475b51037a17dbf2cc2a79256453e5d77b3b1a7  server/src/apple.ts
+- sha256:b36ce99cc8f92965a88b75bafe862b5f287f6134a04b6b50a2c4602ad7dd22ee  server/src/auth.ts
+- sha256:7c10fe795009db2a4d15441438729298a11b53af705f273268ce5c3a1a81a8d4  server/src/main.ts
+
+## Prüfbasis
+
+- base: 51cb725797b43e4fd7555e7ea21d12dd11dffccb
+- blob:c2cb4c556076ca36836ca63aae2d7dfe62390cfb  server/src/accounts.ts
+- blob:32ecc05c72fcab7a31b91a068ff7e603046a54a9  server/src/apple-client.ts
+- blob:779d15e35beb312942539fef17e3d38e154cf45a  server/src/apple-jwks.ts
+- blob:2f27e264b285ca9da681090e610c4d6128c63826  server/src/apple-vault.ts
+- blob:8f1ec55d46ef55224c630ddecfd5469413dbdd92  server/src/apple.ts
+- blob:a4fe97d6bc23056fa30368658dfaf8056045c91c  server/src/auth.ts
+- blob:7294a576ec9ceaca62dc1737307f6a782cf0876d  server/src/main.ts
