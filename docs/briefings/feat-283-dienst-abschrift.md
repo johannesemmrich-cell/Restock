@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/services/claude-dienst-abschrift.md
 spec_sha256: 23d49166e56ee403697739ca329ede6ebfc823e92fe4e1681d74c4d23225b453
-spec_frozen_sha256: aa8a19c84a361b94c49e01ba072787a7bf6e6e54cbad8fd1907df92ea47952c0
+spec_frozen_sha256: 9dea80da85ceea2ff37108dad8ea3d67347ed3279e80acc55fa35764318fa3af
 ---
 
 # PO-Briefing: feat-283-dienst-abschrift

@@ -450,3 +450,46 @@ Nicht gemessen: Image-Bau und Start im Container (kein Docker auf dem Rechner), 
 - fp:e42891cbc2d3ce52a8eb7986718ab985048b7c3a3005d1f63131822ae164d277  server/src/main.ts
 - fp:55e136506d4a889dac708d03a0ec91b84dc9be267df4133f7b93bb72ab714545  server/src/schema.ts
 - fp:7f58a9bfaded7296bf936e40424b89d44d185e3177291d7b955712e8943acd1c  server/src/transcripts.ts
+
+## Geprüfte Dateien
+
+- sha256:120a8dc9e4ddff1ce05e575c71c91ea204cfe888388c56a52a6c4417000a087a  RestockTests/ClaudeServiceTests.swift
+- sha256:e461a9af56385e9bcc6d6e06c6d63eabfcd6aa74bfa325f9d1a22672db56747d  server/migrations/003_transcripts.sql
+- sha256:49220a9001b87de6477f5d6e10a76f178387a398435bf11f7428d2a086989d6b  server/src/accounts.ts
+- sha256:8ddda08593fc942bdfaa3f76068b0a0dc9925f7f024a26883d0f2d5b00c47d7c  server/src/app-routes.ts
+- sha256:1d7b80e692f464b1bbae9da1c57992a4168768ee2501818bf3eb2e1380b36f44  server/src/apple-client.ts
+- sha256:5f65599dca389d95c2e497abf2d1b957239c4479941e52d58ef12dededb657d7  server/src/apple-jwks.ts
+- sha256:04bd05f3915d7b055aa06b1710bdbaf2e083ac394340a6f4233e8b3b63b3ec0e  server/src/apple-vault.ts
+- sha256:5883f73ccbc1dbb3e5d4cab0d475b51037a17dbf2cc2a79256453e5d77b3b1a7  server/src/apple.ts
+- sha256:b36ce99cc8f92965a88b75bafe862b5f287f6134a04b6b50a2c4602ad7dd22ee  server/src/auth.ts
+- sha256:3e4616af0a9e7f08615e69c50c9fdda9ce44261f3f26c34557760dddbb06257a  server/src/main.ts
+- sha256:a460c079e6ccf1bbf289c6fc587724c4ffc5ce7af395c18988406512a5bc9439  server/src/schema.ts
+- sha256:ecab0d9aea4cd9334b2f4ee1c05165cda0fdd6f25f31945a466683f1db32505a  server/src/transcripts.ts
+
+## Prüfbasis
+
+- base: eb6ee97c105970f12551d29917506999f627b91d
+- blob:aba000f28b947fb2e907a4e472ca3f1c0fe12cb2  RestockTests/ClaudeServiceTests.swift
+- blob:f10091cc02c93a1ff227229817c98a8f68528089  server/migrations/003_transcripts.sql
+- blob:c2cb4c556076ca36836ca63aae2d7dfe62390cfb  server/src/accounts.ts
+- blob:69b9bc9a8b8302af9f69460a594498f0dd8072f8  server/src/app-routes.ts
+- blob:32ecc05c72fcab7a31b91a068ff7e603046a54a9  server/src/apple-client.ts
+- blob:779d15e35beb312942539fef17e3d38e154cf45a  server/src/apple-jwks.ts
+- blob:2f27e264b285ca9da681090e610c4d6128c63826  server/src/apple-vault.ts
+- blob:8f1ec55d46ef55224c630ddecfd5469413dbdd92  server/src/apple.ts
+- blob:a4fe97d6bc23056fa30368658dfaf8056045c91c  server/src/auth.ts
+- blob:1f2be15b86ce758c655e56a2887b1760f4f9a333  server/src/main.ts
+- blob:6b987605381d95df696c71654ab733d5311873dd  server/src/schema.ts
+- blob:9a07128f3e473faafe24deadc2ffd2ef087cc2bb  server/src/transcripts.ts
+- fp:5d76073799b7ab6e24fa6b704daf2fc577feb2811d99b43d33345b9dd165b780  RestockTests/ClaudeServiceTests.swift
+- fp:b73194714ecd696f90f7aced1899ed6a780a8712d656234ca89400f0f10ed2d8  server/migrations/003_transcripts.sql
+- fp:7279f6d18d6187ecdd5e0d446cbd0ab2decb6b8ca29e5b56c57c52d6bff6d08e  server/src/accounts.ts
+- fp:9f3ad407efd7ca4c84c05fc9be5931d20ff15edeb4c04b57f6205577f5124aaf  server/src/app-routes.ts
+- fp:a399e0b77e84a25c974b637bb915486e78b7ecaa0e23a13ffe0663b3e6c92513  server/src/apple-client.ts
+- fp:3b8171335330e6cee875b7545f4a6f257c8a01be3aa2bc5d5eadcfd6c396cb9b  server/src/apple-jwks.ts
+- fp:1bd534226e868b6a00e7424ce12195f8d42d8b3a2e1c4af57bf95504375fae0d  server/src/apple-vault.ts
+- fp:b1ad528e343ab1f796fce7b44d87fa86c50af78b7600a40258e80d18419305cf  server/src/apple.ts
+- fp:c79196ad5d0f2cd484fc63f61b93d6e223c1083bd1a03b31ec2308f03a0eda1f  server/src/auth.ts
+- fp:e42891cbc2d3ce52a8eb7986718ab985048b7c3a3005d1f63131822ae164d277  server/src/main.ts
+- fp:55e136506d4a889dac708d03a0ec91b84dc9be267df4133f7b93bb72ab714545  server/src/schema.ts
+- fp:7f58a9bfaded7296bf936e40424b89d44d185e3177291d7b955712e8943acd1c  server/src/transcripts.ts
