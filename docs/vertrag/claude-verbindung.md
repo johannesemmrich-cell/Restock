@@ -180,7 +180,7 @@ Reihenfolge ist die Antwort:
 
 | Antwort | Wann |
 |---|---|
-| 501 | Methode `TRACE`, `TRACK` oder `CONNECT` (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 501 | Methode `TRACE` (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
 | 413 | Körper über 1 MiB (ebenso) |
 | 400 | kaputter `Host` oder unbrauchbare Anfragezeile (ebenso) |
 | 503 | der Dienst ist noch nicht bereit |
@@ -190,6 +190,9 @@ Reihenfolge ist die Antwort:
 | 413 | Körper über 262144 Byte |
 | 400 | Inhalt abgewiesen (siehe unten) |
 | 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
+
+Eine Anfrage, die schon der HTTP-Parser des Dienstes abweist (unbekannte oder kleingeschriebene Methode wie `TRACK`,
+fehlender `Host`), bekommt 400 ohne `Cache-Control`; bei `CONNECT` endet die Verbindung ohne Antwort.
 
 Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
 verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Führt das JSON einen Schlüssel doppelt, gilt der
