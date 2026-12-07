@@ -193,13 +193,12 @@ extension AssignmentService {
         // Issue #221: Die Warenkunde (`nonFoodCategoryMap`) nennt den Ladentyp, wenn ihr längstes
         // Stichwort trifft; sonst entscheiden wie bisher die drei Stichwortlisten.
         let mappedGroup = nonFoodStoreGroup(forLowercased: nameLower)
-        let isHardware = mappedGroup == "hardware"
-            || (mappedGroup == nil && hardwareStoreKeywords.contains(where: { nameLower.contains($0) }))
+        let flags = mappedGroup == nil ? storeTypeFlags(forLowercased: nameLower) : nil
+        let isHardware = mappedGroup == "hardware" || flags?.hardware == true
         let isVariety = mappedGroup == "variety"
-            || (mappedGroup == nil && (varietyStoreKeywords.contains(where: { nameLower.contains($0) })
+            || (mappedGroup == nil && (flags?.variety == true
                 || nonFoodCompoundEndings.contains(where: { nameLower.hasSuffix($0) })))
-        let isDrugstore = mappedGroup == "drugstore"
-            || (mappedGroup == nil && drugstoreKeywords.contains(where: { nameLower.contains($0) }))
+        let isDrugstore = mappedGroup == "drugstore" || flags?.drugstore == true
         let itemGroup = isHardware ? "hardware" : isVariety ? "variety" : isDrugstore ? "drugstore" : "grocery"
 
         /// Standard-Laden vor Kaufhistorie-/Besuchsheuristik; bei genau einem Kandidaten „einziger Laden“.

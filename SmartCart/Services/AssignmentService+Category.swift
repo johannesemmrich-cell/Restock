@@ -490,15 +490,15 @@ struct AssignmentService {
         }
 
         // Bisheriger Weg für Stichwörter, die nur in den Ladentyp-Listen stehen (unverändert).
-        if hardwareStoreKeywords.contains(where: { nameLower.contains($0) }) {
+        let flags = storeTypeFlags(forLowercased: nameLower)
+        if flags.hardware {
             return detectHardwareCategory(nameLower)
         }
-        if varietyStoreKeywords.contains(where: { nameLower.contains($0) })
-            || nonFoodCompoundEndings.contains(where: { nameLower.hasSuffix($0) }) {
+        if flags.variety || nonFoodCompoundEndings.contains(where: { nameLower.hasSuffix($0) }) {
             return detectVarietyCategory(nameLower)
         }
 
-        if drugstoreKeywords.contains(where: { nameLower.contains($0) }) {
+        if flags.drugstore {
             return detectDrugstoreCategory(nameLower)
         }
 
@@ -523,6 +523,28 @@ struct AssignmentService {
     /// a longer, more specific keyword listed under the correct category, purely
     /// because that category happens to come first in `categoryMap`.
     static func bestFoodMatch(forLowercased nameLower: String) -> (keyword: String, category: String)? {
+        KeywordIndex.isIndexable(nameLower)
+            ? KeywordIndex.shared.lookup(nameLower).food : linearFoodMatch(forLowercased: nameLower)
+    }
+
+    /// Issue #327: Treffer der drei Ladentyp-Mengen aus einem Durchlauf durch den Index; Namen, für
+    /// die der Index nicht gilt (`KeywordIndex.isIndexable`), laufen linear.
+    static func storeTypeFlags(forLowercased nameLower: String) -> (hardware: Bool, variety: Bool, drugstore: Bool) {
+        guard KeywordIndex.isIndexable(nameLower) else {
+            return (linearContainsAny(hardwareStoreKeywords, in: nameLower),
+                    linearContainsAny(varietyStoreKeywords, in: nameLower),
+                    linearContainsAny(drugstoreKeywords, in: nameLower))
+        }
+        let hit = KeywordIndex.shared.lookup(nameLower)
+        return (hit.isHardware, hit.isVariety, hit.isDrugstore)
+    }
+
+    static func linearContainsAny(_ keywords: Set<String>, in nameLower: String) -> Bool {
+        keywords.contains(where: { nameLower.contains($0) })
+    }
+
+    /// Lineare Suche (Stand vor #327), Rückfallweg für nicht indexierbare Namen.
+    static func linearFoodMatch(forLowercased nameLower: String) -> (keyword: String, category: String)? {
         var bestMatch: (keyword: String, category: String)?
         for entry in categoryMap {
             for keyword in entry.keywords where nameLower.contains(keyword) {
