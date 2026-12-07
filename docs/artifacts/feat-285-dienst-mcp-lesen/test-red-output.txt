@@ -1,0 +1,255 @@
+Postgres on 127.0.0.1:59004, data in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.hcucnTJaqB
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/src/anleitung.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/test/mcp-anleitung.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/src/anleitung.ts'
+}
+
+Node.js v26.14.0
+✖ test/mcp-anleitung.test.ts (94.01275ms)
+Client.listTools() called but server does not advertise tools capability - returning empty list
+✖ AC-1: die Werkzeugliste nennt genau die vier Lesewerkzeuge, jedes schreibgeschützt (56.321333ms)
+✖ AC-2: overview aus dem Vertragsbeispiel (92.024042ms)
+✖ AC-3: list_items wählt nach Laden (Name oder Kennung), ohne Laden und mit Erledigten (35.082625ms)
+✖ AC-4: search_items sucht im Namen ohne Groß-/Kleinschreibung und Akzente, due_soon in der Reihenfolge der Abschrift (47.791209ms)
+✖ AC-5: jede Antwort trägt generatedAt, die Uhr des Dienstes und das Alter in Stunden (25.191542ms)
+✖ AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift ist etwas anderes (18.339917ms)
+✖ AC-7: Ablehnungen mit festem Satz, Formfehler ohne Daten (20.592334ms)
+✖ AC-8: fremde Texte kommen nur als JSON-Werte zurück, Ablehnungen spiegeln nichts (19.651459ms)
+✖ AC-9: Listen enden nach 200 Zeilen und nennen die Gesamtzahl (62.838083ms)
+✖ AC-13: ohne Konto im geprüften Token lehnt jedes Werkzeug ab, ohne die Datenbank zu fragen (1.348584ms)
+✖ AC-14: der nächste Aufruf zeigt die ersetzte Abschrift; gleichzeitige Aufrufe zweier Konten vermischen nichts (23.396833ms)
+2026-12-07T06:16:31.373Z listening
+2026-12-07T06:16:31.405Z migrated
+Client.listTools() called but server does not advertise tools capability - returning empty list
+✖ AC-12: eine MCP-Sitzung über HTTP von der Werkzeugliste bis zum Ergebnis, zwei Konten sehen nur das eigene (91.694709ms)
+2026-12-07T06:16:31.460Z listening
+2026-12-07T06:16:31.472Z migrated
+✖ AC-12: ohne Token und mit falschem Token 401 ohne MCP-Körper, auch für tools/list und tools/call (34.156917ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 579.13225
+
+✖ failing tests:
+
+test at test/mcp-anleitung.test.ts:1:1
+✖ test/mcp-anleitung.test.ts (94.01275ms)
+  'test failed'
+
+test at test/mcp-read.test.ts:22:1
+✖ AC-1: die Werkzeugliste nennt genau die vier Lesewerkzeuge, jedes schreibgeschützt (56.321333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'due_soon',
+  -   'list_items',
+  -   'overview',
+  -   'search_items'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/test/mcp-read.test.ts:26:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'due_soon', 'list_items', 'overview', 'search_items' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/mcp-read.test.ts:30:1
+✖ AC-2: overview aus dem Vertragsbeispiel (92.024042ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:46:1
+✖ AC-3: list_items wählt nach Laden (Name oder Kennung), ohne Laden und mit Erledigten (35.082625ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:78:1
+✖ AC-4: search_items sucht im Namen ohne Groß-/Kleinschreibung und Akzente, due_soon in der Reihenfolge der Abschrift (47.791209ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:108:1
+✖ AC-5: jede Antwort trägt generatedAt, die Uhr des Dienstes und das Alter in Stunden (25.191542ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:124:1
+✖ AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift ist etwas anderes (18.339917ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:141:1
+✖ AC-7: Ablehnungen mit festem Satz, Formfehler ohne Daten (20.592334ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:175:1
+✖ AC-8: fremde Texte kommen nur als JSON-Werte zurück, Ablehnungen spiegeln nichts (19.651459ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:196:1
+✖ AC-9: Listen enden nach 200 Zeilen und nennen die Gesamtzahl (62.838083ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:222:1
+✖ AC-13: ohne Konto im geprüften Token lehnt jedes Werkzeug ab, ohne die Datenbank zu fragen (1.348584ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-read.test.ts:234:1
+✖ AC-14: der nächste Aufruf zeigt die ersetzte Abschrift; gleichzeitige Aufrufe zweier Konten vermischen nichts (23.396833ms)
+  Error [ProtocolError]: Method not found
+      at ProtocolError.fromError (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:3507:10)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:6068:30)
+      at Client._onresponse (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs:3803:9)
+      at _transport.onmessage (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:5859:82)
+      at processStream (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/node_modules/@modelcontextprotocol/client/dist/index.mjs:1624:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    code: -32601,
+    data: undefined
+  }
+
+test at test/mcp-tuer.test.ts:65:1
+✖ AC-12: eine MCP-Sitzung über HTTP von der Werkzeugliste bis zum Ergebnis, zwei Konten sehen nur das eigene (91.694709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'due_soon',
+  -   'list_items',
+  -   'overview',
+  -   'search_items'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/test/mcp-tuer.test.ts:71:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'due_soon', 'list_items', 'overview', 'search_items' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/mcp-tuer.test.ts:103:1
+✖ AC-12: ohne Token und mit falschem Token 401 ohne MCP-Körper, auch für tools/list und tools/call (34.156917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Hackfleisch/. Input:
+  
+  'event: message\n' +
+    'data: {"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}\n' +
+    '\n'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-285-dienst-mcp-lesen/server/test/mcp-tuer.test.ts:123:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'event: message\ndata: {"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}\n\n',
+    expected: /Hackfleisch/,
+    operator: 'match',
+    diff: 'simple'
+  }
