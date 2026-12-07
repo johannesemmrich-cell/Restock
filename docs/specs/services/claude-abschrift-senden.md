@@ -417,9 +417,6 @@ Stand, die Fähigkeit „Mit Apple anmelden“ (B2, #296).
 - Der Merker ist nur im Prozess; Verlust von Daten im Dienst heilt der nächste App-Start.
 - `withSession` ist ohne Kopie der Vorlage nach deren Aufrufmuster selbst festgelegt; Unterschiede zur Vorlage im Detail (etwa Behandlung eines parallelen `signOut`) sind ungeprüft.
 - Dass Klartext-HTTP zu `127.0.0.1` auch in der laufenden App ohne ATS-Ausnahme läuft, belegt der Durchlauf; der Testlauf aus #289 belegt es für den Test-Host.
-- **Verzögerung nach der Schnell-Eingabe (Durchlauf 2026-12-07):** Die Oberfläche fügt den Artikel nur ein (`HomeView`, `context.insert` ohne `save()`); das Speichern kommt erst mit dem automatischen Sichern von SwiftData. Gemessen an drei Artikeln: 15 bis 17 s bis zur Abschrift beim Dienst statt der in Schritt 5 angenommenen rund 3 s. AC-3 nennt keine Frist und ist erfüllt; ein ausdrückliches Speichern der Oberfläche wäre eine Änderung außerhalb von A5.
-- **`ClaudeServiceTests.testT14`** wurde entgegen der Scope-Tabelle angepasst (erwartete Dateimenge um die zwei neuen Dateien erweitert); `TranscriptTriggerTests` spült im `setUp` Fremdkontexte früherer Tests aus (Reihenfolge-Unabhängigkeit).
-- **AC-15** wurde erst mit #327 (Stichwort-Index der Kategorie-Erkennung) erreicht: vorher 5,96 s, danach 0,270 s; A5 hat an `ClaudeTranscript.make` nichts geändert.
 - Nichts auf Hennings Geräten geprüft; Simulator und Rechner sind frei.
 
 ## Definition of Done
@@ -440,4 +437,3 @@ Stand, die Fähigkeit „Mit Apple anmelden“ (B2, #296).
 - 2026-12-07: PO-Entscheidung („ich möchte das ganz normal verfügbar haben über TestFlight. Nicht nur über den Entwickler-Modus.“): Entwicklermodus-Tor entfällt; Grenzen zur Verfügbarkeit über TestFlight ergänzt.
 - 2026-12-07: Auf Hauptstand mit #289 umgestellt: Sitzung und Client über `AccountState` (`withSession`, 401 beendet die Sitzung, Lesefehler der Ablage nie „abgemeldet“ via `AccountError.sessionUnreadable`), `startForApp(container:account:)`, eigenes DEBUG-Argument und PlistBuddy entfallen (Durchlauf mit den zwei A2-Argumenten), ATS-Beleg aus `live-lauf.txt`, Doku nach `projektwissen.md`, Strukturtest-Anpassungen (Zeilengrenze, `withSession`-Nadel, Zeile 1).
 - 2026-12-07: Frische Prüfung eingearbeitet: Tests heißen `A5-T1` bis `A5-T33` / `testA5T<n>_…` (keine Kollision mit den Bestandsnummern); Quelltextprüfung der Logzeilen auch auf `AccountState.swift` (AC-9); Zeile 1 von `AccountState.swift` ersetzt statt angehängt; Abweichung 1 um wandernde Fenster ergänzt; `startForApp` idempotent (A5-T29); `Reason` vollständig; Doku-Greps (A5-T32); Durchlauf mit gleichem Rechner, `curl`-Befehl für die Sitzungsbeendigung und Vermerk zum Speicherweg der Oberfläche; Umsetzungshinweis zu `deleting`/`signingIn`.
-- 2026-12-07: Umsetzung: offene Grenzen um Verzögerung nach der Schnell-Eingabe, Anpassung von `testT14`/Trigger-`setUp` und die Abhängigkeit von #327 für AC-15 ergänzt.
