@@ -1,0 +1,24 @@
+Lokaler Durchlauf zu #285 (D5), ohne Docker: der Dienst als echter Prozess (scripts/dev-up.sh, node src/main.ts) gegen ein Wegwerf-Postgres auf 127.0.0.1.
+Datum: 2026-12-07 07:31 CET, Commit: 77a12ef, Node v26.14.0
+Ohne OAuth-Schluessel gilt an /mcp kein Token; die Werkzeuge hinter einem gueltigen Token faehrt server/test/mcp-tuer.test.ts ueber denselben HTTP-Weg.
+
+--- GET /health
+HTTP/1.1 200 OK
+{"status":"ok","db":"up","migrated":true,"errorRate":0,"requests":2}
+
+--- POST /app/transcript (Vertragsbeispiel, generatedAt jetzt) mit der Test-Sitzung
+HTTP 204
+--- POST /mcp tools/call overview ohne Token
+HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://127.0.0.1:<port>/.well-known/oauth-protected-resource/mcp"
+{"error":"invalid_token","error_description":"Missing Authorization header"}
+
+--- POST /mcp tools/call overview mit der App-Sitzung (falsche Tuer)
+HTTP 401
+--- GET /health danach
+{"status":"ok","db":"up","migrated":true,"errorRate":0,"requests":5}
+
+--- Protokoll des Dienstes (Zeitstempel gekuerzt)
+Postgres auf 127.0.0.1:<port>, Daten in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.GoajHm3pl5
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+Dienst auf http://127.0.0.1:<port> (pid 52957), Ende mit Ctrl-C
