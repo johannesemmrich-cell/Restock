@@ -980,6 +980,8 @@ struct SmartCartApp: App {
                     LegacyLearnedPriceReset.runIfNeeded(context: container.mainContext)
                     AbbreviatedNameCleanup.runIfNeeded(context: container.mainContext)
                     CatalogEstimateRefresh.runIfNeeded(context: container.mainContext)
+                    // Abschrift für Claude (Issue #292): ohne Kontozustand startet nichts.
+                    _ = TranscriptTrigger.startForApp(container: container, account: account)
                     await SyncCoordinator.shared.resubscribeAll()
                 }
                 // App-wide pull for ALL shared stores: immediately on every (re)activation and

@@ -1,10 +1,12 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; ohne withSession (erst A5); dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock.
 import Foundation
 import Observation
 import OSLog
 
 enum AccountError: Error, Equatable {
     case notPossibleNow
+    /// Die Ablage war nicht lesbar (z. B. -34018); das heißt nie „abgemeldet“.
+    case sessionUnreadable
 }
 
 /// Ob dieses Gerät beim Claude-Dienst angemeldet ist, und die Schritte Anmelden, Abmelden, Konto löschen. `signingIn` und
@@ -113,9 +115,32 @@ enum AccountError: Error, Equatable {
         }
     }
 
+    /// Gibt Client und Token für genau einen Request an `body`. `nil` ohne Sitzung; 401 aus `body` beendet die Sitzung.
+    func withSession<T>(_ body: (ServiceClient, String) async throws -> T) async throws -> T? {
+        guard status == .signedIn else { return nil }
+        let stored: String?
+        do {
+            stored = try store.load()
+        } catch {
+            Self.logger.error("session not readable: \(String(describing: type(of: error)), privacy: .public)")
+            throw AccountError.sessionUnreadable
+        }
+        guard let token = stored else {
+            status = .signedOut
+            return nil
+        }
+        do {
+            return try await body(client, token)
+        } catch ServiceError.unauthorized {
+            let next = dropSession(token)
+            if status == .signedIn { status = next }
+            throw ServiceError.unauthorized
+        }
+    }
+
     /// Der Dienst kennt `token` nicht mehr: die Ablage nur leeren, wenn sie noch genau dieses hält (ein neueres bleibt).
     private func dropSession(_ token: String) -> Status {
-        Self.logger.info("delete: session unknown at service")
+        Self.logger.info("session unknown at service")
         guard let stored = Self.storedToken(in: store) else { return .signedOut }
         guard stored == token else { return .signedIn }
         clearStore()

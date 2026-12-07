@@ -150,6 +150,46 @@ final class ServiceClientTests: XCTestCase {
         }
     }
 
+    // MARK: A5-T1, A5-T2 – Abschrift ablegen (Issue #292, Spec docs/specs/services/claude-abschrift-senden.md)
+
+    func testA5T1_PutTranscriptWire() async throws {
+        let body = Data(#"{"version":1,"items":[]}"#.utf8)
+        let transport = FakeTransport([.answer(204, Data())])
+        let client = ServiceClient(baseURL: Self.base, transport: transport)
+        try await client.putTranscript(body, sessionToken: Self.token)
+        let requests = await transport.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path(), "/app/transcript")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+        XCTAssertEqual(request.httpBody, body)
+        XCTAssertEqual(request.timeoutInterval, 15)
+    }
+
+    func testA5T2_PutTranscriptStatusMapping() async {
+        let cases: [(FakeTransport.Reply, ServiceError)] = [
+            (.answer(200, Data()), .rejected(200)), (.answer(302, Data()), .rejected(302)),
+            (.answer(401, Data()), .unauthorized), (.answer(400, Data()), .rejected(400)),
+            (.answer(413, Data()), .rejected(413)), (.answer(415, Data()), .rejected(415)),
+            (.answer(500, Data()), .serverError(500)), (.answer(503, Data()), .serverError(503)),
+            (.answer(409, Data()), .refused), (.answer(429, Data()), .tooManyRequests),
+            (.fail(URLError(.timedOut)), .unavailable),
+        ]
+        for (reply, expected) in cases {
+            let client = ServiceClient(baseURL: Self.base, transport: FakeTransport([reply]))
+            do {
+                try await client.putTranscript(Data("SECRET-BODY".utf8), sessionToken: Self.token)
+                XCTFail("\(expected): kein Fehler")
+            } catch {
+                XCTAssertEqual(error as? ServiceError, expected)
+                let text = String(describing: error)
+                XCTAssertFalse(text.contains(Self.token) || text.contains("SECRET-BODY"), text)
+            }
+        }
+    }
+
     // MARK: Erzeugen und Fehlertext
 
     func testCreatingSendsNothing() async {

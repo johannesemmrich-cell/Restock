@@ -1,0 +1,37 @@
+{
+    "items": [
+        {
+            "id": "6AC2D135-3AC0-4DF7-B343-32F51EEA83B3",
+            "name": "Beleg292 Hafermilch",
+            "unit": "",
+            "urgent": false,
+            "storeID": "1F726F06-900E-469D-A9D7-A1E0805F26DC",
+            "category": "Milchprodukte",
+            "quantity": 1,
+            "lastModified": "2026-12-07T09:57:51Z",
+            "addedByClaude": false
+        }
+    ],
+    "stores": [
+        {
+            "id": "1F726F06-900E-469D-A9D7-A1E0805F26DC",
+            "name": "Lidl",
+            "emoji": "🛒",
+            "shared": false,
+            "openCount": 1
+        },
+        {
+            "id": "7A1DED16-4613-4E99-9672-6308B7EFBD25",
+            "name": "dm",
+            "emoji": "💄",
+            "shared": false,
+            "openCount": 0
+        }
+    ],
+    "dueSoon": [
+    ],
+    "version": 1,
+    "generatedAt": "2026-12-07T09:58:08Z",
+    "recentlyCompleted": [
+    ]
+}

@@ -5,10 +5,11 @@ Der Ordner `SmartCart/Claude/` gehört nur zum App-Ziel: Die sechs Claude-Dateie
 und in keinem anderen Ziel (Widget, Teilen-Erweiterung, Tests); die sieben Testdateien nur in `RestockTests`. Gelesen
 wird `project.pbxproj`, weil das Bündel die Zielzugehörigkeit nicht kennt. Dazu: der Test steht in der CI-Liste
 „Strukturtests (Python)“. Seit A2 außerdem: Herkunftszeile der übernommenen Dateien (T22), keine Fähigkeit
-„Mit Apple anmelden“ (T23), Zeilengrenze (T24), keine Oberfläche und kein `withSession` (T25). Seit A3 (Issue #290,
-T17–T20): Einstellungsabschnitt `ClaudeAccountSection.swift` nur im App-Ziel und einziger Ort von
-`import AuthenticationServices`, genau ein `.environment(account)` in `SmartCartApp.swift`, Abschnitt vor „Entwickler“
-und ohne Entwicklermodus, höchstens 150 Zeilen."""
+„Mit Apple anmelden“ (T23), Zeilengrenze (T24), keine Oberfläche (T25). Seit A3 (Issue #290, T17–T20):
+Einstellungsabschnitt `ClaudeAccountSection.swift` nur im App-Ziel und einziger Ort von `import AuthenticationServices`,
+genau ein `.environment(account)` in `SmartCartApp.swift`, Abschnitt vor „Entwickler“ und ohne Entwicklermodus, höchstens
+150 Zeilen. Seit A5 (Issue #292, A5-T30 bis A5-T32): Sender und Auslöser der Abschrift, `withSession` ist erlaubt, kein
+UI-Test außer dem Einstellungsabschnitt (#290, nur Loopback-Adressen) nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln."""
 import re
 import unittest
 from pathlib import Path
@@ -20,15 +21,23 @@ CLAUDE = R / "SmartCart" / "Claude"
 APP = R / "SmartCart" / "SmartCartApp.swift"
 A1_APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"}
 A2_APP_FILES = {"Nonce.swift", "AccountState.swift", "AccountWiring.swift"}
-APP_FILES = A1_APP_FILES | A2_APP_FILES
+A5_APP_FILES = {"TranscriptSender.swift", "TranscriptTrigger.swift"}
+APP_FILES = A1_APP_FILES | A2_APP_FILES | A5_APP_FILES
 # Weitere Dateien der Gruppe aus späteren Schritten (A4, #291: Abschrift); ihre Zielzugehörigkeit prüft RestockTests/ClaudeTranscriptTests.
 GROUP_OTHERS = {"ClaudeTranscript.swift"}
 TEST_FILES = {
     "ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift",
     "NonceTests.swift", "AccountStateTests.swift", "AccountWiringTests.swift", "AccountLiveServiceTests.swift",
+    "TranscriptSenderTests.swift", "TranscriptTriggerTests.swift",
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
-MAX_A2_LINES = 240
+# 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260).
+MAX_A2_LINES = 260
+UI_TESTS = R / "RestockUITests"
+CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
+KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"
+PROJECT_RULES = R / "CLAUDE.md"
+SPEC_A5 = "docs/specs/services/claude-abschrift-senden.md"
 # A3 (#290): Einstellungsabschnitt und seine Tests.
 SETTINGS = R / "SmartCart" / "Views" / "Settings"
 SECTION = SETTINGS / "ClaudeAccountSection.swift"
@@ -130,8 +139,9 @@ class ClaudeAccountStructureTests(unittest.TestCase):
             adaptation = first.split("angepasst", 1)[1].strip(" :.")
             self.assertGreater(len(adaptation), 20, f"{name}: Zeile 1 nennt die Anpassung nicht")
         first = self._a2("AccountState.swift").split("\n", 1)[0]
-        for needle in ("5xx", "withSession"):
+        for needle in ("5xx", "withSession", "#292"):
             self.assertIn(needle, first, f"AccountState.swift: Zeile 1 nennt „{needle}“ nicht")
+        self.assertNotIn("erst A5", first, "AccountState.swift: Zeile 1 nennt withSession noch als Entfallenes")
 
     # T23 (AC-12): Wächter, schon vor der Umsetzung grün.
     def test_no_sign_in_with_apple_capability(self):
@@ -145,14 +155,13 @@ class ClaudeAccountStructureTests(unittest.TestCase):
         counts = {name: len(self._a2(name).splitlines()) for name in sorted(A2_APP_FILES)}
         self.assertLessEqual(sum(counts.values()), MAX_A2_LINES, f"Zeilen je Datei: {counts}")
 
-    # T25 (AC-14). Zeile 1 von AccountState.swift nennt `withSession` als Entfallenes (T22) und zählt hier nicht.
-    def test_no_ui_no_with_session_no_environment(self):
+    # T25 (AC-14). Seit A5 (#292) ist `withSession` erlaubt; Oberfläche und `.environment(` bleiben verboten.
+    def test_no_ui_no_environment(self):
         for name in sorted(A2_APP_FILES):
             self._a2(name)
         for path in sorted(CLAUDE.glob("*.swift")) + [APP]:
             body = "\n".join(_read(path).split("\n")[1:])
-            for needle in ("AuthenticationServices", "withSession"):
-                self.assertNotIn(needle, body, f"{path.name} enthält {needle}")
+            self.assertNotIn("AuthenticationServices", body, f"{path.name} enthält AuthenticationServices")
         app = _read(APP)
         self.assertEqual(app.count("ClaudeService.account("), 1, "SmartCartApp ruft ClaudeService.account nicht genau einmal")
         # Seit A3 (#290, T18) wird der Kontozustand genau einmal in die Umgebung gelegt.
@@ -204,6 +213,47 @@ class ClaudeSettingsSectionTests(unittest.TestCase):
         self.assertLess(view.index("ClaudeAccountSection"), view.index("if developerMode"),
                         "Abschnitt „Claude“ steht nicht vor „Entwickler“")
         self.assertIn("@Environment(AccountState.self)", view, "SettingsView liest den Kontozustand nicht aus der Umgebung")
+
+
+class ClaudeTranscriptSendingStructureTests(unittest.TestCase):
+    """Issue #292 (A5): Herkunftszeilen, kein Debug-Weg in UI-Tests, Regeln in Vertrag und Doku."""
+
+    # A5-T30 (AC-14)
+    def test_first_line_of_sender_and_trigger_names_origin_and_adaptation(self):
+        for name in sorted(A5_APP_FILES):
+            path = CLAUDE / name
+            self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+            first = _read(path).split("\n", 1)[0]
+            self.assertTrue(first.startswith("//"), f"{name}: Zeile 1 ist kein Kommentar")
+            for needle in ("loose-ends", "df675ef", "angepasst"):
+                self.assertIn(needle, first, f"{name}: Zeile 1 nennt „{needle}“ nicht")
+
+    # A5-T31 (AC-4): Wächter, schon vor der Umsetzung grün.
+    def test_no_ui_test_uses_the_debug_service(self):
+        files = sorted(UI_TESTS.rglob("*.swift"))
+        self.assertTrue(files, "keine UI-Testdateien gefunden")
+        for path in files:
+            text = _read(path)
+            if path.name == A3_FILES["RestockUITests"]:
+                # #290: Der Einstellungsabschnitt braucht einen Kontozustand und damit den Debug-Weg. Fest steht nur die
+                # tote Loopback-Adresse; der Durchlauf T16 nimmt die Adresse von server/scripts/dev-up.sh (Wegwerf-Dienst).
+                addresses = set(re.findall(r'"(https?://[^"]*)"', text))
+                self.assertEqual(addresses, {"http://127.0.0.1:9"}, f"{path.name} nennt eine Adresse außer der toten Loopback")
+                continue
+            for needle in ("claudeDebugServiceForUITests", "claudeDebugSessionForUITests"):
+                self.assertNotIn(needle, text, f"{path.name} schaltet den Debug-Weg ein ({needle})")
+
+    # A5-T32 (AC-13)
+    def test_contract_and_docs_name_the_rules(self):
+        contract = _read(CONTRACT)
+        self.assertIn("Verhalten der App beim Senden der Abschrift", contract)
+        self.assertIn("rund 1000 bis 1400", contract)
+        self.assertNotIn("etwa 1400", contract)
+        self.assertIn(SPEC_A5, _read(KNOWLEDGE), "projektwissen.md verweist nicht auf die Spec zu A5")
+        rules = _read(PROJECT_RULES)
+        self.assertEqual(rules.count("AccountState.withSession"), 1, "CLAUDE.md: genau ein Satz mit AccountState.withSession")
+        sentence = next(line for line in rules.split("\n") if "AccountState.withSession" in line)
+        self.assertIn(SPEC_A5, sentence, "CLAUDE.md: der Satz verweist nicht auf die Spec")
 
 
 if __name__ == "__main__":

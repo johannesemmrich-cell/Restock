@@ -109,7 +109,9 @@ final class ClaudeServiceTests: XCTestCase {
         let folder = Self.root.appending(path: "SmartCart/Claude")
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path()).filter { $0.hasSuffix(".swift") }
         // Dazu die Abschrift (A4, #291): sie nutzt kein Netz, das prüft die Schleife unten ebenfalls.
-        XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"] + Self.accountFiles))
+        // Dazu Sender und Auslöser der Abschrift (A5, #292).
+        XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"] + Self.accountFiles
+            + ["TranscriptSender.swift", "TranscriptTrigger.swift"]))
         for name in names where name != "ServiceClient.swift" {
             XCTAssertFalse(try source(name).contains("URLSession("), name)
             XCTAssertFalse(try source(name).contains("URLSession."), name)

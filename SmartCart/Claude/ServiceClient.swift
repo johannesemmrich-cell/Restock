@@ -75,6 +75,14 @@ struct ServiceClient: Sendable {
         _ = try await send(bearer(path: "auth/delete", sessionToken), success: [204])
     }
 
+    /// `POST /app/transcript`: legt die kodierte Abschrift ab; Erfolg ist nur 204.
+    func putTranscript(_ body: Data, sessionToken: String) async throws {
+        var request = bearer(path: "app/transcript", sessionToken)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        _ = try await send(request, success: [204])
+    }
+
     private func request(path: String) -> URLRequest {
         var request = URLRequest(
             url: baseURL.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15
