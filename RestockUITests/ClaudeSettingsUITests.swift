@@ -87,6 +87,8 @@ final class ClaudeSettingsUITests: XCTestCase {
             let top = bar.exists ? bar.frame.maxY : 0
             let bottom = app.windows.firstMatch.frame.maxY
             let frame = element.frame
+            // Höher als der freie Bereich (Hinweistext in größter Schrift): nicht hin- und herziehen.
+            if frame.height > bottom - top { return element.isHittable }
             if frame.minY >= top && frame.maxY <= bottom { return element.isHittable }
             let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             let step: CGFloat = frame.minY < top ? 160 : -160
@@ -255,6 +257,7 @@ final class ClaudeSettingsUITests: XCTestCase {
         assertHittable(apple, "Apple-Knopf", in: app)
         assertHintReachable(app)
         // Fehler
+        scrollUntilHittable(apple, in: app)
         tapWhenHittable(apple, "Apple-Knopf (Ersatz)")
         assertHint(Self.retryLater, in: app)
         assertHintReachable(app)
