@@ -256,7 +256,8 @@ jobs:
     # 111 Tests bei 48,5 min Testzeit und brach beim Abschluss ab (run 41223938489), A bei 23 min:
     # ItemRowTapUITests (7,7 min) und QuickAddAssignmentUITests (6,9 min) zogen nach A.
     # Vierter Teil D (Issue #234, 2b-1): EXTRA_CLASSES allein, damit C (~49 min) nicht über das
-    # Limit wächst; B überspringt sie, A und C unverändert.
+    # Limit wächst; B überspringt sie, A und C unverändert. ClaudeSettingsUITests (#290, ~9 min) zog nach A,
+    # weil B damit am Limit abbrach (run 47772978299).
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -264,7 +265,7 @@ jobs:
         half: [A, B, C, D]
     env:
       RUN_MACOS: ${{ needs.changes.outputs.macos }}
-      HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests"
+      HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests ClaudeSettingsUITests"
       SOLO_CLASSES: "StoreStationsUITests"
       EXTRA_CLASSES: "StationSetupExtrasUITests"
     steps:
