@@ -237,8 +237,12 @@ class ClaudeTranscriptSendingStructureTests(unittest.TestCase):
             if path.name == A3_FILES["RestockUITests"]:
                 # #290: Der Einstellungsabschnitt braucht einen Kontozustand und damit den Debug-Weg. Fest steht nur die
                 # tote Loopback-Adresse; der Durchlauf T16 nimmt die Adresse von server/scripts/dev-up.sh (Wegwerf-Dienst).
+                # #333 U1: dazu genau der Stummel im Testprozess (freier Port), der nur auf 127.0.0.1 lauscht.
                 addresses = set(re.findall(r'"(https?://[^"]*)"', text))
-                self.assertEqual(addresses, {"http://127.0.0.1:9"}, f"{path.name} nennt eine Adresse außer der toten Loopback")
+                self.assertEqual(addresses, {"http://127.0.0.1:9", "http://127.0.0.1:\\(port)"},
+                                 f"{path.name} nennt eine Adresse außer der toten Loopback und dem Stummel")
+                self.assertIn('requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)', text,
+                              f"{path.name}: der Stummel lauscht nicht nur auf 127.0.0.1")
                 continue
             for needle in ("claudeDebugServiceForUITests", "claudeDebugSessionForUITests"):
                 self.assertNotIn(needle, text, f"{path.name} schaltet den Debug-Weg ein ({needle})")

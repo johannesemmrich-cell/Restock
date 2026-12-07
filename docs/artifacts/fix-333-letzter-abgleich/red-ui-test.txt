@@ -1,0 +1,5 @@
+	 Executed 1 test, with 1 failure (0 unexpected) in 34.108 (34.110) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 34.108 (34.111) seconds
+/Users/hem/Developer/Restock/.claude/worktrees/fix-333-letzter-abgleich/RestockUITests/ClaudeSettingsUITests.swift:313: error: -[RestockUITests.ClaudeSettingsUITests testLastSyncShowsTodayAfterAcceptedTranscript] : XCTAssertTrue failed - „Letzter Abgleich“ ohne „Heute“ und Uhrzeit, zuletzt: Letzter Abgleich, noch keiner 
+rc=65
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLastSyncShowsTodayAfterAcceptedTranscript]' failed (34.108 seconds).

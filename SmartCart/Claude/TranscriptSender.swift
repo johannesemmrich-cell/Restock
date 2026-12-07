@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung. Zusatz (#333): eine angenommene Sendung setzt „Letzter Abgleich“ (recordSync), solange die Sitzung noch besteht.
 import Foundation
 import OSLog
 import SwiftData
@@ -73,6 +73,7 @@ import SwiftData
             return ending(after: error, content: content)
         }
         (lastContent, lastRejection, lastGeneratedAt) = (content, nil, generatedAt)
+        if account.status == .signedIn { account.recordSync(at: generatedAt) }
         return .done
     }
 

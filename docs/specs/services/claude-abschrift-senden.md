@@ -167,7 +167,7 @@ nie Inhalt, Token, Adresse oder Fehlertext; jede Protokollzeile nutzt feste Fall
 | Status nicht `signedIn` (vor dem Laden), Token wirklich fehlend oder Sitzung zwischenzeitlich weg | `notSignedIn` | keiner | nichts gesendet; vor dem Laden auch nichts gerechnet |
 | Lesefehler der Ablage (z. B. -34018) | `stopped(.sessionUnreadable)` | keiner | Status bleibt `signedIn`, nächster Auslöser versucht erneut |
 | Lesefehler des Datenspeichers (`fetch` wirft) | `stopped(.storeUnreadable)` | keiner | nichts gesendet, nächster Auslöser versucht erneut |
-| 204 | `done` | Erfolgs-Merker | unveränderte Abschrift wird nicht erneut gesendet |
+| 204 | `done` | Erfolgs-Merker | unveränderte Abschrift wird nicht erneut gesendet; `account.recordSync(at: generatedAt)`, wenn der Status dann noch `signedIn` ist („Letzter Abgleich“, #333). Alle anderen Ausgänge, auch `unchanged`, lassen `lastSync` unberührt |
 | 400 (Inhalt oder Uhr), 413 (ab rund 1000 bis 1400 Artikeln, je nach Textlänge), 415, jede andere 4xx außer 401, 409 und 429 | `rejected(Code)` | Ablehnungs-Merker | nicht erneut; erst nach Inhaltsänderung oder nach dem nächsten Wechsel in den Vordergrund (dann ein Versuch); nichts wird gekürzt (gehört zu #311) |
 | 401 | `stopped(.unauthorized)` | keiner | Sitzung wird beendet (`signedOut`); weitere Auslöser enden als `notSignedIn` ohne Verkehr, bis eine neue Anmeldung erfolgt; nichts wird nachgeholt |
 | 5xx (500, 503 …) | `stopped(.serverError)` | keiner | nächster Auslöser |
