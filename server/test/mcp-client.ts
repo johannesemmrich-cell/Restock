@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type pg from "pg";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { findOrCreate } from "../src/accounts.ts";
+import type { Waker } from "../src/apns.ts";
 import { mcpHandler } from "../src/mcp.ts";
 import { migrate } from "../src/migrate.ts";
 import { putTranscript } from "../src/transcripts.ts";
@@ -30,8 +31,9 @@ export async function accountWith(pool: pg.Pool, sub: string, doc?: Doc): Promis
 }
 
 // extra: was im geprüften Token als extra steht; undefined heißt: gar kein authInfo.
-export async function connectAs(t: T, pool: pg.Pool, extra: Doc | undefined, now: () => number = () => NOW, log?: (event: string) => void): Promise<Client> {
-  const handler = mcpHandler(pool, now, log);
+// waker (D6, #286): was beim Anlegen eines Auftrags geweckt wird; ohne Angabe nichts.
+export async function connectAs(t: T, pool: pg.Pool, extra: Doc | undefined, now: () => number = () => NOW, log?: (event: string) => void, waker?: Waker): Promise<Client> {
+  const handler = mcpHandler(pool, now, log, waker);
   const authInfo = extra === undefined ? undefined : { token: "test", clientId: "test", scopes: ["restock"], extra };
   const transport = new StreamableHTTPClientTransport(new URL("http://mcp.test/mcp"), {
     fetch: (url, init) => handler.fetch(new Request(url, init), { authInfo }),

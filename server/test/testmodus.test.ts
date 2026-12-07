@@ -57,9 +57,9 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
 
 // D4 (#284, AC-18): /mcp und der Metadatenpfad der Ressource stehen in der Tabelle. Die Wege des Ausstellers (/oauth/*, die zwei
 // Discovery-Dokumente) zweigen vor bridge() ab und stehen nicht in der Tabelle.
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die zwei Auftragswege (D6, #286), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
   assert.deepEqual(Object.keys(ROUTES).sort(),
-    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
+    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/orders/claim", "/app/orders/result", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
 });
 
 test("AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal", () => {

@@ -1,0 +1,24 @@
+### npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+test/app-orders.test.ts(8,26): error TS2307: Cannot find module '../src/orders.ts' or its corresponding type declarations.
+test/mcp-client.ts(36,46): error TS2554: Expected 2-3 arguments, but got 4.
+test/mcp-write.test.ts(7,39): error TS2307: Cannot find module '../src/orders.ts' or its corresponding type declarations.
+test/mcp-write.test.ts(175,104): error TS2339: Property 'lines' does not exist on type '{ orderID: any; }'.
+test/mcp-write.test.ts(186,13): error TS2339: Property 'outcome' does not exist on type '{ orderID: any; }'.
+test/orders-db.test.ts(7,97): error TS2307: Cannot find module '../src/orders.ts' or its corresponding type declarations.
+test/orders-db.test.ts(45,30): error TS7006: Parameter 'doc' implicitly has an 'any' type.
+test/orders-db.test.ts(45,62): error TS7006: Parameter 'doc' implicitly has an 'any' type.
+test/orders.test.ts(5,41): error TS2307: Cannot find module '../src/orders.ts' or its corresponding type declarations.
+
+### node --test (neue Testdateien; die Module fehlen noch)
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/src/orders.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/test/app-orders.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/src/orders.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/test/mcp-write.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/src/orders.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/test/orders-db.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/src/orders.ts' imported from /Users/hem/Developer/Restock/.claude/worktrees/feat-286-dienst-auftraege/server/test/orders.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',

@@ -1,11 +1,11 @@
 // Aus dem Healthy-Habits-Dienst (server/test/fixtures.ts @ d3888a1); angepasst: nur die Tabellen von D2 (Konto, Sitzung, Apple-Token).
 // D4 (#284): dazu oauth_records des Ausstellers. D3 (#283): transcripts, D7 (#287): device_tokens. Jeder spätere Dienstschritt
-// (Aufträge D6) ergänzt hier seine Tabellen samt Zeilen für fillAccount.
+// ergänzt hier seine Tabellen samt Zeilen für fillAccount. D6 (#286): orders.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { createSession } from "../src/accounts.ts";
 
-export const OWN_TABLES = ["accounts", "sessions", "apple_tokens", "oauth_records", "transcripts", "device_tokens"] as const;
+export const OWN_TABLES = ["accounts", "sessions", "apple_tokens", "oauth_records", "transcripts", "device_tokens", "orders"] as const;
 
 // Die Erlaubnis (grant_id) der Füllung: fest je Konto, damit ownRows auch Zeilen findet, die nur über sie am Konto hängen.
 export const fillGrantId = (account: string): string => `fill-grant-${account}`;
@@ -20,6 +20,13 @@ export async function fillAccount(pool: pg.Pool, account: string): Promise<void>
   const doc = { version: 1, generatedAt: "2026-12-06T09:00:00Z", stores: [], items: [], recentlyCompleted: [], dueSoon: [] };
   await pool.query("INSERT INTO transcripts (account_id, doc, generated_at) VALUES ($1, $2::jsonb, $3)", [account, JSON.stringify(doc), doc.generatedAt]);
   await pool.query("INSERT INTO device_tokens (account_id, device, token, environment) VALUES ($1, $2, $3, 'sandbox')", [account, randomUUID(), randomBytes(32).toString("hex")]);
+  // D6 (#286): ein abgeholter Auftrag mit Ergebnis.
+  const order = { version: 1, id: randomUUID().toUpperCase(), kind: "check_off", itemID: randomUUID().toUpperCase(), expectedLastModified: "2026-12-05T18:12:40Z" };
+  await pool.query(
+    `INSERT INTO orders (id, account_id, doc, created_at, claimed_by, claimed_at, result, reported_by, reported_at)
+     VALUES ($1, $2, $3::jsonb, now(), 'fill-device', now(), $4::jsonb, 'fill-device', now())`,
+    [order.id, account, JSON.stringify(order), JSON.stringify({ orderID: order.id, outcome: "done" })],
+  );
   const rows: [string, string | null, string | null][] = [
     ["Grant", account, null], ["AccessToken", account, null], ["RefreshToken", account, null], ["Interaction", null, `fill-uid-${randomUUID()}`],
   ];

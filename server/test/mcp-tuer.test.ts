@@ -68,7 +68,8 @@ test("AC-12: eine MCP-Sitzung über HTTP von der Werkzeugliste bis zum Ergebnis,
   const anna = await session(t, running, "token-anna");
 
   // Werkzeugliste, dann jedes Werkzeug bis zum Ergebnis.
-  assert.deepEqual((await henning.listTools()).tools.map((x) => x.name).sort(), ["due_soon", "list_items", "overview", "search_items"]);
+  assert.deepEqual((await henning.listTools()).tools.map((x) => x.name).sort(),
+    ["add_items", "check_off", "due_soon", "get_order_result", "list_items", "move_item", "overview", "search_items", "update_item", "withdraw_item"]);
   assert.match(henning.getInstructions() ?? "", /overview/);
   const overview = await data(henning, "overview");
   assert.equal(overview.generatedAt, "2026-12-06T09:00:00Z");
