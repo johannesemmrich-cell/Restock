@@ -1,0 +1,18 @@
+Durchlauf als Nutzer (UI, echter App-Start), Commit 1186396, 2026-12-07 09:15 CET
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testAcceptAllAssignsEverythingAndRemovesCard]' passed (27.585 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testAddedItemAppearsInStoreList]' passed (34.128 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testChangeStoreMovesItemAndRemembersCorrection]' passed (40.344 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testChoosingStoreForOneItemLeavesTheOtherOpen]' passed (15.741 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testItemAddedWithoutStoreShowsUnassignedCard]' passed (19.095 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testQuantityAndUnitShownInList]' passed (74.451 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testStoreChipOverridesTarget]' passed (20.210 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testToastDurationLaunchArgumentKeepsToastBeyondDefault]' passed (24.225 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testToastNamesStoreAndOffersChangeAndUndo]' passed (17.623 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testToastStaysVisibleLongerThanTwoSeconds]' passed (18.922 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testTypingShowsTargetStoreAndReason]' passed (18.280 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testUnassignedCardShowsCountAndNames]' passed (11.974 seconds).
+Test Case '-[RestockUITests.QuickAddAssignmentUITests testUndoRemovesToastAndItem]' passed (17.580 seconds).
+	 Executed 13 tests, with 0 failures (0 unexpected) in 340.155 (340.170) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 340.155 (340.175) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 340.155 (340.176) seconds
+** TEST SUCCEEDED **
