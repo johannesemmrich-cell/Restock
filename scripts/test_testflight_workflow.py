@@ -61,6 +61,13 @@ class Workflow(unittest.TestCase):
         runs = " ".join(s.get("run", "") for s in steps(self.wf))
         self.assertTrue("xcodebuild -version" in runs and "-showsdks" in runs)
 
+    def test_signing_check_shows_sign_in_with_apple(self):  # #296 T3 (Spec claude-dienst-inbetriebnahme, AC-11)
+        step = next((s for s in steps(self.wf) if s.get("name") == "Check signing (dry run)"), None)
+        self.assertIsNotNone(step, "Schritt „Check signing (dry run)“ fehlt")
+        grep = next((l for l in step["run"].splitlines() if "codesign -d --entitlements" in l), "")
+        for word in ("aps-environment", "application-groups", "applesignin"):
+            self.assertIn(word, grep, f"Prüfschritt sucht {word} nicht")
+
     def test_archive_and_export(self):  # AC-10
         ar = [s["run"] for s in steps(self.wf) if "xcodebuild" in s.get("run", "") and " archive" in s["run"]]
         self.assertEqual(len(ar), 1)
