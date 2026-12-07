@@ -266,3 +266,27 @@ test("AC-14: der nächste Aufruf zeigt die ersetzte Abschrift; gleichzeitige Auf
   assert.deepEqual((await json(h, "due_soon")).dueSoon, []);
   assert.deepEqual(names((await json(a, "due_soon")).dueSoon), ["Annas Kaffee"]);
 });
+
+// AC-8, Formfehler: die Eingabeprüfung der Bibliothek darf den Namen eines unbekannten Arguments nennen, nie einen Wert.
+test("AC-8: auch ein Formfehler der Argumente gibt keinen Wert zurück", async (t) => {
+  const pool = await migrated(t);
+  const doc = empty({ stores: [store(1, { name: "Geheimladen" })], items: [item(1, { name: "Geheimartikel", storeID: storeId(1) })] });
+  const client = await connect(t, pool, await accountWith(pool, HENNING, doc));
+  const marker = "WERT-MARKER-4711";
+  const cases: [string, Doc][] = [
+    ["list_items", { store: [marker] }], ["list_items", { store: { name: marker } }], ["list_items", { storeID: marker.padEnd(40, "x") }],
+    ["list_items", { store: marker.padEnd(120, "y") }], ["list_items", { withoutStore: marker }], ["list_items", { includeCompleted: marker }],
+    ["list_items", { unbekannt: marker }], ["search_items", { query: { text: marker } }], ["search_items", { query: marker.padEnd(120, "z") }],
+    ["search_items", { query: "milch", mehr: marker }], ["overview", { account: marker }], ["due_soon", { limit: marker }],
+  ];
+  for (const [name, args] of cases) {
+    let text: string;
+    try {
+      const answer = await call(client, name, args);
+      assert.equal(answer.isError, true, `${name} ${JSON.stringify(args).slice(0, 60)} lieferte Daten`);
+      text = answer.text;
+    } catch (error) { text = String((error as Error).message); }
+    assert.ok(!text.includes(marker), `${name}: der Wert steht in der Ablehnung: ${text.slice(0, 160)}`);
+    assert.ok(!text.includes("Geheim") && !text.includes("generatedAt"), `${name}: Daten der Abschrift in der Ablehnung`);
+  }
+});
