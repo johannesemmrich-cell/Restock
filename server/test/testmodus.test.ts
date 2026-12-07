@@ -57,9 +57,9 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
 
 // D4 (#284, AC-18): /mcp und der Metadatenpfad der Ressource stehen in der Tabelle. Die Wege des Ausstellers (/oauth/*, die zwei
 // Discovery-Dokumente) zweigen vor bridge() ab und stehen nicht in der Tabelle.
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die zwei Auftragswege (D6, #286), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
   assert.deepEqual(Object.keys(ROUTES).sort(),
-    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
+    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/orders/claim", "/app/orders/result", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
 });
 
 test("AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal", () => {
@@ -85,12 +85,12 @@ test("AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und i
   assert.match(mustRead("oauth-return.ts"), /\badmit\(/, "oauth-return.ts geht nicht über admit");
 });
 
-// Seit D5 (#285) registriert mcp.ts genau die vier Lesewerkzeuge; vorher (D4) keine.
-test("AC-4: mcp.ts registriert nur die vier Lesewerkzeuge und heißt restock", () => {
+// Seit D5 (#285) registriert mcp.ts die vier Lesewerkzeuge; seit D6 (#286) dazu fünf Schreibwerkzeuge und get_order_result.
+test("AC-4: mcp.ts registriert nur die zehn Werkzeuge aus D5 und D6 und heißt restock", () => {
   const text = mustRead("mcp.ts");
   const tools = [...text.matchAll(/registerTool\("([a-z_]+)"/g)].map((match) => match[1]).sort();
-  assert.deepEqual(tools, ["due_soon", "list_items", "overview", "search_items"], "mcp.ts registriert andere Werkzeuge");
-  assert.equal(text.match(/registerTool|\.tool\(/g)?.length, 4, "mcp.ts registriert ein weiteres Werkzeug");
+  assert.deepEqual(tools, ["add_items", "check_off", "due_soon", "get_order_result", "list_items", "move_item", "overview", "search_items", "update_item", "withdraw_item"], "mcp.ts registriert andere Werkzeuge");
+  assert.equal(text.match(/registerTool|\.tool\(/g)?.length, 10, "mcp.ts registriert ein weiteres Werkzeug");
   assert.ok(text.includes("createMcpHandler("), "mcp.ts baut den Handler nicht mit createMcpHandler");
   assert.match(text, /name:\s*"restock"/, "MCP-Servername ist nicht restock");
 });

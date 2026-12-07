@@ -186,19 +186,17 @@ async function within<T>(ms: number, work: Promise<T>): Promise<T> {
 
 // Advisory locks are reentrant per session: a pooled connection that still held the lock would report it free.
 // So the probe opens its own new connection. Other test files migrate at the same time and may hold the lock
-// for a moment, so the probe retries briefly.
+// for a moment, so the probe queues for it (#286: with more database tests a try-lock never got its turn, the waiting
+// migrations were always first). A lock that was left behind never comes free: the probe then runs into the timeout.
 async function lockIsFree(): Promise<boolean> {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
-    for (let attempt = 0; attempt < 50; attempt++) {
-      const result = await client.query("SELECT pg_try_advisory_lock($1) AS got", [MIGRATE_LOCK_ID]);
-      if (result.rows[0].got === true) {
-        await client.query("SELECT pg_advisory_unlock($1)", [MIGRATE_LOCK_ID]);
-        return true;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
+    await client.query("SET lock_timeout = '20s'");
+    await client.query("SELECT pg_advisory_lock($1)", [MIGRATE_LOCK_ID]);
+    await client.query("SELECT pg_advisory_unlock($1)", [MIGRATE_LOCK_ID]);
+    return true;
+  } catch {
     return false;
   } finally {
     await client.end();

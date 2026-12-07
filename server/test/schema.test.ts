@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { compile, loadSchema } from "../src/schema.ts";
-import { full, schemaFile } from "./abschrift.ts";
+import { contracts, full, schemaFile } from "./abschrift.ts";
 
 const ok = (schema: unknown, value: unknown, note = "") => assert.equal(compile(schema)(value), undefined, `${note} ${JSON.stringify(value)}`);
 const bad = (schema: unknown, value: unknown, note = "") => {
@@ -110,7 +110,12 @@ test("AC-12: ein unbekanntes Schema-Wort lässt das Laden scheitern, auch tief i
     { type: "object", additionalProperties: true },
     { type: "object", additionalProperties: { type: "string" } },
     { type: "object", properties: { a: { type: "string", oneOf: [] } } },
-    { type: "array", items: { type: "string", minItems: 1 } },
+    { type: "array", minItems: "1" },
+    { type: "object", minProperties: true },
+    { enum: [] },
+    { enum: "a" },
+    { oneOf: {} },
+    { oneOf: [{ type: "string" }, { format: "x" }] },
     { $ref: "#/$defs/x", $defs: { x: { type: "object", patternProperties: {} } } },
     { type: "object", $defs: { unbenutzt: { anyOf: [] } } },
   ]) {
@@ -187,4 +192,46 @@ test("AC-12: das Image bekommt die Schema-Datei unter /app/contracts/claude/sche
   const ignore = readFileSync(join(root, ".dockerignore"), "utf8").split("\n").map((line) => line.trim());
   assert.ok(ignore.includes("!contracts/claude/schema"), ".dockerignore lässt contracts/claude/schema nicht zu");
   assert.deepEqual(ignore.filter((line) => line.startsWith("!contracts")), ["!contracts/claude/schema"], "nur der Schema-Ordner");
+});
+
+// D6 (#286), Spec docs/specs/services/claude-dienst-auftraege.md, AC-1: die vier Wörter, die Auftrag und Ergebnis brauchen.
+test("D6 AC-1: oneOf nimmt genau einen passenden Zweig an; keiner und zwei sind ein Fehler", () => {
+  const a = { type: "object", additionalProperties: false, required: ["kind"], properties: { kind: { const: "a" }, n: { type: "number" } } };
+  const b = { type: "object", additionalProperties: false, required: ["kind"], properties: { kind: { const: "b" } } };
+  const one = compile({ oneOf: [{ $ref: "#/$defs/a" }, { $ref: "#/$defs/b" }], $defs: { a, b } });
+  assert.equal(one({ kind: "a", n: 1 }), undefined);
+  assert.equal(one({ kind: "b" }), undefined);
+  assert.equal(one({ kind: "c" }), "$: oneOf");
+  assert.equal(one({ kind: "b", n: 1 }), "$: oneOf", "der Schlüssel gehört nur zum anderen Zweig");
+  assert.equal(one("a"), "$: oneOf");
+  // Überlappende Zweige: ein Wert, der beide erfüllt, ist kein Treffer.
+  const overlap = compile({ oneOf: [{ type: "number", minimum: 0 }, { type: "number", maximum: 10 }] });
+  assert.equal(overlap(-1), undefined);
+  assert.equal(overlap(11), undefined);
+  assert.equal(overlap(5), "$: oneOf");
+  // Der Pfad nennt die Stelle, nie einen Wert.
+  assert.equal(compile({ type: "object", properties: { x: { oneOf: [{ type: "string" }] } } })({ x: 1 }), "$.x: oneOf");
+});
+
+test("D6 AC-1: enum, minItems und minProperties weisen mit ihrem Wort ab", () => {
+  const word = compile({ enum: ["added", "duplicate"] });
+  assert.equal(word("added"), undefined);
+  assert.equal(word("skipped"), "$: enum");
+  assert.equal(word(1), "$: enum");
+  assert.equal(word(["added"]), "$: enum");
+  const list = compile({ type: "array", minItems: 1, maxItems: 2, items: { type: "string" } });
+  assert.equal(list([]), "$: minItems");
+  assert.equal(list(["a"]), undefined);
+  assert.equal(list(["a", "b", "c"]), "$: maxItems");
+  const fields = compile({ type: "object", additionalProperties: false, minProperties: 1, properties: { a: { type: "boolean" } } });
+  assert.equal(fields({}), "$: minProperties");
+  assert.equal(fields({ a: true }), undefined);
+  // Geerbtes zählt nicht.
+  assert.equal(fields(Object.create({ a: true })), "$: minProperties");
+});
+
+test("D6 AC-1: die Vertragsschemata für Auftrag und Ergebnis laden", () => {
+  for (const name of ["order-v1.schema.json", "result-v1.schema.json", "transcript-v1.schema.json"]) {
+    assert.equal(typeof loadSchema(join(contracts, "schema", name)), "function", name);
+  }
 });
