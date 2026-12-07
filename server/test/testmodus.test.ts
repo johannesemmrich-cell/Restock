@@ -85,9 +85,12 @@ test("AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und i
   assert.match(mustRead("oauth-return.ts"), /\badmit\(/, "oauth-return.ts geht nicht über admit");
 });
 
-test("AC-4: mcp.ts registriert keine Werkzeuge und heißt restock", () => {
+// Seit D5 (#285) registriert mcp.ts genau die vier Lesewerkzeuge; vorher (D4) keine.
+test("AC-4: mcp.ts registriert nur die vier Lesewerkzeuge und heißt restock", () => {
   const text = mustRead("mcp.ts");
-  assert.ok(!/registerTool|\.tool\(/.test(text), "mcp.ts registriert ein Werkzeug");
+  const tools = [...text.matchAll(/registerTool\("([a-z_]+)"/g)].map((match) => match[1]).sort();
+  assert.deepEqual(tools, ["due_soon", "list_items", "overview", "search_items"], "mcp.ts registriert andere Werkzeuge");
+  assert.equal(text.match(/registerTool|\.tool\(/g)?.length, 4, "mcp.ts registriert ein weiteres Werkzeug");
   assert.ok(text.includes("createMcpHandler("), "mcp.ts baut den Handler nicht mit createMcpHandler");
   assert.match(text, /name:\s*"restock"/, "MCP-Servername ist nicht restock");
 });

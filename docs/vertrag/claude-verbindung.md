@@ -417,6 +417,34 @@ liefert die App später, abzufragen mit `get_order_result`).
 Nicht vorgesehen: Löschen fremder Artikel, Läden anlegen, ändern oder deaktivieren, Preise lesen oder setzen, Namen oder
 Kategorien ändern, Menüplan, Rezepte, Kaufhistorie (späterer Ausbau nach der Abnahme E1, eigenes Issue).
 
+### Lesewerkzeuge (D5, Issue #285)
+
+Einzelheiten: `docs/specs/services/claude-dienst-mcp-lesen.md`. Der Dienst antwortet nur aus der Abschrift des Kontos, das im
+geprüften Token steht; kein Werkzeug nimmt ein Konto als Argument.
+
+- **Kopf jeder Antwort mit Abschrift:** `generatedAt` (unverändert aus der Abschrift), `now` (Uhr des Dienstes) und `ageHours`
+  (ganze Stunden dazwischen, nie negativ). Mehr rechnet der Dienst nicht; dazu löst er nur `storeID` in den Namen des Ladens
+  auf (`store`).
+- **Ohne Abschrift** antwortet jedes Lesewerkzeug mit `{"transcript": "missing", "message": …}` und dem Hinweis, dass Restock
+  einmal auf dem iPhone geöffnet werden muss. Das ist keine Ablehnung.
+- **Listen** stehen in der Reihenfolge der Abschrift und enden nach 200 Zeilen; `total` nennt die Gesamtzahl, `truncated`
+  sagt, ob gekürzt wurde.
+- **Ablehnungen** des Dienstes sind feste Sätze mit `isError`; sie enthalten nie einen Wert aus der Abschrift und nie den
+  Text eines inneren Fehlers. Artikelnamen, Notizen und Ladennamen gehen nur als Daten an Claude. Die Eingabeprüfung der
+  MCP-Bibliothek nennt bei einem Formfehler den Namen des unbekannten Arguments oder Werkzeugs, den der Aufrufer selbst
+  gesendet hat, nie einen Wert.
+
+| Werkzeug | Argumente | Antwort (nach dem Kopf) |
+|---|---|---|
+| `overview` | keine | `stores`, `openTotal`, `withoutStore`, `urgent` mit `urgentTotal`, `dueSoon`, `recentlyCompletedTotal` |
+| `list_items` | höchstens eines von `store` (Name), `storeID`, `withoutStore: true`; dazu `includeCompleted` | `scope` (`all`, `store`, `withoutStore`), bei `store` die Ladenzeile, `items`, `total`, `truncated`; auf Wunsch `completed`, `completedTotal`, `completedTruncated` |
+| `search_items` | `query` (1 bis 100 Zeichen; jedes Wort muss im Namen vorkommen, ohne Groß-/Kleinschreibung und Akzente) | `items`, `total`, `truncated`, `completed`, `completedTotal`, `completedTruncated` |
+| `due_soon` | keine | `dueSoon`, `total` |
+
+Ein Ladenname wird ohne Groß-/Kleinschreibung und Akzente verglichen; tragen mehrere Läden den Namen, verlangt der Dienst die
+`storeID`. Ein unbekannter Laden ergibt immer denselben Satz, gleich ob es die Kennung nirgends oder in einem anderen Konto
+gibt. Die Anleitung, die Claude bei der Verbindung erhält, steht in `server/src/anleitung.ts` (höchstens 2048 Bytes).
+
 ## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
 
 Der erwartete Stand trägt nur, wenn jede Änderung eines Artikels `lastModified` setzt. Geprüft wurden alle Schreibstellen
@@ -458,7 +486,7 @@ Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 | `POST /oauth/interaction/<uid>/confirm`, `/abort` | Browser | „Zulassen“ gewährt `restock` und `offline_access`, „Ablehnen“ endet mit `access_denied` |
 | `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage, rotiert; das alte ergibt `invalid_grant`) |
 | `POST /oauth/token/revocation`, `GET /oauth/jwks` | claude.ai | Widerruf, öffentlicher ES256-Schlüssel |
-| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; in D4 ohne Werkzeuge (die Liste oben kommt mit D5/D6) |
+| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; seit D5 mit den vier Lesewerkzeugen (die schreibenden kommen mit D6) |
 
 Regeln, auf die sich App und Dienst verlassen:
 

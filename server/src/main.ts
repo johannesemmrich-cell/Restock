@@ -220,10 +220,10 @@ export async function start(options: StartOptions): Promise<Running> {
   if (options.oauth?.keys !== undefined && options.oauth.publicUrl === undefined) throw new Error("PUBLIC_URL");
   const pool = createPool(databaseUrl, options.applicationName);
   const window = new ErrorWindow(options.now ?? Date.now);
-  const mcp = mcpHandler();
+  const now = options.now ?? Date.now;
+  const mcp = mcpHandler(pool, now, logError);
   let migrated = false;
   const isReady = () => migrated;
-  const now = options.now ?? Date.now;
   const { config, allowedSubs } = options.auth;
   // One lazy JWKS instance per start, only with a config; shared by the auth routes and the issuer's interaction.
   const keys: KeyLookup | undefined = config === undefined ? undefined : createJwks({ fetch: options.auth.fetch ?? globalThis.fetch, now }).keys;
