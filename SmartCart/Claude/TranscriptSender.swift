@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung. Zusatz (#333): eine angenommene Sendung setzt „Letzter Abgleich“ (recordSync), solange die Sitzung noch besteht.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung. Zusatz (#333): eine angenommene Sendung setzt „Letzter Abgleich“ (recordSync), solange die Sitzung noch besteht. Issue #293: addedByClaude aus der Kennungsliste.
 import Foundation
 import OSLog
 import SwiftData
@@ -16,6 +16,7 @@ import SwiftData
     private let container: ModelContainer
     private let now: () -> Date
     private let calendar: Calendar
+    private let addedByClaude: () -> Set<UUID>
     /// Der zuletzt angenommene oder abgelehnte Inhalt (mit festem `generatedAt`); lebt nur im Prozess.
     private var lastContent: Data?
     /// Der Statuscode, mit dem `lastContent` abgelehnt wurde; `nil` heißt angenommen.
@@ -24,7 +25,11 @@ import SwiftData
 
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "claude-transcript")
 
-    init(account: AccountState, container: ModelContainer, now: @escaping () -> Date, calendar: Calendar) {
+    init(
+        account: AccountState, container: ModelContainer, now: @escaping () -> Date, calendar: Calendar,
+        addedByClaude: @escaping () -> Set<UUID> = { OrderLedger().addedItems() }
+    ) {
+        self.addedByClaude = addedByClaude
         self.account = account
         self.container = container
         self.now = now
@@ -53,7 +58,7 @@ import SwiftData
                 stores: try context.fetch(FetchDescriptor<Store>()),
                 items: try context.fetch(FetchDescriptor<ShoppingItem>()),
                 records: try context.fetch(FetchDescriptor<PurchaseRecord>()),
-                now: now(), calendar: calendar
+                now: now(), addedByClaude: addedByClaude(), calendar: calendar
             )
             generatedAt = max(transcript.generatedAt, lastGeneratedAt.map { $0.addingTimeInterval(1) } ?? .distantPast)
             transcript.generatedAt = Date(timeIntervalSince1970: 0)

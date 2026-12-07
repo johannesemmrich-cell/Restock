@@ -1,0 +1,355 @@
+# Durchlauf A6-T44 im Simulator (Issue #293, AC-6): die App holt Aufträge ab und führt add_items aus
+
+Zeit: 2026-12-07, 18:24 bis 18:30 Uhr MEZ (alle Zeiten unten Ortszeit MEZ = UTC+1; `generatedAt` in der Abschrift ist UTC).
+Stand: HEAD dd993ea3fbf04a49c6175fa6ff4b9c6b5b06a139 plus uncommitteter Arbeitsstand mit der Umsetzung (git diff HEAD über SmartCart, RestockTests, Restock.xcodeproj: sha256[0:16]=8f58d81c70185764).
+Rechner: iMac; Dienst und Simulator auf demselben Rechner. Simulator Restock-Validate-iMac (9F67DB93-8079-4721-961D-CCB2905564DB). Kein echtes Gerät.
+Dienst: server/scripts/dev-up.sh (Wegwerf-Postgres und Dienst auf 127.0.0.1); SERVICE_URL, SESSION_TOKEN, MCP_TOKEN, DATABASE_URL aus der Zustandsdatei. Kein Token steht in dieser Datei.
+App: unveränderter Debug-Build aus dem Arbeitsstand (xcodebuild build, Scheme Restock, eigener derivedDataPath im Scratchpad, BUILD SUCCEEDED), per `xcrun simctl install`, kein PlistBuddy am Paket, keine Codeänderung, keine Fernbedienung per XCUITest.
+Sperren: /tmp/heavy-build.lock und /tmp/loose-ends-testlauf.lock per mkdir genommen (Wartezeit 0 s, beide Male frei), nach jedem Lauf freigegeben.
+
+## Wie die App bedient wurde
+
+- Start: `xcrun simctl launch <UDID> com.johannesemmrich.Restock -hasCompletedOnboarding YES -claudeDebugServiceForUITests <SERVICE_URL> -claudeDebugSessionForUITests <SESSION_TOKEN>`,
+  beim ersten Start je Lauf zusätzlich `-seedQuickAddAssignmentForUITests` (leert den Testsimulator, legt die Läden „Lidl“ und „dm“ an). Am Ende Aufräumstart mit `-clearQuickAddAssignmentSeedForUITests`.
+- „In den Vordergrund holen“: echter Wechsel Hintergrund/Vordergrund derselben laufenden App (gleiche PID): `simctl launch com.apple.Preferences`, 3 s, dann `simctl launch` der App.
+  In den Bildern steht deshalb oben links „◀ Einstellungen“.
+- Aufträge: echter MCP-Aufruf `curl -s -X POST <SERVICE_URL>/mcp … -H "authorization: Bearer <MCP_TOKEN>" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"add_items","arguments":{…}}}'`.
+- Beobachtet von außen: `psql "$DATABASE_URL"` (Tabellen orders, transcripts), `get_order_result`/`list_items` per MCP, App-Protokoll (`log stream`, Subsystem com.johannesemmrich.Restock), Bilder (`simctl io screenshot`).
+- Nicht berührt: der Speicherweg der Oberfläche (Schnell-Eingabe). Die Ausführung läuft über denselben Hauptkontext, den die Unit-Tests (OrderExecutorTests) prüfen; in den Laden hinein wurde nicht navigiert,
+  die Artikel sind über Startseite (Zähler und Vorschau je Laden), Abschrift beim Dienst und Ergebnis belegt.
+
+Zwei Läufe mit je frischem Dienst: Lauf 1 = die acht Punkte des Auftrags (Kernfall, zweite Auslieferung, Doppelte, check_off);
+Lauf 2 = die Spec-Schritte 3 bis 8 von A6-T44 wörtlich (Auftrag mit storeID, Auftrag mit vier Zeilen, Gegenprobe a, Gegenprobe b).
+
+## Ergebnis je Punkt (Lauf 1)
+
+1. BESTANDEN – Vorher: App läuft auf der Startseite, Läden dm und Lidl, „Alle Listen sind leer“; beim Dienst 1 Abschrift mit 0 Artikeln, 0 Aufträge.
+2. BESTANDEN – MCP add_items (3 Zeilen) → orderID 84E0C13A…, state pending, drei lineIDs. Ohne Vordergrundwechsel bleibt er 5 s unabgeholt (so gewollt: nur Start und Vordergrund holen ab).
+3. BESTANDEN – 18:26:41 Vordergrundwechsel, 18:26:45,383 claimed_at, 18:26:45,433 reported_at (rund 1 s nach Rückkehr in den Vordergrund, 50 ms zwischen Abholen und Melden);
+   claimed_by gesetzt, result outcome done mit drei Zeilen added (itemID, storeID); get_order_result: done, dieselben drei Zeilen.
+4. BESTANDEN – Abschrift (generatedAt 17:26:45Z): Hackfleisch 500 g, Tomaten 2 Dosen, Lasagneplatten 1 (Einheit leer), alle storeID = Lidl, alle addedByClaude true.
+5. BESTANDEN – Bilder vorher/nachher: Kopf „Alle Listen sind leer“ → „3 Artikel in 2 Läden“, Karte Lidl „Liste ist leer“ → „Lidl · 3“ mit Vorschau „Tomaten, Hackfleisch…“.
+6. BESTANDEN – Zweite Auslieferung desselben Auftrags (result, reported_by, reported_at auf NULL, claimed_at 11 Minuten zurück; get_order_result dazwischen: pending):
+   nach dem Vordergrundwechsel wieder done, Zeilenergebnisse byte-gleich (dieselben itemIDs, weiter „added“), Artikel der Abschrift byte-gleich, generatedAt unverändert (die App meldete „unchanged“,
+   sandte also gar keine neue Abschrift), Startseite weiter „Lidl · 3“. Kein zweiter Artikel.
+7. BESTANDEN – Zweiter Auftrag ["Lasagneplatten","Milch"]: Zeile 1 duplicate mit itemID 960C2EEA… (die von vorhin) und storeID Lidl, Zeile 2 added (Milch, Lidl). Abschrift: 4 Artikel, Lasagneplatten einmal. Bild: „Lidl · 4“.
+8. BESTANDEN – check_off auf Tomaten (itemID und lastModified aus list_items) → pending; nach dem Vordergrundwechsel: Auftrag abgeholt (claimed_by gesetzt), kein Ergebnis, get_order_result pending;
+   Tomaten weiter offen (4 offene Artikel, recentlyCompleted 0, Abschrift unverändert). App-Protokoll: „pull ended: done“, kein Fehler. Bild unverändert „Lidl · 4“.
+
+## Ergebnis je Spec-Schritt (Lauf 2)
+
+- Schritt 1/2/3 BESTANDEN – Sperren, Dienst, Start; `transcripts` zeigt nach dem Start 1 Zeile.
+- Schritt 4 BESTANDEN – storeID von „dm“ aus der Abschrift; Auftrag A mit storeID und 1 Zeile („2 Butter“), Auftrag B ohne storeID mit 4 Zeilen; beide pending.
+- Schritt 5 BESTANDEN – nach dem Vordergrundwechsel beide done; Butter (Menge 2) steht im genannten Laden dm, obwohl die App Lebensmittel sonst Lidl zuordnet; die vier anderen in Lidl mit Menge/Einheit;
+  get_order_result beide done; Abschrift mit allen fünf, addedByClaude true. Bild: „dm · 1 Butter“, „Lidl · 4“, Kopf „5 Artikel in 2 Läden“.
+- Schritt 6 (Gegenprobe a) BESTANDEN – derselbe Build ohne die zwei Argumente gestartet, neuer Auftrag, Hintergrund/Vordergrund, 10 s: Auftrag unabgeholt (claimed_by leer, kein Ergebnis), Abschrift unverändert,
+  im App-Protokoll keine einzige Zeile dieses Prozesses (kein Kontozustand).
+- Schritt 7 (Gegenprobe b) BESTANDEN – logout 204, ping 401, neuer Auftrag, App mit den Argumenten gestartet und in den Vordergrund: beide offenen Aufträge bleiben unabgeholt, Abschrift unverändert, kein neuer Artikel;
+  App-Protokoll: „session unknown at service“, send „stopped(unauthorized)“, danach „notSignedIn“, kein pull.
+- Schritt 8 BESTANDEN – Dienst beendet (Zustandsdatei und Wegwerf-Datenbank weg), Simulator geleert und heruntergefahren, Sperren frei.
+
+## Bilder (alle selbst angesehen)
+
+- durchlauf-01-vorher.png: Startseite, Kopf „Alle Listen sind leer“, Karten dm und Lidl je „Liste ist leer“.
+- durchlauf-02-nachher.png: Kopf „3 Artikel in 2 Läden“, Lidl „· 3“, Vorschau „Tomaten, Hackfleisch…“, dm leer.
+- durchlauf-03-nach-zweiter-auslieferung.png: unverändert „3 Artikel“, „Lidl · 3“.
+- durchlauf-04-nach-doppel.png: „4 Artikel in 2 Läden“, „Lidl · 4“ (Milch dazu, Lasagneplatten nicht doppelt).
+- durchlauf-05-nach-check_off.png: unverändert „4 Artikel“, „Lidl · 4“.
+- durchlauf-06-lauf2-vor.png: Lauf 2 vorher, alles leer.
+- durchlauf-07-lauf2-nach.png: „5 Artikel in 2 Läden“, „dm · 1“ mit „Butter“, „Lidl · 4“.
+- durchlauf-08-gegenprobe-a.png und durchlauf-09-gegenprobe-b.png: unverändert „5 Artikel“, dm 1, Lidl 4 (kein „Kaffee“, kein „Tee“).
+
+## Auffälligkeiten (keine davon ein Fehler von #293)
+
+- Kein Fehler der Umsetzung gefunden.
+- „Lasagneplatten“ bekommt die Kategorie „Konserven“ (Bestandsverhalten von AssignmentService.category, dieselbe Zuordnung wie bei der Schnell-Eingabe).
+- Der Kopf der Startseite nennt die Zahl aller Läden („3 Artikel in 2 Läden“, obwohl alle drei in Lidl liegen); Bestandstext `home.header.items`.
+- Beim Start laufen je zwei Runden (send done, pull done, send unchanged, pull done): Start und Aktivwerden lösen je einmal aus; der zweite Lauf ist leer.
+- Ein Auftrag einer noch nicht ausführbaren Art wird beim Dienst als abgeholt markiert (claimed_by gesetzt) und bleibt ohne Ergebnis; laut Dienstregel wird er nach 10 Minuten erneut ausgeliefert.
+- Die Ergebniszeit der zweiten Auslieferung nennt weiter „added“ (gemerktes Ergebnis aus dem Ledger), nicht „duplicate“; so verlangt es AC-2.
+
+## Rohprotokoll Lauf 1
+
+dd993ea3fbf04a49c6175fa6ff4b9c6b5b06a139
+2026-12-07 18:26:06 CET Schritt 1: Start mit Seed (Lidl, dm)
+launch: com.johannesemmrich.Restock: 590
+screenshot durchlauf-01-vorher.png
+2026-12-07 18:26:16 CET transcripts:
+1|2026-12-07 18:26:09+01
+[{"id": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1", "name": "Lidl"}, {"id": "5EAB2B08-38D4-4AA8-941B-4D4F82501F4D", "name": "dm"}]
+0
+0
+--- keys of doc:
+items
+stores
+dueSoon
+version
+generatedAt
+recentlyCompleted
+2026-12-07 18:26:36 CET Schritt 2: MCP add_items
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"84E0C13A-96E4-4FA8-87A3-440D2592DC53\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"FE28AE68-7965-4141-9CB2-23E7D1A80B99\",\"text\":\"500 g Hackfleisch\"},{\"lineID\":\"28AB2941-52B5-444B-B182-8F4FEF14AEC8\",\"text\":\"2 Dosen Tomaten\"},{\"lineID\":\"08AFB5DB-BA88-4C96-8A2B-8A5ADDA385D9\",\"text\":\"Lasagneplatten\"}]}"}]},"jsonrpc":"2.0","id":1}
+orderID=84E0C13A-96E4-4FA8-87A3-440D2592DC53
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|add_items|f|f
+2026-12-07 18:26:41 CET nach 5 s ohne Vordergrundwechsel:
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|f|
+2026-12-07 18:26:41 CET Schritt 3: Hintergrund (Einstellungen) und zurück in den Vordergrund
+launch: com.johannesemmrich.Restock: 590
+2026-12-07 18:26:45 CET orders (Abfrage 2 x 0,5 s):
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|add_items|t|2026-12-07 18:26:45.383+01|2026-12-07 18:26:45.433+01|{
+    "lines": [
+        {
+            "itemID": "74811926-2F63-434E-AEC6-6E67639A5598",
+            "lineID": "FE28AE68-7965-4141-9CB2-23E7D1A80B99",
+            "outcome": "added",
+            "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1"
+        },
+        {
+            "itemID": "5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA",
+            "lineID": "28AB2941-52B5-444B-B182-8F4FEF14AEC8",
+            "outcome": "added",
+            "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1"
+        },
+        {
+            "itemID": "960C2EEA-A97D-4073-8479-22D6C46DB552",
+            "lineID": "08AFB5DB-BA88-4C96-8A2B-8A5ADDA385D9",
+            "outcome": "added",
+            "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1"
+        }
+    ],
+    "orderID": "84E0C13A-96E4-4FA8-87A3-440D2592DC53",
+    "outcome": "done"
+}
+2026-12-07 18:26:45 CET get_order_result:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"84E0C13A-96E4-4FA8-87A3-440D2592DC53\",\"kind\":\"add_items\",\"state\":\"done\",\"lines\":[{\"itemID\":\"74811926-2F63-434E-AEC6-6E67639A5598\",\"lineID\":\"FE28AE68-7965-4141-9CB2-23E7D1A80B99\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"},{\"itemID\":\"5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA\",\"lineID\":\"28AB2941-52B5-444B-B182-8F4FEF14AEC8\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"},{\"itemID\":\"960C2EEA-A97D-4073-8479-22D6C46DB552\",\"lineID\":\"08AFB5DB-BA88-4C96-8A2B-8A5ADDA385D9\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"}]}"}]},"jsonrpc":"2.0","id":1}
+2026-12-07 18:26:49 CET Schritt 4: Abschrift
+2026-12-07T17:26:45Z|3
+[
+    {
+        "id": "74811926-2F63-434E-AEC6-6E67639A5598",
+        "name": "Hackfleisch",
+        "unit": "g",
+        "urgent": false,
+        "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1",
+        "category": "Fleisch & Wurst",
+        "quantity": 500,
+        "lastModified": "2026-12-07T17:26:45Z",
+        "addedByClaude": true
+    },
+    {
+        "id": "960C2EEA-A97D-4073-8479-22D6C46DB552",
+        "name": "Lasagneplatten",
+        "unit": "",
+        "urgent": false,
+        "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1",
+        "category": "Konserven",
+        "quantity": 1,
+        "lastModified": "2026-12-07T17:26:45Z",
+        "addedByClaude": true
+    },
+    {
+        "id": "5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA",
+        "name": "Tomaten",
+        "unit": "Dosen",
+        "urgent": false,
+        "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1",
+        "category": "Obst & Gemüse",
+        "quantity": 2,
+        "lastModified": "2026-12-07T17:26:45Z",
+        "addedByClaude": true
+    }
+]
+screenshot durchlauf-02-nachher.png
+===== 2026-12-07 18:27:24 CET Punkt 6: derselbe Auftrag ein zweites Mal
+vorher: generatedAt=2026-12-07T17:26:45Z Artikel=3
+UPDATE 1
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|2026-12-07 18:15:45.383+01|t
+get_order_result nach dem Zurücksetzen:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"84E0C13A-96E4-4FA8-87A3-440D2592DC53\",\"kind\":\"add_items\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+launch: com.johannesemmrich.Restock: 590
+gewartet: 2 x 0,5 s
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|2026-12-07 18:27:29.177+01|2026-12-07 18:27:29.213+01|done
+get_order_result:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"84E0C13A-96E4-4FA8-87A3-440D2592DC53\",\"kind\":\"add_items\",\"state\":\"done\",\"lines\":[{\"itemID\":\"74811926-2F63-434E-AEC6-6E67639A5598\",\"lineID\":\"FE28AE68-7965-4141-9CB2-23E7D1A80B99\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"},{\"itemID\":\"5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA\",\"lineID\":\"28AB2941-52B5-444B-B182-8F4FEF14AEC8\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"},{\"itemID\":\"960C2EEA-A97D-4073-8479-22D6C46DB552\",\"lineID\":\"08AFB5DB-BA88-4C96-8A2B-8A5ADDA385D9\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"}]}"}]},"jsonrpc":"2.0","id":1}
+nachher: generatedAt=2026-12-07T17:26:45Z Artikel=3
+Artikel der Abschrift: byte-gleich (vorher/nachher)
+Zeilenergebnisse: byte-gleich (dieselben itemIDs)
+screenshot durchlauf-03-nach-zweiter-auslieferung.png
+===== 2026-12-07 18:27:33 CET Punkt 7: zweiter Auftrag mit Doppel
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"3C66C311-D962-4BA8-951A-DE10ECA35B2D\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"21D91ABA-48E9-4211-98F5-AC5495E67141\",\"text\":\"Lasagneplatten\"},{\"lineID\":\"F9330547-DB60-43BE-88F9-DDC1519A664B\",\"text\":\"Milch\"}]}"}]},"jsonrpc":"2.0","id":1}
+launch: com.johannesemmrich.Restock: 590
+gewartet: 2 x 0,5 s
+{
+    "lines": [
+        {
+            "itemID": "960C2EEA-A97D-4073-8479-22D6C46DB552",
+            "lineID": "21D91ABA-48E9-4211-98F5-AC5495E67141",
+            "outcome": "duplicate",
+            "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1"
+        },
+        {
+            "itemID": "5E9F8147-FB5E-4F22-8D69-199BC9CC93B5",
+            "lineID": "F9330547-DB60-43BE-88F9-DDC1519A664B",
+            "outcome": "added",
+            "storeID": "EB1C8209-5B9B-40D1-BF08-0F528D02C2D1"
+        }
+    ],
+    "orderID": "3C66C311-D962-4BA8-951A-DE10ECA35B2D",
+    "outcome": "done"
+}
+get_order_result:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"3C66C311-D962-4BA8-951A-DE10ECA35B2D\",\"kind\":\"add_items\",\"state\":\"done\",\"lines\":[{\"itemID\":\"960C2EEA-A97D-4073-8479-22D6C46DB552\",\"lineID\":\"21D91ABA-48E9-4211-98F5-AC5495E67141\",\"outcome\":\"duplicate\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"},{\"itemID\":\"5E9F8147-FB5E-4F22-8D69-199BC9CC93B5\",\"lineID\":\"F9330547-DB60-43BE-88F9-DDC1519A664B\",\"outcome\":\"added\",\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\"}]}"}]},"jsonrpc":"2.0","id":1}
+Abschrift: generatedAt=2026-12-07T17:27:37Z
+Hackfleisch|500|g|Lidl|true|74811926-2F63-434E-AEC6-6E67639A5598
+Lasagneplatten|1||Lidl|true|960C2EEA-A97D-4073-8479-22D6C46DB552
+Milch|1||Lidl|true|5E9F8147-FB5E-4F22-8D69-199BC9CC93B5
+Tomaten|2|Dosen|Lidl|true|5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA
+screenshot durchlauf-04-nach-doppel.png
+===== 2026-12-07 18:27:42 CET Punkt 8: check_off (noch nicht ausführbar)
+list_items (gekürzt):
+{"result":{"content":[{"type":"text","text":"{\"generatedAt\":\"2026-12-07T17:27:37Z\",\"now\":\"2026-12-07T17:27:42Z\",\"ageHours\":0,\"scope\":\"all\",\"items\":[{\"id\":\"74811926-2F63-434E-AEC6-6E67639A5598\",\"name\":\"Hackfleisch\",\"unit\":\"g\",\"urgent\":false,\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\",\"category\":\"Fleisch & Wurst\",\"quantity\":500,\"lastModified\":\"2026-12-07T17:26:45Z\",\"addedByClaude\":true,\"store\":\"Lidl\"},{\"id\":\"960C2EEA-A97D-4073-8479-22D6C46DB552\",\"name\":\"Lasagneplatten\",\"unit\":\"\",\"urgent\":false,\"storeID\":\"EB1C8209-5B9B-40D1-BF08-0F528D02C2D1\",\"category\":\"Konserven\",\"quantity\":1,\"lastModified\":\"2026-12-07T17:26:45Z
+Tomaten: itemID=5F489FAF-4CE0-4CC2-BCE5-6F0E1A1C18FA lastModified=2026-12-07T17:26:45Z
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"EB23C323-2506-4C5A-81B4-52F246C00A81\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+launch: com.johannesemmrich.Restock: 590
+84E0C13A-96E4-4FA8-87A3-440D2592DC53|add_items|t|f
+3C66C311-D962-4BA8-951A-DE10ECA35B2D|add_items|t|f
+EB23C323-2506-4C5A-81B4-52F246C00A81|check_off|t|t
+get_order_result:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"EB23C323-2506-4C5A-81B4-52F246C00A81\",\"kind\":\"check_off\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+Abschrift: generatedAt=2026-12-07T17:27:37Z offene Artikel=4 recentlyCompleted=0
+Tomaten
+screenshot durchlauf-05-nach-check_off.png
+2026-12-07 18:27:54 CET fertig
+
+### Aufräumen und App-Protokoll Lauf 1
+
+2026-12-07 18:28:09 CET Aufräumen
+launch (Aufräumstart ohne Dienst-Argumente): com.johannesemmrich.Restock: 3738
+Simulator heruntergefahren
+Dienst beendet
+Zustandsdatei und Wegwerf-Datenbank entfernt
+Sperre frei: /tmp/heavy-build.lock
+Sperre frei: /tmp/loose-ends-testlauf.lock
+2026-12-07 18:28:22 CET aufgeräumt
+2026-12-07 18:26:10.114 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 18:26:10.145 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:26:10.146 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:26:10.162 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:26:45.370 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:26:45.458 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:26:45.468 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 18:27:29.160 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:27:29.217 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:27:37.617 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:27:37.671 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:27:37.683 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 18:27:46.067 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:27:46.090 I  Restock[590:8282911] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+
+## Rohprotokoll Lauf 2 (Spec-Schritte, samt App-Protokoll am Ende)
+
+LOCKS_TAKEN waited=0s at 2026-12-07 18:28:56 CET
+2026-12-07 18:28:58 CET Dienst läuft: http://127.0.0.1:52476
+
+===== 2026-12-07 18:29:04 CET Spec-Schritt 3: Start mit Seed
+launch: com.johannesemmrich.Restock: 5132
+transcripts: 1 Zeile(n), Artikel=0
+screenshot durchlauf-06-lauf2-vor.png
+storeID von dm aus der Abschrift: 1F1B1497-EF3A-4190-9244-A3C5CC5312C9
+===== 2026-12-07 18:29:16 CET Spec-Schritt 4: zwei Aufträge per MCP
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"961AEACD-44E4-4509-9120-6B20F6037720\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"49693072-D0AE-47FD-A52A-528DC1CA448D\",\"text\":\"2 Butter\"}]}"}]},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"EB15DF1F-9561-4F84-AB12-6E812CA1677D\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"1A7D57D0-41ED-41E3-8278-F76170341C0B\",\"text\":\"500 g Hackfleisch\"},{\"lineID\":\"CC24CDEE-2567-4AC3-919A-57E67BFF2CE3\",\"text\":\"2 Dosen Tomaten\"},{\"lineID\":\"311D2915-E2DF-402B-89C1-D51BD2E35782\",\"text\":\"Lasagneplatten\"},{\"lineID\":\"B88D58B3-5951-4B55-9792-00C08CEC0107\",\"text\":\"Milch\"}]}"}]},"jsonrpc":"2.0","id":1}
+961AEACD-44E4-4509-9120-6B20F6037720|add_items|f|(kein Ergebnis)
+EB15DF1F-9561-4F84-AB12-6E812CA1677D|add_items|f|(kein Ergebnis)
+===== 2026-12-07 18:29:16 CET Spec-Schritt 5: Vordergrund
+launch: com.johannesemmrich.Restock: 5132
+gewartet: 2 x 0,5 s
+961AEACD-44E4-4509-9120-6B20F6037720|{
+    "lines": [
+        {
+            "itemID": "3B6403E1-AA9C-4E0C-9238-8AA8C5D22112",
+            "lineID": "49693072-D0AE-47FD-A52A-528DC1CA448D",
+            "outcome": "added",
+            "storeID": "1F1B1497-EF3A-4190-9244-A3C5CC5312C9"
+        }
+    ],
+    "orderID": "961AEACD-44E4-4509-9120-6B20F6037720",
+    "outcome": "done"
+}
+EB15DF1F-9561-4F84-AB12-6E812CA1677D|{
+    "lines": [
+        {
+            "itemID": "E17FEC99-9A97-4E89-BCE4-332ABDB8D9D6",
+            "lineID": "1A7D57D0-41ED-41E3-8278-F76170341C0B",
+            "outcome": "added",
+            "storeID": "3CF939E7-0A0D-4253-A7C4-084A5A0099F2"
+        },
+        {
+            "itemID": "E6234E55-F714-4CC6-A5A6-ABE4A491918E",
+            "lineID": "CC24CDEE-2567-4AC3-919A-57E67BFF2CE3",
+            "outcome": "added",
+            "storeID": "3CF939E7-0A0D-4253-A7C4-084A5A0099F2"
+        },
+        {
+            "itemID": "9A94906E-4EF1-4E60-8E74-14D778080E82",
+            "lineID": "311D2915-E2DF-402B-89C1-D51BD2E35782",
+            "outcome": "added",
+            "storeID": "3CF939E7-0A0D-4253-A7C4-084A5A0099F2"
+        },
+        {
+            "itemID": "6918CA72-B961-495C-9FD9-89EC16A07204",
+            "lineID": "B88D58B3-5951-4B55-9792-00C08CEC0107",
+            "outcome": "added",
+            "storeID": "3CF939E7-0A0D-4253-A7C4-084A5A0099F2"
+        }
+    ],
+    "orderID": "EB15DF1F-9561-4F84-AB12-6E812CA1677D",
+    "outcome": "done"
+}
+get_order_result A:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"961AEACD-44E4-4509-9120-6B20F6037720\",\"kind\":\"add_items\",\"state\":\"done\",\"lines\":[{\"itemID\":\"3B6403E1-AA9C-4E0C-9238-8AA8C5D22112\",\"lineID\":\"49693072-D0AE-47FD-A52A-528DC1CA448D\",\"outcome\":\"added\",\"storeID\":\"1F1B1497-EF3A-4190-9244-A3C5CC5312C9\"}]}"}]},"jsonrpc":"2.0","id":1}
+get_order_result B:
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"EB15DF1F-9561-4F84-AB12-6E812CA1677D\",\"kind\":\"add_items\",\"state\":\"done\",\"lines\":[{\"itemID\":\"E17FEC99-9A97-4E89-BCE4-332ABDB8D9D6\",\"lineID\":\"1A7D57D0-41ED-41E3-8278-F76170341C0B\",\"outcome\":\"added\",\"storeID\":\"3CF939E7-0A0D-4253-A7C4-084A5A0099F2\"},{\"itemID\":\"E6234E55-F714-4CC6-A5A6-ABE4A491918E\",\"lineID\":\"CC24CDEE-2567-4AC3-919A-57E67BFF2CE3\",\"outcome\":\"added\",\"storeID\":\"3CF939E7-0A0D-4253-A7C4-084A5A0099F2\"},{\"itemID\":\"9A94906E-4EF1-4E60-8E74-14D778080E82\",\"lineID\":\"311D2915-E2DF-402B-89C1-D51BD2E35782\",\"outcome\":\"added\",\"storeID\":\"3CF939E7-0A0D-4253-A7C4-084A5A0099F2\"},{\"itemID\":\"6918CA72-B961-495C-9FD9-89EC16A07204\",\"lineID\":\"B88D58B3-5951-4B55-9792-00C08CEC0107\",\"outcome\":\"added\",\"storeID\":\"3CF939E7-0A0D-4253-A7C4-084A5A0099F2\"}]}"}]},"jsonrpc":"2.0","i
+Abschrift generatedAt=2026-12-07T17:29:21Z:
+Butter|2||dm|true
+Hackfleisch|500|g|Lidl|true
+Lasagneplatten|1||Lidl|true
+Milch|1||Lidl|true
+Tomaten|2|Dosen|Lidl|true
+screenshot durchlauf-07-lauf2-nach.png
+===== 2026-12-07 18:29:26 CET Spec-Schritt 6: Gegenprobe a (Start ohne die zwei Argumente)
+launch ohne Dienst-Argumente: com.johannesemmrich.Restock: 7440
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"958358E8-0795-418F-A4BF-C46264D58E4B\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"F5ED99BE-7639-43A2-A044-61826BF3F078\",\"text\":\"Gegenprobe A Kaffee\"}]}"}]},"jsonrpc":"2.0","id":1}
+961AEACD-44E4-4509-9120-6B20F6037720|add_items|t|done
+EB15DF1F-9561-4F84-AB12-6E812CA1677D|add_items|t|done
+958358E8-0795-418F-A4BF-C46264D58E4B|add_items|f|(kein Ergebnis)
+Abschrift generatedAt=2026-12-07T17:29:21Z (unverändert erwartet)
+screenshot durchlauf-08-gegenprobe-a.png
+===== 2026-12-07 18:29:46 CET Spec-Schritt 7: Gegenprobe b (401)
+logout: 204
+ping:   401
+{"result":{"content":[{"type":"text","text":"{\"orderID\":\"E2101747-0D37-419E-9765-D2F4AD745FAE\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"EBCE4004-4897-45F5-A8B4-9ED99409DD65\",\"text\":\"Gegenprobe B Tee\"}]}"}]},"jsonrpc":"2.0","id":1}
+launch: com.johannesemmrich.Restock: 8305
+launch: com.johannesemmrich.Restock: 8305
+961AEACD-44E4-4509-9120-6B20F6037720|add_items|t|done
+EB15DF1F-9561-4F84-AB12-6E812CA1677D|add_items|t|done
+958358E8-0795-418F-A4BF-C46264D58E4B|add_items|f|(kein Ergebnis)
+E2101747-0D37-419E-9765-D2F4AD745FAE|add_items|f|(kein Ergebnis)
+Abschrift generatedAt=2026-12-07T17:29:21Z, Artikel=5
+screenshot durchlauf-09-gegenprobe-b.png
+===== 2026-12-07 18:30:06 CET Spec-Schritt 8: Aufräumen
+Simulator heruntergefahren
+Dienst beendet
+Sperre frei: /tmp/heavy-build.lock
+Sperre frei: /tmp/loose-ends-testlauf.lock
+2026-12-07 18:30:18 CET aufgeräumt
+2026-12-07 18:29:09.797 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 18:29:09.806 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:29:09.807 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:29:09.810 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:29:20.891 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 18:29:21.029 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+2026-12-07 18:29:21.041 I  Restock[5132:8288a6e] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 18:29:50.287 I  Restock[8305:828b213] [com.johannesemmrich.Restock:account] session unknown at service
+2026-12-07 18:29:50.295 I  Restock[8305:828b213] [com.johannesemmrich.Restock:claude-transcript] send ended: stopped(Restock.TranscriptSender.Reason.unauthorized)
+2026-12-07 18:29:50.295 I  Restock[8305:828b213] [com.johannesemmrich.Restock:claude-transcript] send ended: notSignedIn
+2026-12-07 18:29:56.039 I  Restock[8305:828b213] [com.johannesemmrich.Restock:claude-transcript] send ended: notSignedIn

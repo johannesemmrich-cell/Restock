@@ -255,7 +255,9 @@ import XCTest
     // MARK: A6-T9 – Zeile ohne Namen
 
     func testA6T9_ALineWithoutANameIsInvalidAndTheOthersGoOn() throws {
-        let order = OrderFixtures.order(["500 g", "Milch"])
+        // „5 \n“ besteht die Formprüfung (nicht nur Leerraum), `QuickAddParser.parse` lässt als Namen aber nur den Zeilenumbruch.
+        XCTAssertEqual(QuickAddParser.parse("5 \n").name.trimmingCharacters(in: .whitespacesAndNewlines), "", "Vorbedingung")
+        let order = OrderFixtures.order(["5 \n", "Milch"])
         let result = try run(order.data)
         XCTAssertEqual(result.outcome, "done")
         XCTAssertEqual(result.orderID, order.id.uuidString)
