@@ -11,6 +11,8 @@ struct SmartCartApp: App {
     @Environment(\.scenePhase) private var scenePhase
     let container: ModelContainer
     @StateObject private var premium = PremiumService.shared
+    /// Kontozustand der Claude-Verbindung (#289); `nil` ohne Schalter und ohne Debug-Argumente, Oberfläche folgt mit A3.
+    @State private var account: AccountState?
 
     @AppStorage("developerMode") private var developerMode = false
     /// Zwischenspeicher für einen `restock://join/<code>`-Link, der ankam während noch
@@ -21,6 +23,8 @@ struct SmartCartApp: App {
     private static let appGroupID = "group.com.johannesemmrich.SmartCart"
 
     init() {
+        _account = State(initialValue: ClaudeService.account(
+            info: Bundle.main.infoDictionary ?? [:], arguments: ProcessInfo.processInfo.arguments))
         // Runs regardless of which branch below sets `container`, and before any push
         // notification can arrive — a silent push can wake the app in the background without
         // ever presenting the WindowGroup, so this can't wait for a view's `.task` to run.
