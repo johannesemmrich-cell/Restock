@@ -80,7 +80,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 ## Claude-Verbindung (App und Dienst)
 
 - Verbindlich für alle Wege, Beispiele und Werkzeuge ist der Vertrag `docs/vertrag/claude-verbindung.md` (Beispiele und Schema unter `contracts/claude/`), Grundsatzentscheidung in `docs/adr/0001-claude-verbindung.md`. Entscheidungen von Loose Ends übernehmen, nichts neu erfinden.
-- App-Seite in `SmartCart/Claude/` (nur App-Ziel). Dienst in `server/`: Node 26 und TypeScript ohne Build-Schritt, Postgres 18, einzige Laufzeit-Abhängigkeit `pg`. Tests gegen echtes Postgres mit `server/scripts/test-local.sh` (Mac) bzw. `server/scripts/test-docker.sh` (Server); Testmodus für den Simulator `server/scripts/dev-up.sh`.
+- App-Seite in `SmartCart/Claude/` (nur App-Ziel). Dienst in `server/`: Node 26 und TypeScript ohne Build-Schritt, Postgres 18, Laufzeit-Abhängigkeiten exakt gepinnt (`pg`, seit #284 `oidc-provider` und `@modelcontextprotocol/server`). Tests gegen echtes Postgres mit `server/scripts/test-local.sh` (Mac) bzw. `server/scripts/test-docker.sh` (Server); Testmodus für den Simulator `server/scripts/dev-up.sh`.
+- Zwei getrennte Türen (#284): Das Sitzungstoken der App gilt nur an `/app/*` und `/auth/*`, ein Claude-Token (OAuth) nur an `/mcp`; neue App-Wege kommen in den Kreuz-Test `server/test/anmeldung-kreuz.test.ts`. Die Wege des Ausstellers (`/oauth/*`, Discovery) zweigen vor `bridge()` ab und stehen nicht in `ROUTES`.
 - Neue Tabelle mit `account_id`: in `deleteAccount` (`accounts.ts`) und `server/test/fixtures.ts` eintragen. Neues Schema-Wort im Vertrag: `schema.ts` erweitern. Migrationen `server/migrations/NNN_name.sql` lückenlos.
 
 ## Wegweiser

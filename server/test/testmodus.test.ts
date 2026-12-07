@@ -1,3 +1,4 @@
+// D4 (#284, AC-18): Listen bewusst erweitert (OAuth-Namen, oauthKeysFromEnv, /mcp und Metadatenpfad), dazu Quelltests für oauth-*.ts und mcp.ts.
 // T9, T10 (AC-9): Der Testmodus (Sitzung ohne Apple-Anmeldung) ist im ausgelieferten Dienst nicht einschaltbar.
 // Der Dienst kennt keinen Schalter; die Sitzung entsteht nur durch scripts/dev-fixture.ts, das im Image fehlt.
 import { test } from "node:test";
@@ -15,9 +16,21 @@ const allowedNames = [
   "DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV",
   // D2 (#282): Tür und Apple-Anmeldung, bewusst ergänzt.
   "ALLOWED_APPLE_SUBS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
+  // D4 (#284, E4): die zwei Namen des Ausstellers, bewusst ergänzt; gelesen nur als Literal in oauth-provider.ts.
+  "OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK",
   // D7 (#287): Weckruf (APNs), bewusst ergänzt.
   "APNS_TEAM_ID", "APNS_KEY_ID", "APNS_PRIVATE_KEY", "APNS_TOPIC",
 ];
+const OAUTH_NAMES = ["OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK"];
+
+// D4 (#284): die sechs Dateien des Ausstellers und der MCP-Handler. Fehlt eine, scheitert der Quelltest mit klarer Meldung,
+// statt über eine leere Menge still zu bestehen.
+const OAUTH_FILES = ["oauth-adapter.ts", "oauth-consent.ts", "oauth-interaction.ts", "oauth-provider.ts", "oauth-resource.ts", "oauth-return.ts"];
+function mustRead(name: string): string {
+  const found = sources.find((source) => source.name === name);
+  assert.ok(found, `server/src/${name} fehlt: der Quelltest kann die Datei nicht prüfen`);
+  return found.text;
+}
 
 test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () => {
   assert.ok(sources.length >= 10, "src/ ist zu klein");
@@ -29,7 +42,7 @@ test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () =
     if (name !== "apple.ts" && name !== "main.ts" && name !== "apns.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|oauthKeysFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 
@@ -42,8 +55,41 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
   }
 });
 
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287) und die drei /auth-Wege", () => {
-  assert.deepEqual(Object.keys(ROUTES).sort(), ["/app/device", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health"]);
+// D4 (#284, AC-18): /mcp und der Metadatenpfad der Ressource stehen in der Tabelle. Die Wege des Ausstellers (/oauth/*, die zwei
+// Discovery-Dokumente) zweigen vor bridge() ab und stehen nicht in der Tabelle.
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(),
+    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
+});
+
+test("AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal", () => {
+  for (const name of OAUTH_FILES) {
+    const text = mustRead(name);
+    assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    for (const match of text.matchAll(/\b(?:process\.env|env)\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      assert.ok(OAUTH_NAMES.includes(match[1]), `${name}: liest ${match[1]}`);
+    }
+  }
+  const provider = mustRead("oauth-provider.ts");
+  for (const variable of OAUTH_NAMES) assert.ok(provider.includes(`env.${variable}`), `oauth-provider.ts liest ${variable} nicht als Literal`);
+  assert.ok(mustRead("main.ts").includes("oauthKeysFromEnv(process.env)"), "main.ts reicht die Umgebung nicht an oauthKeysFromEnv");
+});
+
+test("AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und in mcp.ts nicht vor", () => {
+  for (const name of [...OAUTH_FILES, "mcp.ts"]) {
+    const text = mustRead(name);
+    assert.ok(!text.includes("createSession"), `${name} nennt createSession`);
+    assert.ok(!text.includes("findOrCreate"), `${name} nennt findOrCreate`);
+  }
+  // Konten entstehen im Web-Weg nur über die Tür.
+  assert.match(mustRead("oauth-return.ts"), /\badmit\(/, "oauth-return.ts geht nicht über admit");
+});
+
+test("AC-4: mcp.ts registriert keine Werkzeuge und heißt restock", () => {
+  const text = mustRead("mcp.ts");
+  assert.ok(!/registerTool|\.tool\(/.test(text), "mcp.ts registriert ein Werkzeug");
+  assert.ok(text.includes("createMcpHandler("), "mcp.ts baut den Handler nicht mit createMcpHandler");
+  assert.match(text, /name:\s*"restock"/, "MCP-Servername ist nicht restock");
 });
 
 test("T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor", () => {

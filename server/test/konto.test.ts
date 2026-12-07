@@ -8,7 +8,7 @@ import { encryptToken, storeRefreshToken } from "../src/apple-vault.ts";
 import { migrate } from "../src/migrate.ts";
 import { start } from "../src/main.ts";
 import { freshPool } from "./db.ts";
-import { fillAccount, noRows, OWN_TABLES, ownRows } from "./fixtures.ts";
+import { fillAccount, fillGrantId, noRows, OWN_TABLES, ownRows } from "./fixtures.ts";
 
 const migrations = join(import.meta.dirname, "../migrations");
 async function migrated(t: Parameters<typeof freshPool>[0]): Promise<pg.Pool> {
@@ -105,6 +105,11 @@ test("AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zur
     assert.equal(Number((await pool.query(`SELECT count(*) FROM ${table} WHERE account_id = $1`, [doomed])).rows[0].count), 0, table);
   }
   assert.deepEqual(await ownRows(pool, other), before, "das andere Konto bleibt unberührt");
+  // D4 (#284, AC-16): die Interaktion der Füllung hängt nur über grant_id am Konto (account_id NULL) und muss trotzdem weg sein;
+  // die vier OAuth-Zeilen des anderen Kontos (Grant, Access-, Refresh-Token, Interaktion) bleiben.
+  const byGrant = async (grant: string) => Number((await pool.query("SELECT count(*) FROM oauth_records WHERE grant_id = $1", [grant])).rows[0].count);
+  assert.equal(await byGrant(fillGrantId(doomed)), 0, "OAuth-Zeile des gelöschten Kontos übrig (nur über grant_id)");
+  assert.equal(await byGrant(fillGrantId(other)), 4, "OAuth-Zeilen des anderen Kontos");
   assert.deepEqual((await accountTables(pool)).filter((name) => !(OWN_TABLES as readonly string[]).includes(name)), [],
     "eine neue Tabelle mit account_id gehört in OWN_TABLES und in deleteAccount");
 });
@@ -115,4 +120,39 @@ test("AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos änder
   assert.deepEqual(await deleteAccount(pool, "kein-konto"), { deleted: false, tokens: [] });
   assert.equal((await deleteAccount(pool, id)).deleted, true);
   assert.deepEqual(await deleteAccount(pool, id), { deleted: false, tokens: [] });
+});
+
+// D4 (#284), Gegenprüfung Runde 2 (F009): jede der drei Stellen, an denen die Bibliothek das Konto im Payload einer Interaktion führt,
+// einzeln. Die Zeilen tragen weder account_id noch grant_id; nur der eine JSON-Pfad nennt das Konto.
+test("AC-16: deleteAccount räumt eine Interaktion über jeden der drei Payload-Pfade einzeln und lässt die des anderen Kontos stehen", async (t) => {
+  const pool = await migrated(t);
+  const [mine, other] = [await findOrCreate(pool, "sub.a"), await findOrCreate(pool, "sub.b")];
+  const interaction = async (name: string, payload: object) => {
+    await pool.query(
+      "INSERT INTO oauth_records (model, id_hash, payload, uid, expires_at) VALUES ('Interaction', sha256(convert_to($1::text, 'UTF8')), $2, $1::text, now() + interval '10 minutes')",
+      [name, JSON.stringify(payload)],
+    );
+  };
+  const paths: Record<string, (account: string) => object> = {
+    session: (account) => ({ kind: "Interaction", session: { accountId: account, uid: "s", cookie: "c" } }),
+    result: (account) => ({ kind: "Interaction", result: { login: { accountId: account } } }),
+    lastSubmission: (account) => ({ kind: "Interaction", lastSubmission: { login: { accountId: account } } }),
+  };
+  for (const [name, make] of Object.entries(paths)) {
+    await interaction(`mine-${name}`, make(mine));
+    await interaction(`other-${name}`, make(other));
+  }
+  // Gegenproben, die bleiben müssen: das Konto an einer anderen Stelle des Payloads und in einem anderen Modell.
+  await interaction("elsewhere", { kind: "Interaction", params: { login_hint: mine } });
+  await pool.query(
+    "INSERT INTO oauth_records (model, id_hash, payload, uid) VALUES ('AppleLogin', sha256('x'::bytea), $1, 'x')",
+    [JSON.stringify({ session: { accountId: mine } })],
+  );
+  const uids = async () => (await pool.query("SELECT uid FROM oauth_records ORDER BY uid")).rows.map((row) => row.uid);
+  assert.equal((await uids()).length, 8);
+
+  assert.equal((await deleteAccount(pool, mine)).deleted, true);
+  assert.deepEqual(await uids(), ["elsewhere", "other-lastSubmission", "other-result", "other-session", "x"]);
+  assert.equal((await deleteAccount(pool, other)).deleted, true);
+  assert.deepEqual(await uids(), ["elsewhere", "x"], "jeder Pfad räumt auch das zweite Konto, nichts sonst");
 });

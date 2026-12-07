@@ -439,6 +439,48 @@ oder `move_item` auf einem veralteten Stand durchgehen. Reine Preisänderungen o
 das ist richtig, weil Preise nicht in der Abschrift stehen. Grenze: Zwei Änderungen in derselben Sekunde sind nicht
 unterscheidbar (Genauigkeit der Abschrift).
 
+## Anmeldung von Claude (D4, Issue #284)
+
+Der Dienst ist OAuth-2.1-Aussteller und zugleich die geschützte Ressource `<PUBLIC_URL>/mcp`. claude.ai meldet sich mit einem
+Client ID Metadata Document an (kein Client-Geheimnis, PKCE mit S256 ist Pflicht), der Nutzer meldet sich im Browser mit Apple an und
+sieht die Zustimmungsseite. Die Apple-Kennung ist dieselbe wie bei der App-Anmeldung, also dasselbe Konto; eine Kennung, die nicht auf
+`ALLOWED_APPLE_SUBS` steht, bekommt kein Token. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
+Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
+
+| Weg | Wer ruft | Kurz |
+|---|---|---|
+| `GET /.well-known/oauth-protected-resource/mcp` | claude.ai | Metadaten der Ressource: `resource` = `<PUBLIC_URL>/mcp`, genau ein Aussteller (Ursprung von `PUBLIC_URL`), `bearer_methods_supported: ["header"]`, keine Scopes |
+| `GET /.well-known/oauth-authorization-server`, `GET /.well-known/openid-configuration` | claude.ai | Metadaten des Ausstellers: nur `S256`, nur `none`, `client_id_metadata_document_supported: true` |
+| `GET /oauth/auth` | Browser | Beginn; `redirect_uri` genau `https://claude.ai/api/mcp/auth_callback`, `client_id` eine `https`-Adresse auf `claude.ai`, `resource` nur `<PUBLIC_URL>/mcp` |
+| `GET /oauth/interaction/<uid>` | Browser | leitet zu Apple weiter (Anmeldung) oder zeigt die Zustimmungsseite |
+| `POST /oauth/apple/return` | Apple (`form_post`) | Rückweg; endet mit 303 auf `finish` und einem einmaligen Ticket |
+| `GET /oauth/interaction/<uid>/finish` | Browser | schließt die Anmeldung mit Cookie und Ticket ab |
+| `POST /oauth/interaction/<uid>/confirm`, `/abort` | Browser | „Zulassen“ gewährt `restock` und `offline_access`, „Ablehnen“ endet mit `access_denied` |
+| `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage, rotiert; das alte ergibt `invalid_grant`) |
+| `POST /oauth/token/revocation`, `GET /oauth/jwks` | claude.ai | Widerruf, öffentlicher ES256-Schlüssel |
+| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; in D4 ohne Werkzeuge (die Liste oben kommt mit D5/D6) |
+
+Regeln, auf die sich App und Dienst verlassen:
+
+- **Zwei getrennte Türen.** Das Sitzungstoken der App gilt nur an den App-Wegen (`/app/*`, `/auth/*`), das Token von Claude nur an
+  `/mcp`. Ein App-Sitzungstoken an `/mcp` ergibt 401; ein Claude-Token an `/app/ping`, `/app/transcript` und `/auth/delete` ergibt 401.
+- **`POST /auth/logout` antwortet mit einem `Authorization: Bearer …`-Kopf immer 204** (seit D2; auch bei einem unbekannten Token,
+  die Antwort verrät nie, ob es galt). Ohne diesen Kopf 401, mit einer anderen Methode 405. Ein Claude-Token dort bewirkt nichts:
+  es bleibt gültig, und keine Sitzung endet.
+- **Widerruf:** `POST /oauth/token/revocation` beendet ein Zugriffs-Token (danach `/mcp` 401) oder ein Refresh-Token (danach
+  `invalid_grant`); ein unbekanntes Token ergibt 200 ohne Wirkung. Pushed Authorization Requests (`/oauth/request`) sind
+  abgeschaltet (404).
+- **Adressen des Ausstellers** in beiden Discovery-Dokumenten tragen immer den Ursprung von `PUBLIC_URL`, nie den `Host`- oder
+  `X-Forwarded-Host`-Kopf der Anfrage.
+- **`/mcp` ohne gültiges Token** antwortet 401 mit `WWW-Authenticate: Bearer …` samt `resource_metadata` auf den Metadatenpfad und
+  dem Körper `invalid_token`, nie mit einem MCP-Körper.
+- **Verbindung trennen** (`POST /auth/delete`) löscht auch alles, was der Aussteller vom Konto hält; jedes Claude-Token des Kontos
+  ist danach ungültig.
+- **Recht:** genau eines, `restock`. Was Claude damit darf und was nicht, steht in „Werkzeuge für Claude“; die Zustimmungsseite
+  verspricht nicht mehr als diese Liste.
+- Ohne die Schlüssel des Ausstellers (`OAUTH_COOKIE_KEYS`, `OAUTH_SIGNING_JWK`, beide oder keiner) antworten seine Wege 503 und
+  `/mcp` lehnt jedes Token ab.
+
 ## Weckruf (D7, Issue #287)
 
 Der Weckruf beschleunigt das Abholen, er ersetzt es nie: Die App holt Aufträge immer auch beim Öffnen ab. Ob und wann iOS
@@ -472,4 +514,5 @@ Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer sp�
 
 Die übrigen HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen) übernimmt D1/D3/D6 aus Loose Ends
 (`/app/transcript`, `/app/orders/claim`, `/app/orders/result`) und schreibt sie hier ergänzend fort, sobald
-sie gebaut sind; `/app/device` steht oben unter „Weckruf“. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs.
+sie gebaut sind; `/app/device` steht oben unter „Weckruf“. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs; die Wege der Anmeldung von Claude stehen oben nur als
+Übersicht.

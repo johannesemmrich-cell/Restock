@@ -1,0 +1,26 @@
+Validierung 2026-12-06 20:28 CET, Commit 498203e, server/scripts/test-local.sh
+ℹ tests 295
+ℹ suites 0
+ℹ pass 295
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8383.200875
+typecheck: exit 0
+
+Nach Zusammenführen mit main (#283 enthalten, Migration jetzt 004_oauth.sql, Kreuz-Test um /app/transcript erweitert), 2026-12-07 06:58 CET
+ℹ tests 341
+ℹ pass 341
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+typecheck: exit 0
+
+Nach Zusammenführen mit main (#283 und #287 enthalten, Migration jetzt 005_oauth.sql, Kreuz-Test um /app/transcript und /app/device erweitert), 2026-12-07 07:01 CET
+ℹ tests 370
+ℹ pass 370
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+typecheck: exit 0
