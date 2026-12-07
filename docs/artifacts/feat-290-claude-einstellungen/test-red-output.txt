@@ -1,0 +1,29 @@
+# TDD RED #290 – 2026-12-07T06:06:02Z, Commit-Basis 323f20d
+
+## Python-Strukturtest (T17–T19, T25 angepasst)
+FAIL: test_no_ui_no_with_session_no_environment (__main__.ClaudeAccountStructureTests.test_no_ui_no_with_session_no_environment)
+AssertionError: 0 != 1 : SmartCartApp legt account nicht genau einmal in die Umgebung
+FAIL: test_authentication_services_only_in_section (__main__.ClaudeSettingsSectionTests.test_authentication_services_only_in_section)
+AssertionError: False is not true : SmartCart/Views/Settings/ClaudeAccountSection.swift fehlt
+FAIL: test_new_files_only_in_their_target (__main__.ClaudeSettingsSectionTests.test_new_files_only_in_their_target)
+AssertionError: False is not true : ClaudeAccountSection.swift fehlt in Restock
+FAIL: test_section_budget_and_place (__main__.ClaudeSettingsSectionTests.test_section_budget_and_place)
+AssertionError: False is not true : SmartCart/Views/Settings/ClaudeAccountSection.swift fehlt
+Ran 12 tests in 0.121s
+FAILED (failures=4)
+
+## Unit-Tests RestockTests/ClaudeAccountSectionTests (T1–T6): Übersetzung scheitert, API fehlt
+** TEST BUILD FAILED **
+RestockTests/ClaudeAccountSectionTests.swift:10:22: error: cannot find type 'ClaudeAccountSection' in scope
+RestockTests/ClaudeAccountSectionTests.swift:9:24: error: cannot find type 'ClaudeAccountSection' in scope
+
+## UI-Tests (Auswahl T7, T9, T10, T16), Unit-Testdatei für diesen Lauf vorübergehend geleert
+	 Executed 4 tests, with 1 test skipped and 2 failures (0 unexpected) in 110.498 (110.503) seconds
+	 Executed 4 tests, with 1 test skipped and 2 failures (0 unexpected) in 110.498 (110.504) seconds
+	 Executed 4 tests, with 1 test skipped and 2 failures (0 unexpected) in 110.498 (110.505) seconds
+RestockUITests/ClaudeSettingsUITests.swift:121: error: -[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode] : XCTAssertTrue failed - Abschnitt „Claude“ fehlt ohne Entwicklermodus
+RestockUITests/ClaudeSettingsUITests.swift:160: error: -[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint] : XCTAssertTrue failed - „Mit Apple angemeldet“ nicht antippbar, zuletzt: exists=false frame=(0.0, 0.0, 0.0, 0.0) hittable=false
+Test Case '-[RestockUITests.ClaudeSettingsUITests testNoClaudeRowsWithoutAccountState]' passed (43.119 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' failed (23.548 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' failed (43.795 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService]' skipped (0.037 seconds).
