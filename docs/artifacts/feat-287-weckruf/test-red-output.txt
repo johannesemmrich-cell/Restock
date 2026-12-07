@@ -1,0 +1,935 @@
+
+added 19 packages in 1s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> test
+> node --test 'test/*.test.ts'
+
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (87.97654ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (90.147212ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (55.946673ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (59.931018ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (77.741889ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (73.631583ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (102.566198ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/repo/server/src/apns.ts' imported from /repo/server/test/apns.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///repo/server/src/apns.ts'
+}
+
+Node.js v26.14.0
+✖ test/apns.test.ts (159.910881ms)
+✔ secret: kopf, nutzlast, signatur (6.564806ms)
+✔ secret: je aufruf neu, manipulation fällt auf (2.314522ms)
+✔ fehlbedienung: wirft ohne netz (1.639092ms)
+✔ redeem: anfrage (67.359266ms)
+✔ redeem: erfolg (4.395266ms)
+✔ redeem: apple-fehler und status (Fallliste) (12.864995ms)
+✔ redeem: malformed 200 (Fallliste) (14.786076ms)
+✔ redeem: id_token geprüft (Fallliste) (32.195937ms)
+✔ redeem: unavailable und zeitlimit (Fallliste) (20.329433ms)
+✔ revoke: anfrage (3.747133ms)
+✔ revoke: erfolg (0.690641ms)
+✔ revoke: apple-fehler und status (Fallliste) (9.11311ms)
+✔ revoke: unavailable und zeitlimit (Fallliste) (6.132217ms)
+✔ revoke fehlbedienung: wirft ohne netz (2.103462ms)
+✔ reason: feste menge, keine geheimnisse (23.799427ms)
+✔ silence (30.082593ms)
+✔ revoke: silence (4.551844ms)
+✔ redeem: app-formular bytegleich ohne redirect_uri (1.022881ms)
+✔ redeem: redirect_uri nur mit option, leer wirft (1.243972ms)
+✔ redeem: id_token aud gleich web-id (1.222773ms)
+✔ client: web-id zugelassen, fremde id wirft (0.848111ms)
+✔ authorizeUrl: parameter vollständig, ohne scope (0.640401ms)
+✔ authorizeUrl: nonce passt zu verifyIdentityToken (1.07944ms)
+✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.14013ms)
+✔ appleReturnUrl: origin plus fester pfad (0.146611ms)
+✔ silence: web-bausteine (0.965851ms)
+✔ cache: laden und wiederverwenden (54.670882ms)
+✔ kid: unbekannt lädt einmal nach (0.71806ms)
+✔ sperre: 59 s und 60 s (0.605061ms)
+✔ parallel: ein Abruf (3.237204ms)
+✔ fehlschlag: ohne Cache (1.241841ms)
+✔ fehlschlag: alter Cache bleibt (1.404162ms)
+✔ sperre: auch nach Fehlschlag (0.574601ms)
+✔ ttl: nach einer Stunde neuer Stand (0.26288ms)
+✔ ttl: abgelaufen und Abruf misslingt (0.632699ms)
+✔ rotation: entfernter kid (0.499101ms)
+✔ einträge: ungültige übersprungen (4.092935ms)
+✔ fetch: url und signal (0.2976ms)
+✔ zusammenspiel: verifyIdentityToken (11.921413ms)
+✔ silence und feste Werte (6.900337ms)
+✔ roundtrip: blobform (9.045101ms)
+✔ attack: manipuliert, falsch, zu kurz (0.98203ms)
+✔ attack: kein Buffer (0.55941ms)
+✔ decrypt: schlüssellänge (0.17382ms)
+✔ decrypt: 29 Byte (0.19095ms)
+✔ encrypt: wirft bei Fehleingabe (0.70602ms)
+✔ encrypt: iv je blob verschieden (25.597549ms)
+✔ encrypt: kein klartext im blob (0.331489ms)
+✔ store: überschreibt (125.104841ms)
+✔ store: gleiches paar ersetzt blob und created_at (104.086898ms)
+✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (157.87429ms)
+✔ vault fehlbedienung: client_id (83.971936ms)
+✔ store: unbekanntes konto (84.886575ms)
+✔ store: rundweg ueber deleteAccount mit zwei clients (68.905928ms)
+✔ store: blob gehört zum konto (79.288931ms)
+✔ silence (77.603828ms)
+✔ config: gültige Umgebung (2.207584ms)
+✔ config: fehlend und ungültig (5.725346ms)
+✔ verify: aud im erfolg (6.152216ms)
+✔ verify: gültiges Token (1.328152ms)
+✔ attack: malformed (1.799823ms)
+✔ attack: alg none (1.612022ms)
+✔ attack: HS256 mit öffentlichem Schlüssel (1.574292ms)
+✔ attack: ES256 (0.327101ms)
+✔ attack: kid und Schlüsselsuche (2.089251ms)
+✔ attack: JWK mit fremdem alg oder kty (2.761474ms)
+✔ attack: Signatur (2.920932ms)
+✔ attack: iss (1.378122ms)
+✔ attack: aud (2.828103ms)
+✔ attack: abgelaufen (5.670517ms)
+✔ attack: iat (4.809436ms)
+✔ attack: nonce (12.929413ms)
+✔ reasons: feste Liste (0.36595ms)
+✔ verify: fehlerformen (0.6033ms)
+✔ silence (4.796445ms)
+✔ config: web-id leer (0.906952ms)
+✔ config: web-id gültig und nicht in clientIds (0.218501ms)
+✔ config: web-id gleich app-id oder mit komma wirft (0.68949ms)
+✔ verify: web-token ohne audiences abgelehnt (0.477901ms)
+✔ verify: web-token mit audiences angenommen (4.571306ms)
+✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (1.480102ms)
+✔ auth: web-token am app-weg abgelehnt (3.383073ms)
+✔ auth: rundweg anmelden (156.381338ms)
+✔ auth: zweite anmeldung ersetzt schluessel nur je client (66.234275ms)
+✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (66.024294ms)
+✔ auth: eingabe abgelehnt, nichts angefasst (60.024418ms)
+✔ auth: identity-token abgelehnt (62.9815ms)
+✔ auth: einloesen scheitert, nichts abgelegt (104.289378ms)
+✔ auth: sub weicht ab (64.499683ms)
+✔ auth: createSession zuletzt (148.648399ms)
+✔ auth: ohne apple-konfiguration (106.36688ms)
+✔ auth: abmelden (80.194221ms)
+✔ auth: bearerToken (2.481383ms)
+✔ auth: stille und einheitliche ablehnung (63.909372ms)
+✖ auth: rundweg loeschen (111.795817ms)
+✖ auth: loeschen widerruft einmal (99.742423ms)
+✖ auth: loeschen beruehrt kein anderes konto (134.287122ms)
+✖ auth: loeschen abgelehnt, nichts angefasst (101.356005ms)
+✖ auth: loeschen rennen (75.466395ms)
+✖ auth: zwei loeschungen gleichzeitig (60.085678ms)
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (97.176009ms)
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (101.111635ms)
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (79.66313ms)
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (115.414131ms)
+✖ auth: widerruf scheitert, konto weg (125.901782ms)
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (106.15509ms)
+✖ auth: log ohne geheimnisse (71.752811ms)
+✖ auth: stille und einheitliche ablehnung loeschen (84.859996ms)
+✖ auth: loeschen datenbankfehler (146.733315ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.78143ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (2.852523ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (288.493567ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (298.883799ms)
+✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (1116.854858ms)
+✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (259.517803ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/repo/server/src/devices.ts' imported from /repo/server/test/devices.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///repo/server/src/devices.ts'
+}
+
+Node.js v26.14.0
+✖ test/devices.test.ts (177.214461ms)
+2026-12-06T17:01:17.790Z listening
+2026-12-06T17:01:17.825Z migrated
+✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (246.404039ms)
+2026-12-06T17:01:18.038Z listening
+2026-12-06T17:01:18.079Z migrated
+✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (197.654884ms)
+2026-12-06T17:01:18.221Z listening
+2026-12-06T17:01:18.280Z migrated
+✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (106.266061ms)
+2026-12-06T17:01:18.329Z listening
+2026-12-06T17:01:18.382Z migrated
+✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (130.145917ms)
+2026-12-06T17:01:18.467Z listening
+2026-12-06T17:01:18.558Z migrated
+2026-12-06T17:01:18.565Z account refused
+✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (159.6996ms)
+2026-12-06T17:01:18.636Z listening
+2026-12-06T17:01:18.694Z migrated
+✔ AC-6: abmelden beendet genau diese Sitzung (171.672786ms)
+2026-12-06T17:01:18.799Z listening
+2026-12-06T17:01:18.847Z migrated
+✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (150.673641ms)
+2026-12-06T17:01:18.936Z listening
+2026-12-06T17:01:19.009Z migrated
+2026-12-06T17:01:19.055Z apple revoke failed
+✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (168.73959ms)
+2026-12-06T17:01:19.112Z listening
+2026-12-06T17:01:19.168Z migrated
+✔ AC-4: eine Sitzung läuft 90 Tage gleitend (141.97345ms)
+✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (124.717852ms)
+✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (162.188163ms)
+✔ AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert (1.142892ms)
+✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.329101ms)
+✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (89.496652ms)
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (94.918286ms)
+✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (60.322829ms)
+2026-12-06T17:01:19.549Z listening
+2026-12-06T17:01:19.586Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (102.840566ms)
+2026-12-06T17:01:19.625Z listening
+2026-12-06T17:01:19.633Z migrate failed, retrying (1/20)
+2026-12-06T17:01:19.688Z migrate failed, retrying (2/20)
+2026-12-06T17:01:19.743Z migrate failed, retrying (3/20)
+2026-12-06T17:01:19.798Z migrate failed, retrying (4/20)
+2026-12-06T17:01:19.859Z migrate failed, retrying (5/20)
+2026-12-06T17:01:19.911Z migrate failed, retrying (6/20)
+2026-12-06T17:01:19.965Z migrate failed, retrying (7/20)
+2026-12-06T17:01:20.019Z migrate failed, retrying (8/20)
+2026-12-06T17:01:20.070Z migrate failed, retrying (9/20)
+2026-12-06T17:01:20.121Z migrate failed, retrying (10/20)
+2026-12-06T17:01:20.172Z migrate failed, retrying (11/20)
+2026-12-06T17:01:20.224Z migrate failed, retrying (12/20)
+2026-12-06T17:01:20.277Z migrate failed, retrying (13/20)
+2026-12-06T17:01:20.329Z migrate failed, retrying (14/20)
+2026-12-06T17:01:20.381Z migrate failed, retrying (15/20)
+2026-12-06T17:01:20.433Z migrate failed, retrying (16/20)
+2026-12-06T17:01:20.484Z migrate failed, retrying (17/20)
+2026-12-06T17:01:20.536Z migrate failed, retrying (18/20)
+2026-12-06T17:01:20.587Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (1017.442814ms)
+2026-12-06T17:01:20.650Z listening
+2026-12-06T17:01:20.955Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (342.423319ms)
+2026-12-06T17:01:20.996Z listening
+2026-12-06T17:01:21.021Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (180.567214ms)
+2026-12-06T17:01:21.194Z listening
+2026-12-06T17:01:21.231Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (101.128304ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.55445ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (102.596036ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (69.837199ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (69.300868ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (43.2745ms)
+✔ AC-4: a duplicate number is refused before anything is applied (57.102564ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (44.99264ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (65.109403ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (34.686ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (356.896404ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (346.933313ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (172.996066ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (4.897846ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (1.529541ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (287.459466ms)
+2026-12-06T17:01:20.012Z listening
+2026-12-06T17:01:20.055Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (179.501813ms)
+2026-12-06T17:01:20.172Z listening
+2026-12-06T17:01:20.197Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (119.557335ms)
+2026-12-06T17:01:20.274Z listening
+2026-12-06T17:01:20.280Z migrate failed, retrying (1/20)
+2026-12-06T17:01:20.332Z migrate failed, retrying (2/20)
+2026-12-06T17:01:20.383Z migrate failed, retrying (3/20)
+2026-12-06T17:01:20.435Z migrate failed, retrying (4/20)
+2026-12-06T17:01:20.488Z migrate failed, retrying (5/20)
+2026-12-06T17:01:20.541Z migrate failed, retrying (6/20)
+2026-12-06T17:01:20.592Z migrate failed, retrying (7/20)
+2026-12-06T17:01:20.643Z migrate failed, retrying (8/20)
+2026-12-06T17:01:20.695Z migrate failed, retrying (9/20)
+2026-12-06T17:01:20.746Z migrate failed, retrying (10/20)
+2026-12-06T17:01:20.798Z migrate failed, retrying (11/20)
+2026-12-06T17:01:20.848Z migrate failed, retrying (12/20)
+2026-12-06T17:01:20.901Z migrate failed, retrying (13/20)
+2026-12-06T17:01:20.954Z migrate failed, retrying (14/20)
+2026-12-06T17:01:21.008Z migrate failed, retrying (15/20)
+2026-12-06T17:01:21.061Z migrate failed, retrying (16/20)
+2026-12-06T17:01:21.112Z migrate failed, retrying (17/20)
+2026-12-06T17:01:21.170Z migrate failed, retrying (18/20)
+2026-12-06T17:01:21.230Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (1019.014235ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (2.624173ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (2.254602ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (2034.517815ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (1.579922ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.583411ms)
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/device und die drei /auth-Wege (1.429292ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.13549ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (517.436897ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (406.741481ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (107.673992ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (125.620972ms)
+2026-12-06T17:01:21.701Z listening
+2026-12-06T17:01:21.736Z migrated
+✖ AC-1: 204, genau eine Zeile; dasselbe Gerät ersetzt sie; ein Token zieht zu anderem Gerät um (154.813444ms)
+2026-12-06T17:01:21.819Z listening
+2026-12-06T17:01:21.842Z migrated
+✖ AC-1: über zehn Geräte weichen die ältesten (85.428176ms)
+2026-12-06T17:01:21.910Z listening
+2026-12-06T17:01:21.944Z migrated
+✖ AC-2: ungültige Anfragen werden ohne Körper abgelehnt, nichts wird gespeichert (101.201644ms)
+2026-12-06T17:01:22.013Z listening
+2026-12-06T17:01:22.053Z migrated
+✖ AC-7: ohne APNs-Konfiguration speichert /app/device trotzdem und der Dienst läuft (87.183959ms)
+2026-12-06T17:01:22.098Z listening
+2026-12-06T17:01:22.131Z migrated
+✖ AC-8: POST /auth/delete räumt die Geräte des Kontos, das zweite Konto bleibt (98.092471ms)
+✖ AC-7: als Prozess mit halber APNS_*-Konfiguration endet der Dienst mit Exit 1 und nennt nur den Namen (20018.403779ms)
+ℹ tests 180
+ℹ suites 0
+ℹ pass 155
+ℹ fail 25
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26515.623385
+
+✖ failing tests:
+
+test at test/apns.test.ts:1:1
+✖ test/apns.test.ts (159.910881ms)
+  'test failed'
+
+test at test/auth.test.ts:411:1
+✖ auth: rundweg loeschen (111.795817ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:413:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:421:1
+✖ auth: loeschen widerruft einmal (99.742423ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:423:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:440:1
+✖ auth: loeschen beruehrt kein anderes konto (134.287122ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:442:24)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:450:1
+✖ auth: loeschen abgelehnt, nichts angefasst (101.356005ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:452:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:474:1
+✖ auth: loeschen rennen (75.466395ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:476:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:485:1
+✖ auth: zwei loeschungen gleichzeitig (60.085678ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:487:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:495:1
+✖ auth: loeschen widerruft app und web token je mit eigener client_id (97.176009ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:497:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:516:1
+✖ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (101.111635ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:522:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:537:1
+✖ auth: web token ohne webClientId wird uebersprungen ohne netz (79.66313ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:539:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:551:1
+✖ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (115.414131ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:553:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:565:1
+✖ auth: widerruf scheitert, konto weg (125.901782ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:576:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:587:1
+✖ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (106.15509ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:602:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:614:1
+✖ auth: log ohne geheimnisse (71.752811ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:626:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:641:1
+✖ auth: stille und einheitliche ablehnung loeschen (84.859996ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:646:22)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/auth.test.ts:668:1
+✖ auth: loeschen datenbankfehler (146.733315ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async member (file:///repo/server/test/auth.test.ts:361:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/auth.test.ts:670:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/devices.test.ts:1:1
+✖ test/devices.test.ts (177.214461ms)
+  'test failed'
+
+test at test/konto.test.ts:89:1
+✖ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (94.918286ms)
+  error: relation "device_tokens" does not exist
+      at /repo/server/node_modules/pg-pool/index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async fillAccount (file:///repo/server/test/fixtures.ts:12:3)
+      at async TestContext.<anonymous> (file:///repo/server/test/konto.test.ts:93:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 112,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
+
+test at test/testmodus.test.ts:45:1
+✖ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/device und die drei /auth-Wege (1.429292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   '/app/device',
+      '/app/ping',
+      '/auth/apple',
+      '/auth/delete',
+      '/auth/logout',
+      '/health'
+  
+      at TestContext.<anonymous> (file:///repo/server/test/testmodus.test.ts:46:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    expected: [ '/app/device', '/app/ping', '/auth/apple', '/auth/delete', '/auth/logout', '/health' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:35:1
+✖ AC-1: 204, genau eine Zeile; dasselbe Gerät ersetzt sie; ein Token zieht zu anderem Gerät um (154.813444ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:50:1
+✖ AC-1: über zehn Geräte weichen die ältesten (85.428176ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:52:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:56:1
+✖ AC-2: ungültige Anfragen werden ohne Körper abgelehnt, nichts wird gespeichert (101.201644ms)
+  AssertionError [ERR_ASSERTION]: ohne Bearer
+  
+  404 !== 401
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:77:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:87:1
+✖ AC-7: ohne APNs-Konfiguration speichert /app/device trotzdem und der Dienst läuft (87.183959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:89:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:94:1
+✖ AC-8: POST /auth/delete räumt die Geräte des Kontos, das zweite Konto bleibt (98.092471ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:98:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/weckruf-http.test.ts:106:1
+✖ AC-7: als Prozess mit halber APNS_*-Konfiguration endet der Dienst mit Exit 1 und nennt nur den Namen (20018.403779ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///repo/server/test/weckruf-http.test.ts:114:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT=1
