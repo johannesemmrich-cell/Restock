@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/services/assignment-service-keyword-index.md
-spec_sha256: 19b70bfc5df99a4517bf883c451a571d101185b1a390ca0dc33f3374ae186be9
-spec_frozen_sha256: e6f567316604344d760f0d173810c802964f3b121988fbca769b6492b45a5685
+spec_sha256: aac611789c049355b2c46ed08d2d89f4896e42f824d3f7db1f3a86bbbb807025
+spec_frozen_sha256: 69346fa5c93dcd258660f87b55b82b699bf597662ed05999e0a4be16db2e445c
 ---
 
 # PO-Briefing: feat-327-kategorie-suche
@@ -26,7 +26,7 @@ Tests vergleichen Tausende Namen mit der alten Suche und messen die Zeit; die Ab
 
 - Die Sekunden-Grenze der Abschrift könnte knapp verfehlt werden; ein zweiter Zeitfresser (rund 0,8 s) läge dann außerhalb dieses Tickets.
 - Seltene Namen mit Sonderzeichen laufen weiter über die alte, langsame Suche; das Ergebnis bleibt gleich.
-- Die Beschleunigung braucht rund 3,5 MB Speicher je Prozess, auch im Widget.
+- Speicherbedarf je Prozess, auch im Widget: Spec nennt rund 3,5 MB, gemessen rund 2,5 MB.
 
 ## Freigabe-Frage
 
