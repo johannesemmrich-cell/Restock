@@ -76,3 +76,8 @@ App-Code geschätzt 180–235 Zeilen (≤ 250), Tests getrennt. Risiko mittel: k
 
 ### Reihenfolge
 1. RED: T25 anpassen, Unit-Tests layout/lastSync, UI-Tests. 2. `lastSync`. 3. Section + Texte. 4. Einbindung + Umgebung. 5. Durchlauf gegen `dev-up.sh` mit Belegbildern (hell/dunkel, größte Schrift, en).
+
+## Nachtrag PO-Entscheidung (2026-12-07)
+Entwurf A, „so wie in Loose Ends“. **Abweichend von oben:** Der Abschnitt hängt NICHT am Entwicklermodus; sichtbar genau
+dann, wenn ein `AccountState` existiert (Schalter `RSClaudeEnabled` + Adresse oder DEBUG-Argumente), mit und ohne
+Entwicklermodus. Texte wörtlich im Issue-Kommentar 7473218801. Maßgeblich ist die Spec `docs/specs/views/claude-einstellungen.md`.
