@@ -221,7 +221,7 @@ export async function start(options: StartOptions): Promise<Running> {
   const pool = createPool(databaseUrl, options.applicationName);
   const window = new ErrorWindow(options.now ?? Date.now);
   const now = options.now ?? Date.now;
-  const mcp = mcpHandler(pool, now);
+  const mcp = mcpHandler(pool, now, logError);
   let migrated = false;
   const isReady = () => migrated;
   const { config, allowedSubs } = options.auth;

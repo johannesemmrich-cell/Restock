@@ -231,6 +231,21 @@ test("AC-13: ohne Konto im geprüften Token lehnt jedes Werkzeug ab, ohne die Da
   assert.equal(queries, 0);
 });
 
+test("Datenbankfehler: fester Satz, nichts vom Fehlertext", async (t) => {
+  const failure = "connect ECONNREFUSED 10.0.0.5:5432 SELECT doc FROM transcripts WHERE account_id = $1 password=hunter2";
+  const pool = { query: async () => { throw new Error(failure); } } as unknown as pg.Pool;
+  const events: string[] = [];
+  const client = await connect(t, pool, "konto-1", undefined, (event) => { events.push(event); });
+  const tools = [["overview", {}], ["list_items", {}], ["search_items", { query: "milch" }], ["due_soon", {}]] as const;
+  for (const [name, args] of tools) {
+    const answer = await call(client, name, args);
+    assert.deepEqual(answer, { text: "Der Dienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen.", isError: true }, name);
+    for (const part of ["ECONNREFUSED", "10.0.0.5", "SELECT", "hunter2"]) assert.ok(!answer.text.includes(part), `${name} nennt ${part}`);
+  }
+  // Je Aufruf genau ein festes Ereignis, ohne jeden Teil des Fehlertexts.
+  assert.deepEqual(events, tools.map(() => "mcp tool failed"));
+});
+
 test("AC-14: der nächste Aufruf zeigt die ersetzte Abschrift; gleichzeitige Aufrufe zweier Konten vermischen nichts", async (t) => {
   const pool = await migrated(t);
   const henning = await accountWith(pool, HENNING, empty({ items: [item(1, { name: "Henning alt" })] }));

@@ -30,8 +30,8 @@ export async function accountWith(pool: pg.Pool, sub: string, doc?: Doc): Promis
 }
 
 // extra: was im geprüften Token als extra steht; undefined heißt: gar kein authInfo.
-export async function connectAs(t: T, pool: pg.Pool, extra: Doc | undefined, now: () => number = () => NOW): Promise<Client> {
-  const handler = mcpHandler(pool, now);
+export async function connectAs(t: T, pool: pg.Pool, extra: Doc | undefined, now: () => number = () => NOW, log?: (event: string) => void): Promise<Client> {
+  const handler = mcpHandler(pool, now, log);
   const authInfo = extra === undefined ? undefined : { token: "test", clientId: "test", scopes: ["restock"], extra };
   const transport = new StreamableHTTPClientTransport(new URL("http://mcp.test/mcp"), {
     fetch: (url, init) => handler.fetch(new Request(url, init), { authInfo }),
@@ -42,7 +42,7 @@ export async function connectAs(t: T, pool: pg.Pool, extra: Doc | undefined, now
   return client;
 }
 
-export const connect = (t: T, pool: pg.Pool, account: string, now?: () => number): Promise<Client> => connectAs(t, pool, { account }, now);
+export const connect = (t: T, pool: pg.Pool, account: string, now?: () => number, log?: (event: string) => void): Promise<Client> => connectAs(t, pool, { account }, now, log);
 
 export async function call(client: Client, name: string, args: Doc = {}): Promise<{ text: string; isError: boolean }> {
   const result: Doc = await client.callTool({ name, arguments: args });

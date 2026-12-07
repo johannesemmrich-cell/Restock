@@ -429,8 +429,10 @@ geprüften Token steht; kein Werkzeug nimmt ein Konto als Argument.
   einmal auf dem iPhone geöffnet werden muss. Das ist keine Ablehnung.
 - **Listen** stehen in der Reihenfolge der Abschrift und enden nach 200 Zeilen; `total` nennt die Gesamtzahl, `truncated`
   sagt, ob gekürzt wurde.
-- **Ablehnungen** sind feste Sätze mit `isError`; sie enthalten nie einen Wert aus der Abschrift oder aus den Argumenten.
-  Artikelnamen, Notizen und Ladennamen gehen nur als Daten an Claude.
+- **Ablehnungen** des Dienstes sind feste Sätze mit `isError`; sie enthalten nie einen Wert aus der Abschrift und nie den
+  Text eines inneren Fehlers. Artikelnamen, Notizen und Ladennamen gehen nur als Daten an Claude. Die Eingabeprüfung der
+  MCP-Bibliothek nennt bei einem Formfehler den Namen des unbekannten Arguments oder Werkzeugs, den der Aufrufer selbst
+  gesendet hat, nie einen Wert.
 
 | Werkzeug | Argumente | Antwort (nach dem Kopf) |
 |---|---|---|
@@ -484,7 +486,7 @@ Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 | `POST /oauth/interaction/<uid>/confirm`, `/abort` | Browser | „Zulassen“ gewährt `restock` und `offline_access`, „Ablehnen“ endet mit `access_denied` |
 | `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage, rotiert; das alte ergibt `invalid_grant`) |
 | `POST /oauth/token/revocation`, `GET /oauth/jwks` | claude.ai | Widerruf, öffentlicher ES256-Schlüssel |
-| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; in D4 ohne Werkzeuge (die Liste oben kommt mit D5/D6) |
+| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; seit D5 mit den vier Lesewerkzeugen (die schreibenden kommen mit D6) |
 
 Regeln, auf die sich App und Dienst verlassen:
 
