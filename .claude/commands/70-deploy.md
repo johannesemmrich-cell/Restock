@@ -1,16 +1,14 @@
 ---
 description: "Deploy to production"
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 <!-- openspec-alias: do-not-treat-as-legacy-duplicate -->
 
 # Deploy
 
-Bringt den aktuellen Stand von `main` live — mit **genau dem Ablauf, den dieses Projekt
-festgelegt hat**. Das Framework kennt deine Plattform nicht und rät sie nicht.
+Bringt `main` live — **genau mit dem Ablauf des Projekts** (`deploy:`).
 
-> Der Ablauf steht in der Projekt-Config unter `deploy:` (`command`, `verify`, `rollback`).
-> Fehlt er, führt dieser Befehl **nichts** aus, sondern fragt ihn einmal ab (Step 2).
+Hintergrund (Begründungen, Sonderfälle): `docs/befehle/70-deploy.md` im Plugin-Ordner — nur bei Bedarf lesen.
 
 ## Setup
 
@@ -20,103 +18,62 @@ _H="${CLAUDE_PLUGIN_ROOT:+${CLAUDE_PLUGIN_ROOT}/core/hooks}"
 if [ -z "$_H" ]; then _p="$(python3 -c 'import json,os;d=json.load(open(os.path.expanduser("~/.claude/plugins/installed_plugins.json")));print(next((e["installPath"] for k,v in d.get("plugins",{}).items() if k.startswith("agent-os-openspec@") for e in [next((x for x in v if x.get("scope")=="user"),v[0])]),""))' 2>/dev/null)"; [ -n "$_p" ] && [ -d "$_p/core/hooks" ] && _H="$_p/core/hooks"; fi
 _H="${_H:-.claude/hooks}"
 WF="python3 ${_H}/workflow.py"
+_S="${_H%/core/hooks}/scripts"; [ "$_H" = ".claude/hooks" ] && _S=".claude/scripts"
 ```
 
-## Wiedereinstieg via Issue-Nummer (nach `/clear`)
+## Wiedereinstieg (`/70-deploy #<N>`, nach `/clear`)
 
-**Wurde dieser Befehl als `/70-deploy #<N>` aufgerufen** (typisch nach einem `/clear`)? Dann löse zuerst den Workflow von der Platte auf — der komplette State überlebt jeden `/clear` und jeden Worktree:
+`$WF resume 42`, Stand in 2 Sätzen; vor `phase8_complete` den offenen Pflicht-Schritt nennen.
 
-```bash
-$WF find 42   # die übergebene Nummer
-```
+## Step 0: Selbstaufruf nur bei deploy.autonomous (#707)
 
-**PFLICHT direkt danach** — Workflow wirklich aktivieren (nicht nur die Zeile oben lesen). Ein reines `export OPENSPEC_ACTIVE_WORKFLOW=...` reicht NICHT: Shell-State überlebt keinen Bash-Tool-Aufruf, und in Worktree-Sessions ignoriert `resolve_active_workflow()` die Env-Var ohnehin (Issue #58):
+Selbst aufgerufen (nicht vom PO getippt)? `$WF deploy-config`: nur bei
+`autonomous: true` weiter, sonst STOP mit ❗ Du: `/70-deploy #N` (sperrt auch `skill_gate`).
 
-```bash
-$WF switch <NAME-aus-obigem-Output>
-$WF status
-```
+## Step 1: Vorabprüfungen
 
-Das `status`-Kommando ist der eigentliche Wiedereinstiegs-Check: Es zeigt die Quelle (`[file]`) und bestätigt Phase/Verdict. **Fasse dem User in 2 Sätzen zusammen, wo der Workflow steht** — steht er vor `phase8_complete`, nenne den offenen Pflicht-Schritt, bevor du deployst.
+`git status --porcelain`, `git fetch origin main`, `git log HEAD..origin/main --oneline`. **STOPP** bei offenen Änderungen, Stand hinter `origin/main` oder roten Tests.
 
-**Ohne Argument** geht es direkt mit den Pre-Flight-Checks weiter.
+## Step 2: Deploy-Ablauf lesen
 
-## Step 1: Vorabprüfungen (plattformunabhängig)
-
-```bash
-git branch --show-current
-git status --porcelain
-git fetch origin main
-git log HEAD..origin/main --oneline
-```
-
-**STOPP, wenn:**
-- es nicht committete Änderungen gibt → erst committen
-- der Stand hinter `origin/main` liegt → erst nachziehen
-- Tests rot sind → erst reparieren (Testbefehl des Projekts ausführen)
-
-## Step 2: Deploy-Ablauf des Projekts lesen
-
-```bash
-$WF deploy-config
-```
-
-**`DEPLOY_CONFIGURED=no`:** Nichts deployen und nichts raten — auch nicht aus Beispielen
-oder aus dem, was „üblich“ ist. Stattdessen:
-
-1. Prüfe, ob das Projekt seinen Ablauf schon beschreibt (`CLAUDE.md`, `docs/`, Skripte wie
-   `deploy*.sh`). Gefundenes ist ein **Vorschlag**, keine Freigabe.
-2. Stelle dem PO genau diese drei Fragen (Vorschlag aus 1 mitgeben, falls vorhanden):
-   - Wie kommt der Stand live? → `command`
-   - Woran sieht man, dass er live ist? → `verify`
-   - Wie geht es zurück, falls nicht? → `rollback`
-3. Trage die bestätigten Antworten in `openspec.yaml` unter `deploy:` ein, committe sie und
-   beginne `/70-deploy` erneut bei Step 1. Eine Root-`config.yaml` zählt nur, wenn sie einen
-   Plugin-Block enthält (#372) — `deploy:` allein reicht dort nicht; eine `HINWEIS:`-Zeile
-   der Ausgabe nennt eine so übergangene Datei.
-   Ohne Antwort endet der Befehl hier.
-
-**`DEPLOY_CONFIGURED=yes`:** weiter mit Step 3.
+`$WF deploy-config`. **`DEPLOY_CONFIGURED=no`:** nichts deployen, nichts raten; PO fragen (`command`, `verify`, `rollback`; Vorgehen im Hintergrund), Bestätigtes in `openspec.yaml` unter `deploy:`, neu bei Step 1.
 
 ## Step 3: Deploy ausführen
 
-Führe die `command`-Zeilen aus der Ausgabe von Step 2 **wörtlich und in dieser Reihenfolge**
-aus. Bricht ein Befehl ab: STOPP, Fehlermeldung an den PO, nicht improvisieren.
+Ohne Issue-Nummer `deploy-status` überspringen. `workflow.py deploy-status running <N>`, dann `command`-Zeilen **wörtlich, in Reihenfolge**. Abbruch: `workflow.py deploy-status failed <N> --note "<Grund>"`, STOPP, Meldung an den PO.
 
 ## Step 4: Nachprüfung
 
-Führe die `verify`-Zeilen aus. Erst wenn sie erfolgreich sind, ist der Deploy erledigt.
-Schlägt die Nachprüfung fehl: Ergebnis an den PO und die `rollback`-Zeilen **vorschlagen**
-(nicht ungefragt ausführen — außer der PO hat das für dieses Projekt ausdrücklich festgelegt).
+`verify`-Zeilen ausführen; erst bei Erfolg `workflow.py deploy-status done <N>`. Scheitert sie (#561):
 
-## Haupt-Ordner nachziehen (nach gemergtem PR)
+**a) Technischer Fehlschlag:** `deploy-status failed <N> --note "<Grund>"`, `rollback`-Zeilen dem PO **vorschlagen**.
 
-Ein Workflow endet im Worktree; der Haupt-Ordner des Projekts auf der Platte bleibt auf altem
-Stand — relevant z. B. für Xcode, das den Haupt-Ordner öffnet. Aus einer Worktree-Session heraus
-lässt er sich nicht aktualisieren (Claude Code verweigert dort Git-Aufrufe auf den Haupt-Ordner).
+**b) Fachlicher Befund** (AC live nicht erfüllt) = **BROKEN-Pfad**: `workflow.py deploy-status failed <N> --note "<AC-N verletzt: Befund>"`, `workflow.py phase phase6_implement`, dann `/50-implement`, eine Adversary-Runde aus demselben Kontingent, `/60-validate`, ausliefern, `/70-deploy`. **Kein Korrektur-PR, kein Developer-Agent am Workflow vorbei.** Schon archiviert: neuer Workflow mit derselben Issue-Nummer (`/00-intake #<N>`).
 
-**Weg:** eine neue Claude-Session **im Haupt-Ordner** öffnen und ausführen:
+## Haupt-Ordner nachziehen
 
-```bash
-python3 ${_H}/session_singleton_guard.py sync-main
-```
+Neue Session im Haupt-Ordner: `python3 ${_H}/session_singleton_guard.py sync-main`
 
-Der Guard lässt in dieser Session genau diesen Befehl durch. Er zieht per `git fetch` +
-`git merge --ff-only` nach und bricht mit klarer Meldung ab (nichts geändert), wenn der Ordner
-Änderungen an versionierten Dateien hat, die Historie abweicht oder kein Upstream existiert.
+## Abschluss: Endzustand melden (Pflicht, #550)
+
+`$WF endstate <N>` (ohne Nummer `workflow.py endstate <name>`), Wert hinter `FOOTER=` **wörtlich** als letzte Zeile.
+
+Kette bei offenem Auftrag (#551): nur wenn `FOOTER=` „aus deinem Auftrag“ enthält; `M` = Nummer darin (`NEXT=M` aus `workflow.py queue`).
+Bei `ENDSTATE=waiting`: `$WF handoff`; steht `HANDOFF_DONE=` da (#668): ⏳-Zeile, Turn beenden, keine weitere Sitzung starten. Sonst je nach `HANDOFF=`:
+- `cloud`: `create_session` (`prompt` = Text zwischen `PROMPT_BEGIN`/`PROMPT_END`, `source_url` = `REPO_URL` außer `none`), dann `workflow.py handoff --mark cloud`, Turn beenden; misslingt es, wie `inline`.
+- `herdr`: `workflow.py handoff --start` (Seitenleiste: Arbeitsbereich, sonst Tab); `STARTED=yes`/`already` → Turn beenden, `no` → wie `inline`.
+- `inline`/`none`: `/00-intake #M` selbst aufrufen.
+
+Bei `ENDSTATE=you` Zeile ausgeben, auf den PO warten.
 
 ## Versions-Marker (Pflicht)
 
-Beende deine letzte Nachricht in diesem Befehl mit diesen Zeilen, in dieser Reihenfolge:
+Letzte Nachricht endet so (Gründe: `docs/befehle/fusszeile.md`):
 
 ❗ Du: `/<befehl> #<N>` — <ein Halbsatz, warum>
 ℹ️ Status: Workflow `<name>` · Phase `<x>` von 8
-⚙ /70-deploy · agent-os-openspec 4.4.9
+⚙ /70-deploy · agent-os-openspec 4.45.0
 
-Die erste Zeile sagt, wer am Zug ist — GENAU EINMAL, nur hier in der Fußzeile, nie zusätzlich als Vokabular mitten im Fließtext davor — und steht in genau einer von zwei Formen: `❗ Du: …`, wenn der PO den Schritt tippen oder eine Entscheidung treffen muss (bei Dringendem `‼️` statt `❗`). Das gilt AUCH, wenn du selbst gerade nichts mehr zu tun hast und nur auf den nächsten Befehl des PO wartest — das ist niemals „nichts zu tun“. Oder `ℹ️ Nichts zu tun: <du arbeitest gerade selbst / wartest auf ein Ergebnis, z. B. einen Hintergrund-Agenten> — danach: /<befehl> #<N>`, ausschließlich wenn du auf etwas ANDERES als den PO wartest. So muss der PO nie raten, ob etwas von ihm erwartet wird.
+Erste Zeile genau einmal, in einer Form: `✅ Erledigt: <was>. …` (abgeschlossen), `⏳ Läuft noch: <worauf gewartet wird>. …` (vorher `workflow.py waiting "…"`, danach `--clear`) oder `❗ Du: …` (PO ist dran, auch wenn du nur auf ihn wartest; dringend `‼️`). Genaue Zeile: `workflow.py endstate`.
 
-Schritt und Phase geben den Stand AM ENDE dieser Nachricht wieder. Quelle ist der Hinweis `[agent-os-openspec] AKTIVER WORKFLOW …`, den der Hook bei jeder Nachricht mitliefert (dort heißt der Schritt „Nächster Pflicht-Schritt“) — aber nur, solange du die Phase in dieser Nachricht nicht selbst gewechselt hast. Hast du per `workflow.py phase <x>` (oder `complete`) gewechselt, beschreibt der Hinweis den Stand von Turn-Beginn; maßgeblich ist dann der neue Stand, den `workflow.py status` zeigt. Fehlt der Hinweis (kein Workflow oder `phase8_complete`), entfallen die erste Zeile und die Statuszeile. Die Marker-Zeilen entfallen NIE wegen eines Phasenwechsels; die ⚙-Zeile bleibt immer die letzte Zeile.
-
-Solange die Phase kleiner als 8 ist, ist dieser Schritt **Pflicht**: nie „bei Bedarf“, „optional“ oder „wenn du magst“ — und nie „fertig“, „abgeschlossen“ oder „erledigt“ für den Workflow als Ganzes (das gilt erst ab `phase8_complete`; eine einzelne Phase darfst du abgeschlossen nennen). In frei formulierten Arbeitsstandsmeldungen steht der Pflicht-Schritt vor jeder `/clear`- oder Kosten-Empfehlung, und die Nachricht endet nie mit einer solchen Empfehlung. (Die wörtlich vorgegebenen Übergabe-Blöcke oben bleiben unverändert — dort gehören `/clear` und Folgebefehl zusammen.)
-
-In diesen Zeilen ersetzt du `<name>`, `<x>` und `/<befehl> #<N>` durch die Werte aus dem Hook-Hinweis — Platzhalter bleiben nie stehen. Die ⚙-Zeile übernimmst du wörtlich und unverändert. Alle Zeilen stehen je genau einmal in der Nachricht, **nach** dem Übergabe-Block — auch nach dessen abschließendem `---` —, und die ⚙-Zeile ist immer die allerletzte Zeile der Nachricht, auch wenn die übrigen Zeilen entfallen.
+Schritt/Phase = Stand AM ENDE dieser Nachricht: Hook-Hinweis („Nächster Pflicht-Schritt“), nach eigenem Phasenwechsel `workflow.py status`; ohne Hinweis keine Statuszeile. Vor `phase8_complete` ist der Schritt Pflicht (nie bei Bedarf/optional), Workflow nie fertig/abgeschlossen/erledigt. In frei formulierten Arbeitsstandsmeldungen steht er vor `/clear`- oder Kosten-Empfehlung (Übergabe-Blöcke oben bleiben unverändert). Platzhalter ersetzen; nach dem Übergabe-Block, ⚙-Zeile wörtlich zuletzt, auch wenn die übrigen Zeilen entfallen.
