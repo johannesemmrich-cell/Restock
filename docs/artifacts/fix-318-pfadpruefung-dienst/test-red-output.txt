@@ -1,0 +1,44 @@
+F.F...F...F.......
+======================================================================
+FAIL: test_app_relevant_paths_need_macos (__main__.Rule.test_app_relevant_paths_need_macos)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/fix-318-pfadpruefung-dienst/scripts/test_ci_path_filter.py", line 44, in test_app_relevant_paths_need_macos
+    self.assertTrue(ccp.needs_macos([path]), path)
+AssertionError: False is not true : contracts/claude/valid/a.json
+
+======================================================================
+FAIL: test_contract_change_needs_macos (__main__.Rule.test_contract_change_needs_macos)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/fix-318-pfadpruefung-dienst/scripts/test_ci_path_filter.py", line 58, in test_contract_change_needs_macos
+    self.assertTrue(ccp.needs_macos(["server/src/main.ts", "contracts/claude/schema/x.json"]))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_service_pr_patterns_skip_macos (__main__.Rule.test_service_pr_patterns_skip_macos)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/fix-318-pfadpruefung-dienst/scripts/test_ci_path_filter.py", line 54, in test_service_pr_patterns_skip_macos
+    self.assertFalse(ccp.needs_macos(paths), paths)
+AssertionError: True is not false : ['.dockerignore', '.github/workflows/server.yml', 'CLAUDE.md', 'docs/specs/services/x.md', 'docs/vertrag/claude-verbindung.md', 'server/Dockerfile', 'server/src/main.ts']
+
+======================================================================
+FAIL: test_swift_repo_paths_are_never_skippable (__main__.Watchdog.test_swift_repo_paths_are_never_skippable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/fix-318-pfadpruefung-dienst/scripts/test_ci_path_filter.py", line 187, in test_swift_repo_paths_are_never_skippable
+    self.assertEqual(bad, [], "Swift liest Pfade, die die Pfadprüfung überspringt")
+AssertionError: Lists differ: [('RestockTests/ClaudeTranscriptTests.swift', 'contracts/claude')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('RestockTests/ClaudeTranscriptTests.swift', 'contracts/claude')
+
+- [('RestockTests/ClaudeTranscriptTests.swift', 'contracts/claude')]
++ [] : Swift liest Pfade, die die Pfadprüfung überspringt
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.285s
+
+FAILED (failures=4)
