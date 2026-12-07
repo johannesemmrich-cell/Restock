@@ -61,7 +61,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 ## CI
 
-- `.github/workflows/ci.yml`: Unit-Job, `release-build`, `share-extension` und die UI-Suite in vier Teilen A–D mit je 60 min Limit. Die Klassenlisten `HEAVY_CLASSES` (A), `SOLO_CLASSES` (C) und `EXTRA_CLASSES` (D) stehen nur dort; neue Klassen landen automatisch in B, lange Klassen gleich in eine eigene Liste. Ein roter UI-Test wird genau einmal einzeln wiederholt; nie `-retry-tests-on-failure -test-iterations 2`.
+- `.github/workflows/ci.yml`: Unit-Job, `release-build`, `share-extension` und die UI-Suite in fünf Teilen A–E mit je 60 min Limit. Die Klassenlisten `HEAVY_CLASSES` (A), `SOLO_CLASSES` (C), `EXTRA_CLASSES` (D) und `OWN_CLASSES` (E) stehen nur dort; neue Klassen landen automatisch in B, lange Klassen gleich in eine eigene Liste. Ein roter UI-Test wird genau einmal einzeln wiederholt; nie `-retry-tests-on-failure -test-iterations 2`.
 - Pfadprüfung: Ohne app-relevante Änderung laufen die macOS-Jobs als Linux-Hülle. Neue Schritte in macOS-Jobs brauchen `if: env.RUN_MACOS != 'false'`; liest ein Swift-Test einen weiteren Doku-Pfad, gehört er in `KEEP_DOC_PREFIXES` (`scripts/ci_changed_paths.py`).
 - Der Dienst hat einen eigenen Ablauf `.github/workflows/server.yml`; `Server` nie als Pflicht-Check führen.
 - Die Xcode-Version der CI kann älter sein als die lokale: alle Testjobs rot, Release grün heißt meist Swift-Syntax, im Log nach `error:` suchen.
@@ -95,7 +95,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 | Services (Nachkauf, Bon, Sync, Community, iCloud) | `docs/specs/services/` |
 | Ansichten (Paywall, Gänge einrichten, Rechtstexte) | `docs/specs/views/` |
 | UI-Test-Durchgänge und Launch-Argumente | `docs/specs/ui-tests/`, `docs/specs/testing/` |
-| CI (Teile A–D, Pfadprüfung, TestFlight, CloudKit-Ablauf) | `docs/specs/ci/` |
+| CI (Teile A–E, Pfadprüfung, TestFlight, CloudKit-Ablauf) | `docs/specs/ci/` |
 | App Store Connect, Screenshots, Kopfbild | `docs/specs/appstore/`, `docs/appstore/` |
 | Claude-Verbindung | `docs/vertrag/`, `docs/adr/`, `contracts/claude/` |
 | Warenkunde Drogerie/Baumarkt | `docs/context/warenkunde-drogerie-baumarkt.md` |

@@ -256,18 +256,20 @@ jobs:
     # 111 Tests bei 48,5 min Testzeit und brach beim Abschluss ab (run 41223938489), A bei 23 min:
     # ItemRowTapUITests (7,7 min) und QuickAddAssignmentUITests (6,9 min) zogen nach A.
     # Vierter Teil D (Issue #234, 2b-1): EXTRA_CLASSES allein, damit C (~49 min) nicht über das
-    # Limit wächst; B überspringt sie, A und C unverändert. ClaudeSettingsUITests (#290, ~9 min) zog nach A,
-    # weil B damit am Limit abbrach (run 47772978299).
+    # Limit wächst; B überspringt sie, A und C unverändert. Fünfter Teil E (#290): OWN_CLASSES allein.
+    # ClaudeSettingsUITests (~9 min) trieb B über das Limit (run 47772978299) und danach auch A
+    # (run 47783109102, Abbruch nach 61 min); alle vier Teile liegen bei 44–55 min.
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        half: [A, B, C, D]
+        half: [A, B, C, D, E]
     env:
       RUN_MACOS: ${{ needs.changes.outputs.macos }}
-      HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests ClaudeSettingsUITests"
+      HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests"
       SOLO_CLASSES: "StoreStationsUITests"
       EXTRA_CLASSES: "StationSetupExtrasUITests"
+      OWN_CLASSES: "ClaudeSettingsUITests"
     steps:
       - uses: actions/checkout@v4
 
@@ -350,10 +352,14 @@ jobs:
             for CLASS in $EXTRA_CLASSES; do
               SELECTION+=("-only-testing:RestockUITests/$CLASS")
             done
+          elif [ "${{ matrix.half }}" = "E" ]; then
+            for CLASS in $OWN_CLASSES; do
+              SELECTION+=("-only-testing:RestockUITests/$CLASS")
+            done
           else
             export TEST_RUNNER_RESTOCK_NOTIF_DECISION=deny
             SELECTION+=("-only-testing:RestockUITests")
-            for CLASS in $HEAVY_CLASSES $SOLO_CLASSES $EXTRA_CLASSES; do
+            for CLASS in $HEAVY_CLASSES $SOLO_CLASSES $EXTRA_CLASSES $OWN_CLASSES; do
               SELECTION+=("-skip-testing:RestockUITests/$CLASS")
             done
           fi

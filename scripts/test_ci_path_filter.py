@@ -140,7 +140,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("0000000000000000000000000000000000000000", run, "erster Push eines Zweigs = macOS")
 
     def test_ui_matrix_unchanged(self):
-        self.assertEqual(self.jobs["ui-test"]["strategy"]["matrix"]["half"], ["A", "B", "C", "D"])
+        self.assertEqual(self.jobs["ui-test"]["strategy"]["matrix"]["half"], ["A", "B", "C", "D", "E"])
         self.assertEqual(self.jobs["ui-test"]["name"], "ui-test (${{ matrix.half }})")
 
 
