@@ -36,6 +36,9 @@ Stichwörter größer. Aufgefallen ist es erst durch die Messung in #292.
   dem Index.
 - **Geändert:** `SmartCart/Services/AssignmentService.swift` — `assignDetailed` ersetzt die drei Mengen-Prüfungen
   (Zeilen 197, 199, 202) durch Index-Aufrufe.
+  Beide Stellen (`category(for:)` und `assignDetailed`) lesen die drei Merker über die gemeinsame Hilfsfunktion
+  `AssignmentService.storeTypeFlags(forLowercased:)` in `AssignmentService+Category.swift`; sie verzweigt auf Index
+  oder `linearContainsAny`. Wer die Mengen ändert, prüft diese Funktion mit.
 - **Geändert:** `Restock.xcodeproj/project.pbxproj` — neue Datei in den vier Abschnitten `PBXBuildFile`,
   `PBXFileReference`, `PBXGroup`, `PBXSourcesBuildPhase`, und zwar für alle drei Ziele (App, Widget,
   Teilen-Erweiterung); dazu die neuen Testdateien im Testziel.
@@ -173,6 +176,8 @@ leerer Name.
   befragt wird THEN ist `KeywordIndex.isIndexable` für sie falsch, und `bestFoodMatch`, `nonFoodMatch` und
   `category(for:)` liefern das Ergebnis der Referenz; für Namen in NFC ohne diese Zeichen (auch mit Umlauten, „ß“,
   Emoji ohne Variantenwähler, leerer Name) ist `isIndexable` wahr; U+3164 zählt zu den Hangul-Jamo und läuft linear.
+  U+212A (Kelvin) ist nur in der ungekleinerten Form nicht indexierbar, weil `lowercased()` es zu „k“ macht; der
+  kleingeschriebene Name läuft über den Index und wird dort gegen die Referenz geprüft.
 - [ ] **KI-T7 Aufbau einmal je Prozess:** GIVEN der Index wurde einmal benutzt WHEN danach 1000 verschiedene Namen über
   `KeywordIndex.shared` gesucht werden THEN dauert das im Debug unter 1 s. Ein Aufbau je Aufruf (56 ms) läge bei rund
   56 s; der Test schlägt also an, sobald der Index nicht mehr einmalig gebaut wird.
@@ -268,6 +273,9 @@ Beschreibung des Pull Requests. Messweg wie in der Analyse: Wegwerf-Programm aus
 
 ## Changelog
 
+- 2026-12-07: Aus der Gegenprüfung (F002): Hilfsfunktion `storeTypeFlags(forLowercased:)` unter Source benannt.
+- 2026-12-07: KI-T6 berichtigt: U+212A (Kelvin) wird durch `lowercased()` zu „k“, der kleingeschriebene Name ist
+  indexierbar; eigener Test statt Eintrag in der Liste der nicht indexierbaren Namen.
 - 2026-12-07: TDD RED: Tests, die `KeywordIndex` brauchen, in eigener Datei `KeywordIndexLookupTests.swift`; Vertrag der
   Suche aus den Tests: `lookup(_:)` liefert `food` (`keyword`, `category`), `nonFood` (`keyword`, `category`,
   `storeGroup`), `isHardware`, `isVariety`, `isDrugstore`.

@@ -909,6 +909,12 @@ extension AssignmentService {
 
     /// Längstes Stichwort der Warenkunde im (kleingeschriebenen) Namen, mit Kategorie und Ladentyp.
     static func nonFoodMatch(forLowercased nameLower: String) -> (keyword: String, category: String, storeGroup: String?)? {
+        KeywordIndex.isIndexable(nameLower)
+            ? KeywordIndex.shared.lookup(nameLower).nonFood : linearNonFoodMatch(forLowercased: nameLower)
+    }
+
+    /// Lineare Suche (Stand vor #327), Rückfallweg für nicht indexierbare Namen.
+    static func linearNonFoodMatch(forLowercased nameLower: String) -> (keyword: String, category: String, storeGroup: String?)? {
         var best: (keyword: String, category: String, storeGroup: String?)?
         for entry in nonFoodCategoryMap {
             for keyword in entry.keywords where nameLower.contains(keyword) {

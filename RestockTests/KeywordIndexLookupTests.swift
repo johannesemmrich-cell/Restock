@@ -40,7 +40,7 @@ final class KeywordIndexLookupTests: XCTestCase {
     /// Nicht indexierbare Namen liefern, was die alte Suche liefert (zerlegte Umlaute treffen weiter).
     func testNotIndexableNamesGiveTheReferenceResult() {
         let names = ["Ka\u{308}se", "Mu\u{308}sli Schoko", "Zahn\u{00AD}pasta", "Milch\u{200B}reis", "milch\u{301}",
-                     "Sa\u{308}ge", "Du\u{308}bel 8 mm", "Spu\u{308}lmittel", "\u{212A}äse", "Shampoo\u{FE0F}",
+                     "Sa\u{308}ge", "Du\u{308}bel 8 mm", "Spu\u{308}lmittel", "Shampoo\u{FE0F}",
                      "\u{3164}Nudeln", "Bohrmaschine\u{200D}"]
         for name in names {
             let nameLower = name.lowercased()
@@ -57,6 +57,26 @@ final class KeywordIndexLookupTests: XCTestCase {
         }
         XCTAssertEqual(AssignmentService.category(for: "Ka\u{308}se"), AssignmentService.category(for: "Käse"))
         XCTAssertNotEqual(AssignmentService.category(for: "Ka\u{308}se"), "Lebensmittel")
+    }
+
+    /// Das Kelvin-Zeichen (U+212A) ist nur in der ungekleinerten Form nicht indexierbar: `lowercased()`
+    /// macht daraus ein gewöhnliches „k“. Der kleingeschriebene Name ist also „käse“, läuft über den
+    /// Index und muss dort dasselbe liefern wie die alte Suche.
+    func testKelvinSignLowercasesToPlainKAndGivesTheReferenceResult() {
+        let name = "\u{212A}äse"
+        let nameLower = name.lowercased()
+        XCTAssertFalse(KeywordIndex.isIndexable(name))
+        XCTAssertEqual(nameLower, "käse")
+        XCTAssertTrue(nameLower.unicodeScalars.elementsEqual("käse".unicodeScalars))
+        XCTAssertTrue(KeywordIndex.isIndexable(nameLower))
+        let expected = KeywordReference.outcome(for: name)
+        let food = AssignmentService.bestFoodMatch(forLowercased: nameLower)
+        let nonFood = AssignmentService.nonFoodMatch(forLowercased: nameLower)
+        XCTAssertEqual(food?.keyword, expected.foodKeyword)
+        XCTAssertEqual(food?.category, expected.foodCategory)
+        XCTAssertEqual(nonFood?.keyword, expected.nonFoodKeyword)
+        XCTAssertEqual(nonFood?.category, expected.nonFoodCategory)
+        XCTAssertEqual(AssignmentService.category(for: name), expected.category)
     }
 
     // MARK: - KI-T1 (Teil): Die Suche selbst liefert Treffer und Mengen-Merker der Referenz
