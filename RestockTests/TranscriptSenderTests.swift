@@ -343,6 +343,69 @@ import XCTest
         XCTAssertEqual(sent, 1)
     }
 
+    // MARK: #333 S1–S4 – „Letzter Abgleich“ ist das generatedAt der zuletzt angenommenen Abschrift
+
+    func test333S1_AcceptedSendRecordsTheGeneratedAtOfTheSentBody() async throws {
+        try add("Milch")
+        let (sender, account, _, wire) = make([.status(204)])
+        XCTAssertNil(account.lastSync)
+        let ending = await sender.send()
+        XCTAssertEqual(ending, .done)
+        let requests = await wire.requests
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(account.lastSync, try transcript(request).generatedAt)
+        XCTAssertEqual(account.lastSync, nowValue)
+    }
+
+    func test333S2_UnchangedSendKeepsTheEarlierLastSync() async throws {
+        try add("Milch")
+        let (sender, account, _, _) = make([.status(204)])
+        let first = await sender.send()
+        XCTAssertEqual(first, .done)
+        let recorded = try XCTUnwrap(account.lastSync)
+        nowValue += 60
+        let second = await sender.send()
+        XCTAssertEqual(second, .unchanged)
+        XCTAssertEqual(account.lastSync, recorded)
+    }
+
+    func test333S3_FailedSendsLeaveLastSyncUntouched() async throws {
+        try add("Milch")
+        let failures: [(Reply, TranscriptSender.Ending)] = [
+            (.status(503), .stopped(.serverError)), (.status(400), .rejected(400)), (.offline, .stopped(.unavailable)),
+        ]
+        for (reply, expected) in failures {
+            let (sender, account, _, _) = make([reply])
+            let ending = await sender.send()
+            XCTAssertEqual(ending, expected, "\(reply)")
+            XCTAssertNil(account.lastSync, "\(reply)")
+        }
+        for (reply, expected) in failures {
+            let (sender, account, _, _) = make([.status(204), reply])
+            let first = await sender.send()
+            XCTAssertEqual(first, .done, "\(reply)")
+            let recorded = try XCTUnwrap(account.lastSync, "\(reply)")
+            try add("Neu vor \(reply)")
+            nowValue += 60
+            let second = await sender.send()
+            XCTAssertEqual(second, expected, "\(reply)")
+            XCTAssertEqual(account.lastSync, recorded, "\(reply)")
+        }
+    }
+
+    func test333S4_SignOutDuringTheSendLeavesLastSyncNil() async throws {
+        try add("Milch")
+        // Die erste Antwort geht an den Abmelde-Request aus dem Haken, die zweite (204) an die Abschrift.
+        let (sender, account, _, wire) = make([.status(204), .status(204)])
+        await wire.onFirst { await account.signOut() }
+        let ending = await sender.send()
+        XCTAssertEqual(ending, .done)
+        XCTAssertEqual(account.status, .signedOut)
+        XCTAssertNil(account.lastSync)
+        let paths = await wire.requests.map { $0.url?.path() }
+        XCTAssertEqual(paths.count, 2)
+    }
+
     // MARK: A5-T18 – Rechendauer mit rund 1000 Artikeln (AC-15)
 
     func testA5T18_LoadMakeAndEncodeOfAThousandItemsStayUnderOneSecond() throws {

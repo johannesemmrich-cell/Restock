@@ -1,0 +1,27 @@
+	 Executed 17 tests, with 4 failures (0 unexpected) in 4.840 (4.847) seconds
+	 Executed 17 tests, with 4 failures (0 unexpected) in 4.840 (4.848) seconds
+/Users/hem/Developer/Restock/.claude/worktrees/fix-333-letzter-abgleich/RestockTests/TranscriptSenderTests.swift:356: error: -[RestockTests.TranscriptSenderTests test333S1_AcceptedSendRecordsTheGeneratedAtOfTheSentBody] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-12-07 09:00:00 +0000)")
+/Users/hem/Developer/Restock/.claude/worktrees/fix-333-letzter-abgleich/RestockTests/TranscriptSenderTests.swift:357: error: -[RestockTests.TranscriptSenderTests test333S1_AcceptedSendRecordsTheGeneratedAtOfTheSentBody] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-12-07 09:00:00 +0000)")
+/Users/hem/Developer/Restock/.claude/worktrees/fix-333-letzter-abgleich/RestockTests/TranscriptSenderTests.swift:365: error: -[RestockTests.TranscriptSenderTests test333S2_UnchangedSendKeepsTheEarlierLastSync] : XCTUnwrap failed: expected non-nil value of type "Date"
+/Users/hem/Developer/Restock/.claude/worktrees/fix-333-letzter-abgleich/RestockTests/TranscriptSenderTests.swift:387: error: -[RestockTests.TranscriptSenderTests test333S3_FailedSendsLeaveLastSyncUntouched] : XCTUnwrap failed: expected non-nil value of type "Date" - status(503)
+2026-12-07 21:06:29.695957+0100 Restock[18827:55029245] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1067382a0> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-07 21:06:29.696039+0100 Restock[18827:55029245] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1067382a0> - Failed to recover from error: NSCocoaErrorDomain:134400
+rc=65
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.TranscriptSenderTests test333S1_AcceptedSendRecordsTheGeneratedAtOfTheSentBody]' failed (0.422 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests test333S2_UnchangedSendKeepsTheEarlierLastSync]' failed (0.046 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests test333S3_FailedSendsLeaveLastSyncUntouched]' failed (0.015 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests test333S4_SignOutDuringTheSendLeavesLastSyncNil]' passed (0.005 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T10_UnchangedContentIsNotSentAgainChangedContentIs]' passed (0.007 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T11_RejectionIsRememberedUntilTheContentChanges]' passed (0.017 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T12_ServerErrorAndOfflineAreRetriedByTheNextSend]' passed (0.006 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T13_SecondSendInTheSameSecondGetsALaterGeneratedAt]' passed (0.006 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T14_LogLinesNameOnlyCasesAndSenderAndTriggerNeverTouchTheStore]' passed (0.006 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T15_UnclassifiedAnswersStopWithoutMarker]' passed (0.011 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T16_ForgetRejectionAllowsOneMoreTryButKeepsSuccess]' passed (0.006 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T17_UnauthorizedEndsTheSessionAndLaterSendsStaySilent]' passed (0.005 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T18_LoadMakeAndEncodeOfAThousandItemsStayUnderOneSecond]' passed (4.124 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T7_NotSignedInSendsNothingAndLoadsNothing]' passed (0.104 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T8a_TrulyMissingTokenEndsNotSignedInAndSignedOut]' passed (0.018 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T8b_UnreadableStoreStopsWithoutSigningOutAndTheNextSendGoesOut]' passed (0.020 seconds).
+Test Case '-[RestockTests.TranscriptSenderTests testA5T9_SignedInSendsTheTranscriptWithTheAccountsToken]' passed (0.024 seconds).

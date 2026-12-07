@@ -1,3 +1,4 @@
+import Network
 import XCTest
 
 /// Issue #290 (Epic #279, A3): der Einstellungsabschnitt „Claude“. Spec `docs/specs/views/claude-einstellungen.md`,
@@ -10,6 +11,9 @@ import XCTest
 ///
 /// T16 ist der Durchlauf gegen `server/scripts/dev-up.sh` (AC-13): nur mit den Umgebungswerten
 /// `TEST_RUNNER_RESTOCK_CLAUDE_UI_*`, sonst übersprungen; kein Tor, läuft nicht in CI.
+///
+/// Issue #333 (U1, U2): „Letzter Abgleich“ zeigt nach einer angenommenen Abschrift „Heute“ und die Uhrzeit. U1 nimmt
+/// die Abschrift mit einem Stummel im Testprozess an (`TranscriptStub`), U2 prüft dasselbe im Fall `connected` von T16.
 final class ClaudeSettingsUITests: XCTestCase {
 
     private static let deadService = "http://127.0.0.1:9"
@@ -129,6 +133,25 @@ final class ClaudeSettingsUITests: XCTestCase {
         }
         assertHittable(element("claude.signOut", in: app), "„Abmelden“", in: app, file: file, line: line)
         assertHittable(element("claude.delete", in: app), "„Konto löschen …“", in: app, file: file, line: line)
+    }
+
+    /// #333: Die Zeile „Letzter Abgleich“ nennt „Heute“ (englisch „Today“) und eine Uhrzeit H:MM/HH:MM, nicht „noch keiner“.
+    private func assertLastSyncToday(_ app: XCUIApplication, english: Bool = false,
+                                     file: StaticString = #filePath, line: UInt = #line) {
+        let row = element("claude.lastSyncRow", in: app)
+        scrollUntilHittable(row, in: app)
+        let today = english ? "Today" : "Heute"
+        let pattern = "\\b\\d{1,2}:\\d{2}\\b"
+        let result = UITestWait.poll(timeout: UITestWait.defaultTimeout, read: { () -> String in
+            guard row.exists else { return "" }
+            return "\(row.label) \((row.value as? String) ?? "")"
+        }, done: { text in
+            text.contains(today) && text.range(of: pattern, options: .regularExpression) != nil
+        })
+        XCTAssertTrue(result.matched, "„Letzter Abgleich“ ohne „\(today)“ und Uhrzeit, zuletzt: \(result.last)",
+                      file: file, line: line)
+        XCTAssertFalse(result.last.contains(english ? "none yet" : "noch keiner"),
+                       "„Letzter Abgleich“ steht noch auf „noch keiner“", file: file, line: line)
     }
 
     private func openDeleteDialog(_ app: XCUIApplication) {
@@ -278,6 +301,23 @@ final class ClaudeSettingsUITests: XCTestCase {
         assertHint("Sign in with Apple so Claude can read your open shopping lists and add items.", in: app)
     }
 
+    // MARK: - #333 U1 angenommene Abschrift → „Letzter Abgleich · Heute, HH:MM“
+
+    func testLastSyncShowsTodayAfterAcceptedTranscript() throws {
+        let stub = TranscriptStub()
+        defer { stub.stop() }
+        let port = try XCTUnwrap(stub.start(), "Stummel lauscht nicht")
+        let token = "UITEST-333-\(UUID().uuidString)"
+        let app = launch(claude: true, service: "http://127.0.0.1:\(port)", token: token)
+        openSettings(app)
+        assertLastSyncToday(app)
+        let heads = stub.requestHeads
+        let transcripts = heads.filter { $0.hasPrefix("POST /app/transcript ") }
+        XCTAssertFalse(transcripts.isEmpty, "keine Abschrift beim Stummel, Anfragen: \(heads.map { $0.prefix(40) })")
+        XCTAssertTrue(transcripts.allSatisfy { $0.lowercased().contains("authorization: bearer \(token.lowercased())") },
+                      "Abschrift ohne das Sitzungs-Token")
+    }
+
     // MARK: - T16 Durchlauf gegen den Testmodus des Dienstes (AC-13, kein Tor)
 
     func testWalkthroughAgainstLocalService() throws {
@@ -300,6 +340,7 @@ final class ClaudeSettingsUITests: XCTestCase {
         switch walkCase {
         case "connected":
             assertHittable(element("claude.signedInRow", in: app), "Zeile „verbunden“", in: app)
+            assertLastSyncToday(app, english: english)
             shot(app, "connected")
         case "error":
             tapWhenHittable(element("claude.signOut", in: app), "„Abmelden“")
@@ -331,5 +372,75 @@ final class ClaudeSettingsUITests: XCTestCase {
             let url = URL(fileURLWithPath: dir).appendingPathComponent("claude-\(name).png")
             try? app.screenshot().pngRepresentation.write(to: url)
         }
+    }
+}
+
+/// #333 U1: ein HTTP-Stummel nur auf 127.0.0.1 (freier Port) im Testprozess. Er nimmt `POST /app/transcript` mit 204
+/// an, jede andere Anfrage mit 404, und merkt sich Anfragezeile und Kopf jeder vollständig gelesenen Anfrage.
+private final class TranscriptStub: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "restock.uitest.transcript-stub")
+    private let lock = NSLock()
+    private var heads: [String] = []
+    private var listener: NWListener?
+
+    var requestHeads: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return heads
+    }
+
+    /// Startet den Stummel und liefert seinen Port, oder `nil`, wenn er nach 10 s nicht bereit ist.
+    func start() -> UInt16? {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        guard let listener = try? NWListener(using: parameters) else { return nil }
+        self.listener = listener
+        let ready = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { state in
+            switch state {
+            case .ready, .failed, .cancelled: ready.signal()
+            default: break
+            }
+        }
+        listener.newConnectionHandler = { [weak self] connection in self?.serve(connection) }
+        listener.start(queue: queue)
+        guard ready.wait(timeout: .now() + 10) == .success, listener.state == .ready else { return nil }
+        return listener.port?.rawValue
+    }
+
+    func stop() { listener?.cancel() }
+
+    private func serve(_ connection: NWConnection) {
+        connection.start(queue: queue)
+        receive(connection, buffer: Data())
+    }
+
+    private func receive(_ connection: NWConnection, buffer: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, done, error in
+            guard let self else { return }
+            var buffer = buffer
+            if let data { buffer.append(data) }
+            if let head = Self.completeHead(in: buffer) {
+                self.lock.lock()
+                self.heads.append(head)
+                self.lock.unlock()
+                let status = head.hasPrefix("POST /app/transcript ") ? "204 No Content" : "404 Not Found"
+                let reply = "HTTP/1.1 \(status)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                connection.send(content: Data(reply.utf8), completion: .contentProcessed { _ in connection.cancel() })
+                return
+            }
+            if done || error != nil { return connection.cancel() }
+            self.receive(connection, buffer: buffer)
+        }
+    }
+
+    /// Anfragezeile und Kopf, sobald Kopf und Körper (nach `Content-Length`) vollständig da sind.
+    private static func completeHead(in buffer: Data) -> String? {
+        guard let end = buffer.range(of: Data("\r\n\r\n".utf8)) else { return nil }
+        let head = String(decoding: buffer[..<end.lowerBound], as: UTF8.self)
+        let length = head.components(separatedBy: "\r\n")
+            .first { $0.lowercased().hasPrefix("content-length:") }
+            .flatMap { Int($0.dropFirst("content-length:".count).trimmingCharacters(in: .whitespaces)) } ?? 0
+        return buffer.count - end.upperBound >= length ? head : nil
     }
 }
