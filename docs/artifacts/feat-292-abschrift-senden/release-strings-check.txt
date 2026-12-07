@@ -1,0 +1,22 @@
+# AC-10 Release-strings-Beleg (Issue #292)
+Zeit (UTC): 2026-12-07T10:01:59Z (Build beendet 2026-12-07T10:01:43Z)
+Stand: HEAD fd44e0e4bd40afc08754b758dfae8934a7bb80fb, dazu uncommitteter Arbeitsstand (git diff HEAD sha256[0:16]=ea574a5a6fce5dee; neue Dateien: SmartCart/Claude/TranscriptSender.swift SmartCart/Claude/TranscriptTrigger.swift)
+Xcode: Xcode 27.2
+
+A5 fügt kein neues DEBUG-Argument hinzu: git diff HEAD -- SmartCart | grep -c 'ForUITests' → 0; in den zwei neuen Dateien: 0
+
+Build-Befehl (Signatur wie ci.yml Job release-build):
+  xcodebuild build -project Restock.xcodeproj -scheme Restock -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd-release -skipMacroValidation CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES AD_HOC_CODE_SIGNING_ALLOWED=YES
+Exit: 0; Ergebnis: ** BUILD SUCCEEDED **
+
+Release-Binary: build/dd-release/Build/Products/Release-iphonesimulator/Restock.app/Restock (34463520 Byte, Stand 2026-12-07T10:01:43Z)
+Debug-Dylib (Gegenprobe, aus build/dd-qa, Build des Durchlaufs): build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib (Stand 2026-12-07T09:57:15Z)
+
+strings -a <Release-Binary> | grep -c claudeDebugServiceForUITests  →  0
+grep -rl claudeDebugServiceForUITests <Release.app> | wc -l  →  0 Dateien
+strings -a <Debug-Dylib> | grep -c claudeDebugServiceForUITests  →  1 (Gegenprobe: die Suche findet den Namen, wo er steht)
+strings -a <Release-Binary> | grep -c claudeDebugSessionForUITests  →  0
+grep -rl claudeDebugSessionForUITests <Release.app> | wc -l  →  0 Dateien
+strings -a <Debug-Dylib> | grep -c claudeDebugSessionForUITests  →  1 (Gegenprobe: die Suche findet den Namen, wo er steht)
+
+Gegenprobe, dass der neue Code im Release-Binary liegt: strings -a <Release-Binary> | grep -c claude-transcript  →  2

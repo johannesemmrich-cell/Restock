@@ -207,7 +207,33 @@ letzte. Über die Form hinaus weist er ab:
 
 Er rechnet weiterhin nichts nach: `openCount`, das 7-Tage-Fenster von `recentlyCompleted`, `lastModified` gegen
 `generatedAt` und Reihenfolgen prüft er nicht. Die Mengengrenze von 2000 Artikeln ist über diesen Weg nicht erreichbar:
-ein Artikel braucht mindestens rund 185 Byte, ab etwa 1400 Artikeln ist die Antwort 413.
+ein Artikel braucht mindestens rund 185 Byte, ab rund 1000 bis 1400 Artikeln, je nach Textlänge, ist die Antwort 413.
+
+#### Verhalten der App beim Senden der Abschrift
+
+Festgelegt mit Issue #292 (A5), Einzelheiten in `docs/specs/services/claude-abschrift-senden.md`. Die App sendet nur mit
+angemeldeter Sitzung (Kontozustand `signedIn`); ohne Kontozustand startet nichts, ohne Sitzung wird weder gerechnet noch
+gesendet.
+
+Auslöser: der Start der App und jeder Wechsel in den Vordergrund (sofort), jedes Speichern und jeder beendete,
+erfolgreiche iCloud-Import (2 Sekunden nach dem letzten dieser Auslöser). Es laufen nie zwei Sendungen zugleich; ein
+Auslöser während einer Sendung führt nach deren Ende zu genau einer weiteren. Eine Abschrift, deren Inhalt bis auf
+`generatedAt` dem zuletzt angenommenen gleicht, wird nicht erneut gesendet; der Merker dafür lebt nur im Prozess, je
+App-Start geht mindestens eine Sendung hinaus. Folgt eine Sendung in derselben Sekunde auf eine angenommene, liegt ihr
+`generatedAt` mindestens eine Sekunde später.
+
+| Antwort | Was die App tut |
+|---|---|
+| 204 | merkt sich den Inhalt als angenommen |
+| 400, 413, 415 und jede andere 4xx außer 401, 409 und 429 | merkt sich den Inhalt als abgelehnt und sendet ihn nicht erneut, bis er sich ändert; nichts wird gekürzt |
+| 401 | beendet die Sitzung (Ablage leeren, Kontozustand `signedOut`); weitere Auslöser senden nichts, bis neu angemeldet ist |
+| 5xx, Netzfehler, Zeitüberschreitung | kein Merker, der nächste Auslöser versucht es erneut |
+| 409, 429, 2xx außer 204, 3xx, unlesbare Antwort | kein Merker, der nächste Auslöser versucht es erneut |
+
+Der Ablehnungs-Merker fällt beim Wechsel in den Vordergrund (dann genau ein weiterer Versuch): Die App kann eine 400
+wegen vorgehender Geräteuhr nicht von einer 400 wegen des Inhalts unterscheiden. Ein Lesefehler der Sitzungsablage
+beendet die Sitzung nie; die Sendung entfällt und der nächste Auslöser versucht es erneut. Kein Fehlschlag wird in einer
+Schleife wiederholt, und keiner hält die App auf.
 
 ## Aufträge
 

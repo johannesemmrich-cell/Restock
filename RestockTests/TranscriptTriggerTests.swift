@@ -87,8 +87,30 @@ import XCTest
     private var triggers: [TranscriptTrigger] = []
     private var container: ModelContainer!
 
+    /// Zählt `ModelContext.didSave` im ganzen Prozess, auch aus Kontexten, die nicht zu diesem Test gehören.
+    private final class SaveCount: @unchecked Sendable { var value = 0 }
+
     override func setUp() async throws {
+        try await flushForeignContexts()
         container = try TranscriptFixtures.container()
+    }
+
+    /// SwiftData speichert bei `didBecomeActive` von sich aus Kontexte, die frühere Tests der Suite übrig gelassen haben,
+    /// und jedes dieser Speichern ist für den Auslöser ein echtes `didSave`. Damit kein Test davon abhängt, dass ein
+    /// anderer vor ihm die erste Mitteilung gepostet hat, wird hier gepostet, bis eine Mitteilung kein Speichern mehr auslöst.
+    private func flushForeignContexts() async throws {
+        let saves = SaveCount()
+        let observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
+            saves.value += 1
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        for _ in 0..<20 {
+            saves.value = 0
+            becomeActive()
+            try await Task.sleep(for: .milliseconds(50))
+            if saves.value == 0 { return }
+        }
+        XCTFail("Fremdkontexte speichern nach 20 Mitteilungen noch immer")
     }
 
     override func tearDown() async throws {
