@@ -53,3 +53,4 @@ scripts/__pycache__/
 .claude/herdr_plan_pane.*
 .claude/issue_briefs.json*
 .claude/issue_titles.json*
+.claude/gate-events.jsonl
