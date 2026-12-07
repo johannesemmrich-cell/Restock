@@ -1,0 +1,389 @@
+// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/ClaudeSyncTriggerTests.swift), angepasst für Restock (Issue #292): XCTest, nur Senden (kein pull/wake), Schein-Uhr statt echter Entprellzeit, echter Startweg `startForApp`.
+import CoreData
+import SwiftData
+import UIKit
+import XCTest
+@testable import Restock
+
+/// Issue #292 (Epic #279, A5): die Auslöser der Abschrift nach `docs/specs/services/claude-abschrift-senden.md`.
+/// Die Aktion wird hereingereicht und gezählt; die Mitteilungen sind die echten Namen des Systems, von Hand gepostet.
+/// Ein Import-Ereignis lässt sich nicht von Hand bauen (`NSPersistentCloudKitContainer.Event` hat keinen Initialisierer),
+/// deshalb geht es wie bei `CloudMirrorMonitor.handle` über `handleCloudEvent(type:succeeded:endDate:)`.
+@MainActor final class TranscriptTriggerTests: XCTestCase {
+    /// Jeder Aufruf der Aktionen in Reihenfolge: `send` beim Beginn, `sent` beim Ende, `active` für `onActive`.
+    @MainActor final class Calls {
+        var trace: [String] = []
+        /// Die nächste Sendung bleibt offen, bis `release()` gerufen wird.
+        var holdNext = false
+        private var gate: CheckedContinuation<Void, Never>?
+        private(set) var running = 0
+        private(set) var overlapped = false
+
+        var sends: Int { trace.filter { $0 == "send" }.count }
+        var finished: Int { trace.filter { $0 == "sent" }.count }
+
+        func send() async {
+            running += 1
+            if running > 1 { overlapped = true }
+            trace.append("send")
+            if holdNext {
+                holdNext = false
+                await withCheckedContinuation { gate = $0 }
+            }
+            trace.append("sent")
+            running -= 1
+        }
+
+        func release() {
+            gate?.resume()
+            gate = nil
+        }
+
+        func active() { trace.append("active") }
+    }
+
+    /// Schein-Uhr für die Entprellzeit: hält jedes Warten offen, bis der Test es ablaufen lässt; ein abgebrochenes
+    /// Warten wirft wie `Task.sleep`.
+    @MainActor final class FakeClock {
+        private var waiters: [Int: CheckedContinuation<Void, any Error>] = [:]
+        private var next = 0
+        private(set) var requested: [Duration] = []
+        private(set) var cancelled = 0
+
+        var waiting: Int { waiters.count }
+
+        func sleep(_ duration: Duration) async throws {
+            requested.append(duration)
+            let id = next
+            next += 1
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                    if Task.isCancelled {
+                        cancelled += 1
+                        continuation.resume(throwing: CancellationError())
+                    } else {
+                        waiters[id] = continuation
+                    }
+                }
+            } onCancel: {
+                Task { @MainActor in self.cancel(id) }
+            }
+        }
+
+        /// Lässt jedes offene Warten ablaufen.
+        func fire() {
+            let open = waiters
+            waiters = [:]
+            open.values.forEach { $0.resume() }
+        }
+
+        private func cancel(_ id: Int) {
+            guard let waiter = waiters.removeValue(forKey: id) else { return }
+            cancelled += 1
+            waiter.resume(throwing: CancellationError())
+        }
+    }
+
+    private var triggers: [TranscriptTrigger] = []
+    private var container: ModelContainer!
+
+    override func setUp() async throws {
+        container = try TranscriptFixtures.container()
+    }
+
+    override func tearDown() async throws {
+        triggers.forEach { $0.stop() }
+        triggers = []
+        container = nil
+    }
+
+    /// Ein Auslöser mit gezählter Aktion und Schein-Uhr; die Entprellzeit ist die Vorgabe des Typs (2 s).
+    private func make(_ calls: Calls, _ clock: FakeClock) -> TranscriptTrigger {
+        let trigger = TranscriptTrigger(
+            send: { await calls.send() }, onActive: { calls.active() }, sleep: { try await clock.sleep($0) }
+        )
+        triggers.append(trigger)
+        return trigger
+    }
+
+    private func started(_ calls: Calls, _ clock: FakeClock) async throws -> TranscriptTrigger {
+        let trigger = make(calls, clock)
+        trigger.start()
+        try await waitUntil("Sendung beim Start") { calls.trace == ["send", "sent"] }
+        return trigger
+    }
+
+    private func becomeActive() {
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    private func postSave() {
+        NotificationCenter.default.post(name: ModelContext.didSave, object: nil)
+    }
+
+    /// Wartet mit Frist auf eine Bedingung, nie mit fester langer Pause.
+    private func waitUntil(
+        _ what: String, timeout: Duration = .seconds(3), line: UInt = #line, _ condition: @MainActor () -> Bool
+    ) async throws {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while !condition() {
+            guard clock.now < deadline else { return XCTFail("Frist abgelaufen: \(what)", line: line) }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    /// Lang genug, dass ein noch ausstehender Aufruf gekommen wäre.
+    private func settle(_ duration: Duration = .milliseconds(250)) async throws {
+        try await Task.sleep(for: duration)
+    }
+
+    private func count(_ wire: AccountWire) async -> Int { await wire.requests.count }
+
+    // MARK: A5-T19 – Start
+
+    func testA5T19_StartSendsOnceAndASecondStartChangesNothing() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = make(calls, clock)
+        try await settle()
+        XCTAssertEqual(calls.trace, [], "Erzeugen sendet nichts")
+        trigger.start()
+        try await waitUntil("Sendung beim Start") { calls.trace == ["send", "sent"] }
+        trigger.start()
+        try await settle()
+        XCTAssertEqual(calls.trace, ["send", "sent"])
+        XCTAssertEqual(clock.requested, [], "der Start wartet nicht")
+        postSave()
+        try await waitUntil("Warten nach dem Speichern") { clock.waiting == 1 }
+        try await settle()
+        XCTAssertEqual(clock.requested.count, 1, "zweiter start() hat zweite Beobachter angemeldet")
+    }
+
+    // MARK: A5-T20 – Speichern entprellt
+
+    func testA5T20_SavesAreDebouncedIntoOneSendAfterTheLastOne() async throws {
+        let calls = Calls(), clock = FakeClock()
+        _ = try await started(calls, clock)
+        for _ in 0..<5 { postSave() }
+        try await waitUntil("ein offenes Warten") { clock.waiting == 1 && clock.requested.count >= 1 }
+        try await settle()
+        XCTAssertEqual(clock.waiting, 1)
+        XCTAssertEqual(Set(clock.requested), [.seconds(2)], "Entprellzeit ist nicht 2 s")
+        XCTAssertEqual(calls.sends, 1, "gesendet vor Ablauf der Entprellzeit")
+        clock.fire()
+        try await waitUntil("Sendung nach Ablauf") { calls.finished == 2 }
+        try await settle()
+        XCTAssertEqual(calls.sends, 2)
+        XCTAssertEqual(clock.waiting, 0)
+
+        // Eine neue Mitteilung vor Ablauf verschiebt die Sendung: das alte Warten wird abgebrochen.
+        postSave()
+        try await waitUntil("Warten") { clock.waiting == 1 }
+        let requestsBefore = clock.requested.count, cancelledBefore = clock.cancelled
+        postSave()
+        try await waitUntil("neues Warten ersetzt das alte") {
+            clock.requested.count == requestsBefore + 1 && clock.cancelled == cancelledBefore + 1 && clock.waiting == 1
+        }
+        XCTAssertEqual(calls.sends, 2)
+        clock.fire()
+        try await waitUntil("Sendung nach dem verschobenen Ablauf") { calls.finished == 3 }
+        try await settle()
+        XCTAssertEqual(calls.sends, 3)
+        XCTAssertFalse(calls.overlapped)
+    }
+
+    // MARK: A5-T21 – nie zwei Sendungen zugleich, eine wird nachgeholt
+
+    func testA5T21_TriggersDuringASendLeadToExactlyOneMoreRightAfterIt() async throws {
+        let calls = Calls(), clock = FakeClock()
+        calls.holdNext = true
+        let trigger = make(calls, clock)
+        trigger.start()
+        try await waitUntil("erste Sendung läuft") { calls.trace == ["send"] }
+        becomeActive()
+        becomeActive()
+        try await settle()
+        XCTAssertEqual(calls.sends, 1, "zweite Sendung begann während der ersten")
+        calls.release()
+        try await waitUntil("nachgeholte Sendung") { calls.finished == 2 }
+        try await settle()
+        XCTAssertEqual(calls.trace.filter { $0 != "active" }, ["send", "sent", "send", "sent"])
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested, [], "die nachgeholte Sendung wurde entprellt")
+    }
+
+    // MARK: A5-T22 – Vordergrund: erst onActive, dann sofort senden
+
+    func testA5T22_BecomingActiveCallsOnActiveBeforeSendingAndNothingElseDoes() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = try await started(calls, clock)
+        becomeActive()
+        try await waitUntil("Sendung nach Vordergrund") { calls.finished == 2 }
+        XCTAssertEqual(calls.trace, ["send", "sent", "active", "send", "sent"])
+        XCTAssertEqual(clock.requested, [], "der Wechsel in den Vordergrund wartet nicht")
+
+        postSave()
+        try await waitUntil("Warten nach Speichern") { clock.waiting == 1 }
+        clock.fire()
+        try await waitUntil("Sendung nach Speichern") { calls.finished == 3 }
+        trigger.handleCloudEvent(type: .import, succeeded: true, endDate: Date())
+        try await waitUntil("Warten nach Import") { clock.waiting == 1 }
+        clock.fire()
+        try await waitUntil("Sendung nach Import") { calls.finished == 4 }
+        XCTAssertEqual(calls.trace.filter { $0 == "active" }.count, 1, "onActive bei Speichern oder Import gerufen")
+    }
+
+    // MARK: A5-T23 – nur ein beendeter, erfolgreicher Import löst aus
+
+    func testA5T23_OnlyAFinishedSuccessfulImportTriggers() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = try await started(calls, clock)
+        let end = Date()
+        trigger.handleCloudEvent(type: .import, succeeded: true, endDate: nil)
+        trigger.handleCloudEvent(type: .import, succeeded: false, endDate: end)
+        trigger.handleCloudEvent(type: .export, succeeded: true, endDate: end)
+        trigger.handleCloudEvent(type: .setup, succeeded: true, endDate: end)
+        try await settle()
+        XCTAssertEqual(clock.requested, [])
+        XCTAssertEqual(calls.sends, 1)
+        trigger.handleCloudEvent(type: .import, succeeded: true, endDate: end)
+        try await waitUntil("Warten nach Import") { clock.waiting == 1 }
+        XCTAssertEqual(calls.sends, 1)
+        clock.fire()
+        try await waitUntil("Sendung nach Import") { calls.finished == 2 }
+    }
+
+    // MARK: A5-T24 – ein echtes save() feuert ModelContext.didSave (AC-1a)
+
+    /// Schlägt dieser Test fehl, wird angehalten und berichtet; kein Ausweichen auf den Core-Data-Stringnamen.
+    func testA5T24_ARealSaveOnAnInMemoryContainerTriggers() async throws {
+        let calls = Calls(), clock = FakeClock()
+        _ = try await started(calls, clock)
+        XCTAssertEqual(clock.requested, [])
+        try TranscriptFixtures.addItem("Milch", to: container)
+        try await waitUntil("ModelContext.didSave nach echtem save()") { clock.waiting == 1 }
+        clock.fire()
+        try await waitUntil("Sendung nach dem Speichern") { calls.finished == 2 }
+        XCTAssertEqual(calls.sends - 1, 1, "das Speichern löst genau eine Sendung aus")
+    }
+
+    // MARK: A5-T25 – Fehlschlag wird beim nächsten Auslöser nachgeholt, ohne zu blockieren (AC-2)
+
+    func testA5T25_AFailedSendIsCaughtUpByTheNextTriggerWithoutWaiting() async throws {
+        try TranscriptFixtures.addItem("Milch", to: container)
+        let (account, _, wire) = TranscriptFixtures.account([.status(503), .status(204)])
+        let sender = TranscriptSender(account: account, container: container, now: { Date() }, calendar: .current)
+        let clock = FakeClock()
+        var endings: [TranscriptSender.Ending] = []
+        let trigger = TranscriptTrigger(
+            send: { endings.append(await sender.send()) }, sleep: { try await clock.sleep($0) }
+        )
+        triggers.append(trigger)
+        trigger.start()
+        try await waitUntil("erste Sendung") { endings.count == 1 }
+        XCTAssertEqual(endings, [.stopped(.serverError)])
+        try await settle()
+        var sent = await count(wire)
+        XCTAssertEqual(sent, 1, "der Fehlschlag wurde in einer Schleife wiederholt")
+        becomeActive()
+        try await waitUntil("zweite Sendung") { endings.count == 2 }
+        XCTAssertEqual(endings, [.stopped(.serverError), .done])
+        sent = await count(wire)
+        XCTAssertEqual(sent, 2)
+        XCTAssertEqual(clock.requested, [], "zwischen Fehlschlag und Nachholen wurde gewartet")
+        XCTAssertEqual(account.status, .signedIn)
+    }
+
+    // MARK: A5-T26 bis A5-T29 – der echte Startweg der App
+
+    func testA5T26_WithoutAnAccountNothingIsStarted() async throws {
+        XCTAssertNil(TranscriptTrigger.startForApp(container: container, account: nil))
+        try TranscriptFixtures.addItem("Milch", to: container)
+        becomeActive()
+        try await settle()
+        // Es wurde keine Instanz gehalten: der nächste Start mit Kontozustand bekommt eine frische.
+        let (account, _, wire) = TranscriptFixtures.account([], token: nil)
+        let trigger = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        triggers.append(trigger)
+        try await settle()
+        let sent = await count(wire)
+        XCTAssertEqual(sent, 0)
+    }
+
+    func testA5T27_SignedOutAccountStartsObserversButNeverSends() async throws {
+        let (account, _, wire) = TranscriptFixtures.account([.status(204), .status(204)], token: nil)
+        let trigger = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        triggers.append(trigger)
+        try TranscriptFixtures.addItem("Milch", to: container)
+        becomeActive()
+        try await settle(.milliseconds(2600))
+        let sent = await count(wire)
+        XCTAssertEqual(sent, 0)
+        XCTAssertEqual(account.status, .signedOut)
+
+        // stop() meldet ab und gibt die gehaltene Instanz frei.
+        trigger.stop()
+        let (other, _, otherWire) = TranscriptFixtures.account([], token: nil)
+        let second = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: other))
+        triggers.append(second)
+        XCTAssertFalse(second === trigger, "stop() hat die statische Instanz nicht freigegeben")
+        let otherSent = await count(otherWire)
+        XCTAssertEqual(otherSent, 0)
+    }
+
+    func testA5T28_SignedInAccountSendsTheTranscriptOnceAtStart() async throws {
+        try TranscriptFixtures.addItem("Milch", to: container)
+        let (account, _, wire) = TranscriptFixtures.account([.status(204), .status(204)])
+        let trigger = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        triggers.append(trigger)
+        var sent = 0
+        for _ in 0..<500 where sent == 0 {
+            try await Task.sleep(for: .milliseconds(10))
+            sent = await count(wire)
+        }
+        try await settle()
+        let requests = await wire.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path(), "/app/transcript")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer T1")
+        let transcript = try ClaudeTranscript.decode(try XCTUnwrap(request.httpBody))
+        XCTAssertEqual(transcript.items.map(\.name), ["Milch"])
+    }
+
+    func testA5T29_StartForAppIsIdempotent() async throws {
+        try TranscriptFixtures.addItem("Milch", to: container)
+        let (account, _, wire) = TranscriptFixtures.account([.status(204), .status(204), .status(204), .status(204)])
+        let (other, _, otherWire) = TranscriptFixtures.account([.status(204), .status(204)])
+        let first = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        triggers.append(first)
+        var sent = 0
+        for _ in 0..<500 where sent == 0 {
+            try await Task.sleep(for: .milliseconds(10))
+            sent = await count(wire)
+        }
+        XCTAssertEqual(sent, 1)
+
+        let again = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        let withOther = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: other))
+        triggers += [again, withOther]
+        XCTAssertTrue(again === first)
+        XCTAssertTrue(withOther === first)
+        try await settle()
+        sent = await count(wire)
+        XCTAssertEqual(sent, 1, "zweiter Start-Aufruf")
+
+        // Ein save() löst genau eine Sendung aus (echte Entprellzeit von 2 s).
+        try TranscriptFixtures.addItem("Brot", to: container)
+        for _ in 0..<500 where sent == 1 {
+            try await Task.sleep(for: .milliseconds(10))
+            sent = await count(wire)
+        }
+        try await settle(.milliseconds(600))
+        sent = await count(wire)
+        XCTAssertEqual(sent, 2, "ein save() löste nicht genau eine Sendung aus")
+        let otherSent = await count(otherWire)
+        XCTAssertEqual(otherSent, 0, "der zweite Kontozustand wurde benutzt")
+    }
+}

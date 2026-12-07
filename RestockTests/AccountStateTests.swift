@@ -5,7 +5,9 @@ import XCTest
 /// Fake-Dienst: zeichnet jeden Request auf und beantwortet ihn mit der nächsten vorbereiteten Antwort. `onFirst` läuft
 /// einmal vor der ersten Antwort, damit ein Test den Zustand ansehen oder erneut aufrufen kann, während der Request läuft.
 actor AccountWire: HTTPTransport {
-    enum Reply: Equatable, Sendable { case status(Int), token(String), offline, invalid, cancel }
+    enum Reply: Equatable, Sendable { case status(Int), token(String), offline, invalid, cancel, unknown }
+    /// Ein Fehler, den weder Client noch Kontozustand kennen (A5-T15).
+    struct Unknown: Error {}
     private(set) var requests: [URLRequest] = []
     private var replies: [Reply]
     private var hook: (@MainActor @Sendable () async -> Void)?
@@ -22,6 +24,7 @@ actor AccountWire: HTTPTransport {
         case .offline: throw URLError(.notConnectedToInternet)
         case .invalid: throw ServiceError.invalidResponse
         case .cancel: throw CancellationError()
+        case .unknown: throw Unknown()
         case .token(let token): return (Data(#"{"sessionToken":"\#(token)"}"#.utf8), Self.response(request, 200))
         case .status(let status): return (Data(), Self.response(request, status))
         }
@@ -426,6 +429,194 @@ actor AccountWire: HTTPTransport {
         XCTAssertEqual(sent, 1)
         XCTAssertEqual(state.status, .signedOut)
         XCTAssertNil(store.token)
+    }
+
+    // MARK: A5-T3 bis A5-T6 – withSession (Issue #292, Spec docs/specs/services/claude-abschrift-senden.md)
+
+    /// Was der Körper von `withSession` gesehen hat; auf dem Hauptakteur, damit auch ein Haken des Fake-Dienstes es liest.
+    @MainActor final class Seen {
+        var bodyCalls = 0
+        var released = false
+        var deletion: Task<Void, Never>?
+    }
+
+    /// Ruft `withSession` mit einem Körper auf, der nur zählt, und liefert Ergebnis oder Fehler.
+    private func counted(_ state: AccountState, _ seen: Seen) async -> Result<String?, any Error> {
+        do {
+            return .success(try await state.withSession { _, token in
+                seen.bodyCalls += 1
+                return token
+            })
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    func testA5T3_WithSessionHandsClientAndTokenToTheBodyOnce() async throws {
+        let (state, store, wire) = make([], token: "T1")
+        let seen = Seen()
+        let result = try await state.withSession { client, token -> String in
+            seen.bodyCalls += 1
+            return "\(client.baseURL.absoluteString)|\(token)"
+        }
+        XCTAssertEqual(result, "https://example.test|T1")
+        XCTAssertEqual(seen.bodyCalls, 1)
+        XCTAssertEqual(state.status, .signedIn)
+        XCTAssertEqual(store.token, "T1")
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+    }
+
+    func testA5T4a_WithSessionWithoutSignedInGivesNilAndNeverCallsTheBody() async throws {
+        for start in [Status.signedOut, .notAllowed, .retryLater] {
+            let (state, _, wire, sentBefore) = try await stateIn(start)
+            let seen = Seen()
+            let result = await counted(state, seen)
+            XCTAssertNil(try result.get(), "\(start)")
+            XCTAssertEqual(seen.bodyCalls, 0, "\(start)")
+            XCTAssertEqual(state.status, start, "\(start)")
+            let sent = await wire.requests.count
+            XCTAssertEqual(sent, sentBefore, "\(start)")
+        }
+
+        let (signing, _, signingWire) = make([])
+        _ = try signing.beginSignIn()
+        let signingSeen = Seen()
+        let signingResult = await counted(signing, signingSeen)
+        XCTAssertNil(try signingResult.get())
+        XCTAssertEqual(signingSeen.bodyCalls, 0)
+        XCTAssertEqual(signing.status, .signingIn)
+        let signingSent = await signingWire.requests.count
+        XCTAssertEqual(signingSent, 0)
+
+        let (deleting, _, deleteWire) = make([.status(204)], token: "T1")
+        let deletingSeen = Seen()
+        await deleteWire.onFirst {
+            XCTAssertEqual(deleting.status, .deleting)
+            let result = await self.counted(deleting, deletingSeen)
+            XCTAssertNil(try? result.get())
+            if case .failure(let error) = result { XCTFail("deleting: \(error)") }
+            XCTAssertEqual(deleting.status, .deleting)
+        }
+        await deleting.deleteAccount()
+        XCTAssertEqual(deletingSeen.bodyCalls, 0)
+        let deleteSent = await deleteWire.requests.count
+        XCTAssertEqual(deleteSent, 1)
+    }
+
+    func testA5T4b_WithSessionWithTrulyMissingTokenEndsSignedOut() async throws {
+        let (state, store, wire) = make([], token: "T1")
+        try store.clear()
+        let seen = Seen()
+        let result = await counted(state, seen)
+        XCTAssertNil(try result.get())
+        XCTAssertEqual(seen.bodyCalls, 0)
+        XCTAssertEqual(state.status, .signedOut)
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+    }
+
+    /// Ein Lesefehler der Ablage (z. B. -34018) heißt nie „abgemeldet“.
+    func testA5T4c_WithSessionOnUnreadableStoreThrowsAndStaysSignedIn() async throws {
+        let (state, store, wire) = make([], token: "T1")
+        store.failNext(load: true)
+        let seen = Seen()
+        let result = await counted(state, seen)
+        guard case .failure(let error) = result else { return XCTFail("kein Fehler: \(result)") }
+        XCTAssertEqual(error as? AccountError, .sessionUnreadable)
+        XCTAssertEqual(seen.bodyCalls, 0)
+        XCTAssertEqual(state.status, .signedIn)
+        XCTAssertEqual(store.token, "T1")
+        XCTAssertEqual(try store.load(), "T1")
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+    }
+
+    func testA5T5_UnauthorizedInTheBodyEndsTheSession() async throws {
+        let (state, store, _) = make([], token: "T1")
+        do {
+            _ = try await state.withSession { _, _ -> Int in throw ServiceError.unauthorized }
+            XCTFail("kein Fehler")
+        } catch {
+            XCTAssertEqual(error as? ServiceError, .unauthorized)
+        }
+        XCTAssertNil(store.token)
+        XCTAssertEqual(state.status, .signedOut)
+    }
+
+    func testA5T5_UnauthorizedKeepsANewerSession() async throws {
+        let (state, store, _) = make([], token: "T1")
+        do {
+            _ = try await state.withSession { _, _ -> Int in
+                try store.save("T2")
+                throw ServiceError.unauthorized
+            }
+            XCTFail("kein Fehler")
+        } catch {
+            XCTAssertEqual(error as? ServiceError, .unauthorized)
+        }
+        XCTAssertEqual(store.token, "T2")
+        XCTAssertEqual(state.status, .signedIn)
+    }
+
+    func testA5T5_UnauthorizedNeverOverwritesSigningIn() async throws {
+        let (state, _, _) = make([.status(204)], token: "T1")
+        do {
+            _ = try await state.withSession { _, _ -> Int in
+                await state.signOut()
+                _ = try state.beginSignIn()
+                throw ServiceError.unauthorized
+            }
+            XCTFail("kein Fehler")
+        } catch {
+            XCTAssertEqual(error as? ServiceError, .unauthorized)
+        }
+        XCTAssertEqual(state.status, .signingIn)
+    }
+
+    func testA5T5_UnauthorizedNeverOverwritesDeleting() async throws {
+        let (state, _, wire) = make([.status(204)], token: "T1")
+        let seen = Seen()
+        // Der Lösch-Request bleibt offen, bis withSession zurück ist.
+        await wire.onFirst {
+            for _ in 0..<600 where !seen.released { try? await Task.sleep(for: .milliseconds(5)) }
+        }
+        do {
+            _ = try await state.withSession { _, _ -> Int in
+                seen.deletion = Task { @MainActor in await state.deleteAccount() }
+                for _ in 0..<600 where state.status != .deleting { try await Task.sleep(for: .milliseconds(5)) }
+                XCTAssertEqual(state.status, .deleting)
+                throw ServiceError.unauthorized
+            }
+            XCTFail("kein Fehler")
+        } catch {
+            XCTAssertEqual(error as? ServiceError, .unauthorized)
+        }
+        XCTAssertEqual(state.status, .deleting)
+        seen.released = true
+        await seen.deletion?.value
+        XCTAssertEqual(state.status, .signedOut)
+    }
+
+    func testA5T6_OtherErrorsPassThroughAndKeepTheSession() async throws {
+        let errors: [any Error] = [
+            ServiceError.unavailable, ServiceError.serverError(503), ServiceError.rejected(400), CancellationError(),
+        ]
+        for thrown in errors {
+            let (state, store, wire) = make([], token: "T1")
+            do {
+                _ = try await state.withSession { _, _ -> Int in throw thrown }
+                XCTFail("\(thrown): kein Fehler")
+            } catch let error as ServiceError {
+                XCTAssertEqual(error, thrown as? ServiceError)
+            } catch {
+                XCTAssertTrue(error is CancellationError && thrown is CancellationError, "\(thrown) → \(error)")
+            }
+            XCTAssertEqual(state.status, .signedIn, "\(thrown)")
+            XCTAssertEqual(store.token, "T1", "\(thrown)")
+            let sent = await wire.requests.count
+            XCTAssertEqual(sent, 0, "\(thrown)")
+        }
     }
 
     // MARK: T15 – Zustand und Fehler nennen nie Token, Nonce oder Hash
