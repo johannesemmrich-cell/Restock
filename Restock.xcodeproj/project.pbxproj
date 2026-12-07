@@ -67,6 +67,8 @@
 		C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000201 /* ClaudeServiceTests.swift */; };
 		C0DE28900000000000000002 /* NonceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000000001 /* NonceTests.swift */; };
 		C0DE28900000000000001002 /* AccountStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000001001 /* AccountStateTests.swift */; };
+		C0DE29000000000000001002 /* ClaudeAccountSectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */; };
+		C0DE29000000000000001004 /* ClaudeSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29000000000000001003 /* ClaudeSettingsUITests.swift */; };
 		C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000002001 /* AccountWiringTests.swift */; };
 		C0DE29200000000000001002 /* TranscriptSenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29200000000000001001 /* TranscriptSenderTests.swift */; };
 		C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29200000000000002001 /* TranscriptTriggerTests.swift */; };
@@ -147,6 +149,7 @@
 		A3F873ABCF2F9A9BECC9ECF8 /* AddItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2D05B867EE15815F1F8052 /* AddItemView.swift */; };
 		A428AAE77284114D7B158614 /* SharedModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D34BA8493613BB54D6FE07 /* SharedModelContainer.swift */; };
 		AD487F52FBE11456574CA9FB /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E2BAE2A0C9CCD5623B0983 /* SettingsView.swift */; };
+		C0DE29000000000000002002 /* ClaudeAccountSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29000000000000002001 /* ClaudeAccountSection.swift */; };
 		AE420C42F689A92711663329 /* QuickAddParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C8631D7DD41099763F9A12 /* QuickAddParser.swift */; };
 		B4EE666767BE579CC746C856 /* FeedbackItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B041DCB417023E5CB6417592 /* FeedbackItem.swift */; };
 		BDAFED1D13CF64652793C185 /* SharedModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D34BA8493613BB54D6FE07 /* SharedModelContainer.swift */; };
@@ -358,6 +361,8 @@
 		C0DE28800000000000000201 /* ClaudeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeServiceTests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000000001 /* NonceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonceTests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000001001 /* AccountStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStateTests.swift; sourceTree = "<group>"; };
+		C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAccountSectionTests.swift; sourceTree = "<group>"; };
+		C0DE29000000000000001003 /* ClaudeSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeSettingsUITests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000002001 /* AccountWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountWiringTests.swift; sourceTree = "<group>"; };
 		C0DE29200000000000001001 /* TranscriptSenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptSenderTests.swift; sourceTree = "<group>"; };
 		C0DE29200000000000002001 /* TranscriptTriggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTriggerTests.swift; sourceTree = "<group>"; };
@@ -476,6 +481,7 @@
 		D3B1B31D29D1EA4F2EFD3BDD /* PremiumService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumService.swift; sourceTree = "<group>"; };
 		C0DE14540000000000000D06 /* FakePurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakePurchaseStore.swift; sourceTree = "<group>"; };
 		D9E2BAE2A0C9CCD5623B0983 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C0DE29000000000000002001 /* ClaudeAccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAccountSection.swift; sourceTree = "<group>"; };
 		DF9DBA3F3FAF084DAE33A4F3 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		E205C058079CBDE7869B96F4 /* ReceiptScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerView.swift; sourceTree = "<group>"; };
 		C93A61D4E27B48F0A5D31C86 /* ReceiptReviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptReviewCard.swift; sourceTree = "<group>"; };
@@ -803,6 +809,7 @@
 				C0DE1660000000000000F003 /* OpenPricesSettingsView.swift */,
 				CF6EFC0DED7A8C344540C9E4 /* OnboardingView.swift */,
 				D9E2BAE2A0C9CCD5623B0983 /* SettingsView.swift */,
+				C0DE29000000000000002001 /* ClaudeAccountSection.swift */,
 				8B5C49213E1D6DACA024E359 /* StoreSetupView.swift */,
 				744F23A30FF8C6D5A3004B1B /* TodoListView.swift */,
 				4D6B8EA9FE70BEE5162FEA94 /* ReplenishmentStatsView.swift */,
@@ -931,6 +938,7 @@
 				C0DE28800000000000000201 /* ClaudeServiceTests.swift */,
 				C0DE28900000000000000001 /* NonceTests.swift */,
 				C0DE28900000000000001001 /* AccountStateTests.swift */,
+				C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */,
 				C0DE28900000000000002001 /* AccountWiringTests.swift */,
 				C0DE29200000000000001001 /* TranscriptSenderTests.swift */,
 				C0DE29200000000000002001 /* TranscriptTriggerTests.swift */,
@@ -987,6 +995,7 @@
 				95312F3105014450B82B1EF5 /* ReceiptShareExtensionTests.swift */,
 				5D82F0A7C14B49E28B7A6D33 /* ReceiptReviewUITests.swift */,
 				A111C0DE5E1F4A2B9C3D7E02 /* UITestWait.swift */,
+				C0DE29000000000000001003 /* ClaudeSettingsUITests.swift */,
 				C14A0004D3E24B7F8A1B2C04 /* ReceiptResolutionStatsUITests.swift */,
 				C0DE1621000000000000B004 /* DynamicTypeUITests.swift */,
 				C0DE1860000000000000B002 /* CommunityShareNoticeUITests.swift */,
@@ -1293,6 +1302,7 @@
 				D1DF4ECFAFDF255FFD0C5C55 /* SchemaVersions.swift in Sources */,
 				E5FAA46232584C02C3CC2199 /* SeasonalService.swift in Sources */,
 				AD487F52FBE11456574CA9FB /* SettingsView.swift in Sources */,
+				C0DE29000000000000002002 /* ClaudeAccountSection.swift in Sources */,
 				A428AAE77284114D7B158614 /* SharedModelContainer.swift in Sources */,
 				0503BAEECD10EAC68D657F43 /* SharedStoreService.swift in Sources */,
 				BF4982EF774E20B72B347D64 /* PhotoCompressor.swift in Sources */,
@@ -1405,6 +1415,7 @@
 				C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */,
 				C0DE28900000000000000002 /* NonceTests.swift in Sources */,
 				C0DE28900000000000001002 /* AccountStateTests.swift in Sources */,
+				C0DE29000000000000001002 /* ClaudeAccountSectionTests.swift in Sources */,
 				C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */,
 				C0DE29200000000000001002 /* TranscriptSenderTests.swift in Sources */,
 				C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */,
@@ -1461,6 +1472,7 @@
 				6B398E7EEE5549BE924E1540 /* ReceiptShareExtensionTests.swift in Sources */,
 				7A31C4E2B90D45F1A6E30C11 /* ReceiptReviewUITests.swift in Sources */,
 				A111C0DE5E1F4A2B9C3D7E01 /* UITestWait.swift in Sources */,
+				C0DE29000000000000001004 /* ClaudeSettingsUITests.swift in Sources */,
 				C14A0003D3E24B7F8A1B2C03 /* ReceiptResolutionStatsUITests.swift in Sources */,
 				C0DE1621000000000000B003 /* DynamicTypeUITests.swift in Sources */,
 				C0DE1860000000000000B001 /* CommunityShareNoticeUITests.swift in Sources */,

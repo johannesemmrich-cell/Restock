@@ -955,6 +955,7 @@ struct SmartCartApp: App {
     var body: some Scene {
         WindowGroup {
             OnboardingGate()
+                .environment(account)
                 .modelContainer(container)
                 .environmentObject(premium)
                 .safeAreaInset(edge: .top) {

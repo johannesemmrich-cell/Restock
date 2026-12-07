@@ -26,6 +26,8 @@ struct SettingsView: View {
     @AppStorage("storeViewMode") private var storeViewModeRaw = StoreViewMode.cards.rawValue
 
     @EnvironmentObject private var premium: PremiumService
+    /// Issue #290: Kontozustand der Claude-Verbindung; `nil` ohne Schalter und ohne Debug-Argumente.
+    @Environment(AccountState.self) private var account: AccountState?
     /// Issue #259: öffnet Apples Fenster zum Einlösen eines Offer Codes.
     @State private var showOfferCodeRedemption = false
     @State private var showPaywall = false
@@ -303,6 +305,17 @@ struct SettingsView: View {
                     settingsHeader("Support")
                 }
                 .listRowBackground(Color.surface)
+
+                if let account {
+                    Section {
+                        ClaudeAccountSection(account: account)
+                    } header: {
+                        settingsHeader(String(localized: "settings.claude.header"))
+                    } footer: {
+                        ClaudeAccountSection.hintView(account)
+                    }
+                    .listRowBackground(Color.surface)
+                }
 
                 if developerMode {
                     Section {

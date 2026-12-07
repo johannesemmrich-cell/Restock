@@ -16,8 +16,11 @@ enum AccountError: Error, Equatable {
     enum Status: Equatable, Sendable { case signedOut, signingIn, signedIn, deleting, notAllowed, retryLater }
     enum Problem: Equatable, Sendable { case retryLater }
 
-    private(set) var status: Status
+    /// Abmelden, Löschen und eine neue Anmeldung setzen `lastSync` zurück (#290); ein gescheitertes Löschen nicht.
+    private(set) var status: Status { didSet { if [.signedOut, .signingIn].contains(status) { lastSync = nil } } }
     private(set) var lastProblem: Problem?
+    /// Zeitpunkt des letzten Abgleichs mit Claude (#290); nur `recordSync(at:)` setzt ihn (A5, #292).
+    private(set) var lastSync: Date?
     @ObservationIgnored private let client: ServiceClient
     @ObservationIgnored private let store: any SessionStoring
     /// Offen zwischen `beginSignIn` und dem Request von `completeSignIn`, der sie verbraucht.
@@ -61,6 +64,8 @@ enum AccountError: Error, Equatable {
             status = .signedOut
         }
     }
+
+    func recordSync(at date: Date) { lastSync = date }
 
     /// Verwirft eine offene Nonce, bevor ihr Request startet; in jedem anderen Zustand wirkungslos.
     func cancelSignIn() {

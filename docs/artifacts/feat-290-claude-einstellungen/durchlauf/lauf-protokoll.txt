@@ -1,0 +1,84 @@
+== Durchlauf #290 2026-12-07 17:45:07 CET HEAD 38bb67974a4c77d20ae1514bb4096a02fe849215 (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Validate-272 (6728F5AB-712F-46E0-A1D1-2047A9771C8E)
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- a-fehler-hell (error, light, xxxl=0, en=0) 17:45:12
+POST /auth/apple: 503
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.085 (22.099) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.085 (22.100) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.085 (22.140) seconds
+2026-12-07 17:45:30.276 xcodebuild[69757:53213072] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- a-fehler-dunkel (error, dark, xxxl=0, en=0) 17:45:54
+POST /auth/apple: 503
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.899 (14.901) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.899 (14.902) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.899 (14.904) seconds
+2026-12-07 17:45:58.302 xcodebuild[70859:53222185] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-hell (connected, light, xxxl=0, en=0) 17:46:15
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.601 (12.604) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.601 (12.605) seconds
+2026-12-07 17:46:18.814 xcodebuild[71257:53225513] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-dunkel (connected, dark, xxxl=0, en=0) 17:46:33
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.702 (14.705) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.702 (14.706) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.702 (14.707) seconds
+2026-12-07 17:46:37.143 xcodebuild[71631:53228651] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-groesste-schrift-hell (connected, light, xxxl=1, en=0) 17:46:54
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.554 (40.557) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.554 (40.558) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.554 (40.559) seconds
+2026-12-07 17:46:57.740 xcodebuild[72298:53232650] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-englisch-hell (connected, light, xxxl=0, en=1) 17:47:40
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.889 (12.891) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.889 (12.892) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.889 (12.894) seconds
+2026-12-07 17:47:44.304 xcodebuild[73047:53239167] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- c-abmelden-hell (logout, light, xxxl=0, en=0) 17:47:59
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.097 (14.099) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.097 (14.100) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.097 (14.101) seconds
+2026-12-07 17:48:02.972 xcodebuild[73731:53243095] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- c-abmelden-dunkel (logout, dark, xxxl=0, en=0) 17:48:19
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.044 (14.047) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.044 (14.048) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.044 (14.049) seconds
+2026-12-07 17:48:22.923 xcodebuild[74128:53246393] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- d-loeschen-hell (delete, light, xxxl=0, en=0) 17:48:39
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.250 (17.253) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.250 (17.254) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.250 (17.255) seconds
+2026-12-07 17:48:42.856 xcodebuild[74494:53249366] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- d-loeschen-dunkel (delete, dark, xxxl=0, en=0) 17:49:02
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.935 (16.937) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.935 (16.938) seconds
+2026-12-07 17:49:05.768 xcodebuild[75149:53253848] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+== Ende 2026-12-07 17:49:23 CET FAILED=0

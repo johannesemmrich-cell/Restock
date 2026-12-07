@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude in Einstellungen</title>
+<style>
+/* VOICE: ruhig, sachlich – ein Entwurf zum Vergleichen, kein Plakat.
+   IDEA: Bogen mit iPhone-Ausschnitten nebeneinander, wie ein Prüfbogen.
+   PICTURE: die Einstellungs-Ausschnitte selbst, in den echten App-Farben (hell und dunkel).
+   COLOUR and TYPE: Seite weiß/tiefgrau, Telefone in RCCanvas/RCSurface/RCAccent; Systemschrift wie iOS.
+   LAYOUT: je Abschnitt eine Reihe Telefone, auf dem Handy untereinander. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mut:light-dark(#5d5d5d,#a8a8a8);--rule:light-dark(#e4e4e4,#2c2c2c);--mark:light-dark(#666f38,#a7ae6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:40px 0 6px}
+p.lead{max-width:68ch;color:var(--mut);margin:0}
+p.note{max-width:68ch;color:var(--mut);margin:4px 0 18px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mark);margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0;width:330px;max-width:100%}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+img.shot{width:100%;border-radius:28px;border:1px solid var(--rule);display:block}
+/* Telefon-Ausschnitt in App-Farben */
+.ph{border-radius:28px;padding:18px 14px 20px;border:1px solid var(--rule);font-size:15px;line-height:1.35}
+.light{--cv:#f5f2e9;--sf:#fdfbf4;--ac:#666f38;--tx:#201d16;--se:#6f6a5b;--de:#d70015;--sep:#e6e1d2;--btn:#000;--btx:#fff;--dim:rgba(0,0,0,.28)}
+.dark{--cv:#141310;--sf:#1d1c16;--ac:#a7ae6b;--tx:#ebe7da;--se:#a29b8a;--de:#ff4d55;--sep:#2e2c24;--btn:#fff;--btx:#000;--dim:rgba(0,0,0,.55)}
+.ph{background:var(--cv);color:var(--tx)}
+.hd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--se);margin:14px 6px 6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34c759}
+.grp{background:var(--sf);border-radius:12px;overflow:hidden}
+.it{padding:11px 14px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.it:first-child{border-top:0}
+.it .v{color:var(--se);text-align:right}
+.lnk{color:var(--ac)}
+.red{color:var(--de)}
+.ft{font-size:13px;color:var(--se);margin:6px 8px 0}
+.ft.err{color:var(--de)}
+.apple{background:var(--btn);color:var(--btx);border-radius:9px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;margin:10px 14px}
+.apple svg{width:15px;height:15px;fill:currentColor}
+.chev{color:var(--se)}
+.sub{font-size:12px;color:var(--se);display:block}
+.dlg{position:relative}
+.dlg .sheet{margin-top:14px;background:var(--sf);border-radius:14px;text-align:center;overflow:hidden;box-shadow:0 8px 30px var(--dim)}
+.sheet .t{padding:14px 16px 4px;font-size:13px;font-weight:600;color:var(--se)}
+.sheet .m{padding:0 16px 12px;font-size:13px;color:var(--se)}
+.sheet .b{padding:13px;border-top:1px solid var(--sep);font-size:17px}
+.cancel{margin-top:8px;background:var(--sf);border-radius:14px;text-align:center;padding:13px;font-weight:600;color:var(--ac);font-size:17px}
+.dim{opacity:.45}
+.big .it,.big{font-size:21px}.big .ft{font-size:18px}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:15px}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+@media(max-width:600px){figure{width:100%}}
+</style>
+</head>
+<body>
+<div class="band">
+<span class="tag">Issue #290 · Entwurf vor der Spec</span>
+<h1>Claude-Verbindung in den Einstellungen</h1>
+<p class="lead">Ein neuer Abschnitt „Claude“, nur im Entwicklermodus sichtbar. Hier verbindest du Restock mit Claude, siehst den Stand und löst die Verbindung wieder. Alle Ausschnitte in den echten Farben der App, hell und dunkel.</p>
+
+<h2>Heute</h2>
+<p class="note">Einstellungen im Entwicklermodus, unten der Abschnitt „Entwickler“. Einen Abschnitt „Claude“ gibt es noch nicht.</p>
+<div class="row">
+<figure><img class="shot" src="heute-hell.png" alt="Einstellungen heute, hell"><figcaption>Heute, hell</figcaption></figure>
+<figure><img class="shot" src="heute-dunkel.png" alt="Einstellungen heute, dunkel"><figcaption>Heute, dunkel</figcaption></figure>
+</div>
+
+<h2>Entwurf A (Empfehlung): eigener Abschnitt über „Entwickler“</h2>
+<p class="note">Der Abschnitt steht direkt über „Entwickler“ und zeigt seinen Zustand ohne weiteren Tipp. Der Satz darunter sagt, was Restock dem Dienst zeigt und was nie.</p>
+<div class="row" id="a"></div>
+
+<h2>Rückfrage beim Löschen und größte Schrift</h2>
+<div class="row" id="b"></div>
+
+<h2>Alternative B: eine Zeile im Abschnitt „Entwickler“</h2>
+<p class="note">Wie „iCloud-Abgleich“: eine Zeile mit Stand als Untertitel, ein Tipp öffnet eine eigene Seite mit denselben Inhalten wie in A. Weniger Platz in der Übersicht, dafür ein Tipp mehr.</p>
+<div class="row" id="c"></div>
+
+<h2>Texte</h2>
+<table>
+<tr><th>Wann</th><th>Deutsch</th><th>Englisch</th></tr>
+<tr><td>Nicht verbunden (Satz)</td><td>Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.</td><td>Sign in with Apple so Claude can read your open shopping lists and add items. Restock shows the service your stores, open items, recently completed items and items due again, never prices, receipts, photos or purchase history. Without signing in, nothing leaves this iPhone.</td></tr>
+<tr><td>Verbunden (Zeilen)</td><td>Mit Apple angemeldet · Dieses iPhone / Letzter Abgleich · heute, 14:32 (bis zum Senden: „noch keiner“) / Abmelden / Konto löschen …</td><td>Signed in with Apple · This iPhone / Last sync · today, 2:32 PM („none yet“) / Sign out / Delete account …</td></tr>
+<tr><td>Verbunden (Satz)</td><td>Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.</td><td>Claude sees your open lists. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for Claude.</td></tr>
+<tr><td>Rückfrage</td><td>Konto löschen? – Claude sieht deine Listen danach nicht mehr. Deine Listen in der App bleiben, wie sie sind. [Konto löschen] [Abbrechen]</td><td>Delete account? – Claude will no longer see your lists. Your lists in the app stay as they are. [Delete account] [Cancel]</td></tr>
+<tr><td>Fehler: nicht freigeschaltet</td><td>Diese Apple-ID ist für Claude noch nicht freigeschaltet.</td><td>This Apple ID is not yet cleared for Claude.</td></tr>
+<tr><td>Fehler: Dienst weg</td><td>Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.</td><td>The service can't be reached right now. Please try again later.</td></tr>
+<tr><td>Während</td><td>Anmeldung läuft … / Konto wird gelöscht …</td><td>Signing in … / Deleting account …</td></tr>
+</table>
+<p class="note">Bekannte Grenze: Der echte Apple-Knopf funktioniert erst, wenn die Fähigkeit „Mit Apple anmelden“ bei Apple eingeschaltet ist (eigener späterer Schritt, nur auf dein Wort). Bis dahin endet ein Tipp mit „nicht verbunden“. „Letzter Abgleich“ zeigt „noch keiner“, bis Restock die Liste wirklich sendet (nächster Schritt der Reihe).</p>
+</div>
+<script>
+{
+const apple='<svg viewBox="0 0 14 17"><path d="M11.6 9c0-2 1.7-3 1.8-3-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7C3 4.5 1.7 5.3 1 6.6c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1.1 0 1.5-.7 2.7-.7 1.3 0 1.6.7 2.8.7 1.1 0 1.9-1 2.6-2.1.8-1.2 1.1-2.3 1.2-2.4-.1 0-2.4-.9-2.4-3.7zM9.5 3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>';
+const dev='<div class="hd"><span class="dot"></span>Entwickler</div><div class="grp dim"><div class="it">Feedback<span class="chev">›</span></div><div class="it">iCloud-Abgleich<span class="chev">›</span></div></div>';
+const intro='Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.';
+const on='Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.';
+const hdr='<div class="hd">Claude</div>';
+const states={
+ out:hdr+'<div class="grp"><div class="apple">'+apple+'Mit Apple anmelden</div></div><div class="ft">'+intro+'</div>',
+ inn:hdr+'<div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">heute, 14:32</span></div><div class="it lnk">Abmelden</div><div class="it red">Konto löschen …</div></div><div class="ft">'+on+'</div>',
+ err:hdr+'<div class="grp"><div class="apple">'+apple+'Mit Apple anmelden</div></div><div class="ft err">Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>'
+};
+const ph=(t,body,cap)=>'<figure><div class="ph '+t+'">'+body+'</div><figcaption>'+cap+'</figcaption></figure>';
+const T={light:'hell',dark:'dunkel'};
+let a='';
+for(const t of ['light','dark']){a+=ph(t,states.out+dev,'Nicht verbunden, '+T[t]);a+=ph(t,states.inn+dev,'Verbunden, '+T[t]);a+=ph(t,states.err+dev,'Fehler in Klartext, '+T[t]);}
+document.getElementById('a').innerHTML=a;
+const dlg='<div class="dlg"><div class="grp dim"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">noch keiner</span></div></div><div class="sheet"><div class="t">Konto löschen?</div><div class="m">Claude sieht deine Listen danach nicht mehr. Deine Listen in der App bleiben, wie sie sind.</div><div class="b red">Konto löschen</div></div><div class="cancel">Abbrechen</div></div>';
+const big='<div class="hd">Claude</div><div class="grp"><div class="it" style="display:block">Mit Apple angemeldet<span class="sub" style="font-size:18px">Dieses iPhone</span></div><div class="it" style="display:block">Letzter Abgleich<span class="sub" style="font-size:18px">noch keiner</span></div><div class="it lnk">Abmelden</div><div class="it red">Konto löschen …</div></div>';
+document.getElementById('b').innerHTML=ph('light',dlg,'Rückfrage, hell')+ph('dark',dlg,'Rückfrage, dunkel')+ph('light big',big,'Größte Schrift: Werte unter dem Titel, hell')+ph('dark big',big,'Größte Schrift, dunkel');
+const rowB=(t,sub)=>'<div class="hd"><span class="dot"></span>Entwickler</div><div class="grp"><div class="it">Feedback<span class="chev">›</span></div><div class="it">iCloud-Abgleich<span class="chev">›</span></div><div class="it"><span>Claude<span class="sub">'+sub+'</span></span><span class="chev">›</span></div></div>';
+let c='';
+for(const t of ['light','dark']){c+=ph(t,rowB(t,'Nicht verbunden'),'Zeile, nicht verbunden, '+T[t]);c+=ph(t,rowB(t,'Verbunden · Abgleich 14:32'),'Zeile, verbunden, '+T[t]);}
+document.getElementById('c').innerHTML=c;
+}
+</script>
+</body>
+</html>

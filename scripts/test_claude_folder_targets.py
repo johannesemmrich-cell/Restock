@@ -5,8 +5,11 @@ Der Ordner `SmartCart/Claude/` gehört nur zum App-Ziel: Die sechs Claude-Dateie
 und in keinem anderen Ziel (Widget, Teilen-Erweiterung, Tests); die sieben Testdateien nur in `RestockTests`. Gelesen
 wird `project.pbxproj`, weil das Bündel die Zielzugehörigkeit nicht kennt. Dazu: der Test steht in der CI-Liste
 „Strukturtests (Python)“. Seit A2 außerdem: Herkunftszeile der übernommenen Dateien (T22), keine Fähigkeit
-„Mit Apple anmelden“ (T23), Zeilengrenze (T24), keine Oberfläche (T25). Seit A5 (Issue #292, A5-T30 bis A5-T32): Sender und Auslöser der
-Abschrift, `withSession` ist erlaubt, kein UI-Test nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln."""
+„Mit Apple anmelden“ (T23), Zeilengrenze (T24), keine Oberfläche (T25). Seit A3 (Issue #290, T17–T20):
+Einstellungsabschnitt `ClaudeAccountSection.swift` nur im App-Ziel und einziger Ort von `import AuthenticationServices`,
+genau ein `.environment(account)` in `SmartCartApp.swift`, Abschnitt vor „Entwickler“ und ohne Entwicklermodus, höchstens
+150 Zeilen. Seit A5 (Issue #292, A5-T30 bis A5-T32): Sender und Auslöser der Abschrift, `withSession` ist erlaubt, kein
+UI-Test außer dem Einstellungsabschnitt (#290, nur Loopback-Adressen) nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln."""
 import re
 import unittest
 from pathlib import Path
@@ -28,13 +31,20 @@ TEST_FILES = {
     "TranscriptSenderTests.swift", "TranscriptTriggerTests.swift",
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
-# 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable`.
-MAX_A2_LINES = 255
+# 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260).
+MAX_A2_LINES = 260
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
 KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"
 PROJECT_RULES = R / "CLAUDE.md"
 SPEC_A5 = "docs/specs/services/claude-abschrift-senden.md"
+# A3 (#290): Einstellungsabschnitt und seine Tests.
+SETTINGS = R / "SmartCart" / "Views" / "Settings"
+SECTION = SETTINGS / "ClaudeAccountSection.swift"
+SETTINGS_VIEW = SETTINGS / "SettingsView.swift"
+A3_FILES = {"Restock": "ClaudeAccountSection.swift", "RestockTests": "ClaudeAccountSectionTests.swift",
+            "RestockUITests": "ClaudeSettingsUITests.swift"}
+MAX_SECTION_LINES = 150
 
 
 def _objects(text):
@@ -154,10 +164,55 @@ class ClaudeAccountStructureTests(unittest.TestCase):
             self.assertNotIn("AuthenticationServices", body, f"{path.name} enthält AuthenticationServices")
         app = _read(APP)
         self.assertEqual(app.count("ClaudeService.account("), 1, "SmartCartApp ruft ClaudeService.account nicht genau einmal")
-        self.assertIsNone(
-            re.search(r"\.environment\([^)\n]*account", app, re.I), "AccountState wird per .environment( gereicht"
-        )
+        # Seit A3 (#290, T18) wird der Kontozustand genau einmal in die Umgebung gelegt.
+        self.assertEqual(app.count(".environment(account)"), 1, "SmartCartApp legt account nicht genau einmal in die Umgebung")
         self.assertNotIn(".environment(", "".join(_read(p) for p in CLAUDE.glob("*.swift")))
+
+
+class ClaudeSettingsSectionTests(unittest.TestCase):
+    """Issue #290 (A3, T17–T20): der Einstellungsabschnitt „Claude“."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = sources_by_target(PBX.read_text(encoding="utf-8"))
+
+    def _section(self):
+        self.assertTrue(SECTION.is_file(), "SmartCart/Views/Settings/ClaudeAccountSection.swift fehlt")
+        return _read(SECTION)
+
+    # T17 (AC-12)
+    def test_new_files_only_in_their_target(self):
+        for owner, name in A3_FILES.items():
+            for target in TARGETS:
+                inside = name in self.sources.get(target, set())
+                if target == owner:
+                    self.assertTrue(inside, f"{name} fehlt in {target}")
+                else:
+                    self.assertFalse(inside, f"{target} kompiliert {name}")
+
+    # T18 (AC-10, AC-12)
+    def test_authentication_services_only_in_section(self):
+        self._section()
+        hits = sorted(
+            str(p.relative_to(R)) for p in (R / "SmartCart").rglob("*.swift")
+            if re.search(r"^\s*import AuthenticationServices\b", _read(p), re.M)
+        )
+        self.assertEqual(hits, ["SmartCart/Views/Settings/ClaudeAccountSection.swift"])
+
+    # T19 (AC-6, AC-12)
+    def test_section_budget_and_place(self):
+        section = self._section()
+        self.assertLessEqual(len(section.splitlines()), MAX_SECTION_LINES, "ClaudeAccountSection.swift zu lang")
+        self.assertNotIn("developerMode", section, "Abschnitt hängt am Entwicklermodus")
+        first = section.split("\n", 1)[0]
+        for needle in ("henemm/loose-ends", "df675ef", "angepasst"):
+            self.assertIn(needle, first, f"Zeile 1 nennt „{needle}“ nicht")
+        view = _read(SETTINGS_VIEW)
+        self.assertIn("ClaudeAccountSection", view, "SettingsView bindet den Abschnitt nicht ein")
+        self.assertIn("if developerMode", view)
+        self.assertLess(view.index("ClaudeAccountSection"), view.index("if developerMode"),
+                        "Abschnitt „Claude“ steht nicht vor „Entwickler“")
+        self.assertIn("@Environment(AccountState.self)", view, "SettingsView liest den Kontozustand nicht aus der Umgebung")
 
 
 class ClaudeTranscriptSendingStructureTests(unittest.TestCase):
@@ -179,6 +234,12 @@ class ClaudeTranscriptSendingStructureTests(unittest.TestCase):
         self.assertTrue(files, "keine UI-Testdateien gefunden")
         for path in files:
             text = _read(path)
+            if path.name == A3_FILES["RestockUITests"]:
+                # #290: Der Einstellungsabschnitt braucht einen Kontozustand und damit den Debug-Weg. Fest steht nur die
+                # tote Loopback-Adresse; der Durchlauf T16 nimmt die Adresse von server/scripts/dev-up.sh (Wegwerf-Dienst).
+                addresses = set(re.findall(r'"(https?://[^"]*)"', text))
+                self.assertEqual(addresses, {"http://127.0.0.1:9"}, f"{path.name} nennt eine Adresse außer der toten Loopback")
+                continue
             for needle in ("claudeDebugServiceForUITests", "claudeDebugSessionForUITests"):
                 self.assertNotIn(needle, text, f"{path.name} schaltet den Debug-Weg ein ({needle})")
 

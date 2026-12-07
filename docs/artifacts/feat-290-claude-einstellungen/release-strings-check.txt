@@ -1,0 +1,13 @@
+# Release-strings-Beleg Issue #290 (AC-11)
+Zeit: 2026-12-07T07:32:07+01:00
+Basis-Commit (HEAD vor dem Commit der Umsetzung): d23b82bfe90f0d43cbfec4b63b8884565712d46f, Arbeitsstand mit ClaudeAccountSection.swift
+Build: xcodebuild -scheme Restock -project Restock.xcodeproj -configuration Release -destination 'generic/platform=iOS Simulator' build -> BUILD SUCCEEDED
+Release-Binary: build/dd-rel290/Build/Products/Release-iphonesimulator/Restock.app/Restock (34397360 Bytes)
+strings -a Release: UITEST-IDENTITY=0 UITEST-CODE=0
+Gegenprobe Debug (Restock.app/Restock.debug.dylib): UITEST-IDENTITY=1 UITEST-CODE=1
+Gegenprobe Debug (Restock.app/Restock): UITEST-IDENTITY=0 UITEST-CODE=0
+Ergebnis: BESTANDEN - Ersatzknopf-Token fehlen im Release-Binary
+
+## Wiederholung auf finalem Stand (2026-12-07 08:15 CET, Basis 787ef68 + uncommittete Umsetzung nach Rückbau Hochrollen)
+Release-Build: BUILD SUCCEEDED
+strings -a Restock.app/Restock: UITEST-IDENTITY=0, UITEST-CODE=0
