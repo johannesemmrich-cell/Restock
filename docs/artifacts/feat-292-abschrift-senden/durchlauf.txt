@@ -1,0 +1,103 @@
+# Durchlauf AC-3 im Simulator (Issue #292, A5): die App sendet die Abschrift
+
+Zeit (UTC): 2026-12-07T09:57:03Z bis 2026-12-07T09:59:46Z (alle Zeiten unten UTC, außer im App-Protokoll: dort Ortszeit MEZ = UTC+1)
+Stand: HEAD fd44e0e4bd40afc08754b758dfae8934a7bb80fb, dazu uncommitteter Arbeitsstand (git diff HEAD sha256[0:16]=ea574a5a6fce5dee; neue Dateien SmartCart/Claude/TranscriptSender.swift, SmartCart/Claude/TranscriptTrigger.swift)
+Rechner: iMac; Dienst und Simulator auf demselben Rechner. Simulator Restock-Validate-iMac (9F67DB93-8079-4721-961D-CCB2905564DB). Kein echtes Gerät.
+Dienst: server/scripts/dev-up.sh (Wegwerf-Postgres und Dienst auf 127.0.0.1); SERVICE_URL, SESSION_TOKEN, DATABASE_URL aus dessen Zustandsdatei. Das Token steht in keiner Belegdatei.
+App: unveränderter Debug-Build aus dem Arbeitsstand (build/dd-qa), kein PlistBuddy, kein Entwicklermodus, keine ATS-Ausnahme (der Notweg NSAllowsLocalNetworking war nicht nötig; Klartext-HTTP zu 127.0.0.1 lief in der laufenden App).
+Sperren: /tmp/heavy-build.lock und /tmp/loose-ends-testlauf.lock per mkdir genommen und am Ende freigegeben.
+
+## Wie die App bedient wurde
+
+Auf dem Rechner gibt es kein Werkzeug, das im Simulator tippt. Die App wurde deshalb über eine vorübergehende, nicht eingecheckte
+XCUITest-Klasse ferngesteuert (Start mit Argumenten, Tippen in das Feld „Schnell hinzufügen…“, Eingabetaste, Screenshots). Sie
+enthält keine Prüfung des Ergebnisses; beobachtet wurde von außen (Abfrage der Datenbank des Dienstes, App-Protokoll, Screenshots).
+Die Klasse ist wieder entfernt (git status zeigt RestockUITests unverändert).
+Startargumente über die zwei aus A2 hinaus: `-hasCompletedOnboarding YES` bei jedem Start (sonst steht die Einführung vor der
+Startseite), beim ersten Start zusätzlich `-seedQuickAddAssignmentForUITests` (leert den Testsimulator und legt die Läden „Lidl“
+und „dm“ an), am Ende ein Aufräumstart mit `-clearQuickAddAssignmentSeedForUITests`.
+
+## Quellen
+
+- Abfrage: psql "$DATABASE_URL" gegen die Tabelle transcripts (Zeilenzahl, generated_at, received_at, Artikelnamen aus doc->'items'); nach Schritt 5 zusätzlich `select jsonb_pretty(doc) from transcripts` → durchlauf/transcript-nach-artikel.json
+- App-Protokoll: `xcrun simctl spawn <UDID> log stream --level info` für Subsystem com.johannesemmrich.Restock, Kategorien claude-transcript und account → durchlauf/app-protokoll.txt (vollständig unten)
+- Screenshots: durchlauf/schritt4-start.png, schritt5-artikel.png, schritt6-ohne-argumente.png, schritt7-nach-sitzungsende.png
+- Dienst-Log: der Dienst protokolliert keine einzelnen Anfragen (nur listening/migrated/Fehler); als Quelle daher nicht verwendbar.
+
+## Ablauf (Rohprotokoll des Laufs, unverändert)
+
+2026-12-07T09:57:03Z Sperren genommen
+2026-12-07T09:57:05Z dev-up läuft: SERVICE_URL=http://127.0.0.1:65041 (Sitzungs-Token 43 Zeichen, nicht protokolliert)
+Postgres auf 127.0.0.1:65040, Daten in /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/tmp.PuyZLZsVSi
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+2026-12-07T09:57:05Z Abfrage transcripts (vor dem Start der App): zeilen=0 | generated_at=- | received_at=- | artikel=-
+2026-12-07T09:57:09Z Build und Fernbedienung gestartet
+2026-12-07T09:57:46Z Schritt 4: App mit den zwei Argumenten gestartet (Marke 2026-12-07T09:57:46Z), Screenshot schritt4-start.png
+2026-12-07T09:57:46Z Abfrage transcripts (nach dem Start): zeilen=1 | generated_at=2026-12-07T09:57:44Z | received_at=2026-12-07T09:57:44.679Z | artikel=-
+2026-12-07T09:57:53Z Schritt 5: Artikel „Beleg292 Hafermilch“ über die Schnell-Eingabe angelegt (Marke 2026-12-07T09:57:53Z), Screenshot schritt5-artikel.png
+2026-12-07T09:58:08Z Artikel beim Dienst zuerst gesehen (Abfrage alle 0,5 s seit der Marke)
+2026-12-07T09:58:08Z Abfrage transcripts (nach dem Artikel): zeilen=1 | generated_at=2026-12-07T09:58:08Z | received_at=2026-12-07T09:58:08.213Z | artikel=Beleg292 Hafermilch
+2026-12-07T09:58:08Z select doc from transcripts → Datei transcript-nach-artikel.json
+2026-12-07T09:58:17Z Schritt 6 (Gegenprobe a): derselbe Build ohne die zwei Argumente gestartet (Marke 2026-12-07T09:58:16Z), Screenshot schritt6-ohne-argumente.png
+2026-12-07T09:58:27Z Abfrage transcripts (10 s nach dem Start ohne Argumente): zeilen=1 | generated_at=2026-12-07T09:58:08Z | received_at=2026-12-07T09:58:08.213Z | artikel=Beleg292 Hafermilch
+2026-12-07T09:58:27Z Gegenprobe a: Zeile unverändert (generated_at, received_at, Artikel gleich)
+2026-12-07T09:58:33Z Schritt 7: App wieder mit den zwei Argumenten gestartet (Marke 2026-12-07T09:58:33Z)
+2026-12-07T09:58:39Z Abfrage transcripts (nach dem erneuten Start, vor dem Sitzungsende): zeilen=1 | generated_at=2026-12-07T09:58:31Z | received_at=2026-12-07T09:58:31.204Z | artikel=Beleg292 Hafermilch
+2026-12-07T09:58:39Z Sitzung am Dienst beendet: POST /auth/logout → 204 (erwartet 204); GET /app/ping mit demselben Token → 401 (erwartet 401)
+2026-12-07T09:58:45Z Schritt 7: Artikel „Beleg292 Zweitartikel“ über die Schnell-Eingabe angelegt (Marke 2026-12-07T09:58:45Z), Screenshot schritt7-nach-sitzungsende.png
+2026-12-07T09:59:00Z App-Protokoll zeigt die Sendung mit Ausgang unauthorized
+2026-12-07T09:59:20Z Abfrage transcripts (20 s nach der abgelehnten Sendung): zeilen=1 | generated_at=2026-12-07T09:58:31Z | received_at=2026-12-07T09:58:31.204Z | artikel=Beleg292 Hafermilch
+2026-12-07T09:59:20Z Gegenprobe b: Zeile unverändert, „Zweitartikel“ nicht beim Dienst
+2026-12-07T09:59:44Z Fernbedienung beendet, Exit 0
+	 Executed 1 test, with 0 failures (0 unexpected) in 106.881 (106.897) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 106.881 (106.898) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 106.881 (106.899) seconds
+2026-12-07T09:59:46Z aufgeräumt: Dienst beendet, Simulator heruntergefahren, Sperren frei, Testhilfe entfernt
+
+## App-Protokoll (Ortszeit MEZ = UTC+1)
+
+2026-12-07 10:57:44.734 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:57:44.754 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 10:58:08.275 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:58:31.273 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:58:31.280 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 10:59:00.019 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:account] session unknown at service
+2026-12-07 10:59:00.029 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: stopped(Restock.TranscriptSender.Reason.unauthorized)
+
+## Beobachtungen je Schritt der Spec
+
+| Schritt | Beobachtet | Quelle |
+|---|---|---|
+| 4 Start mit den zwei Argumenten | vorher 0 Zeilen, nach dem Start 1 Zeile (generated_at 09:57:44Z), noch ohne Artikel; App: „send ended: done“, direkt danach „unchanged“ (Start und Vordergrund) | Abfrage, App-Protokoll, schritt4-start.png |
+| 5 Artikel über die Schnell-Eingabe | „Beleg292 Hafermilch“ steht im Dokument (generated_at 09:58:08Z, Laden Lidl, Kategorie Milchprodukte) | Abfrage, transcript-nach-artikel.json, App-Protokoll („done“ 09:58:08Z), schritt5-artikel.png |
+| 6 Gegenprobe a: Start ohne die zwei Argumente | Zeile 10 s nach dem Start unverändert (generated_at, received_at, Artikel gleich); keine Protokollzeile der Kategorie claude-transcript aus diesem Prozess | Abfrage, App-Protokoll, schritt6-ohne-argumente.png |
+| 7 Gegenprobe b: Sitzung beendet, weiterer Artikel | /auth/logout → 204, /app/ping → 401; nach „Beleg292 Zweitartikel“ meldet die App „session unknown at service“ und „send ended: stopped(…unauthorized)“ (09:59:00Z); die Zeile beim Dienst bleibt 20 s danach unverändert, „Zweitartikel“ kommt nicht an | curl-Statuscodes, App-Protokoll, Abfrage, schritt7-nach-sitzungsende.png |
+| 8 Aufräumen | Dienst beendet, Simulator heruntergefahren, Sperren frei | Rohprotokoll, letzte Zeile |
+
+## Abweichungen von der Spec und was nicht belegt ist
+
+- **Dauer bis zur Sendung nach der Schnell-Eingabe: rund 15 bis 17 s, nicht „etwa 3 s“.** Artikel angelegt 09:57:51Z
+  (lastModified im Dokument), beim Dienst 09:58:08Z; beim zweiten Artikel Marke 09:58:45Z, Sendung 09:59:00Z; ein früherer
+  Lauf am selben Tag (09:54:46Z → 09:55:01Z) zeigte dasselbe. Am Quelltext belegt: die Schnell-Eingabe
+  (SmartCart/Views/Home/HomeView.swift:1487) ruft nur `context.insert(item)`, kein `save()`; der Auslöser hört auf
+  `ModelContext.didSave`, sendet also erst 2 s nach dem nächsten Speichern. Welches Speichern nach rund 13 s kommt (automatisches
+  Speichern von SwiftData oder ein anderer Weg der App), ist nicht gemessen.
+- Schritt 7 lief in einem neuen Start mit den zwei Argumenten (Schritt 6 beendet die erste Sitzung der App, die Testsitzung lebt nur
+  im Speicher). Dieser Start sendete einmal mit Erfolg (generated_at 09:58:31Z), erst danach wurde die Sitzung per curl beendet.
+- Nicht beobachtet: ein weiterer Auslöser nach der 401 mit Ausgang „notSignedIn“ (im Fenster von 20 s kam keiner). Das belegt nur
+  der Unit-Test A5-T17.
+- Der Artikel „Beleg292 Zweitartikel“ ist im Screenshot zu Schritt 7 in der App zu sehen, beim Dienst nicht.
+
+## Vermerk zum Speicherweg der Oberfläche
+
+Der Speicherweg der Oberfläche (Schnell-Eingabe, ihr eigenes Speichern) ist nur durch diesen Durchlauf belegt; der Unit-Test A5-T24
+prüft nur ein ausdrückliches `save()` auf einem In-Memory-Container. Die Rechendauer misst A5-T18, nicht der Durchlauf.
+
+## Messwert A5-T18 (AC-15)
+
+Aus docs/artifacts/feat-292-abschrift-senden/test-run-output.txt (voller Lauf, 988 Tests, 0 Fehlschläge):
+
+    A5-T18 Messwert 2026-12-07T09:50:19Z: 1000 Artikel, 291432 Byte, laden+make+encode 0.270 s
+
+Grenze 1 s. Vorher-Wert im Debug-Build: 5,96 s; die Zeit lag in der Stichwort-Kategorisierung je Artikel
+(AssignmentService.category(for:)), beschleunigt mit Issue #327.

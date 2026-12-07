@@ -1,0 +1,103 @@
+# RED #292 (A5), 2026-12-07 07:23 CET, Basis 0d491ba (+ RED-Tests dieses Commits), Gerät Restock-Validate-iMac
+
+## 1. Unit-Suite RestockTests, Stand wie eingecheckt (scripts/qa-unit-tests.sh)
+** TEST FAILED **
+Kompilierfehler (der Compiler bricht bei den fehlenden Typen ab; putTranscript, withSession und sessionUnreadable fehlen ebenfalls, siehe Lauf 2):
+  TranscriptSenderTests.swift:56: cannot find type 'TranscriptSender' in scope
+  TranscriptSenderTests.swift:65: cannot find type 'TranscriptSender' in scope
+  TranscriptTriggerTests.swift:101: cannot find type 'TranscriptTrigger' in scope
+  TranscriptTriggerTests.swift:109: cannot find type 'TranscriptTrigger' in scope
+  TranscriptTriggerTests.swift:87: cannot find type 'TranscriptTrigger' in scope
+
+## 2. Übersetzungsprobe der Tests mit vorübergehenden leeren Platzhaltern (nicht eingecheckt)
+Zweck: belegen, dass die Tests selbst übersetzen und am fehlenden Verhalten scheitern, nicht an Tippfehlern.
+Platzhalter: putTranscript wirft invalidResponse, withSession liefert nil, TranscriptSender.send liefert stopped(.storeUnreadable), TranscriptTrigger tut nichts, startForApp liefert nil.
+	 Executed 67 tests, with 158 failures (3 unexpected) in 87.034 (87.062) seconds
+** TEST FAILED **
+Ergebnis je A5-Test:
+  failed AccountStateTests.testA5T3_WithSessionHandsClientAndTokenToTheBodyOnce
+  failed AccountStateTests.testA5T4b_WithSessionWithTrulyMissingTokenEndsSignedOut
+  failed AccountStateTests.testA5T4c_WithSessionOnUnreadableStoreThrowsAndStaysSignedIn
+  failed AccountStateTests.testA5T5_UnauthorizedInTheBodyEndsTheSession
+  failed AccountStateTests.testA5T5_UnauthorizedKeepsANewerSession
+  failed AccountStateTests.testA5T5_UnauthorizedNeverOverwritesDeleting
+  failed AccountStateTests.testA5T5_UnauthorizedNeverOverwritesSigningIn
+  failed AccountStateTests.testA5T6_OtherErrorsPassThroughAndKeepTheSession
+  failed ServiceClientTests.testA5T1_PutTranscriptWire
+  failed ServiceClientTests.testA5T2_PutTranscriptStatusMapping
+  failed TranscriptSenderTests.testA5T10_UnchangedContentIsNotSentAgainChangedContentIs
+  failed TranscriptSenderTests.testA5T11_RejectionIsRememberedUntilTheContentChanges
+  failed TranscriptSenderTests.testA5T12_ServerErrorAndOfflineAreRetriedByTheNextSend
+  failed TranscriptSenderTests.testA5T13_SecondSendInTheSameSecondGetsALaterGeneratedAt
+  failed TranscriptSenderTests.testA5T14_LogLinesNameOnlyCasesAndSenderAndTriggerNeverTouchTheStore
+  failed TranscriptSenderTests.testA5T15_UnclassifiedAnswersStopWithoutMarker
+  failed TranscriptSenderTests.testA5T16_ForgetRejectionAllowsOneMoreTryButKeepsSuccess
+  failed TranscriptSenderTests.testA5T17_UnauthorizedEndsTheSessionAndLaterSendsStaySilent
+  failed TranscriptSenderTests.testA5T18_LoadMakeAndEncodeOfAThousandItemsStayUnderOneSecond
+  failed TranscriptSenderTests.testA5T7_NotSignedInSendsNothingAndLoadsNothing
+  failed TranscriptSenderTests.testA5T8a_TrulyMissingTokenEndsNotSignedInAndSignedOut
+  failed TranscriptSenderTests.testA5T8b_UnreadableStoreStopsWithoutSigningOutAndTheNextSendGoesOut
+  failed TranscriptSenderTests.testA5T9_SignedInSendsTheTranscriptWithTheAccountsToken
+  failed TranscriptTriggerTests.testA5T19_StartSendsOnceAndASecondStartChangesNothing
+  failed TranscriptTriggerTests.testA5T20_SavesAreDebouncedIntoOneSendAfterTheLastOne
+  failed TranscriptTriggerTests.testA5T21_TriggersDuringASendLeadToExactlyOneMoreRightAfterIt
+  failed TranscriptTriggerTests.testA5T22_BecomingActiveCallsOnActiveBeforeSendingAndNothingElseDoes
+  failed TranscriptTriggerTests.testA5T23_OnlyAFinishedSuccessfulImportTriggers
+  failed TranscriptTriggerTests.testA5T24_ARealSaveOnAnInMemoryContainerTriggers
+  failed TranscriptTriggerTests.testA5T25_AFailedSendIsCaughtUpByTheNextTriggerWithoutWaiting
+  failed TranscriptTriggerTests.testA5T26_WithoutAnAccountNothingIsStarted
+  failed TranscriptTriggerTests.testA5T27_SignedOutAccountStartsObserversButNeverSends
+  failed TranscriptTriggerTests.testA5T28_SignedInAccountSendsTheTranscriptOnceAtStart
+  failed TranscriptTriggerTests.testA5T29_StartForAppIsIdempotent
+  passed AccountStateTests.testA5T4a_WithSessionWithoutSignedInGivesNilAndNeverCallsTheBody
+Anmerkung: testA5T4a ist mit dem Platzhalter grün, weil er nur verlangt, dass ohne Sitzung nichts geschieht; im eingecheckten Stand übersetzt er nicht.
+Erste Fehlermeldung je Test:
+  testA5T3 (AccountStateTests.swift:462): XCTAssertEqual failed: ("nil") is not equal to ("Optional("https://example.test|T1")")
+  testA5T4b (AccountStateTests.swift:514): XCTAssertEqual failed: ("signedIn") is not equal to ("signedOut")
+  testA5T4c (AccountStateTests.swift:525): failed - kein Fehler: success(nil)
+  testA5T5 (AccountStateTests.swift:539): failed - kein Fehler
+  testA5T6 (AccountStateTests.swift:609): failed - unavailable: kein Fehler
+  testA5T1 (TranscriptTriggerTests.swift:392): failed: caught error: "invalidResponse"
+  testA5T2 (ServiceClientTests.swift:186): XCTAssertEqual failed: ("Optional(Restock.ServiceError.invalidResponse)") is not equal to ("Optional(Restock.ServiceError.rejected(200))")
+  testA5T10 (TranscriptSenderTests.swift:173): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("done")
+  testA5T11 (TranscriptSenderTests.swift:195): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("rejected(400)") - 400
+  testA5T12 (TranscriptSenderTests.swift:221): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("stopped(RestockTests.TranscriptSender.Reason.serverError)") - status(503)
+  testA5T13 (TranscriptSenderTests.swift:239): XCTAssertEqual failed: ("[RestockTests.TranscriptSender.Ending.stopped(RestockTests.TranscriptSender.Reason.storeUnreadable), RestockTests.TranscriptSender.Ending.stopped(RestockTests.TranscriptSender.Reason.storeUn
+  testA5T14 (TranscriptSenderTests.swift:252): failed: caught error: "Error Domain=NSCocoaErrorDomain Code=260 "Die Datei „TranscriptSender.swift“ konnte nicht geöffnet werden, da sie nicht existiert." UserInfo={NSFilePath=/Users/hem/Developer/Restock/.claude/wo
+  testA5T15 (TranscriptSenderTests.swift:292): XCTAssertEqual failed: ("[RestockTests.TranscriptSender.Ending.stopped(RestockTests.TranscriptSender.Reason.storeUnreadable), RestockTests.TranscriptSender.Ending.stopped(RestockTests.TranscriptSender.Reason.storeUn
+  testA5T16 (TranscriptSenderTests.swift:312): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("rejected(400)")
+  testA5T17 (TranscriptSenderTests.swift:335): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("stopped(RestockTests.TranscriptSender.Reason.unauthorized)")
+  testA5T18 (TranscriptSenderTests.swift:379): XCTAssertLessThan failed: ("5.959530041") is not less than ("1.0")
+  testA5T7 (TranscriptSenderTests.swift:83): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("notSignedIn") - signedOut
+  testA5T8a (TranscriptSenderTests.swift:125): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("notSignedIn")
+  testA5T8b (TranscriptSenderTests.swift:136): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("stopped(RestockTests.TranscriptSender.Reason.sessionUnreadable)")
+  testA5T9 (TranscriptSenderTests.swift:153): XCTAssertEqual failed: ("stopped(RestockTests.TranscriptSender.Reason.storeUnreadable)") is not equal to ("done")
+  testA5T19 (TranscriptTriggerTests.swift:151): failed - Frist abgelaufen: Sendung beim Start
+  testA5T20 (TranscriptTriggerTests.swift:112): failed - Frist abgelaufen: Sendung beim Start
+  testA5T21 (TranscriptTriggerTests.swift:202): failed - Frist abgelaufen: erste Sendung läuft
+  testA5T22 (TranscriptTriggerTests.swift:112): failed - Frist abgelaufen: Sendung beim Start
+  testA5T23 (TranscriptTriggerTests.swift:112): failed - Frist abgelaufen: Sendung beim Start
+  testA5T24 (TranscriptTriggerTests.swift:112): failed - Frist abgelaufen: Sendung beim Start
+  testA5T25 (TranscriptTriggerTests.swift:283): failed - Frist abgelaufen: erste Sendung
+  testA5T26 (TranscriptTriggerTests.swift:306): XCTUnwrap failed: expected non-nil value of type "TranscriptTrigger"
+  testA5T27 (TranscriptTriggerTests.swift:315): XCTUnwrap failed: expected non-nil value of type "TranscriptTrigger"
+  testA5T28 (TranscriptTriggerTests.swift:337): XCTUnwrap failed: expected non-nil value of type "TranscriptTrigger"
+  testA5T29 (TranscriptTriggerTests.swift:359): XCTUnwrap failed: expected non-nil value of type "TranscriptTrigger"
+
+## 3. Befund aus A5-T18 (unabhängig von den Platzhaltern, misst vorhandenen Code aus A4)
+A5-T18 Messwert 2026-12-07T06:21:35Z: 1000 Artikel, 291432 Byte, laden+make+encode 5.960 s
+Die Grenze aus AC-15 (unter 1 s) wird vom vorhandenen ClaudeTranscript.make im Debug-Build nicht gehalten; die Abschrift von 1000 Artikeln mit Notiz ist außerdem größer als die 262144 Byte des Dienstes (413). Ursache vor der Umsetzung klären (Phase 6), nicht die Grenze anpassen.
+
+## 4. Strukturtest scripts/test_claude_folder_targets.py
+FAIL: test_first_line_names_origin_and_adaptation (__main__.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation)
+AssertionError: '#292' not found in '// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; ohne withSes
+FAIL: test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock)
+AssertionError: Items in the second set but not the first:
+FAIL: test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files)
+AssertionError: Items in the second set but not the first:
+FAIL: test_contract_and_docs_name_the_rules (__main__.ClaudeTranscriptSendingStructureTests.test_contract_and_docs_name_the_rules)
+AssertionError: 'Verhalten der App beim Senden der Abschrift' not found in '# Vertrag Claude-Verbindung, Version 1 (Issue #280, Epic #279)\n\nRestock zeigt Claude seine Einkaufslisten und nimmt Änderungen von Claude an, ohne dass iCloud auf
+FAIL: test_first_line_of_sender_and_trigger_names_origin_and_adaptation (__main__.ClaudeTranscriptSendingStructureTests.test_first_line_of_sender_and_trigger_names_origin_and_adaptation)
+AssertionError: False is not true : TranscriptSender.swift fehlt in SmartCart/Claude/
+Ran 12 tests in 0.179s
+FAILED (failures=5)

@@ -1,0 +1,108 @@
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSyncTrigger.swift), angepasst für Restock (Issue #292): nur Senden (kein pull, wake, Warteliste); onActive vor der Sendung beim Wechsel in den Vordergrund; startForApp hält die eine Instanz der App.
+import CoreData
+import SwiftData
+import UIKit
+
+/// Wann die Abschrift gesendet wird: beim Start und beim Wechsel in den Vordergrund sofort, nach dem Speichern und nach
+/// einem beendeten, erfolgreichen iCloud-Import entprellt. Nie zwei Sendungen zugleich. Kennt weder Netz noch Daten.
+@MainActor final class TranscriptTrigger {
+    private static var running: TranscriptTrigger?
+
+    private let send: () async -> Void
+    private let onActive: () -> Void
+    private let debounce: Duration
+    private let sleep: (Duration) async throws -> Void
+    private var observers: [any NSObjectProtocol] = []
+    private var started = false
+    private var waiting: Task<Void, Never>?
+    private var sending = false
+    /// Ein Auslöser kam während einer Sendung: genau eine weitere folgt sofort danach.
+    private var again = false
+
+    init(
+        send: @escaping () async -> Void, onActive: @escaping () -> Void = {}, debounce: Duration = .seconds(2),
+        sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
+        self.send = send
+        self.onActive = onActive
+        self.debounce = debounce
+        self.sleep = sleep
+    }
+
+    /// Der Start der App: ohne Kontozustand nichts; ein zweiter Aufruf liefert die laufende Instanz.
+    static func startForApp(container: ModelContainer, account: AccountState?) -> TranscriptTrigger? {
+        guard let account else { return nil }
+        if let running { return running }
+        let sender = TranscriptSender(account: account, container: container, now: { Date() }, calendar: .current)
+        let trigger = TranscriptTrigger(send: { _ = await sender.send() }, onActive: { sender.forgetRejection() })
+        running = trigger
+        trigger.start()
+        return trigger
+    }
+
+    func start() {
+        guard !started else { return }
+        started = true
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.onActive()
+                    self?.sendNow()
+                }
+            },
+            center.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.sendLater() }
+            },
+            center.addObserver(
+                forName: NSPersistentCloudKitContainer.eventChangedNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                let key = NSPersistentCloudKitContainer.eventNotificationUserInfoKey
+                guard let event = note.userInfo?[key] as? NSPersistentCloudKitContainer.Event else { return }
+                let type = event.type, succeeded = event.succeeded, endDate = event.endDate
+                MainActor.assumeIsolated { self?.handleCloudEvent(type: type, succeeded: succeeded, endDate: endDate) }
+            },
+        ]
+        sendNow()
+    }
+
+    /// Meldet die Beobachter ab und gibt die Instanz der App wieder frei (für Tests).
+    func stop() {
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        waiting?.cancel()
+        waiting = nil
+        if Self.running === self { Self.running = nil }
+    }
+
+    /// Nur ein beendeter, erfolgreicher Import löst aus.
+    func handleCloudEvent(type: NSPersistentCloudKitContainer.EventType, succeeded: Bool, endDate: Date?) {
+        guard type == .import, succeeded, endDate != nil else { return }
+        sendLater()
+    }
+
+    /// Jeder neue Auslöser bricht nur das Warten ab und beginnt es neu; während einer Sendung wird er nur gemerkt.
+    private func sendLater() {
+        if sending { return again = true }
+        waiting?.cancel()
+        waiting = Task { [weak self, sleep, debounce] in
+            guard (try? await sleep(debounce)) != nil, !Task.isCancelled else { return }
+            self?.sendNow()
+        }
+    }
+
+    private func sendNow() {
+        guard !sending else {
+            again = true
+            return
+        }
+        sending = true
+        Task {
+            repeat {
+                again = false
+                await send()
+            } while again
+            sending = false
+        }
+    }
+}

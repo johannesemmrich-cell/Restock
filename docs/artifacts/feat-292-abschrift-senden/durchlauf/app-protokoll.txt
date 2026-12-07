@@ -1,0 +1,7 @@
+2026-12-07 10:57:44.734 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:57:44.754 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 10:58:08.275 I  Restock[23681:7f0920c] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:58:31.273 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: done
+2026-12-07 10:58:31.280 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: unchanged
+2026-12-07 10:59:00.019 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:account] session unknown at service
+2026-12-07 10:59:00.029 I  Restock[24902:7f0afd5] [com.johannesemmrich.Restock:claude-transcript] send ended: stopped(Restock.TranscriptSender.Reason.unauthorized)
