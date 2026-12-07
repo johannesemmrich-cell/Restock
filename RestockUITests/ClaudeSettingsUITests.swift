@@ -66,14 +66,33 @@ final class ClaudeSettingsUITests: XCTestCase {
     @discardableResult
     private func scrollUntilHittable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         for _ in 0..<12 {
-            if element.exists && element.isHittable { return true }
+            if element.exists && element.isHittable { return revealBelowBar(element, in: app) }
             app.swipeUp()
         }
         for _ in 0..<12 {
-            if element.exists && element.isHittable { return true }
+            if element.exists && element.isHittable { return revealBelowBar(element, in: app) }
             app.swipeDown()
         }
-        return element.waitUntilHittable(timeout: 2).matched
+        return element.waitUntilHittable(timeout: 2).matched && revealBelowBar(element, in: app)
+    }
+
+    /// `isHittable` gilt auch für eine Zeile unter der durchscheinenden Navigationsleiste; ein Tipp dort trifft die
+    /// Leiste, nicht die Zeile (CI, iOS 26.5, größte Schrift: „Abmelden“ unter „Einstellungen“, run 47826714474).
+    /// Deshalb in kleinen Schritten ziehen, bis die Zeile ganz zwischen Leiste und Fensterunterkante liegt.
+    @discardableResult
+    private func revealBelowBar(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bar = app.navigationBars.firstMatch
+        for _ in 0..<8 {
+            guard element.exists else { return false }
+            let top = bar.exists ? bar.frame.maxY : 0
+            let bottom = app.windows.firstMatch.frame.maxY
+            let frame = element.frame
+            if frame.minY >= top && frame.maxY <= bottom { return element.isHittable }
+            let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let step: CGFloat = frame.minY < top ? 160 : -160
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: step)))
+        }
+        return element.isHittable
     }
 
     private func assertHittable(_ element: XCUIElement, _ what: String, in app: XCUIApplication,
