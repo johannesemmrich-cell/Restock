@@ -1,7 +1,7 @@
 # Durchlauf AC-13 / T16 – Befund (#290)
 
-- Datum: 2026-12-07, 14:00–14:04 Uhr MEZ; erneuter Lauf nach dem Einmischen von main (#331, #332 Abschrift senden), ersetzt den Lauf von 08:28 auf 6274795
-- Commit: `7abaa801ad4a37d93e5509e3182595869bf5b90a` (Umsetzung #290 plus main mit Sender und Auslöser der Abschrift)
+- Datum: 2026-12-07, 17:45–17:49 Uhr MEZ; erneuter Lauf nach dem Testfix für T14 (Zeile unter der Navigationsleiste), ersetzt den Lauf von 14:00 auf 7abaa80
+- Commit: `38bb67974a4c77d20ae1514bb4096a02fe849215` (Umsetzung #290 plus main mit Sender und Auslöser der Abschrift, Testfix T14)
 - „Letzter Abgleich“ zeigt weiter „noch keiner“: der Sender aus #292 ruft `recordSync(at:)` nicht, Folge-Issue #333
 - Stand: committet; `scripts/run-claude-settings-walkthrough.sh` bricht ab, wenn App-, Test- oder Dienst-Code uncommittet ist, und schreibt den HEAD ins Protokoll
 - Simulator: `Restock-Validate-272` (6728F5AB-712F-46E0-A1D1-2047A9771C8E), Erscheinungsbild per `xcrun simctl ui … appearance`, am Ende wieder `light`
