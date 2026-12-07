@@ -417,6 +417,32 @@ liefert die App später, abzufragen mit `get_order_result`).
 Nicht vorgesehen: Löschen fremder Artikel, Läden anlegen, ändern oder deaktivieren, Preise lesen oder setzen, Namen oder
 Kategorien ändern, Menüplan, Rezepte, Kaufhistorie (späterer Ausbau nach der Abnahme E1, eigenes Issue).
 
+### Lesewerkzeuge (D5, Issue #285)
+
+Einzelheiten: `docs/specs/services/claude-dienst-mcp-lesen.md`. Der Dienst antwortet nur aus der Abschrift des Kontos, das im
+geprüften Token steht; kein Werkzeug nimmt ein Konto als Argument.
+
+- **Kopf jeder Antwort mit Abschrift:** `generatedAt` (unverändert aus der Abschrift), `now` (Uhr des Dienstes) und `ageHours`
+  (ganze Stunden dazwischen, nie negativ). Mehr rechnet der Dienst nicht; dazu löst er nur `storeID` in den Namen des Ladens
+  auf (`store`).
+- **Ohne Abschrift** antwortet jedes Lesewerkzeug mit `{"transcript": "missing", "message": …}` und dem Hinweis, dass Restock
+  einmal auf dem iPhone geöffnet werden muss. Das ist keine Ablehnung.
+- **Listen** stehen in der Reihenfolge der Abschrift und enden nach 200 Zeilen; `total` nennt die Gesamtzahl, `truncated`
+  sagt, ob gekürzt wurde.
+- **Ablehnungen** sind feste Sätze mit `isError`; sie enthalten nie einen Wert aus der Abschrift oder aus den Argumenten.
+  Artikelnamen, Notizen und Ladennamen gehen nur als Daten an Claude.
+
+| Werkzeug | Argumente | Antwort (nach dem Kopf) |
+|---|---|---|
+| `overview` | keine | `stores`, `openTotal`, `withoutStore`, `urgent` mit `urgentTotal`, `dueSoon`, `recentlyCompletedTotal` |
+| `list_items` | höchstens eines von `store` (Name), `storeID`, `withoutStore: true`; dazu `includeCompleted` | `scope` (`all`, `store`, `withoutStore`), bei `store` die Ladenzeile, `items`, `total`, `truncated`; auf Wunsch `completed`, `completedTotal`, `completedTruncated` |
+| `search_items` | `query` (1 bis 100 Zeichen; jedes Wort muss im Namen vorkommen, ohne Groß-/Kleinschreibung und Akzente) | `items`, `total`, `truncated`, `completed`, `completedTotal`, `completedTruncated` |
+| `due_soon` | keine | `dueSoon`, `total` |
+
+Ein Ladenname wird ohne Groß-/Kleinschreibung und Akzente verglichen; tragen mehrere Läden den Namen, verlangt der Dienst die
+`storeID`. Ein unbekannter Laden ergibt immer denselben Satz, gleich ob es die Kennung nirgends oder in einem anderen Konto
+gibt. Die Anleitung, die Claude bei der Verbindung erhält, steht in `server/src/anleitung.ts` (höchstens 2048 Bytes).
+
 ## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
 
 Der erwartete Stand trägt nur, wenn jede Änderung eines Artikels `lastModified` setzt. Geprüft wurden alle Schreibstellen
