@@ -40,7 +40,8 @@ Stichwörter größer. Aufgefallen ist es erst durch die Messung in #292.
   `PBXFileReference`, `PBXGroup`, `PBXSourcesBuildPhase`, und zwar für alle drei Ziele (App, Widget,
   Teilen-Erweiterung); dazu die neuen Testdateien im Testziel.
 - **Tests:** `RestockTests/KeywordReference.swift` (Referenzfassung), `RestockTests/KeywordIndexEqualityTests.swift`,
-  `RestockTests/KeywordIndexTests.swift`.
+  `RestockTests/KeywordIndexTests.swift` (Bestand, Zeit), `RestockTests/KeywordIndexLookupTests.swift` (Rückfall, Suche,
+  Aufbau; eigene Datei, damit sich die Tests ohne `KeywordIndex` gegen die alte Fassung übersetzen lassen).
 
 ## Dependencies
 
@@ -133,7 +134,8 @@ bleiben unverändert. Jede Funktion bleibt unter 50 Zeilen.
 | `Restock.xcodeproj/project.pbxproj` | MODIFY | neue Dateien, vier Abschnitte, drei App-Ziele |
 | `RestockTests/KeywordReference.swift` | CREATE | alte lineare Fassung als Referenz (Testcode) |
 | `RestockTests/KeywordIndexEqualityTests.swift` | CREATE | Gleichheitsbeweis (Testcode) |
-| `RestockTests/KeywordIndexTests.swift` | CREATE | Bestand, Zeit, Rückfall, Aufbau (Testcode) |
+| `RestockTests/KeywordIndexTests.swift` | CREATE | Bestand, Zeit (Testcode) |
+| `RestockTests/KeywordIndexLookupTests.swift` | CREATE | Rückfall, Suche mit Mengen-Merkern, Aufbau (Testcode) |
 
 ### Estimated Changes
 
@@ -266,6 +268,9 @@ Beschreibung des Pull Requests. Messweg wie in der Analyse: Wegwerf-Programm aus
 
 ## Changelog
 
+- 2026-12-07: TDD RED: Tests, die `KeywordIndex` brauchen, in eigener Datei `KeywordIndexLookupTests.swift`; Vertrag der
+  Suche aus den Tests: `lookup(_:)` liefert `food` (`keyword`, `category`), `nonFood` (`keyword`, `category`,
+  `storeGroup`), `isHardware`, `isVariety`, `isDrugstore`.
 - 2026-12-07: Nach zweiter Prüfung geklärt: eine Suchfunktion `lookup` und Zahl der Durchläufe je Name, `isIndexable`
   prüft den Namen selbst, Codepunkt-Bereiche für Hangul-Jamo, leerer Name.
 - 2026-12-07: Nach Prüfung ergänzt: „ß“ im Namensbestand, `isIndexable` als Beobachtungspunkt, Ort des linearen

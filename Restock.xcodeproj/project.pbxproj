@@ -101,6 +101,10 @@
 		C0DE1221000000000000D003 /* AssignmentService+NonFoodCategories.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1221000000000000D001 /* AssignmentService+NonFoodCategories.swift */; };
 		C0DE1221000000000000D004 /* AssignmentService+NonFoodCategories.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1221000000000000D001 /* AssignmentService+NonFoodCategories.swift */; };
 		C0DE1221000000000000D006 /* NonFoodCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1221000000000000D005 /* NonFoodCategoryTests.swift */; };
+		C0DE13270000000000000A02 /* KeywordReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE13270000000000000A01 /* KeywordReference.swift */; };
+		C0DE13270000000000000A12 /* KeywordIndexEqualityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE13270000000000000A11 /* KeywordIndexEqualityTests.swift */; };
+		C0DE13270000000000000A22 /* KeywordIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE13270000000000000A21 /* KeywordIndexTests.swift */; };
+		C0DE13270000000000000A32 /* KeywordIndexLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE13270000000000000A31 /* KeywordIndexLookupTests.swift */; };
 		7522ED5098B3DCB24841F0A7 /* StoreAssignmentOverrideService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD783E672BFB6E63873F2F47 /* StoreAssignmentOverrideService.swift */; };
 		6A8BB1A057222174ABCEEA9E /* ShoppingActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A859546BD22AB55E21A80A96 /* ShoppingActivityAttributes.swift */; };
 		6BA9AE00008A24FF621597EE /* ClashDisplay-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 984CA66C3B260EF487FA4218 /* ClashDisplay-Semibold.ttf */; };
@@ -381,6 +385,10 @@
 		24448321D03F83A4CFD19BFD /* AssignmentService+Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssignmentService+Category.swift"; sourceTree = "<group>"; };
 		C0DE1221000000000000D001 /* AssignmentService+NonFoodCategories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssignmentService+NonFoodCategories.swift"; sourceTree = "<group>"; };
 		C0DE1221000000000000D005 /* NonFoodCategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonFoodCategoryTests.swift; sourceTree = "<group>"; };
+		C0DE13270000000000000A01 /* KeywordReference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordReference.swift; sourceTree = "<group>"; };
+		C0DE13270000000000000A11 /* KeywordIndexEqualityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordIndexEqualityTests.swift; sourceTree = "<group>"; };
+		C0DE13270000000000000A21 /* KeywordIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordIndexTests.swift; sourceTree = "<group>"; };
+		C0DE13270000000000000A31 /* KeywordIndexLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordIndexLookupTests.swift; sourceTree = "<group>"; };
 		BD783E672BFB6E63873F2F47 /* StoreAssignmentOverrideService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreAssignmentOverrideService.swift; sourceTree = "<group>"; };
 		413B97577F2E4B603EC6E01F /* SmartCart.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SmartCart.entitlements; sourceTree = "<group>"; };
 		418D17DD19B7E69AA8260DEB /* SeasonalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalService.swift; sourceTree = "<group>"; };
@@ -897,6 +905,10 @@
 				C0DE1650000000000000E005 /* AIPriceEvaluationTests.swift */,
 				C0DE1622000000000000A001 /* PriceCatalogExpansionTests.swift */,
 				C0DE1221000000000000D005 /* NonFoodCategoryTests.swift */,
+				C0DE13270000000000000A01 /* KeywordReference.swift */,
+				C0DE13270000000000000A11 /* KeywordIndexEqualityTests.swift */,
+				C0DE13270000000000000A21 /* KeywordIndexTests.swift */,
+				C0DE13270000000000000A31 /* KeywordIndexLookupTests.swift */,
 				C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */,
 				C0DE17500000000000000001 /* PrivacyManifestTests.swift */,
 				C0DE28800000000000000001 /* ServiceClientTests.swift */,
@@ -1360,6 +1372,10 @@
 				C0DE1650000000000000E006 /* AIPriceEvaluationTests.swift in Sources */,
 				C0DE1622000000000000A002 /* PriceCatalogExpansionTests.swift in Sources */,
 				C0DE1221000000000000D006 /* NonFoodCategoryTests.swift in Sources */,
+				C0DE13270000000000000A02 /* KeywordReference.swift in Sources */,
+				C0DE13270000000000000A12 /* KeywordIndexEqualityTests.swift in Sources */,
+				C0DE13270000000000000A22 /* KeywordIndexTests.swift in Sources */,
+				C0DE13270000000000000A32 /* KeywordIndexLookupTests.swift in Sources */,
 				C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */,
 				C0DE17500000000000000002 /* PrivacyManifestTests.swift in Sources */,
 				C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */,

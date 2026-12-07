@@ -1,0 +1,27 @@
+# TDD RED #327, Lauf 2026-12-07 (Simulator Restock-Validate-iMac, Debug)
+
+## 1. Bau mit allen Tests (KeywordIndexLookupTests braucht KeywordIndex, den es noch nicht gibt)
+** TEST BUILD FAILED **
+RestockTests/KeywordIndexLookupTests.swift:29:28: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:36:27: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:48:28: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:68:23: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:72:23: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:90:13: error: cannot find 'KeywordIndex' in scope
+RestockTests/KeywordIndexLookupTests.swift:93:38: error: cannot find 'KeywordIndex' in scope
+BUILD_FULL_EXIT=65
+
+## 2. Vergleichs-, Bestands- und Zeittest gegen die alte Suche (ohne KeywordIndexLookupTests.swift)
+Test Case '-[RestockTests.KeywordIndexEqualityTests testCatalogKeywordsEndingsAndPairsMatchReference]' passed (22.795 seconds).
+Test Case '-[RestockTests.KeywordIndexEqualityTests testNamesFromExistingCategoryTestsMatchReference]' passed (3.203 seconds).
+Test Case '-[RestockTests.KeywordIndexEqualityTests testSpecialCharactersDecomposedAndUppercaseMatchReference]' passed (12.200 seconds).
+Test Case '-[RestockTests.KeywordIndexEqualityTests testTiesGoToTheEarlierListEntry]' passed (10.287 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 48.484 (48.488) seconds
+RestockTests/KeywordIndexTests.swift:45: error: -[RestockTests.KeywordIndexTests testCategoryForThousandNamesStaysUnderOneSecond] : XCTAssertLessThan failed: ("1.3755930662155151") is not less than ("1.0") - category(for:) brauchte 1.376 s für 1000 Namen (1.376 ms je Name)
+Test Case '-[RestockTests.KeywordIndexTests testCategoryForThousandNamesStaysUnderOneSecond]' failed (1.864 seconds).
+Test Case '-[RestockTests.KeywordIndexTests testEveryKeywordIsLowercaseComposedSingleScalarAndShort]' passed (0.015 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 1.879 (1.880) seconds
+	 Executed 6 tests, with 1 failure (0 unexpected) in 50.364 (50.368) seconds
+	 Executed 6 tests, with 1 failure (0 unexpected) in 50.364 (50.369) seconds
+** TEST FAILED **
+TEST_OLD_EXIT=65
