@@ -1,0 +1,17 @@
+Durchlauf 2026-12-07 08:29 CET, Stand db3692f plus Arbeitsstand
+health:                         200
+claim ohne Sitzung:             401
+claim ohne X-Device:            400
+claim GET:                      405
+claim, nichts offen:            204
+Auftrag angelegt:               296F2492…
+claim, ein Auftrag:             add_items 2 Zeilen, Schlüssel id,kind,lines,version
+Kennung gleich:                 ja
+claim gleich danach:            204
+result, fremdes Gerät:          409
+result, kaputte Form:           400
+result:                         204
+result noch einmal:             204
+claim nach dem Ergebnis:        204
+mcp ohne Token:                 401
+Logzeilen des Dienstes:         2 (0 mit Auftragstext)

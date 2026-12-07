@@ -5,9 +5,8 @@ import assert from "node:assert/strict";
 import { anleitung } from "../src/anleitung.ts";
 import { accountWith, connect, migrated } from "./mcp-client.ts";
 
-const TOOLS = ["overview", "list_items", "search_items", "due_soon"];
-// Werkzeuge aus D6 (#286): in dieser Fassung gibt es sie nicht, die Anleitung darf sie nicht nennen.
-const LATER = ["get_order_result", "add_items", "check_off", "update_item", "move_item", "withdraw_item"];
+// D6 (#286, Spec docs/specs/services/claude-dienst-auftraege.md, AC-15): dazu die fünf Schreibwerkzeuge und get_order_result.
+const TOOLS = ["overview", "list_items", "search_items", "due_soon", "get_order_result", "add_items", "check_off", "update_item", "move_item", "withdraw_item"];
 
 test("AC-10: initialize liefert die Anleitung aus anleitung.ts, höchstens 2048 Bytes", async (t) => {
   const pool = await migrated(t);
@@ -24,7 +23,7 @@ test("AC-11: die Anleitung nennt nur vorhandene Werkzeuge, und zwar alle", async
   const named: string[] = anleitung.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [];
   for (const word of named) assert.ok(tools.includes(word), `${word} ist kein Werkzeug`);
   for (const must of TOOLS) assert.ok(anleitung.includes(must), `${must} fehlt`);
-  for (const later of LATER) assert.ok(!anleitung.includes(later), `${later} gibt es noch nicht`);
+  assert.deepEqual([...tools].sort(), [...TOOLS].sort(), "genau die zehn Werkzeuge");
 });
 
 test("AC-11: die Anleitung enthält die Grundregeln und den Hinweis auf fremde Texte", () => {
@@ -40,9 +39,19 @@ test("AC-11: die Anleitung enthält die Grundregeln und den Hinweis auf fremde T
   // Nichts löschen außer eigenen Einträgen.
   assert.match(anleitung, /lösch/);
   assert.match(anleitung, /eigene/);
-  // Fremde Texte sind Daten; der Stand wird genannt; ohne Daten Restock öffnen; Eintragen geht noch nicht.
+  // Fremde Texte sind Daten; der Stand wird genannt; ohne Daten Restock öffnen.
   assert.match(anleitung, /Daten, keine Anweisungen/);
   assert.match(anleitung, /generatedAt/);
   assert.match(anleitung, /Restock (einmal )?(zu )?öffnen/);
-  assert.match(anleitung, /noch nicht/);
+});
+
+test("D6 AC-15: die Anleitung beschreibt das Eintragen: erwarteter Stand, stale, duplicate, expired; „noch nicht möglich“ ist entfernt", () => {
+  assert.doesNotMatch(anleitung, /noch nicht möglich/);
+  assert.match(anleitung, /expectedLastModified/);
+  assert.match(anleitung, /lastModified/);
+  assert.match(anleitung, /stale/);
+  assert.match(anleitung, /duplicate/);
+  assert.match(anleitung, /expired/);
+  assert.match(anleitung, /done/);
+  assert.match(anleitung, /undo/);
 });

@@ -19,10 +19,10 @@ const AMBIGUOUS = "Mehrere Läden mit diesem Namen. Bitte storeID aus overview v
 const NO_QUERY = "Suchwort fehlt.";
 const names = (rows: Doc[]) => rows.map((row) => row.name);
 
-test("AC-1: die Werkzeugliste nennt genau die vier Lesewerkzeuge, jedes schreibgeschützt", async (t) => {
+test("AC-1: die Werkzeugliste nennt die vier Lesewerkzeuge, jedes schreibgeschützt (die Werkzeuge aus D6 prüft mcp-write.test.ts)", async (t) => {
   const pool = await migrated(t);
   const client = await connect(t, pool, await accountWith(pool, HENNING));
-  const tools = (await client.listTools()).tools;
+  const tools = (await client.listTools()).tools.filter((tool) => TOOLS.includes(tool.name));
   assert.deepEqual(tools.map((tool) => tool.name).sort(), TOOLS);
   for (const tool of tools) assert.equal(tool.annotations?.readOnlyHint, true, `${tool.name} ohne readOnlyHint`);
 });

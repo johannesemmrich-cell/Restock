@@ -5,6 +5,8 @@
 // (bearerGate, MCP-Handler ohne Werkzeuge) und die Metadaten der Ressource; statt doors() der Vorlage zwei Einträge in ROUTES.
 // Ohne MCP-Werkzeuge und fachliche App-Routen (D3, D5, D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
 // D7 (#287): dazu /app/device (Gerätetoken) und der Waker (deps.waker) aus APNS_*; ohne sie ist der Waker ein No-op.
+// D6 (#286): dazu /app/orders/claim und /app/orders/result (Aufträge abholen, Ergebnis melden); der Waker entsteht vor dem MCP-Handler,
+// der ihn beim Anlegen eines Auftrags ruft.
 import type { EventEmitter } from "node:events";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -19,6 +21,7 @@ import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
 import { transcriptRoute } from "./app-routes.ts";
 import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
 import { deviceRoute } from "./app-device.ts";
+import { claimRoute, resultRoute } from "./app-orders.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
@@ -206,6 +209,9 @@ export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   // D3 (#283): answers 503 itself (with no-store); the clock is the one of start({ now }).
   "/app/transcript": ({ pool, isReady, auth }) => transcriptRoute({ pool, isReady, now: auth.now, log: logError }),
   "/app/device": ({ pool, isReady }) => gated(isReady, deviceRoute(pool)),
+  // D6 (#286): both answer 503 themselves (with no-store); the clock is the one of start({ now }).
+  "/app/orders/claim": ({ pool, isReady, auth }) => claimRoute({ pool, isReady, now: auth.now, log: logError }),
+  "/app/orders/result": ({ pool, isReady, auth }) => resultRoute({ pool, isReady, now: auth.now, log: logError }),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
   "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
   "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),
@@ -221,7 +227,8 @@ export async function start(options: StartOptions): Promise<Running> {
   const pool = createPool(databaseUrl, options.applicationName);
   const window = new ErrorWindow(options.now ?? Date.now);
   const now = options.now ?? Date.now;
-  const mcp = mcpHandler(pool, now, logError);
+  const waker = createWaker({ config: options.apns, pool, now, log: logError });
+  const mcp = mcpHandler(pool, now, logError, waker);
   let migrated = false;
   const isReady = () => migrated;
   const { config, allowedSubs } = options.auth;
@@ -232,7 +239,6 @@ export async function start(options: StartOptions): Promise<Running> {
   const issuer = mountIssuer(options, pool, isReady, window, keys);
   const verifier = options.oauth?.verifier ?? (issuer.provider && publicUrl ? providerVerifier(issuer.provider, publicUrl) : rejectVerifier);
   const authenticate = publicUrl === undefined ? rejectAll : bearerGate(publicUrl, verifier);
-  const waker = createWaker({ config: options.apns, pool, now, log: logError });
   const deps: RouteDeps = { pool, isReady, window, auth, publicUrl, authenticate, mcp, waker };
   const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
   // extraRoutes (tests) may replace the auth and ping routes, never /health, /mcp or the resource metadata.
