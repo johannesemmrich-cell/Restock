@@ -11,6 +11,7 @@ genau ein `.environment(account)` in `SmartCartApp.swift`, Abschnitt vor „Entw
 150 Zeilen. Seit A5 (Issue #292, A5-T30 bis A5-T32): Sender und Auslöser der Abschrift, `withSession` ist erlaubt, kein
 UI-Test außer dem Einstellungsabschnitt (#290, nur Loopback-Adressen) nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln."""
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -22,13 +23,15 @@ APP = R / "SmartCart" / "SmartCartApp.swift"
 A1_APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"}
 A2_APP_FILES = {"Nonce.swift", "AccountState.swift", "AccountWiring.swift"}
 A5_APP_FILES = {"TranscriptSender.swift", "TranscriptTrigger.swift"}
-APP_FILES = A1_APP_FILES | A2_APP_FILES | A5_APP_FILES
+A6_APP_FILES = {"OrderExecutor.swift", "OrderPuller.swift"}
+APP_FILES = A1_APP_FILES | A2_APP_FILES | A5_APP_FILES | A6_APP_FILES
 # Weitere Dateien der Gruppe aus späteren Schritten (A4, #291: Abschrift); ihre Zielzugehörigkeit prüft RestockTests/ClaudeTranscriptTests.
 GROUP_OTHERS = {"ClaudeTranscript.swift"}
 TEST_FILES = {
     "ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift",
     "NonceTests.swift", "AccountStateTests.swift", "AccountWiringTests.swift", "AccountLiveServiceTests.swift",
     "TranscriptSenderTests.swift", "TranscriptTriggerTests.swift",
+    "OrderExecutorTests.swift", "OrderPullerTests.swift",
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 # 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260).
@@ -45,6 +48,8 @@ SETTINGS_VIEW = SETTINGS / "SettingsView.swift"
 A3_FILES = {"Restock": "ClaudeAccountSection.swift", "RestockTests": "ClaudeAccountSectionTests.swift",
             "RestockUITests": "ClaudeSettingsUITests.swift"}
 MAX_SECTION_LINES = 150
+SPEC_A6 = "docs/specs/services/claude-auftraege-abholen.md"
+MAX_A6_APP_LINES = 250
 
 
 def _objects(text):
@@ -258,6 +263,71 @@ class ClaudeTranscriptSendingStructureTests(unittest.TestCase):
         self.assertEqual(rules.count("AccountState.withSession"), 1, "CLAUDE.md: genau ein Satz mit AccountState.withSession")
         sentence = next(line for line in rules.split("\n") if "AccountState.withSession" in line)
         self.assertIn(SPEC_A5, sentence, "CLAUDE.md: der Satz verweist nicht auf die Spec")
+
+
+def _git(*args):
+    """Ausgabe eines git-Befehls im Repo, oder None, wenn git fehlt oder der Befehl scheitert."""
+    try:
+        done = subprocess.run(["git", *args], cwd=R, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def _base():
+    """Gemeinsamer Vorfahre mit main (origin/main, sonst main); None, wenn git oder der Zweig fehlt."""
+    for ref in ("origin/main", "main"):
+        out = _git("merge-base", "HEAD", ref)
+        if out and out.strip():
+            return out.strip()
+    return None
+
+
+class ClaudeOrderPullingStructureTests(unittest.TestCase):
+    """Issue #293 (A6, A6-T39 und A6-T40): Ziele, Herkunftszeilen, Umfang, Vertrag und Doku."""
+
+    # A6-T39 (AC-18, AC-20): Zeile 1 und Oberfläche; die Ziele prüfen die Tests der A1-Klasse über APP_FILES und TEST_FILES.
+    def test_a6_first_lines_and_no_ui(self):
+        for name in sorted(A6_APP_FILES):
+            path = CLAUDE / name
+            self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+            text = _read(path)
+            first = text.split("\n", 1)[0]
+            self.assertTrue(first.startswith("//"), f"{name}: Zeile 1 ist kein Kommentar")
+            for needle in ("loose-ends", "df675ef", "angepasst"):
+                self.assertIn(needle, first, f"{name}: Zeile 1 nennt „{needle}“ nicht")
+            self.assertGreater(len(first.split("angepasst", 1)[1].strip(" :.")), 20, f"{name}: Zeile 1 nennt die Anpassung nicht")
+            self.assertNotIn("import SwiftUI", text, f"{name} enthält Oberfläche")
+        for name in ("ServiceClient.swift", "TranscriptTrigger.swift", "TranscriptSender.swift"):
+            first = _read(CLAUDE / name).split("\n", 1)[0]
+            self.assertIn("#293", first, f"{name}: Zeile 1 nennt #293 nicht")
+        self.assertNotIn("kein pull", _read(CLAUDE / "TranscriptTrigger.swift").split("\n", 1)[0])
+
+    # A6-T39 (AC-17, AC-19): Diff gegen main; übersprungen, wenn git fehlt.
+    def test_a6_diff_scope(self):
+        base = _base()
+        if base is None:
+            self.skipTest("git oder main nicht verfügbar")
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
+        numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
+        total = 0
+        for line in numstat.splitlines():
+            added, removed, _name = line.split("\t", 2)
+            total += (int(added) if added.isdigit() else 0) + (int(removed) if removed.isdigit() else 0)
+        self.assertLessEqual(total, MAX_A6_APP_LINES, f"App-Code im Diff: {total} Zeilen (Grenze {MAX_A6_APP_LINES})")
+
+    # A6-T40 (AC-21)
+    def test_a6_contract_and_docs(self):
+        contract = _read(CONTRACT)
+        self.assertIn("Verhalten der App beim Abholen", contract)
+        self.assertIn(
+            "Eine App-Version, die eine Art noch nicht ausführt, meldet kein Ergebnis für sie; der Auftrag bleibt offen.", contract
+        )
+        self.assertIn("Aufgabe für A7 (#294)", contract)
+        self.assertNotIn("Aufgabe für A6", contract)
+        self.assertIn(SPEC_A6, _read(KNOWLEDGE), "projektwissen.md verweist nicht auf die Spec zu A6")
+        self.assertIn("claude-auftraege-abholen.md", _read(PROJECT_RULES), "CLAUDE.md verweist nicht auf die Spec zu A6")
 
 
 if __name__ == "__main__":
