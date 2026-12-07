@@ -1,0 +1,100 @@
+== Start 2026-12-07 08:05:43 CET HEAD 787ef68f6cef688d4af98f01ba0feb8aa972202d
+** TEST BUILD SUCCEEDED **
+--- error-hell (error, light, xxxl=0, en=0 error-dunkel:error:dark:0:0 connected-hell:connected:light:0:0 connected-dunkel:connected:dark:0:0 logout-hell:logout:light:0:0 logout-dunkel:logout:dark:0:0 delete-hell:delete:light:0:0 delete-dunkel:delete:dark:0:0 connected-xxxl-hell:connected:light:1:0 connected-en-hell:connected:light:0:1) 08:06:35
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49433 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.467 (14.470) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.467 (14.471) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.467 (14.472) seconds
+ping nach Test: 401
+claude-error.png
+== Ende 2026-12-07 08:07:02 CET
+== Start 2026-12-07 08:07:16 CET HEAD 787ef68f6cef688d4af98f01ba0feb8aa972202d
+--- error-dunkel (error, dark, xxxl=0, en=0) 08:07:16
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49485 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.592 (15.594) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.592 (15.594) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.592 (15.595) seconds
+ping nach Test: 401
+claude-error.png
+--- connected-hell (connected, light, xxxl=0, en=0) 08:07:38
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49515 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.473 (11.476) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.473 (11.477) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.473 (11.478) seconds
+ping nach Test: 204
+claude-connected.png
+--- connected-dunkel (connected, dark, xxxl=0, en=0) 08:07:56
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49557 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.051 (13.053) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.051 (13.054) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.051 (13.055) seconds
+ping nach Test: 204
+claude-connected.png
+--- logout-hell (logout, light, xxxl=0, en=0) 08:08:15
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49579 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.894 (12.897) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.894 (12.898) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.894 (12.900) seconds
+ping nach Test: 401
+claude-logout-after.png
+claude-logout-before.png
+--- logout-dunkel (logout, dark, xxxl=0, en=0) 08:08:34
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49615 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.083 (13.086) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.083 (13.086) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.083 (13.087) seconds
+ping nach Test: 401
+claude-logout-after.png
+claude-logout-before.png
+--- delete-hell (delete, light, xxxl=0, en=0) 08:08:53
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49683 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.335 (15.338) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.335 (15.338) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.335 (15.339) seconds
+ping nach Test: 401
+claude-delete-after.png
+claude-delete-dialog.png
+--- delete-dunkel (delete, dark, xxxl=0, en=0) 08:09:14
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49740 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.613 (15.615) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.613 (15.616) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.613 (15.617) seconds
+ping nach Test: 401
+claude-delete-after.png
+claude-delete-dialog.png
+--- connected-xxxl-hell (connected, light, xxxl=1, en=0) 08:09:36
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49774 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.035 (39.037) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.035 (39.038) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.035 (39.039) seconds
+ping nach Test: 204
+claude-connected.png
+--- connected-en-hell (connected, light, xxxl=0, en=1) 08:10:21
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+SERVICE_URL=http://127.0.0.1:49855 token=<gekürzt>
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.714 (11.716) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.714 (11.717) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 11.714 (11.719) seconds
+ping nach Test: 204
+claude-connected.png
+== Ende 2026-12-07 08:10:39 CET
+POST /auth/apple: 503 

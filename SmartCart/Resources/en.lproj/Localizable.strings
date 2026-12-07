@@ -547,3 +547,23 @@
 "price.diagnosis.reason.unitMismatch" = "rejected, basis does not match";
 "price.diagnosis.reason.applied" = "learned price applied";
 "price.diagnosis.reason.appliedRateOnly" = "learned rate applied without total";
+
+/* Issue #290: settings section "Claude" */
+"settings.claude.header" = "Claude";
+"settings.claude.hint.intro" = "Sign in with Apple so Claude can read your open shopping lists and add items. Restock shows the service your stores, open items, recently completed items and items due again, never prices, receipts, photos or purchase history. Without signing in, nothing leaves this iPhone.";
+"settings.claude.hint.signedIn" = "Claude sees your open lists. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for Claude.";
+"settings.claude.hint.notAllowed" = "This Apple ID is not yet cleared for Claude.";
+"settings.claude.hint.retryLater" = "The service can't be reached right now. Please try again later.";
+"settings.claude.row.signedIn" = "Signed in with Apple";
+"settings.claude.row.place" = "This iPhone";
+"settings.claude.row.lastSync" = "Last sync";
+"settings.claude.lastSync.none" = "none yet";
+"settings.claude.signOut" = "Sign out";
+"settings.claude.delete" = "Delete account …";
+"settings.claude.progress.signingIn" = "Signing in …";
+"settings.claude.progress.deleting" = "Deleting account …";
+"settings.claude.dialog.title" = "Delete account?";
+"settings.claude.dialog.message" = "Claude will no longer see your lists. Your lists in the app stay as they are.";
+"settings.claude.dialog.confirm" = "Delete account";
+"settings.claude.dialog.cancel" = "Cancel";
+"settings.claude.signInButton" = "Sign in with Apple";

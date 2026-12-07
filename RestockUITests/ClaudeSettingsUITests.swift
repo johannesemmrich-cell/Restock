@@ -61,12 +61,17 @@ final class ClaudeSettingsUITests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Entwickler")).firstMatch
     }
 
-    /// Wischt nach oben, bis `element` antippbar ist (höchstens zwölfmal); liefert, ob es gelang.
+    /// Wischt nach oben, bis `element` antippbar ist (höchstens zwölfmal), danach ebenso oft nach unten
+    /// (Element über dem Fenster, z. B. nach Abmelden in größter Schrift); liefert, ob es gelang.
     @discardableResult
     private func scrollUntilHittable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         for _ in 0..<12 {
             if element.exists && element.isHittable { return true }
             app.swipeUp()
+        }
+        for _ in 0..<12 {
+            if element.exists && element.isHittable { return true }
+            app.swipeDown()
         }
         return element.waitUntilHittable(timeout: 2).matched
     }

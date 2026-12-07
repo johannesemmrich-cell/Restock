@@ -1,0 +1,31 @@
+# UI-Klasse ClaudeSettingsUITests (Issue #290, T7-T16), Simulator Restock-Validate-272 (iOS 27.2), Debug
+Stand: 2026-12-07 08:02 CET, Arbeitsstand vor Commit, Basis 787ef68; ohne automatisches Hochrollen in SettingsView, Testhelfer scrollUntilHittable sucht nach swipeUp auch per swipeDown
+Build: ** TEST BUILD SUCCEEDED **
+
+## Lauf 1
+	 Executed 10 tests, with 1 test skipped and 0 failures (0 unexpected) in 199.178 (199.186) seconds
+	 Executed 10 tests, with 1 test skipped and 0 failures (0 unexpected) in 199.178 (199.187) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConfirmedDeleteWithUnreachableServiceStaysSignedIn]' passed (19.452 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteDialogCancelChangesNothing]' passed (20.646 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testEnglishTexts]' passed (16.249 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLargestTextKeepsEverythingReachable]' passed (48.181 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testNoClaudeRowsWithoutAccountState]' passed (38.744 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionAboveDeveloperSection]' passed (11.665 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' passed (13.598 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' passed (15.092 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThenFailedSignInShowsPlainError]' passed (15.501 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService]' skipped (0.049 seconds).
+
+## Lauf 2
+	 Executed 10 tests, with 1 test skipped and 0 failures (0 unexpected) in 184.021 (184.028) seconds
+	 Executed 10 tests, with 1 test skipped and 0 failures (0 unexpected) in 184.021 (184.029) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConfirmedDeleteWithUnreachableServiceStaysSignedIn]' passed (18.949 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteDialogCancelChangesNothing]' passed (20.381 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testEnglishTexts]' passed (15.835 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLargestTextKeepsEverythingReachable]' passed (32.104 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testNoClaudeRowsWithoutAccountState]' passed (38.171 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionAboveDeveloperSection]' passed (12.874 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' passed (14.179 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' passed (15.229 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThenFailedSignInShowsPlainError]' passed (16.252 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService]' skipped (0.046 seconds).

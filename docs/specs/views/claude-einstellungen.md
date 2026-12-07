@@ -228,3 +228,4 @@ Keine frühere ADR wird gekippt.
 ## Changelog
 
 - 2026-12-07: Initiale Spec erstellt (Issue #290, Epic #279 A3), Entwurf A freigegeben, Sichtbarkeit nach Kontozustand statt Entwicklermodus.
+- 2026-12-07: PO-Entscheidung in Phase 6 (Issue-Kommentar 7474361497): Rückfrage als `.alert` statt `confirmationDialog`, weil iOS 26/27 den Dialog am Listenknopf als Popover ohne „Abbrechen“ zeigt; Texte unverändert.
