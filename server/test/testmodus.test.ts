@@ -18,6 +18,8 @@ const allowedNames = [
   "ALLOWED_APPLE_SUBS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
   // D4 (#284, E4): die zwei Namen des Ausstellers, bewusst ergänzt; gelesen nur als Literal in oauth-provider.ts.
   "OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK",
+  // D7 (#287): Weckruf (APNs), bewusst ergänzt.
+  "APNS_TEAM_ID", "APNS_KEY_ID", "APNS_PRIVATE_KEY", "APNS_TOPIC",
 ];
 const OAUTH_NAMES = ["OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK"];
 
@@ -37,10 +39,10 @@ test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () =
       assert.ok(allowedNames.includes(match[1]), `${name}: unerlaubter Umgebungsname ${match[1]}`);
     }
     // apple.ts und main.ts lesen die APPLE_*-Namen aus festen Listen und Literalen (alle in allowedNames), nie aus Eingaben.
-    if (name !== "apple.ts" && name !== "main.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
+    if (name !== "apple.ts" && name !== "main.ts" && name !== "apns.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|oauthKeysFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|oauthKeysFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 
@@ -53,11 +55,11 @@ test("T9/AC-9: src/ importiert nichts aus scripts/ oder test/", () => {
   }
 });
 
-// D4 (#284, AC-18): /mcp und der Metadatenpfad der Ressource sind die Einträge 6 und 7. Die Wege des Ausstellers (/oauth/*, die zwei
+// D4 (#284, AC-18): /mcp und der Metadatenpfad der Ressource stehen in der Tabelle. Die Wege des Ausstellers (/oauth/*, die zwei
 // Discovery-Dokumente) zweigen vor bridge() ab und stehen nicht in der Tabelle.
-test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
+test("T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource", () => {
   assert.deepEqual(Object.keys(ROUTES).sort(),
-    ["/.well-known/oauth-protected-resource/mcp", "/app/ping", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
+    ["/.well-known/oauth-protected-resource/mcp", "/app/device", "/app/ping", "/app/transcript", "/auth/apple", "/auth/delete", "/auth/logout", "/health", "/mcp"]);
 });
 
 test("AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal", () => {

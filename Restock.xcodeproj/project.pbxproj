@@ -65,9 +65,16 @@
 		C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000001 /* ServiceClientTests.swift */; };
 		C0DE28800000000000000102 /* KeychainSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */; };
 		C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28800000000000000201 /* ClaudeServiceTests.swift */; };
+		C0DE28900000000000000002 /* NonceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000000001 /* NonceTests.swift */; };
+		C0DE28900000000000001002 /* AccountStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000001001 /* AccountStateTests.swift */; };
+		C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000002001 /* AccountWiringTests.swift */; };
+		C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000003001 /* AccountLiveServiceTests.swift */; };
 		C0DE288000000000000A0002 /* ServiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000A0001 /* ServiceClient.swift */; };
 		C0DE288000000000000B0002 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000B0001 /* SessionStore.swift */; };
 		C0DE288000000000000C0002 /* KeychainSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000C0001 /* KeychainSessionStore.swift */; };
+		C0DE289000000000000A0002 /* Nonce.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE289000000000000A0001 /* Nonce.swift */; };
+		C0DE289000000000000B0002 /* AccountState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE289000000000000B0001 /* AccountState.swift */; };
+		C0DE289000000000000C0002 /* AccountWiring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE289000000000000C0001 /* AccountWiring.swift */; };
 		C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */; };
 		C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */; };
 		C0DE1630000000000000B002 /* CommunityPriceCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1630000000000000B001 /* CommunityPriceCache.swift */; };
@@ -338,9 +345,16 @@
 		C0DE28800000000000000001 /* ServiceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClientTests.swift; sourceTree = "<group>"; };
 		C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStoreTests.swift; sourceTree = "<group>"; };
 		C0DE28800000000000000201 /* ClaudeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeServiceTests.swift; sourceTree = "<group>"; };
+		C0DE28900000000000000001 /* NonceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonceTests.swift; sourceTree = "<group>"; };
+		C0DE28900000000000001001 /* AccountStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStateTests.swift; sourceTree = "<group>"; };
+		C0DE28900000000000002001 /* AccountWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountWiringTests.swift; sourceTree = "<group>"; };
+		C0DE28900000000000003001 /* AccountLiveServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLiveServiceTests.swift; sourceTree = "<group>"; };
 		C0DE288000000000000A0001 /* ServiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClient.swift; sourceTree = "<group>"; };
 		C0DE288000000000000B0001 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		C0DE288000000000000C0001 /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
+		C0DE289000000000000A0001 /* Nonce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nonce.swift; sourceTree = "<group>"; };
+		C0DE289000000000000B0001 /* AccountState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountState.swift; sourceTree = "<group>"; };
+		C0DE289000000000000C0001 /* AccountWiring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountWiring.swift; sourceTree = "<group>"; };
 		C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationKeyParityTests.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B001 /* CommunityPriceCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceCache.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B005 /* CommunityPriceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceService.swift; sourceTree = "<group>"; };
@@ -611,6 +625,9 @@
 				C0DE288000000000000A0001 /* ServiceClient.swift */,
 				C0DE288000000000000B0001 /* SessionStore.swift */,
 				C0DE288000000000000C0001 /* KeychainSessionStore.swift */,
+				C0DE289000000000000A0001 /* Nonce.swift */,
+				C0DE289000000000000B0001 /* AccountState.swift */,
+				C0DE289000000000000C0001 /* AccountWiring.swift */,
 				0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */,
 			);
 			path = Claude;
@@ -885,6 +902,10 @@
 				C0DE28800000000000000001 /* ServiceClientTests.swift */,
 				C0DE28800000000000000101 /* KeychainSessionStoreTests.swift */,
 				C0DE28800000000000000201 /* ClaudeServiceTests.swift */,
+				C0DE28900000000000000001 /* NonceTests.swift */,
+				C0DE28900000000000001001 /* AccountStateTests.swift */,
+				C0DE28900000000000002001 /* AccountWiringTests.swift */,
+				C0DE28900000000000003001 /* AccountLiveServiceTests.swift */,
 				C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */,
 				C0DE1630000000000000B007 /* CommunityPriceTests.swift */,
 				C0DE14540000000000000D02 /* PremiumServiceTests.swift */,
@@ -1211,6 +1232,9 @@
 				C0DE288000000000000A0002 /* ServiceClient.swift in Sources */,
 				C0DE288000000000000B0002 /* SessionStore.swift in Sources */,
 				C0DE288000000000000C0002 /* KeychainSessionStore.swift in Sources */,
+				C0DE289000000000000A0002 /* Nonce.swift in Sources */,
+				C0DE289000000000000B0002 /* AccountState.swift in Sources */,
+				C0DE289000000000000C0002 /* AccountWiring.swift in Sources */,
 				30E6C2EC12A083FADF6AFAC1 /* PriceOverviewView.swift in Sources */,
 				724971FF469D398F3392EE4D /* ProductSuggestionChips.swift in Sources */,
 				35F5935E8A87960AE4AC2B66 /* PurchaseRecord.swift in Sources */,
@@ -1341,6 +1365,10 @@
 				C0DE28800000000000000002 /* ServiceClientTests.swift in Sources */,
 				C0DE28800000000000000102 /* KeychainSessionStoreTests.swift in Sources */,
 				C0DE28800000000000000202 /* ClaudeServiceTests.swift in Sources */,
+				C0DE28900000000000000002 /* NonceTests.swift in Sources */,
+				C0DE28900000000000001002 /* AccountStateTests.swift in Sources */,
+				C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */,
+				C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */,
 				C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */,
 				C0DE1630000000000000B008 /* CommunityPriceTests.swift in Sources */,
 				C0DE14540000000000000D01 /* PremiumServiceTests.swift in Sources */,

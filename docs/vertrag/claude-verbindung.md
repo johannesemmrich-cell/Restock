@@ -171,6 +171,44 @@ aber ohne jeden Namen eines Mitglieds (PO 2026-12-06).
 }
 ```
 
+### Annahme der Abschrift durch den Dienst
+
+Die App legt die Abschrift mit `POST /app/transcript` ab: Sitzung im Kopf `Authorization: Bearer …`, Inhaltstyp
+`application/json` (als Parameter höchstens `charset=utf-8`), Körper höchstens 262144 Byte (256 KiB). Keine Antwort hat
+einen Körper, jede trägt `Cache-Control: no-store`, keine Ablehnung nennt ihren Grund. Die erste Verletzung in dieser
+Reihenfolge ist die Antwort:
+
+| Antwort | Wann |
+|---|---|
+| 501 | Methode `TRACE` (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 413 | Körper über 1 MiB (ebenso) |
+| 400 | kaputter `Host` oder unbrauchbare Anfragezeile (ebenso) |
+| 503 | der Dienst ist noch nicht bereit |
+| 401 mit `WWW-Authenticate: Bearer` | keine, eine unbekannte oder eine abgelaufene Sitzung, bei jeder Methode |
+| 405 mit `Allow: POST` | andere Methode als `POST` |
+| 415 | Inhaltstyp fehlt oder ist ein anderer |
+| 413 | Körper über 262144 Byte |
+| 400 | Inhalt abgewiesen (siehe unten) |
+| 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
+| 500 | Fehler des Dienstes (jede unerwartete Ausnahme, auch eine Prüfung der Datenbank, die der Dienst-Prüfer nicht kannte); der Dienst loggt nur „transcript failed“, nie Inhalt |
+
+Eine Anfrage, die schon der HTTP-Parser des Dienstes abweist (unbekannte oder kleingeschriebene Methode wie `TRACK`,
+fehlender `Host`), bekommt 400 ohne `Cache-Control`; bei `CONNECT` endet die Verbindung ohne Antwort.
+
+Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
+verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Führt das JSON einen Schlüssel doppelt, gilt der
+letzte. Über die Form hinaus weist er ab:
+
+- einen Zeitpunkt (`generatedAt`, `lastModified`, `completedAt`, `dueSince`), den es im Kalender nicht gibt (30. Februar,
+  Stunde 24, Sekunde 60) oder der vor 1970 liegt;
+- ein `generatedAt`, das mehr als 15 Minuten nach der Uhr des Dienstes liegt (genau 15 Minuten sind erlaubt);
+- eine doppelte Ladenkennung in `stores` und eine doppelte Artikelkennung über `items` und `recentlyCompleted` zusammen;
+- eine `storeID` in `items`, `recentlyCompleted` oder `dueSoon`, die keinen Laden aus `stores` nennt.
+
+Er rechnet weiterhin nichts nach: `openCount`, das 7-Tage-Fenster von `recentlyCompleted`, `lastModified` gegen
+`generatedAt` und Reihenfolgen prüft er nicht. Die Mengengrenze von 2000 Artikeln ist über diesen Weg nicht erreichbar:
+ein Artikel braucht mindestens rund 185 Byte, ab etwa 1400 Artikeln ist die Antwort 413.
+
 ## Aufträge
 
 Ein Auftrag ist eine Änderung, die Claude auslöst. Jeder trägt `version`, `id` (feste Kennung, von Claude bzw. dem Dienst
@@ -425,7 +463,7 @@ Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 Regeln, auf die sich App und Dienst verlassen:
 
 - **Zwei getrennte Türen.** Das Sitzungstoken der App gilt nur an den App-Wegen (`/app/*`, `/auth/*`), das Token von Claude nur an
-  `/mcp`. Ein App-Sitzungstoken an `/mcp` ergibt 401; ein Claude-Token an `/app/ping` und `/auth/delete` ergibt 401.
+  `/mcp`. Ein App-Sitzungstoken an `/mcp` ergibt 401; ein Claude-Token an `/app/ping`, `/app/transcript` und `/auth/delete` ergibt 401.
 - **`POST /auth/logout` antwortet mit einem `Authorization: Bearer …`-Kopf immer 204** (seit D2; auch bei einem unbekannten Token,
   die Antwort verrät nie, ob es galt). Ohne diesen Kopf 401, mit einer anderen Methode 405. Ein Claude-Token dort bewirkt nichts:
   es bleibt gültig, und keine Sitzung endet.
@@ -443,9 +481,38 @@ Regeln, auf die sich App und Dienst verlassen:
 - Ohne die Schlüssel des Ausstellers (`OAUTH_COOKIE_KEYS`, `OAUTH_SIGNING_JWK`, beide oder keiner) antworten seine Wege 503 und
   `/mcp` lehnt jedes Token ab.
 
+## Weckruf (D7, Issue #287)
+
+Der Weckruf beschleunigt das Abholen, er ersetzt es nie: Die App holt Aufträge immer auch beim Öffnen ab. Ob und wann iOS
+die App nach einer stillen Mitteilung wirklich weckt, entscheidet das System (Stromsparmodus, vom Nutzer beendete App);
+der Dienst sagt nichts zu.
+
+**Gerät anmelden:** `POST /app/device` mit Sitzung (`Authorization: Bearer …`), Kopf `X-Device` (UUID der Installation,
+beliebige Schreibung, gespeichert klein) und JSON-Körper `{"environment": "sandbox" | "production", "token": "<hex>"}`;
+`token` ist das APNs-Gerätetoken als Hex, gerade Länge, 64 bis 200 Zeichen. Keine weiteren Schlüssel nötig, unbekannte
+werden nicht gelesen. Prüfreihenfolge, erste Verletzung antwortet: andere Methode 405 (`allow: POST`), keine oder
+ungültige Sitzung 401, `X-Device` fehlt oder keine UUID 400, Content-Type nicht `application/json` 415, Körper über
+16 KiB 413, kein JSON, kein Objekt oder falsche Form 400. Erfolg 204. Jede Antwort ohne Körper und mit
+`cache-control: no-store`; eine Ablehnung nennt nie die gescheiterte Prüfung und speichert nichts.
+
+**Speichern:** eine Zeile je (Konto, Gerät); dasselbe Gerät erneut ersetzt Token und Umgebung (der Zeitpunkt des letzten
+Weckrufs bleibt). Ein Token gehört genau einem Gerät: meldet es ein anderes Gerät oder Konto an, zieht es dorthin um. Über
+10 Geräte je Konto weichen die ältesten, nie das gerade gemeldete. Konto löschen (`POST /auth/delete`) entfernt alle
+Geräte des Kontos. Die App meldet ihr Token nach jeder Vergabe durch iOS neu (auch unverändert, das ist harmlos).
+
+**Senden:** Legt der Dienst einen Auftrag an (D6), weckt er jedes Gerät des Kontos mit einer stillen Mitteilung: Nutzlast
+`{"aps": {"content-available": 1}, "restock": {"v": 1}}`, `apns-push-type: background`, `apns-priority: 5`, Thema = Bundle-ID
+der App. Je Gerät höchstens eine Mitteilung in 15 Minuten (Grenze in der Datenbank, sie übersteht einen Neustart des
+Dienstes); ein Weckruf innerhalb des Fensters plant genau einen späteren zum Fensterende (nur im Speicher). Antwortet Apple
+`410 Unregistered`, `400 BadDeviceToken` oder `400 DeviceTokenNotForTopic`, löscht der Dienst genau diese Zeile; jede
+andere Antwort lässt sie stehen. Die App wertet den Schlüssel `restock` nur als Anstoß zum Abholen, nie als Inhalt.
+
+**Ohne APNs-Einstellungen** (`APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY`, `APNS_TOPIC`: alle oder keine) speichert der
+Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer späterem Abholen.
+
 ## Was dieser Vertrag nicht regelt
 
-Die HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen, Weckruf) übernimmt D1/D3/D6 aus Loose Ends
-(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`, `/app/device`) und schreibt sie hier ergänzend fort, sobald
-sie gebaut sind. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs; die Wege der Anmeldung von Claude stehen oben nur als
+Die übrigen HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen) übernimmt D1/D3/D6 aus Loose Ends
+(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`) und schreibt sie hier ergänzend fort, sobald
+sie gebaut sind; `/app/device` steht oben unter „Weckruf“. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs; die Wege der Anmeldung von Claude stehen oben nur als
 Übersicht.

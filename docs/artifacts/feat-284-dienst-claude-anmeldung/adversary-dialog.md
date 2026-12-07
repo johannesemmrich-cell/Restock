@@ -87,6 +87,16 @@ Befunde Runde 1:
 **Adversary:** Gesamtlauf selbst 295/295, Typprüfung grün. Absolute Request-URI live in 15 Varianten × 2 Discovery-Dokumente (Schema groß, Userinfo, `ftp`, IPv6, `//host`, `http:/host`, kodiert, führendes Leerzeichen/Tab): keine verschobene Adresse. Mutationen: Kürzung aus → Test rot; nur `originalUrl` nicht gesetzt → rot; `allowedPolicy` immer wahr → rot; jeder der drei JSON-Pfade einzeln entfernt → rot. Absolute Request-URI außerhalb des Ausstellers (`/health`, `/mcp`, `/app/ping`, Ressourcen-Metadaten) ergibt 500 mit leerem Körper aus `bridge()` (Code reference: server/src/main.ts:106): keine fremde Adresse, kein Abfluss, Stand aus D1, Folgepunkt für ein eigenes Issue, kein Befund für #284. F001 bis F009 und F002-R geschlossen. Urteil: VERIFIED.
 **Implementierer:** Keine Rücknahme; Folge-Issue für das 500 der Brücke wird angelegt.
 
+### Runde 4 (nach Zusammenführen mit main, #283; PO-Override 2026-12-07)
+**Anlass:** `origin/main` mit #283 (`POST /app/transcript`, geänderte Brücke `bridge()`) eingezogen; `server/src/main.ts` trägt jetzt beide Schritte, Migration umbenannt auf `004_oauth.sql`.
+**Adversary:** Gesamtlauf selbst 341/341, Typprüfung grün. (1) Zwei Türen: `/app/transcript` löst nur über `resolveSession` gegen `sessions` auf (server/src/app-routes.ts:33, server/src/accounts.ts:31), ein Claude-Token liegt nur in `oauth_records`, also 401; Gegenrichtung per Test (server/test/anmeldung.test.ts:262). Lücke L1: kein Test für Claude-Token an `/app/transcript`. (2) Konto löschen: `transcripts` per Kaskade (server/migrations/003_transcripts.sql:9), `oauth_records` per Kaskade, `grant_id` und offene Interaktion (server/src/accounts.ts:92, server/src/accounts.ts:98); `OWN_TABLES` führt beide Tabellen (server/test/fixtures.ts:8). (3) Aussteller zweigt weiter vor `bridge()` ab; die neuen Vorprüfungen 501/413/400 greifen nur außerhalb. D1 (nur Doku): CLAUDE.md nennt für die absolute Request-URI außerhalb des Ausstellers noch 500, seit #283 ist es 400 (server/test/app-transcript.test.ts:233). (4) Migrationen 001 bis 004 lückenlos, `004_oauth.sql` hängt nur an `accounts`; kein Code oder Test nennt `003_oauth`. (5) `RouteDeps` verträgt beide Schritte; `/app/transcript` ist wie `/app/ping` über die Testschnittstelle `extraRoutes` ersetzbar, im Prozess nie. Urteil: VERIFIED, kein Code-Befund.
+**Implementierer:** L1 geschlossen: `kreuz: claude-access- und refresh-token an den app-tueren -> 401` prüft jetzt auch `POST /app/transcript` (401, keine Zeile in `transcripts`). D1 geschlossen: CLAUDE.md nennt 400. Der Folgepunkt „500 der Brücke“ aus Runde 3 ist durch #283 erledigt. Gesamtlauf danach erneut grün.
+
+### Runde 5 (nach Einziehen von #287 Weckruf; PO-Override 2026-12-07)
+**Anlass:** Vor dem Festschreiben von Runde 4 kam auf `main` noch #287 dazu (`POST /app/device`, Waker, Migration `004_device_tokens.sql`). Die Migration von D4 heißt seitdem `005_oauth.sql` (Runde 4 nennt noch 004); `server/src/main.ts` an fünf Stellen von Hand zusammengeführt.
+**Adversary:** Gesamtlauf selbst 370/370, Typprüfung grün, zwei eigene Prozessstarts. (1) `main.ts` ganz gelesen und gegen beide Seiten verglichen: nichts verloren, nichts doppelt; alle Routen beider Seiten in `ROUTES` (server/src/main.ts:197), Aussteller-Abzweig vor `bridge()`, Schutz von `/health`, `/mcp` und Metadatenpfad vor `extraRoutes`, Waker in `deps` (server/src/main.ts:235), OAuth-Schlüsselprüfung und `apnsFromEnvOrExit` beide vor `start()`. (2) Zwei Türen: Claude-Token an `/app/transcript` und `/app/device` je 401 und keine Zeile in `transcripts`/`device_tokens` (server/test/anmeldung-kreuz.test.ts:239). (3) Konto löschen: alle sechs Tabellen in `OWN_TABLES` (server/test/fixtures.ts:8), `konto.test.ts` verlangt Füllung und Leere je Tabelle und bricht bei einer fehlenden Tabelle mit `account_id` (server/test/konto.test.ts:113). (4) Migrationen 001 bis 005 lückenlos; `testmodus.test.ts` führt die Umgebungsnamen beider Schritte. (5) Start ohne `OAUTH_*` und `APNS_*` läuft (`main-doors.test.ts`), nur `OAUTH_COOKIE_KEYS` gesetzt: Exit 1 mit „oauth config invalid: OAUTH_SIGNING_JWK“, nur `APNS_TEAM_ID`: Exit 1 mit „apns config invalid: APNS_KEY_ID“. LOW: `main-doors.test.ts` filterte `APNS_` nicht aus der geerbten Umgebung; kein Prozesstest für halbe `OAUTH_*` und für SIGTERM (nur Image-Job). Urteil: VERIFIED, kein Code-Befund.
+**Implementierer:** `main-doors.test.ts` filtert jetzt auch `APNS_`. Halbe `OAUTH_*` bleibt auf Funktionsebene getestet (`oauth-provider.test.ts`) plus Handprobe des Prüfers; SIGTERM prüft der Image-Job in `server.yml` mit dem Pull Request.
+
 ## Herkunft der Vorbedingungen
 
 keine (alle Beweise stammen aus eigenen Läufen des Prüfers: Gesamtlauf 288, 292 und 295 Tests, eigener Prozess gegen eigenes Wegwerf-Postgres, Mutationen in einer Scratchpad-Kopie; kein Zustand aus dem Verlauf des Implementierers übernommen).
@@ -110,7 +120,7 @@ Code reference: server/src/oauth-return.ts:94
 
 ## Verdict
 
-**VERIFIED** (nach drei Runden; Runde 1 BROKEN, Runde 2 AMBIGUOUS, alle Befunde F001 bis F009 und F002-R geschlossen, kein AC verletzt).
+**VERIFIED** (nach fünf Runden; Runden 4 und 5 nur zur Zusammenführung mit #283 und #287, ohne Code-Befund; Gesamtlauf zuletzt 370 bestanden, 0 fehlgeschlagen; Runde 1 BROKEN, Runde 2 AMBIGUOUS, alle Befunde F001 bis F009 und F002-R geschlossen, kein AC verletzt).
 
 Tests: 295 bestanden, 0 fehlgeschlagen, 0 übersprungen (`server/scripts/test-local.sh`, vom Prüfer selbst gefahren). Checkliste: 25 von 25 Punkten belegt.
 
@@ -128,7 +138,7 @@ Vertretbare Restrisiken, ausdrücklich benannt:
 - Echtes Apple und echtes claude.ai: alles gegen Schein-Gegenstellen; Widerruf, Verzicht auf PAR und der volle Ablauf erst bei der Inbetriebnahme (#296).
 - Hinter echtem nginx: Host-Festsetzung und Schema-Weitergabe (`X-Forwarded-Proto`) nicht am echten Proxy geprüft; Betriebsvorgabe steht im D4-Absatz von CLAUDE.md.
 - Eine gestrichene Kennung behält ihr Claude-Token bis zum Ablauf (Zugriff 1 h, Refresh bis 30 Tage), in der Spec dokumentiert (#310).
-- Folgepunkt aus D1: `bridge()` antwortet auf eine nicht auswertbare Request-URI mit 500 statt 400 (eigenes Issue).
+- Folgepunkt aus D1 erledigt: `bridge()` antwortet seit #283 auf eine nicht auswertbare Request-URI mit 400.
 - F006: Spec nennt 14 Adapter-Tests, es sind 15; Spec eingefroren, Abweichung im D4-Absatz von CLAUDE.md.
 
 ## Geprüfte Dateien
@@ -172,6 +182,104 @@ Vertretbare Restrisiken, ausdrücklich benannt:
 - fp:b1ad528e343ab1f796fce7b44d87fa86c50af78b7600a40258e80d18419305cf  server/src/apple.ts
 - fp:c79196ad5d0f2cd484fc63f61b93d6e223c1083bd1a03b31ec2308f03a0eda1f  server/src/auth.ts
 - fp:104972b90c09f6e464bcfea88a769dba701d0a87f8d37df94a18b11c2384a96d  server/src/main.ts
+- fp:90a98286238624ed2b69520cd972ef018f7d635b45e01dfe49298355fce2c0ed  server/src/mcp.ts
+- fp:7da8e8ac29250c35c193726fc0755651f57178bf0b9d3f472a04e5bdf49b52a7  server/src/oauth-adapter.ts
+- fp:9be5ae79620d2d400a756a2d02ee0483048c987abab28f4706df331a89d7ec8e  server/src/oauth-consent.ts
+- fp:34a6df960b32ffd788929588403985edad0c6aedf81ff6108d2be41e4c37ba81  server/src/oauth-interaction.ts
+- fp:9e6bf5cf11c1711757747e9254569cf939273b75f037708ccf0a7576d4149b9f  server/src/oauth-provider.ts
+- fp:8ba18d4a00b00ba5edee3fe918ebf967bce25bd78cdaf3a9c5eec9932c399803  server/src/oauth-resource.ts
+- fp:568ba98cc7b16f454be3a3c00e53824f8d737d342dd04bcb67956cc7e882d29a  server/src/oauth-return.ts
+
+## Geprüfte Dateien
+
+- sha256:7859ad14940845147dbb11edbe1bec2b235dd984bdadf16b9cf20551f5bc529f  server/src/accounts.ts
+- sha256:1d7b80e692f464b1bbae9da1c57992a4168768ee2501818bf3eb2e1380b36f44  server/src/apple-client.ts
+- sha256:5f65599dca389d95c2e497abf2d1b957239c4479941e52d58ef12dededb657d7  server/src/apple-jwks.ts
+- sha256:04bd05f3915d7b055aa06b1710bdbaf2e083ac394340a6f4233e8b3b63b3ec0e  server/src/apple-vault.ts
+- sha256:5883f73ccbc1dbb3e5d4cab0d475b51037a17dbf2cc2a79256453e5d77b3b1a7  server/src/apple.ts
+- sha256:b36ce99cc8f92965a88b75bafe862b5f287f6134a04b6b50a2c4602ad7dd22ee  server/src/auth.ts
+- sha256:be65688add779e89adc43edb873bcdac1a35f23e65aefcea2b70ac4fed020152  server/src/main.ts
+- sha256:3abf6a404f107594c290990e0b2320734d34a5c1e28f0c0fa694c69fa61d23ff  server/src/mcp.ts
+- sha256:d7e1f44f51388f98d0538d91cfb4e05ea3d3789fd7f9cb947f80e858e063714f  server/src/oauth-adapter.ts
+- sha256:0d32e100bfb7a1b7301179cd04de81c54dd51744b21695ad6a0b14e342ddfc74  server/src/oauth-consent.ts
+- sha256:07691c8eb0b868db5d3c42a12a2ec33b4fb2122f81ccf7c86f8b87a35449dd50  server/src/oauth-interaction.ts
+- sha256:4acca21ff56b0f303215554a6b666e69bd7706896a619ced9c2758f6af994b07  server/src/oauth-provider.ts
+- sha256:24a2f37e648f87e353c145a14bdd5b4c74bd16868a3926b2764d4dc419730228  server/src/oauth-resource.ts
+- sha256:72b52fe673c436aec79d3058ba2108aff6d3ac3ddd5c1bec462996c82510b10c  server/src/oauth-return.ts
+
+## Prüfbasis
+
+- base: d481db10586c2404347230e13a1eac1c32f09fa6
+- blob:db50b45e962160645b09966bfc29bad49d7f27c8  server/src/accounts.ts
+- blob:32ecc05c72fcab7a31b91a068ff7e603046a54a9  server/src/apple-client.ts
+- blob:779d15e35beb312942539fef17e3d38e154cf45a  server/src/apple-jwks.ts
+- blob:2f27e264b285ca9da681090e610c4d6128c63826  server/src/apple-vault.ts
+- blob:8f1ec55d46ef55224c630ddecfd5469413dbdd92  server/src/apple.ts
+- blob:a4fe97d6bc23056fa30368658dfaf8056045c91c  server/src/auth.ts
+- blob:f9708f3ece966ddaeadc9c23e7a3a5941543b93d  server/src/main.ts
+- blob:89dfc50e34c98dfa4f11cb1131a8055063271b0c  server/src/mcp.ts
+- blob:3a868b8cb1956105a2286e8899c5e36061f9c5a2  server/src/oauth-adapter.ts
+- blob:d8daaca25bd6d18572bb4a65283bee167e802487  server/src/oauth-consent.ts
+- blob:1897b50845df6914f3ba655c65607c2ae0ccb32b  server/src/oauth-interaction.ts
+- blob:d634224233d283003fae689b60ffd43a25eb5928  server/src/oauth-provider.ts
+- blob:14a3db5012c31eec41825771e26c4d4d9e854e04  server/src/oauth-resource.ts
+- blob:1700be5499a1358043051d32b5eb8f6d4f02d07b  server/src/oauth-return.ts
+- fp:962b531b466f44c28a7aae619285acd7f9043b67e344a4a25086b9a8204c1c36  server/src/accounts.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-client.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-jwks.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-vault.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/auth.ts
+- fp:24dad0471c27181b4a0f84fdd919edc875535a7b46b0e773973030d7b777b4d7  server/src/main.ts
+- fp:90a98286238624ed2b69520cd972ef018f7d635b45e01dfe49298355fce2c0ed  server/src/mcp.ts
+- fp:7da8e8ac29250c35c193726fc0755651f57178bf0b9d3f472a04e5bdf49b52a7  server/src/oauth-adapter.ts
+- fp:9be5ae79620d2d400a756a2d02ee0483048c987abab28f4706df331a89d7ec8e  server/src/oauth-consent.ts
+- fp:34a6df960b32ffd788929588403985edad0c6aedf81ff6108d2be41e4c37ba81  server/src/oauth-interaction.ts
+- fp:9e6bf5cf11c1711757747e9254569cf939273b75f037708ccf0a7576d4149b9f  server/src/oauth-provider.ts
+- fp:8ba18d4a00b00ba5edee3fe918ebf967bce25bd78cdaf3a9c5eec9932c399803  server/src/oauth-resource.ts
+- fp:568ba98cc7b16f454be3a3c00e53824f8d737d342dd04bcb67956cc7e882d29a  server/src/oauth-return.ts
+
+## Geprüfte Dateien
+
+- sha256:7859ad14940845147dbb11edbe1bec2b235dd984bdadf16b9cf20551f5bc529f  server/src/accounts.ts
+- sha256:1d7b80e692f464b1bbae9da1c57992a4168768ee2501818bf3eb2e1380b36f44  server/src/apple-client.ts
+- sha256:5f65599dca389d95c2e497abf2d1b957239c4479941e52d58ef12dededb657d7  server/src/apple-jwks.ts
+- sha256:04bd05f3915d7b055aa06b1710bdbaf2e083ac394340a6f4233e8b3b63b3ec0e  server/src/apple-vault.ts
+- sha256:5883f73ccbc1dbb3e5d4cab0d475b51037a17dbf2cc2a79256453e5d77b3b1a7  server/src/apple.ts
+- sha256:b36ce99cc8f92965a88b75bafe862b5f287f6134a04b6b50a2c4602ad7dd22ee  server/src/auth.ts
+- sha256:caf04dd72327c4c6b53ba44306503221e1f605b02a2d1035eff8c5b20bd11f2a  server/src/main.ts
+- sha256:3abf6a404f107594c290990e0b2320734d34a5c1e28f0c0fa694c69fa61d23ff  server/src/mcp.ts
+- sha256:d7e1f44f51388f98d0538d91cfb4e05ea3d3789fd7f9cb947f80e858e063714f  server/src/oauth-adapter.ts
+- sha256:0d32e100bfb7a1b7301179cd04de81c54dd51744b21695ad6a0b14e342ddfc74  server/src/oauth-consent.ts
+- sha256:07691c8eb0b868db5d3c42a12a2ec33b4fb2122f81ccf7c86f8b87a35449dd50  server/src/oauth-interaction.ts
+- sha256:4acca21ff56b0f303215554a6b666e69bd7706896a619ced9c2758f6af994b07  server/src/oauth-provider.ts
+- sha256:24a2f37e648f87e353c145a14bdd5b4c74bd16868a3926b2764d4dc419730228  server/src/oauth-resource.ts
+- sha256:72b52fe673c436aec79d3058ba2108aff6d3ac3ddd5c1bec462996c82510b10c  server/src/oauth-return.ts
+
+## Prüfbasis
+
+- base: d481db10586c2404347230e13a1eac1c32f09fa6
+- blob:db50b45e962160645b09966bfc29bad49d7f27c8  server/src/accounts.ts
+- blob:32ecc05c72fcab7a31b91a068ff7e603046a54a9  server/src/apple-client.ts
+- blob:779d15e35beb312942539fef17e3d38e154cf45a  server/src/apple-jwks.ts
+- blob:2f27e264b285ca9da681090e610c4d6128c63826  server/src/apple-vault.ts
+- blob:8f1ec55d46ef55224c630ddecfd5469413dbdd92  server/src/apple.ts
+- blob:a4fe97d6bc23056fa30368658dfaf8056045c91c  server/src/auth.ts
+- blob:201873269a6ac5c44fe8e1155e675d5ed484a590  server/src/main.ts
+- blob:89dfc50e34c98dfa4f11cb1131a8055063271b0c  server/src/mcp.ts
+- blob:3a868b8cb1956105a2286e8899c5e36061f9c5a2  server/src/oauth-adapter.ts
+- blob:d8daaca25bd6d18572bb4a65283bee167e802487  server/src/oauth-consent.ts
+- blob:1897b50845df6914f3ba655c65607c2ae0ccb32b  server/src/oauth-interaction.ts
+- blob:d634224233d283003fae689b60ffd43a25eb5928  server/src/oauth-provider.ts
+- blob:14a3db5012c31eec41825771e26c4d4d9e854e04  server/src/oauth-resource.ts
+- blob:1700be5499a1358043051d32b5eb8f6d4f02d07b  server/src/oauth-return.ts
+- fp:962b531b466f44c28a7aae619285acd7f9043b67e344a4a25086b9a8204c1c36  server/src/accounts.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-client.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-jwks.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple-vault.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/apple.ts
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server/src/auth.ts
+- fp:113723d244a8287aca63790bbab30e6c24a5c1d3b9ad2489bef278c42e5af39b  server/src/main.ts
 - fp:90a98286238624ed2b69520cd972ef018f7d635b45e01dfe49298355fce2c0ed  server/src/mcp.ts
 - fp:7da8e8ac29250c35c193726fc0755651f57178bf0b9d3f472a04e5bdf49b52a7  server/src/oauth-adapter.ts
 - fp:9be5ae79620d2d400a756a2d02ee0483048c987abab28f4706df331a89d7ec8e  server/src/oauth-consent.ts

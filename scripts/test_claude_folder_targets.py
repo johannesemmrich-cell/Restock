@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Strukturtest (Issue #288, Epic #279 A1, T15/AC-9): Der Ordner `SmartCart/Claude/` gehört nur zum App-Ziel.
+"""Strukturtest (Issue #288, Epic #279 A1, T15/AC-9; erweitert mit Issue #289, A2, T21–T25).
 
-Die drei Claude-Dateien stehen in den Sources von `Restock` und in keinem anderen Ziel (Widget, Teilen-Erweiterung,
-Tests); die drei Testdateien nur in `RestockTests`. Gelesen wird `project.pbxproj`, weil das Bündel die
-Zielzugehörigkeit nicht kennt. Dazu: der Test steht in der CI-Liste „Strukturtests (Python)“."""
+Der Ordner `SmartCart/Claude/` gehört nur zum App-Ziel: Die sechs Claude-Dateien stehen in den Sources von `Restock`
+und in keinem anderen Ziel (Widget, Teilen-Erweiterung, Tests); die sieben Testdateien nur in `RestockTests`. Gelesen
+wird `project.pbxproj`, weil das Bündel die Zielzugehörigkeit nicht kennt. Dazu: der Test steht in der CI-Liste
+„Strukturtests (Python)“. Seit A2 außerdem: Herkunftszeile der übernommenen Dateien (T22), keine Fähigkeit
+„Mit Apple anmelden“ (T23), Zeilengrenze (T24), keine Oberfläche und kein `withSession` (T25)."""
 import re
 import unittest
 from pathlib import Path
@@ -11,11 +13,19 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 PBX = R / "Restock.xcodeproj" / "project.pbxproj"
 CI = R / ".github" / "workflows" / "ci.yml"
-APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"}
+CLAUDE = R / "SmartCart" / "Claude"
+APP = R / "SmartCart" / "SmartCartApp.swift"
+A1_APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"}
+A2_APP_FILES = {"Nonce.swift", "AccountState.swift", "AccountWiring.swift"}
+APP_FILES = A1_APP_FILES | A2_APP_FILES
 # Weitere Dateien der Gruppe aus späteren Schritten (A4, #291: Abschrift); ihre Zielzugehörigkeit prüft RestockTests/ClaudeTranscriptTests.
 GROUP_OTHERS = {"ClaudeTranscript.swift"}
-TEST_FILES = {"ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift"}
+TEST_FILES = {
+    "ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift",
+    "NonceTests.swift", "AccountStateTests.swift", "AccountWiringTests.swift", "AccountLiveServiceTests.swift",
+}
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
+MAX_A2_LINES = 240
 
 
 def _objects(text):
@@ -50,6 +60,10 @@ def claude_group_children(text):
     return None
 
 
+def _read(path):
+    return path.read_text(encoding="utf-8")
+
+
 class ClaudeFolderTargetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -59,6 +73,7 @@ class ClaudeFolderTargetsTests(unittest.TestCase):
     def test_all_targets_found(self):
         self.assertTrue(TARGETS <= set(self.sources), f"Ziele gefunden: {sorted(self.sources)}")
 
+    # T21 (AC-10)
     def test_app_files_only_in_restock(self):
         for target in TARGETS:
             hits = APP_FILES & self.sources.get(target, set())
@@ -67,6 +82,7 @@ class ClaudeFolderTargetsTests(unittest.TestCase):
             else:
                 self.assertEqual(hits, set(), f"{target} kompiliert {sorted(hits)}")
 
+    # T21 (AC-10)
     def test_test_files_only_in_restock_tests(self):
         for target in TARGETS:
             hits = TEST_FILES & self.sources.get(target, set())
@@ -78,12 +94,61 @@ class ClaudeFolderTargetsTests(unittest.TestCase):
     def test_claude_group_holds_the_app_files(self):
         self.assertEqual(claude_group_children(self.text), APP_FILES | GROUP_OTHERS)
         for name in APP_FILES:
-            self.assertTrue((R / "SmartCart" / "Claude" / name).is_file(), name)
+            self.assertTrue((CLAUDE / name).is_file(), name)
 
     def test_listed_in_ci_structural_tests(self):
         ci = CI.read_text(encoding="utf-8")
         block = ci.split("name: Strukturtests (Python)", 1)[1].split("- name:", 1)[0]
         self.assertIn("scripts/test_claude_folder_targets.py", block)
+
+
+class ClaudeAccountStructureTests(unittest.TestCase):
+    """Issue #289 (A2): was an den drei neuen Dateien ohne Kompilieren prüfbar ist."""
+
+    def _a2(self, name):
+        path = CLAUDE / name
+        self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+        return _read(path)
+
+    # T22 (AC-11)
+    def test_first_line_names_origin_and_adaptation(self):
+        for name in sorted(A2_APP_FILES):
+            first = self._a2(name).split("\n", 1)[0]
+            self.assertTrue(first.startswith("//"), f"{name}: Zeile 1 ist kein Kommentar")
+            for needle in ("henemm/loose-ends", "df675ef", "angepasst"):
+                self.assertIn(needle, first, f"{name}: Zeile 1 nennt „{needle}“ nicht")
+            adaptation = first.split("angepasst", 1)[1].strip(" :.")
+            self.assertGreater(len(adaptation), 20, f"{name}: Zeile 1 nennt die Anpassung nicht")
+        first = self._a2("AccountState.swift").split("\n", 1)[0]
+        for needle in ("5xx", "withSession"):
+            self.assertIn(needle, first, f"AccountState.swift: Zeile 1 nennt „{needle}“ nicht")
+
+    # T23 (AC-12): Wächter, schon vor der Umsetzung grün.
+    def test_no_sign_in_with_apple_capability(self):
+        files = sorted(p for p in R.rglob("*.entitlements") if "build" not in p.parts and ".git" not in p.parts)
+        self.assertTrue(files, "keine Entitlements-Datei gefunden")
+        for path in files + [R / "project.yml", PBX]:
+            self.assertNotIn("applesignin", _read(path).lower(), str(path.relative_to(R)))
+
+    # T24 (AC-13)
+    def test_new_files_stay_within_line_budget(self):
+        counts = {name: len(self._a2(name).splitlines()) for name in sorted(A2_APP_FILES)}
+        self.assertLessEqual(sum(counts.values()), MAX_A2_LINES, f"Zeilen je Datei: {counts}")
+
+    # T25 (AC-14). Zeile 1 von AccountState.swift nennt `withSession` als Entfallenes (T22) und zählt hier nicht.
+    def test_no_ui_no_with_session_no_environment(self):
+        for name in sorted(A2_APP_FILES):
+            self._a2(name)
+        for path in sorted(CLAUDE.glob("*.swift")) + [APP]:
+            body = "\n".join(_read(path).split("\n")[1:])
+            for needle in ("AuthenticationServices", "withSession"):
+                self.assertNotIn(needle, body, f"{path.name} enthält {needle}")
+        app = _read(APP)
+        self.assertEqual(app.count("ClaudeService.account("), 1, "SmartCartApp ruft ClaudeService.account nicht genau einmal")
+        self.assertIsNone(
+            re.search(r"\.environment\([^)\n]*account", app, re.I), "AccountState wird per .environment( gereicht"
+        )
+        self.assertNotIn(".environment(", "".join(_read(p) for p in CLAUDE.glob("*.swift")))
 
 
 if __name__ == "__main__":

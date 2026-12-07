@@ -1,0 +1,21 @@
+F..........F........
+======================================================================
+FAIL: test_app_relevant_paths_need_macos (__main__.Rule.test_app_relevant_paths_need_macos)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/276969989985/scratchpad/red318/scripts/test_ci_path_filter.py", line 47, in test_app_relevant_paths_need_macos
+    self.assertTrue(ccp.needs_macos([path]), path)
+AssertionError: False is not true : .claude/x/Localizable.strings
+
+======================================================================
+FAIL: test_strings_files_are_never_skippable (__main__.Watchdog.test_strings_files_are_never_skippable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/276969989985/scratchpad/red318/scripts/test_ci_path_filter.py", line 226, in test_strings_files_are_never_skippable
+    self.assertFalse(ccp.is_skippable(path), path)
+AssertionError: True is not false : .claude/a.strings
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.322s
+
+FAILED (failures=2)

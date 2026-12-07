@@ -29,8 +29,8 @@ test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/pin
   url.searchParams.set("options", `-c search_path=${schema}`);
   const port = await freePort();
   const root = `http://127.0.0.1:${port}`;
-  // Ohne den Kontext des Testläufers und ohne Apple- oder OAuth-Variablen dieser Shell; PUBLIC_URL und die Tür sind in Restock Pflicht.
-  const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_"));
+  // Ohne den Kontext des Testläufers und ohne Apple-, OAuth- oder APNs-Variablen dieser Shell; PUBLIC_URL und die Tür sind in Restock Pflicht.
+  const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_") && !k.startsWith("APNS_"));
   const settings = { ...Object.fromEntries(inherited), HOST: "127.0.0.1", DATABASE_URL: url.toString(), PORT: String(port), PUBLIC_URL: root, ALLOWED_APPLE_SUBS: "sub.henning" };
   const proc = spawn(process.execPath, [MAIN], { env: settings, stdio: ["ignore", "pipe", "pipe"] });
   let output = "";

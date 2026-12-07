@@ -1,5 +1,24 @@
 # Projekt-Config für das Workflow-Plugin agent-os-openspec (angelegt bei Issue #291, 2026-12-06).
 # qa_gate.py --run führt den Testbefehl selbst aus und stempelt den Lauf; ohne Eintrag brach das Gate ab.
+# Die Testziele heißen nach Xcode-Konvention "RestockTests"/"RestockUITests"; die Standardliste des Code-Gates
+# ("Tests/", "UITests/", … als exakte Pfadkomponente) trifft sie nicht, Testdateien wären in TDD RED gesperrt.
+# Die Liste ersetzt die Standardliste, deshalb stehen deren Einträge mit darin (Issue #289, 2026-12-06).
+strict_code_gate:
+  always_allowed_dirs:
+    - "RestockTests/"
+    - "RestockUITests/"
+    - "Tests/"
+    - "UITests/"
+    - "Test/"
+    - "test/"
+    - "__tests__/"
+    - "tests/"
+    - "spec/"
+    - "docs/"
+    - ".claude/commands/"
+    - "scripts/"
+    - "tools/"
+
 qa_gate:
   test_command: "scripts/qa-unit-tests.sh"
   run_timeout: 2400

@@ -1,0 +1,49 @@
+# AC-9 / T20 Live-Lauf gegen server/scripts/dev-up.sh (Issue #289)
+Commit HEAD: 792b90e158012276fff95f7b4c14c637ac5f711e (dazu uncommittete Arbeitskopie, git diff HEAD sha256[0:16]=a1c1764e3f9eca34)
+Simulator: Restock-Validate-272 (6728F5AB-712F-46E0-A1D1-2047A9771C8E); Node v26.14.0; Postgres postgres (PostgreSQL) 18.7 (Homebrew)
+Token-Werte stehen bewusst nicht in diesem Protokoll.
+
+## Fall logout (2026-12-07T00:28:50Z)
+dev-up.sh-Ausgabe (gefiltert):
+  Postgres auf 127.0.0.1:64094, Daten in /var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.LqbsTxxOlR
+  Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+  Dienst auf http://127.0.0.1:64095 (pid 2848), Ende mit Ctrl-C
+  STATE=/var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.LqbsTxxOlR/state
+Zustandsdatei-Schlüssel: DATABASE_URL PORT SERVICE_URL SESSION_TOKEN 
+Befehl: TEST_RUNNER_RESTOCK_CLAUDE_LIVE_STATE=<STATE> TEST_RUNNER_RESTOCK_CLAUDE_LIVE_CASE=logout xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=6728F5AB-712F-46E0-A1D1-2047A9771C8E -derivedDataPath build/dd-qa -only-testing:RestockTests/AccountLiveServiceTests
+Exit: 0
+Testausgabe (gefiltert):
+      /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=6728F5AB-712F-46E0-A1D1-2047A9771C8E -derivedDataPath build/dd-qa "-only-testing:RestockTests/AccountLiveServiceTests" -resultBundlePath /private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-feat-289-apple-anmeldung/9c5f74dc-7f5e-40b9-9c88-84c2a2d72685/scratchpad/res-logout.xcresult
+  Test Suite 'AccountLiveServiceTests' started at 2026-12-07 01:29:06.331.
+  Test Case '-[RestockTests.AccountLiveServiceTests testT20_AccountStateAgainstLocalService]' started.
+  Test Case '-[RestockTests.AccountLiveServiceTests testT20_AccountStateAgainstLocalService]' passed (0.055 seconds).
+  Test Suite 'AccountLiveServiceTests' passed at 2026-12-07 01:29:06.389.
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.055 (0.058) seconds
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.055 (0.058) seconds
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.055 (0.058) seconds
+  ** TEST SUCCEEDED **
+dev-up.sh beendet; Wegwerf-Ordner noch vorhanden: nein
+
+## Fall delete (2026-12-07T00:29:11Z)
+dev-up.sh-Ausgabe (gefiltert):
+  Postgres auf 127.0.0.1:64159, Daten in /var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.IMkJBvUf7p
+  Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+  Dienst auf http://127.0.0.1:64160 (pid 3536), Ende mit Ctrl-C
+  STATE=/var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.IMkJBvUf7p/state
+Zustandsdatei-Schlüssel: DATABASE_URL PORT SERVICE_URL SESSION_TOKEN 
+Befehl: TEST_RUNNER_RESTOCK_CLAUDE_LIVE_STATE=<STATE> TEST_RUNNER_RESTOCK_CLAUDE_LIVE_CASE=delete xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=6728F5AB-712F-46E0-A1D1-2047A9771C8E -derivedDataPath build/dd-qa -only-testing:RestockTests/AccountLiveServiceTests
+Exit: 0
+Testausgabe (gefiltert):
+      /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=6728F5AB-712F-46E0-A1D1-2047A9771C8E -derivedDataPath build/dd-qa "-only-testing:RestockTests/AccountLiveServiceTests" -resultBundlePath /private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-feat-289-apple-anmeldung/9c5f74dc-7f5e-40b9-9c88-84c2a2d72685/scratchpad/res-delete.xcresult
+  2026-12-07 01:29:26.206064+0100 Restock[3879:45580656] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1072cc2a0> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+  2026-12-07 01:29:26.206174+0100 Restock[3879:45580656] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1072cc2a0> - Failed to recover from error: NSCocoaErrorDomain:134400
+  Recovery encountered the following error: (null):0
+  Test Suite 'AccountLiveServiceTests' started at 2026-12-07 01:29:26.754.
+  Test Case '-[RestockTests.AccountLiveServiceTests testT20_AccountStateAgainstLocalService]' started.
+  Test Case '-[RestockTests.AccountLiveServiceTests testT20_AccountStateAgainstLocalService]' passed (0.050 seconds).
+  Test Suite 'AccountLiveServiceTests' passed at 2026-12-07 01:29:26.806.
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.050 (0.052) seconds
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.050 (0.052) seconds
+  	 Executed 1 test, with 0 failures (0 unexpected) in 0.050 (0.053) seconds
+  ** TEST SUCCEEDED **
+dev-up.sh beendet; Wegwerf-Ordner noch vorhanden: nein

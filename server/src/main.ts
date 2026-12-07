@@ -4,6 +4,7 @@
 // D4 (#284): dazu der OAuth-Aussteller (Wege vor bridge(), mountIssuer, interactionFor, returnFor nach main.ts @ d3888a1), die Tür /mcp
 // (bearerGate, MCP-Handler ohne Werkzeuge) und die Metadaten der Ressource; statt doors() der Vorlage zwei Einträge in ROUTES.
 // Ohne MCP-Werkzeuge und fachliche App-Routen (D3, D5, D6); PUBLIC_URL ist Pflicht ohne Vorgabewert. Der Dienst kennt keinen Testmodus-Schalter.
+// D7 (#287): dazu /app/device (Gerätetoken) und der Waker (deps.waker) aus APNS_*; ohne sie ist der Waker ein No-op.
 import type { EventEmitter } from "node:events";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -15,6 +16,9 @@ import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import type { AuthInfo, McpHttpHandler, OAuthTokenVerifier } from "@modelcontextprotocol/server";
 import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { transcriptRoute } from "./app-routes.ts";
+import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
+import { deviceRoute } from "./app-device.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
 import { authRoutes, type AuthDeps } from "./auth.ts";
@@ -40,6 +44,8 @@ export type StartOptions = {
   oauth?: { publicUrl?: string; keys?: OAuthKeys; fetch?: typeof fetch; verifier?: OAuthTokenVerifier; interaction?: Interaction;
     appleReturn?: ReturnHandler;
   };
+  // APNs settings for the wake-up; without them the waker does nothing (the app fetches when opened).
+  apns?: ApnsConfig;
 };
 export type Running = { url: string; ready: Promise<void>; close: () => Promise<void> };
 
@@ -102,21 +108,40 @@ function buffered(req: IncomingMessage): Promise<Buffer | null> {
   });
 }
 
-// node:http in, Request and Response through the route, node:http out; the body is streamed.
-async function bridge(req: IncomingMessage, res: ServerResponse, handle: Route): Promise<void> {
+// The bridge's own answers: bare, never cached.
+const bare = (res: ServerResponse, status: number, headers: Record<string, string> = {}) =>
+  void res.writeHead(status, { ...headers, "cache-control": "no-store" }).end();
+// Request refuses to carry these methods.
+const UNBUILDABLE = ["TRACE", "TRACK", "CONNECT"];
+
+// null for a request Request cannot express (broken Host, a request line that gives no usable URL).
+function buildRequest(req: IncomingMessage, method: string, raw: Buffer | undefined): Request | null {
   try {
     const headers = new Headers();
     for (let i = 0; i < req.rawHeaders.length; i += 2) headers.append(req.rawHeaders[i], req.rawHeaders[i + 1]);
-    const method = req.method ?? "GET";
-    const raw = method === "GET" || method === "HEAD" ? undefined : await buffered(req);
-    if (raw === null) return void res.writeHead(413, { connection: "close" }).end();
     const body = raw === undefined ? undefined : new Uint8Array(raw);
-    const response = await handle(new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { method, headers, body }));
+    return new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { method, headers, body });
+  } catch {
+    return null;
+  }
+}
+
+// node:http in, Request and Response through the route, node:http out; the body is streamed. Before any route: 501 for a
+// method Request cannot carry, 413 past the body limit, 400 for a request that cannot be built; all with no-store.
+async function bridge(req: IncomingMessage, res: ServerResponse, handle: Route): Promise<void> {
+  try {
+    const method = req.method ?? "GET";
+    if (UNBUILDABLE.includes(method.toUpperCase())) return bare(res, 501, { connection: "close" });
+    const raw = method === "GET" || method === "HEAD" ? undefined : await buffered(req);
+    if (raw === null) return bare(res, 413, { connection: "close" });
+    const request = buildRequest(req, method, raw);
+    if (request === null) return bare(res, 400);
+    const response = await handle(request);
     res.writeHead(response.status, [...response.headers].flat());
     if (response.body === null) res.end();
     else await pipeline(Readable.fromWeb(response.body as NodeReadableStream), res);
   } catch {
-    if (!res.headersSent) res.writeHead(500).end();
+    if (!res.headersSent) bare(res, 500);
     else res.destroy();
   }
 }
@@ -164,9 +189,10 @@ export function mcpRoute(handler: Pick<McpHttpHandler, "fetch">, authenticate: A
 const notFound: Route = async () => new Response(null, { status: 404 });
 
 // D4 adds publicUrl, authenticate and mcp; later steps only add fields, none is removed.
+// waker: D6 calls waker.wake(account) when it creates an order; the routes of D7 do not wake.
 export type RouteDeps = {
   pool: pg.Pool; isReady: () => boolean; window: ErrorWindow; auth: AuthDeps;
-  publicUrl?: string; authenticate: Authenticate; mcp: Pick<McpHttpHandler, "fetch">;
+  publicUrl?: string; authenticate: Authenticate; mcp: Pick<McpHttpHandler, "fetch">; waker: Waker;
 };
 
 // The route table of the running service: exactly these paths, nothing else is reachable through dispatch. The issuer's
@@ -177,6 +203,9 @@ export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
   [METADATA_PATH]: ({ publicUrl }) => (publicUrl === undefined ? notFound : metadataRoute(publicUrl)),
   "/health": ({ pool, isReady, window }) => healthHandler({ pool, isMigrated: isReady, window }),
   "/app/ping": ({ pool, isReady }) => gated(isReady, pingRoute(pool)),
+  // D3 (#283): answers 503 itself (with no-store); the clock is the one of start({ now }).
+  "/app/transcript": ({ pool, isReady, auth }) => transcriptRoute({ pool, isReady, now: auth.now, log: logError }),
+  "/app/device": ({ pool, isReady }) => gated(isReady, deviceRoute(pool)),
   "/auth/apple": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/apple"]),
   "/auth/logout": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/logout"]),
   "/auth/delete": ({ auth, isReady }) => gated(isReady, authRoutes(auth)["/auth/delete"]),
@@ -203,7 +232,8 @@ export async function start(options: StartOptions): Promise<Running> {
   const issuer = mountIssuer(options, pool, isReady, window, keys);
   const verifier = options.oauth?.verifier ?? (issuer.provider && publicUrl ? providerVerifier(issuer.provider, publicUrl) : rejectVerifier);
   const authenticate = publicUrl === undefined ? rejectAll : bearerGate(publicUrl, verifier);
-  const deps: RouteDeps = { pool, isReady, window, auth, publicUrl, authenticate, mcp };
+  const waker = createWaker({ config: options.apns, pool, now, log: logError });
+  const deps: RouteDeps = { pool, isReady, window, auth, publicUrl, authenticate, mcp, waker };
   const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
   // extraRoutes (tests) may replace the auth and ping routes, never /health, /mcp or the resource metadata.
   const routes: Record<string, Route> = {
@@ -314,6 +344,17 @@ function authFromEnvOrExit(): { allowedSubs: ReadonlySet<string>; config?: Apple
   }
 }
 
+// APNs settings, read before pool and port: none is allowed (no wake-up), half of them or an unreadable key ends the process
+// with exit 1, the message names only the variable.
+function apnsFromEnvOrExit(): ApnsConfig | undefined {
+  try {
+    return apnsConfigFromEnv(process.env);
+  } catch (error) {
+    logError(`apns config invalid: ${(error as Error).message}`);
+    process.exit(1);
+  }
+}
+
 // The process: PUBLIC_URL and DATABASE_URL before pool and port, one shutdown on SIGTERM or SIGINT, exit 1 when migrate gives up.
 // An invalid setting ends the process with exit 1, the message names only the variable, never its value.
 async function main(): Promise<void> {
@@ -338,8 +379,9 @@ async function main(): Promise<void> {
     logError(`oauth config invalid: ${(error as Error).message}`);
     process.exit(1);
   }
+  const apns = apnsFromEnvOrExit();
   const running = await start({
-    auth: { allowedSubs, config }, oauth: { publicUrl, keys },
+    auth: { allowedSubs, config }, oauth: { publicUrl, keys }, apns,
     databaseUrl, port: Number(process.env.PORT ?? 8080), host: process.env.HOST ?? "127.0.0.1",
     migrationsDir: join(import.meta.dirname, "../migrations"),
   });

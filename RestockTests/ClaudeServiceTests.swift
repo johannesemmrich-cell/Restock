@@ -98,6 +98,8 @@ final class ClaudeServiceTests: XCTestCase {
 
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     private static let claudeFiles = ["ServiceClient.swift", "SessionStore.swift", "KeychainSessionStore.swift"]
+    /// A2 (#289): Kontozustand, Nonce, Verdrahtung.
+    private static let accountFiles = ["Nonce.swift", "AccountState.swift", "AccountWiring.swift"]
 
     private func source(_ name: String) throws -> String {
         try String(contentsOf: Self.root.appending(path: "SmartCart/Claude/\(name)"), encoding: .utf8)
@@ -107,7 +109,7 @@ final class ClaudeServiceTests: XCTestCase {
         let folder = Self.root.appending(path: "SmartCart/Claude")
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path()).filter { $0.hasSuffix(".swift") }
         // Dazu die Abschrift (A4, #291): sie nutzt kein Netz, das prüft die Schleife unten ebenfalls.
-        XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"]))
+        XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"] + Self.accountFiles))
         for name in names where name != "ServiceClient.swift" {
             XCTAssertFalse(try source(name).contains("URLSession("), name)
             XCTAssertFalse(try source(name).contains("URLSession."), name)
@@ -123,7 +125,7 @@ final class ClaudeServiceTests: XCTestCase {
     }
 
     func testT14_NoFixedServiceAddressAndNoUserDefaults() throws {
-        for name in Self.claudeFiles {
+        for name in Self.claudeFiles + Self.accountFiles {
             let text = try source(name)
             XCTAssertFalse(text.contains("https://"), "\(name): feste Dienstadresse")
             XCTAssertFalse(text.contains("http://"), "\(name): feste Dienstadresse")

@@ -227,7 +227,7 @@ test("kreuz: gueltige app-sitzung an /mcp -> 401 mit www-authenticate", async (t
   assert.equal((await mcpStatus(running, a.token.access_token)).status, 200, "Gegenprobe: das echte Claude-Token wird angenommen");
 });
 
-// 2. Claude-Access- und Refresh-Token sind keine App-Sitzung. App-Türen in Restock: GET /app/ping, POST /auth/logout, POST /auth/delete.
+// 2. Claude-Access- und Refresh-Token sind keine App-Sitzung. App-Türen in Restock: GET /app/ping, POST /app/transcript (D3), POST /app/device (D7), POST /auth/logout, POST /auth/delete.
 // /auth/logout antwortet nach D2 auch auf ein unbekanntes Token mit 204 (die Antwort verrät nie, ob ein Token galt); hier zählt,
 // dass es nichts beendet: weder die App-Sitzung noch das Claude-Token.
 test("kreuz: claude-access- und refresh-token an den app-tueren -> 401", async (t) => {
@@ -236,10 +236,14 @@ test("kreuz: claude-access- und refresh-token an den app-tueren -> 401", async (
   for (const credential of [a.token.access_token, a.token.refresh_token] as string[]) {
     const name = credential.slice(0, 6);
     assert.equal((await appDoor(running, credential, "GET", "/app/ping")).status, 401, `/app/ping mit ${name}`);
+    assert.equal((await appDoor(running, credential, "POST", "/app/transcript")).status, 401, `/app/transcript mit ${name} (D3, #283)`);
+    assert.equal((await appDoor(running, credential, "POST", "/app/device")).status, 401, `/app/device mit ${name} (D7, #287)`);
     assert.equal((await appDoor(running, credential, "POST", "/auth/delete")).status, 401, `/auth/delete mit ${name}`);
     assert.equal((await appDoor(running, credential, "POST", "/auth/logout")).status, 204, `/auth/logout mit ${name}: D2 antwortet immer 204`);
   }
   assert.equal(await count(running.pool, "accounts"), 2, "kein Konto gelöscht");
+  assert.equal(await count(running.pool, "transcripts"), 0, "ein Claude-Token hat eine Abschrift abgelegt");
+  assert.equal(await count(running.pool, "device_tokens"), 0, "ein Claude-Token hat ein Gerät angemeldet");
   assert.equal(await count(running.pool, "sessions"), sessions, "eine Sitzung beendet");
   assert.equal((await appDoor(running, a.app, "GET", "/app/ping")).status, 204, "Gegenprobe: die App-Sitzung wird angenommen");
   assert.equal((await mcpStatus(running, a.token.access_token)).status, 200, "das Claude-Token gilt nach dem Abmeldeversuch weiter");
