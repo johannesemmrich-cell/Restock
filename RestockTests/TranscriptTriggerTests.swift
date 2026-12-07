@@ -41,6 +41,9 @@ import XCTest
 
         func active() { trace.append("active") }
 
+        /// Abholen ohne Spur in `trace` (Auslöser aus `make`); erst danach ist die Startrunde vorbei.
+        var silentPulls = 0
+
         // Abholen (Issue #293): `pull` beim Beginn, `pulled` beim Ende.
 
         /// Das nächste Abholen bleibt offen, bis `releasePull()` gerufen wird.
@@ -159,7 +162,9 @@ import XCTest
     /// Ein Auslöser mit gezählter Aktion und Schein-Uhr; die Entprellzeit ist die Vorgabe des Typs (2 s).
     private func make(_ calls: Calls, _ clock: FakeClock) -> TranscriptTrigger {
         let trigger = TranscriptTrigger(
-            send: { await calls.send() }, onActive: { calls.active() }, sleep: { try await clock.sleep($0) }
+            send: { @MainActor in await calls.send() },
+            pull: { @MainActor in calls.silentPulls += 1 },
+            onActive: { calls.active() }, sleep: { try await clock.sleep($0) }
         )
         triggers.append(trigger)
         return trigger
@@ -168,7 +173,7 @@ import XCTest
     /// Wie `make`, dazu das gezählte Abholen (Issue #293).
     private func makeWithPull(_ calls: Calls, _ clock: FakeClock) -> TranscriptTrigger {
         let trigger = TranscriptTrigger(
-            send: { await calls.send() }, pull: { await calls.pull() }, onActive: { calls.active() },
+            send: { @MainActor in await calls.send() }, pull: { @MainActor in await calls.pull() }, onActive: { calls.active() },
             sleep: { try await clock.sleep($0) }
         )
         triggers.append(trigger)
@@ -201,7 +206,7 @@ import XCTest
     private func started(_ calls: Calls, _ clock: FakeClock) async throws -> TranscriptTrigger {
         let trigger = make(calls, clock)
         trigger.start()
-        try await waitUntil("Sendung beim Start") { calls.trace == ["send", "sent"] }
+        try await waitUntil("Sendung und Abholen beim Start") { calls.trace == ["send", "sent"] && calls.silentPulls == 1 }
         return trigger
     }
 

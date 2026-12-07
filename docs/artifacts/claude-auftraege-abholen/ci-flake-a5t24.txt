@@ -1,0 +1,40 @@
+Wackelnder Test A5-T24 (testA5T24_ARealSaveOnAnInMemoryContainerTriggers), Issue #293
+=====================================================================================
+
+Befund CI: Lauf 47880968771, Job test (Xcode 26.6), 2026-12-07 18:11Z:
+  "Frist abgelaufen: ModelContext.didSave nach echtem save()" (RestockTests/TranscriptTriggerTests.swift:356).
+  Frühere CI-Läufe (47819588108, 47793549939, 47826714474): Job test grün, Fehler einmalig.
+
+Ursache (Testcode):
+  - SmartCart/Claude/TranscriptTrigger.swift sendNow(): seit A6 folgt in der Startrunde nach "await send()"
+    "if withPull { await pull() }"; "sending" bleibt bis zum Ende der Runde gesetzt.
+  - RestockTests/TranscriptTriggerTests.swift started() wartete nur auf trace == ["send","sent"]. make() gab
+    keinen pull mit (Vorgabe "{}", nicht MainActor-isoliert, Swift-5-Modus: Sprung auf den allgemeinen Executor
+    und zurück) und send als nicht isolierte Closure. Zwischen "sent" und "sending = false" liegt damit ein
+    Fenster, in dem der Test schon weiterläuft.
+  - Fällt das echte save() in dieses Fenster, landet sendLater() im Zweig "if sending { again = true }":
+    kein Entprell-Warten, clock.waiting bleibt 0, die Frist läuft ab. Das App-Verhalten selbst ist gewollt
+    (A6-T36b/c: Speichern während einer Runde führt genau eine weitere Sendung direkt danach aus).
+
+Nachstellen:
+  1. Gleicher Weg wie CI, Einzeltest 200-mal unter Last (10 x yes, 10 Kerne), lokal Xcode/Swift 6.4.2:
+     200/200 grün. Fenster lokal zu kurz, um es zu treffen.
+  2. Wegwerf-Änderung (nicht festgeschrieben): make() mit pull = 30 ms Task.sleep, das Fenster aufgeweitet.
+     Einzeltest 20-mal: 20 von 20 rot, Meldung wortgleich zur CI:
+     "failed - Frist abgelaufen: ModelContext.didSave nach echtem save()"  (Executed 20 tests, with 20 failures)
+
+Korrektur (nur Testcode, App-Code unverändert):
+  - make(): send und pull als @MainActor-Closures; pull zählt Calls.silentPulls.
+  - started(): wartet auf trace == ["send","sent"] UND silentPulls == 1. Da send/pull auf dem MainActor laufen,
+    kehrt die Runde ohne Executor-Wechsel zurück; "sending = false" fällt in denselben Main-Job wie das Zählen.
+  - makeWithPull(): send und pull ebenso als @MainActor-Closures.
+
+Gegenbeweis:
+  3. Korrektur + dasselbe aufgeweitete Fenster (pull 30 ms vor dem Zählen), Einzeltest 20-mal:
+     Executed 20 tests, with 0 failures.
+
+Endgültige Fassung (pull zählt nur, keine Verzögerung):
+  4. Ganze Klasse TranscriptTriggerTests 20-mal: Executed 340 tests, with 0 failures (2026-12-07 22:05 MEZ).
+  5. Ganze Unit-Suite (scripts/qa-unit-tests.sh, Restock-Validate-iMac):
+     Executed 1040 tests, with 1 test skipped and 0 failures. ** TEST SUCCEEDED **
+  6. scripts/test_claude_folder_targets.py: 15 Tests OK (App-Code-Umfang unverändert 248/250).
