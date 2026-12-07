@@ -1,5 +1,6 @@
 // Eigener Prüfer statt Ajv (Vorlage Healthy Habits server/src/transcripts.ts @ d3888a1 nutzt Ajv); neu geschrieben für genau die
 // Schema-Wörter des Vertrags (Issue #283). Ein unbekanntes Wort oder ein unauflösbarer Verweis lässt das Laden scheitern.
+// D6 (#286): dazu oneOf, enum, minItems und minProperties für die Schemata von Auftrag und Ergebnis.
 import { readFileSync } from "node:fs";
 
 export type Check = (value: unknown) => string | undefined;
@@ -12,7 +13,7 @@ const TYPES: Record<string, (value: unknown) => boolean> = {
   boolean: (value) => typeof value === "boolean",
 };
 const EXTRAS = ["$schema", "$id", "title", "description"];
-const NUMBERS = ["minLength", "maxLength", "maxItems", "minimum", "exclusiveMinimum", "maximum"];
+const NUMBERS = ["minLength", "maxLength", "minItems", "maxItems", "minProperties", "minimum", "exclusiveMinimum", "maximum"];
 const patterns = new Map<string, RegExp>();
 const invalid = (word: string): Error => new Error(`schema: ${word}`);
 
@@ -48,6 +49,8 @@ function inspect(node: unknown, defs: Node): void {
     else if (word === "properties" || word === "$defs") fine = isObject(value) && (Object.values(value).forEach((inner) => inspect(inner, defs)), true);
     else if (word === "items") fine = (inspect(value, defs), true);
     else if (word === "$ref") fine = acyclic(value, defs);
+    else if (word === "oneOf") fine = Array.isArray(value) && value.length > 0 && (value.forEach((inner) => inspect(inner, defs)), true);
+    else if (word === "enum") fine = Array.isArray(value) && value.length > 0 && value.every((entry) => typeof entry === "string");
     else fine = false;
     if (!fine) throw invalid(word);
   }
@@ -69,6 +72,7 @@ function scalarWord(node: Node, value: string | number): string | undefined {
 // Keys are read as own properties only; the reason names path and word, never a value or a key the schema does not know.
 function objectReason(node: Node, value: Node, path: string, defs: Node): string | undefined {
   for (const key of (node.required as string[] | undefined) ?? []) if (!Object.hasOwn(value, key)) return `${path}: required`;
+  if (node.minProperties !== undefined && Object.keys(value).length < (node.minProperties as number)) return `${path}: minProperties`;
   const properties = (node.properties as Node | undefined) ?? {};
   for (const key of Object.keys(value)) {
     if (Object.hasOwn(properties, key)) {
@@ -86,11 +90,16 @@ function check(node: Node, value: unknown, path: string, defs: Node): string | u
   }
   if (node.type !== undefined && !TYPES[node.type as string](value)) return `${path}: type`;
   if (Object.hasOwn(node, "const") && value !== node.const) return `${path}: const`;
+  // Exactly one branch must take the value; the reason never tells which branch came close.
+  if (node.oneOf !== undefined && (node.oneOf as Node[]).filter((branch) => check(branch, value, path, defs) === undefined).length !== 1) return `${path}: oneOf`;
+  // Before the scalar branch: an enum holds for a value of any type.
+  if (node.enum !== undefined && !(node.enum as unknown[]).includes(value)) return `${path}: enum`;
   if (typeof value === "string" || typeof value === "number") {
     const word = scalarWord(node, value);
     return word === undefined ? undefined : `${path}: ${word}`;
   }
   if (Array.isArray(value)) {
+    if (node.minItems !== undefined && value.length < (node.minItems as number)) return `${path}: minItems`;
     if (node.maxItems !== undefined && value.length > (node.maxItems as number)) return `${path}: maxItems`;
     if (node.items === undefined) return undefined;
     for (const [index, entry] of value.entries()) {

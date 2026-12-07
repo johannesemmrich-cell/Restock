@@ -14,14 +14,14 @@ const AHEAD_MS = 15 * 60_000;
 const LISTS = [["items", ["lastModified"]], ["recentlyCompleted", ["completedAt", "lastModified"]], ["dueSoon", ["dueSince"]]] as const;
 
 // Milliseconds of a real calendar instant from 1970 on, else NaN: Date.UTC rolls 30 February over, the way back shows it.
-function instant(text: string): number {
+export function instant(text: string): number {
   const [year, month, day, hour, minute, second] = text.split(/[-T:Z]/).map(Number);
   const ms = Date.UTC(year, month - 1, day, hour, minute, second);
   return year >= 1970 && new Date(ms).toISOString().replace(".000Z", "Z") === text ? ms : NaN;
 }
 
 // U+0000 or a lone surrogate in a text: Postgres could not store it. Keys need no look, the form allows only its own.
-const badText = (entry: Entry): boolean => Object.values(entry).some((value) => typeof value === "string" && (value.includes("\u0000") || !value.isWellFormed()));
+export const badText = (entry: Entry): boolean => Object.values(entry).some((value) => typeof value === "string" && (value.includes("\u0000") || !value.isWellFormed()));
 
 // What the form cannot say; the reason names path and rule, never content.
 function rules(doc: Transcript, nowMs: number): string | undefined {

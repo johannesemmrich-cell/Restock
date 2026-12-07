@@ -72,7 +72,7 @@ export type Deletion = { deleted: boolean; tokens: { blob: Buffer; clientId: str
 
 // One transaction: lock the account first (a concurrent deletion waits and then finds nothing), read its Apple tokens ordered by
 // client id, remove the account; sessions and the Apple tokens follow by their foreign keys. Later steps add their own tables
-// here (and to test/fixtures.ts). An unknown account changes nothing.
+// here (and to test/fixtures.ts). D6 (#286): orders, with their results, follow by ON DELETE CASCADE as well. An unknown account changes nothing.
 export async function deleteAccount(pool: pg.Pool, accountId: string): Promise<Deletion> {
   const client = await pool.connect();
   try {

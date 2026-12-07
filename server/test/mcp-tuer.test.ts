@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { OAuthError, OAuthErrorCode, type AuthInfo } from "@modelcontextprotocol/server";
 import pg from "pg";
-import { findOrCreate } from "../src/accounts.ts";
+import { createSession, findOrCreate } from "../src/accounts.ts";
 import { putTranscript } from "../src/transcripts.ts";
-import { due, empty, full, item, store, storeId } from "./abschrift.ts";
+import { due, empty, full, id, item, store, storeId } from "./abschrift.ts";
+import { DEVICE } from "./auftrag.ts";
 import { service, type Doc, type T } from "./service.ts";
 
 const ORIGIN = "https://restock.test";
@@ -122,4 +123,53 @@ test("AC-12: ohne Token und mit falschem Token 401 ohne MCP-Körper, auch für t
   const good = await post(running, bodies[3], "Bearer token-henning");
   assert.equal(good.status, 200);
   assert.match(await good.text(), /Hackfleisch/);
+});
+
+// D6 (#286), Spec docs/specs/services/claude-dienst-auftraege.md, „Expected Behavior“ und AC-12: die ganze Kette am echten Dienst.
+// Der Auftrag entsteht über /mcp, die App holt ihn über HTTP ab und meldet das Ergebnis, Claude liest es über /mcp.
+test("D6 Kette: add_items über /mcp, Abholen und Ergebnis über die App-Wege, get_order_result zeigt done; das zweite Konto bleibt außen vor", async (t) => {
+  const { running } = await world(t);
+  const pool = new pg.Pool({ connectionString: running.databaseUrl });
+  t.after(async () => { await pool.end(); });
+  const appToken = async (who: string) => createSession(pool, await findOrCreate(pool, `001234.${who}.0815`));
+  const [henningApp, annaApp] = [await appToken("henning"), await appToken("anna")];
+  const henning = await session(t, running, "token-henning");
+  const anna = await session(t, running, "token-anna");
+  const app = (token: string, path: string, body?: Doc) => fetch(`${running.url}${path}`, {
+    method: "POST", body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { authorization: `Bearer ${token}`, "x-device": DEVICE, ...(body === undefined ? {} : { "content-type": "application/json" }) },
+  });
+  const lidl = storeId(1);
+
+  const placed = await data(henning, "add_items", { lines: ["500 g Hackfleisch", "Milch"], storeID: lidl.toLowerCase() });
+  assert.equal(placed.state, "pending");
+  assert.deepEqual(await data(henning, "get_order_result", { orderID: placed.orderID }), { orderID: placed.orderID, kind: "add_items", state: "pending" });
+
+  assert.equal((await app(annaApp, "/app/orders/claim")).status, 204, "Anna holt Hennings Auftrag nicht");
+  const claimed = await app(henningApp, "/app/orders/claim");
+  assert.equal(claimed.status, 200);
+  const order: Doc = await claimed.json();
+  assert.deepEqual(order, {
+    version: 1, id: placed.orderID, kind: "add_items", storeID: lidl,
+    lines: placed.lines.map((line: Doc) => ({ id: line.lineID, text: line.text })),
+  });
+  assert.deepEqual(order.lines.map((line: Doc) => line.text), ["500 g Hackfleisch", "Milch"]);
+  assert.equal((await app(henningApp, "/app/orders/claim")).status, 204, "gleich danach liegt nichts mehr bereit");
+
+  const result = {
+    orderID: placed.orderID, outcome: "done",
+    lines: [
+      { lineID: order.lines[0].id, outcome: "added", itemID: id(7), storeID: lidl },
+      { lineID: order.lines[1].id, outcome: "duplicate", itemID: id(1), storeID: lidl },
+    ],
+  };
+  assert.equal((await app(annaApp, "/app/orders/result", result)).status, 409, "Anna meldet nicht für Henning");
+  assert.equal((await app(henningApp, "/app/orders/result", result)).status, 204);
+  assert.equal((await app(henningApp, "/app/orders/result", { orderID: placed.orderID, outcome: "rejected", reason: "stale" })).status, 204, "Wiederholung ohne Wirkung");
+
+  const done = await tool(henning, "get_order_result", { orderID: placed.orderID });
+  assert.deepEqual(JSON.parse(done.text), { orderID: placed.orderID, kind: "add_items", state: "done", lines: result.lines });
+  assert.ok(!done.text.includes("Hackfleisch"), "der Text des Auftrags geht nie zurück");
+  const foreign = await tool(anna, "get_order_result", { orderID: placed.orderID });
+  assert.deepEqual(foreign, { text: "Auftrag nicht gefunden.", isError: true });
 });

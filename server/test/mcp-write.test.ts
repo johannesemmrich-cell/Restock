@@ -88,7 +88,10 @@ test("AC-6: Kennungen in Kleinbuchstaben werden angenommen und groß gespeichert
   const { pool, client } = await world(t);
   await json(client, "move_item", { itemID: id(1).toLowerCase(), expectedLastModified: STAMP, storeID: storeId(2).toLowerCase() });
   await json(client, "add_items", { lines: ["Milch"], storeID: storeId(1).toLowerCase() });
-  const [move, add] = await orders(pool);
+  // Beide Aufträge tragen dieselbe Uhrzeit: nach der Art suchen, nicht nach der Reihenfolge.
+  const rows = await orders(pool);
+  const move = rows.find((row) => row.kind === "move_item");
+  const add = rows.find((row) => row.kind === "add_items");
   assert.equal(move.doc.itemID, id(1));
   assert.equal(move.doc.storeID, storeId(2));
   assert.equal(add.doc.storeID, storeId(1));
@@ -113,6 +116,10 @@ test("AC-7: was die Form des Vertrags verletzt, ergibt den festen Satz und speic
     ["update_item", { ...ITEM, fields: { unit: "x".repeat(21) } }],
     ["update_item", { ...ITEM, fields: { note: "x".repeat(501) } }],
     ["move_item", { ...ITEM, storeID: "Lidl" }],
+    // Vier Ligaturen ﬀ würden mit toUpperCase zu acht F: keine UUID, auch wenn sie danach so aussähe.
+    ["move_item", { ...ITEM, storeID: `${"\ufb00".repeat(4)}-0000-4000-8000-000000000001` }],
+    ["check_off", { ...ITEM, itemID: `${"\ufb00".repeat(4)}-0000-4000-8000-000000000001` }],
+    ["add_items", { lines: ["Milch"], storeID: `${"\ufb00".repeat(4)}-0000-4000-8000-000000000001` }],
     ["withdraw_item", { ...ITEM, expectedLastModified: "gestern" }],
   ];
   for (const [tool, args] of cases) await refused(client, tool, args, INVALID);
@@ -169,7 +176,7 @@ test("AC-8: get_order_result zeigt pending, dann done mit den Zeilen; der Text d
   assert.deepEqual(await json(client, "get_order_result", { orderID: orderID.toLowerCase() }), { orderID, kind: "add_items", state: "pending" }, "Kleinschreibung");
   await claimOrder(pool, henning, DEVICE, NOW);
   assert.equal((await json(client, "get_order_result", { orderID })).state, "pending", "auch während ein Gerät ihn hält");
-  const result = { ...load("valid", "result-add_items.json"), orderID };
+  const result: Doc = { ...load("valid", "result-add_items.json"), orderID };
   assert.equal(await putResult(pool, henning, DEVICE, result, NOW), "stored");
   const answer = await call(client, "get_order_result", { orderID });
   assert.deepEqual(JSON.parse(answer.text), { orderID, kind: "add_items", state: "done", lines: result.lines });
@@ -181,7 +188,7 @@ test("AC-8: rejected nennt Grund und Artikel; done eines einzelnen Artikels nenn
   for (const name of ["result-stale.json", "result-missing.json", "result-invalid.json", "result-check_off.json"]) {
     const { orderID } = await json(client, "check_off", ITEM);
     await claimOrder(pool, henning, DEVICE, NOW);
-    const result = { ...load("valid", name), orderID };
+    const result: Doc = { ...load("valid", name), orderID };
     assert.equal(await putResult(pool, henning, DEVICE, result, NOW), "stored", name);
     const { outcome, ...rest } = result;
     assert.deepEqual(await json(client, "get_order_result", { orderID }), { ...rest, kind: "check_off", state: outcome }, name);

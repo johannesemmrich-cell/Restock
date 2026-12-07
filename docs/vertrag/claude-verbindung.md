@@ -338,6 +338,17 @@ geht nach 10 Minuten beim nächsten Abholen erneut hinaus (Muster Loose Ends); d
 Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen). Ein zweites Ergebnis zum selben
 Auftrag ändert beim Dienst nichts.
 
+Ergänzung D6 (Issue #286):
+
+- **Nur das haltende Gerät meldet.** Ein Ergebnis nimmt der Dienst nur von dem Gerät an, an das der Auftrag zuletzt vergeben
+  wurde; jedes andere Gerät bekommt 409. Geht ein Auftrag nach 10 Minuten an ein zweites Gerät, meldet dieses; ein spätes
+  Ergebnis des ersten wird mit 409 abgewiesen und geht verloren.
+- **Verfall.** Ein Auftrag ohne Ergebnis wird 7 Tage nach dem Anlegen nicht mehr ausgegeben, auch nicht erneut;
+  `get_order_result` meldet ihn dann als `expired`. Der Dienst löscht ihn dabei nicht. Ein Ergebnis hat Vorrang: Ein Auftrag
+  mit Ergebnis bleibt `done` bzw. `rejected`, und ein Ergebnis des haltenden Geräts, das erst nach den 7 Tagen eintrifft, wird
+  gespeichert und ersetzt `expired`.
+- Der Dienst gibt die Aufträge eines Kontos in der Reihenfolge ihres Anlegens aus; die App verlässt sich nicht darauf.
+
 ## Ergebnis
 
 Jeder Auftrag bekommt genau ein Ergebnis: `orderID`, `outcome` (`done` oder `rejected`), bei Ablehnung `reason`
@@ -395,6 +406,44 @@ genannt) existiert, auch wenn einzelne Zeilen `invalid` oder `duplicate` sind.
 }
 ```
 
+## Abholen und Ergebnis (D6, Issue #286)
+
+Einzelheiten: `docs/specs/services/claude-dienst-auftraege.md`. Die App holt Aufträge mit `POST /app/orders/claim` ab und meldet
+das Ergebnis mit `POST /app/orders/result`. Beide Wege verlangen die App-Sitzung (`Authorization: Bearer …`) und den Kopf
+`X-Device` (UUID der Installation, beliebige Schreibung, gespeichert und verglichen klein). Jede Antwort trägt
+`Cache-Control: no-store`; keine Ablehnung hat einen Körper oder nennt ihren Grund. Die erste Verletzung in dieser Reihenfolge
+ist die Antwort:
+
+| Antwort | `/app/orders/claim` | `/app/orders/result` |
+|---|---|---|
+| 503 | Dienst noch nicht bereit | ebenso |
+| 405 mit `Allow: POST` | andere Methode | ebenso |
+| 401 mit `WWW-Authenticate: Bearer` | keine oder ungültige Sitzung | ebenso |
+| 400 | `X-Device` fehlt oder ist keine UUID | ebenso |
+| 415 | – (ein Körper wird nicht gelesen) | Inhaltstyp nicht `application/json` |
+| 413 | – | Körper über 65536 Byte |
+| 400 | – | kein strenges UTF-8, kein JSON, Form des Ergebnisses verletzt |
+| 204 | kein offener Auftrag | Ergebnis gespeichert, oder Wiederholung desselben Geräts (ohne Wirkung) |
+| 200 | ein Auftrag: Körper ist das Auftragsdokument ohne Umschlag (`application/json`, Schlüssel sortiert) | – |
+| 409 | – | dieses Gerät hält den Auftrag nicht (auch: unbekannt, fremdes Konto, inzwischen an ein anderes Gerät vergeben) |
+| 500 | Fehler des Dienstes | ebenso |
+
+Ein Abruf gibt höchstens einen Auftrag aus; die App ruft, bis 204 kommt. Das Gerät muss nicht für den Weckruf angemeldet sein.
+Ein Auftrag kommt unverändert und mit derselben Kennung, auch bei der erneuten Ausgabe nach 10 Minuten. Der Körper von
+`result` ist genau ein Ergebnis nach dem Abschnitt „Ergebnis“. Eine Wiederholung desselben Geräts ändert das gespeicherte
+Ergebnis nicht, auch nicht mit anderem Inhalt. Konto löschen (`POST /auth/delete`) entfernt alle Aufträge des Kontos samt
+Ergebnissen.
+
+**Formprüfung des Dienstes.** Der Dienst prüft Auftrag und Ergebnis nur auf ihre Form, nie auf ihre Bedeutung, und ein Ergebnis
+nicht gegen seinen Auftrag (Art, Zeilenkennungen). Maßgeblich sind die Schemata `order-v1.schema.json` und
+`result-v1.schema.json`; Längen zählen in Unicode-Zeichen. Dazu gelten Regeln, die ein Schema nicht ausdrückt:
+
+- Auftrag: `expectedLastModified` ist ein Zeitpunkt, den es im Kalender gibt, ab 1970 (kein 30. Februar, keine Stunde 24);
+  kein Text (`text` einer Zeile, `unit`, `note`) enthält U+0000 oder ein einzelnes Surrogat; keine Zeilenkennung kommt in
+  `lines` doppelt vor.
+- Ergebnis: keine `lineID` kommt doppelt vor; eine Zeile mit `added` oder `duplicate` trägt `itemID`; eine Zeile mit `invalid`
+  trägt weder `itemID` noch `storeID`; ein Ergebnis trägt nie `lines` und `itemID` zugleich.
+
 ## Werkzeuge für Claude
 
 Der Dienst (D5, D6) bietet Claude genau diese Werkzeuge. Lesende antworten aus der zuletzt gesendeten Abschrift und nennen
@@ -445,6 +494,40 @@ Ein Ladenname wird ohne Groß-/Kleinschreibung und Akzente verglichen; tragen me
 `storeID`. Ein unbekannter Laden ergibt immer denselben Satz, gleich ob es die Kennung nirgends oder in einem anderen Konto
 gibt. Die Anleitung, die Claude bei der Verbindung erhält, steht in `server/src/anleitung.ts` (höchstens 2048 Bytes).
 
+### Schreibwerkzeuge (D6, Issue #286)
+
+Einzelheiten: `docs/specs/services/claude-dienst-auftraege.md`. Jedes Schreibwerkzeug legt genau einen Auftrag für das Konto
+aus dem geprüften Token an; kein Werkzeug nimmt ein Konto als Argument. Der Dienst vergibt die Auftragskennung und bei
+`add_items` je Zeile eine Zeilenkennung (zufällige UUID in Großbuchstaben), prüft nur die Form des fertigen Auftrags und führt
+nie selbst etwas aus. Kennungen dürfen in beliebiger Schreibung kommen und werden in Großbuchstaben gewandelt.
+`expectedLastModified` ist der `lastModified` des Artikels, wie Claude ihn in `list_items` oder `search_items` gelesen hat.
+
+| Werkzeug | Argumente | Auftrag |
+|---|---|---|
+| `add_items` | `lines` (1 bis 50 Texte, je 1 bis 200 Zeichen, nicht nur Leerraum), optional `storeID` | `add_items` |
+| `check_off` | `itemID`, `expectedLastModified`, optional `undo` | `check_off`, mit `undo: true` `uncheck` |
+| `update_item` | `itemID`, `expectedLastModified`, `fields` (mindestens eines von `quantity`, `unit`, `note`, `urgent`) | `update_item` |
+| `move_item` | `itemID`, `expectedLastModified`, `storeID` | `move_item` |
+| `withdraw_item` | `itemID`, `expectedLastModified` | `withdraw_item` |
+| `get_order_result` | `orderID` | – (liest) |
+
+- **Antwort eines Schreibwerkzeugs:** `orderID` und `state: "pending"`, bei `add_items` dazu `lines` mit je `lineID` und `text`
+  in der Reihenfolge der Eingabe. Nie das Ergebnis.
+- **Antwort von `get_order_result`:** `orderID`, `kind` und `state` (`pending`, `done`, `rejected` oder `expired`); bei
+  `rejected` dazu `reason` (`invalid`, `missing`, `stale`); bei `done` und `rejected` `itemID`, wenn das Ergebnis eines trägt;
+  bei `done` eines `add_items` dazu `lines` aus dem Ergebnis. `pending` gilt auch, während ein Gerät den Auftrag hält. Der Text
+  des Auftrags geht nie zurück.
+- **Ablehnungen** sind feste Sätze mit `isError` ohne jeden Wert aus Eingabe oder Daten:
+  „Eingabe ungültig. Kennungen und lastModified unverändert aus list_items oder search_items übernehmen.“ (ein
+  Schreibwerkzeug, dessen Auftrag die Form des Vertrags verletzt, samt den Zusatzregeln unter „Abholen und Ergebnis“) und
+  „Auftrag nicht gefunden.“ (`get_order_result`: unbekannt, fremdes Konto oder ein Text, der keine UUID ist). Ein unbekanntes
+  Argument oder ein falscher Typ wird schon von der Eingabeprüfung der MCP-Bibliothek abgewiesen; ein Fehler der Datenbank
+  ergibt den Satz „nicht erreichbar“ der Lesewerkzeuge. In jedem dieser Fälle wird nichts gespeichert und niemand geweckt.
+- **Weckruf:** Nach jedem gespeicherten Auftrag weckt der Dienst die Geräte des Kontos genau einmal (Abschnitt „Weckruf“),
+  ohne darauf zu warten; ein Fehler dort ändert weder Antwort noch Auftrag.
+- **Anmerkungen:** Die fünf Schreibwerkzeuge tragen `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`;
+  `get_order_result` ist schreibgeschützt.
+
 ## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
 
 Der erwartete Stand trägt nur, wenn jede Änderung eines Artikels `lastModified` setzt. Geprüft wurden alle Schreibstellen
@@ -486,12 +569,12 @@ Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 | `POST /oauth/interaction/<uid>/confirm`, `/abort` | Browser | „Zulassen“ gewährt `restock` und `offline_access`, „Ablehnen“ endet mit `access_denied` |
 | `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage, rotiert; das alte ergibt `invalid_grant`) |
 | `POST /oauth/token/revocation`, `GET /oauth/jwks` | claude.ai | Widerruf, öffentlicher ES256-Schlüssel |
-| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; seit D5 mit den vier Lesewerkzeugen (die schreibenden kommen mit D6) |
+| `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; seit D5 mit den vier Lesewerkzeugen, seit D6 mit den Schreibwerkzeugen |
 
 Regeln, auf die sich App und Dienst verlassen:
 
 - **Zwei getrennte Türen.** Das Sitzungstoken der App gilt nur an den App-Wegen (`/app/*`, `/auth/*`), das Token von Claude nur an
-  `/mcp`. Ein App-Sitzungstoken an `/mcp` ergibt 401; ein Claude-Token an `/app/ping`, `/app/transcript` und `/auth/delete` ergibt 401.
+  `/mcp`. Ein App-Sitzungstoken an `/mcp` ergibt 401; ein Claude-Token an `/app/ping`, `/app/transcript`, `/app/orders/claim`, `/app/orders/result` und `/auth/delete` ergibt 401.
 - **`POST /auth/logout` antwortet mit einem `Authorization: Bearer …`-Kopf immer 204** (seit D2; auch bei einem unbekannten Token,
   die Antwort verrät nie, ob es galt). Ohne diesen Kopf 401, mit einer anderen Methode 405. Ein Claude-Token dort bewirkt nichts:
   es bleibt gültig, und keine Sitzung endet.
@@ -540,7 +623,7 @@ Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer sp�
 
 ## Was dieser Vertrag nicht regelt
 
-Die übrigen HTTP-Wege zwischen App und Dienst (Pfade, Statuscodes, Mengengrenzen) übernimmt D1/D3/D6 aus Loose Ends
-(`/app/transcript`, `/app/orders/claim`, `/app/orders/result`) und schreibt sie hier ergänzend fort, sobald
-sie gebaut sind; `/app/device` steht oben unter „Weckruf“. Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs; die Wege der Anmeldung von Claude stehen oben nur als
+Die HTTP-Wege zwischen App und Dienst stehen oben: `/app/transcript` unter „Annahme der Abschrift durch den Dienst“,
+`/app/orders/claim` und `/app/orders/result` unter „Abholen und Ergebnis“, `/app/device` unter „Weckruf“. Nicht geregelt sind
+das Löschen alter Aufträge und eine Obergrenze offener Aufträge je Konto (Öffnung für alle, F1). Anmeldung (D2, D4) und Betrieb (B1, B2) haben eigene Specs; die Wege der Anmeldung von Claude stehen oben nur als
 Übersicht.
