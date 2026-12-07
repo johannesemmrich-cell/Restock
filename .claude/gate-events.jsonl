@@ -1,2 +1,0 @@
-{"ts": "2026-12-06T15:14:20+00:00", "hook": "klartext_gate", "tool": "", "reason": "KLARTEXT-PRÜFUNG: Die Antwort enthält Git-/Technik-Wörter (PR).", "command_excerpt": "", "session_id": "f207d578-93da-4f1b-925f-956614c7f1c0", "framework_version": "4.41.1"}
-{"ts": "2026-12-06T15:48:42+00:00", "hook": "secret_egress_guard", "tool": "Bash", "reason": "write target(s) outside safe zone: /tmp/r282c.txt", "command_excerpt": "", "session_id": "f207d578-93da-4f1b-925f-956614c7f1c0", "framework_version": "4.42.0"}
