@@ -1,0 +1,47 @@
+# RED #289, 2026-12-07 01:18 CET, Basis 26819f1 (+ uncommittete RED-Tests)
+## Unit-Suite RestockTests (Restock-Validate-272, xcodebuild test -only-testing:RestockTests)
+** TEST FAILED **
+Kompilierfehler gesamt: 108
+  16 AccountStateTests.swift: type 'Equatable' has no member 'signedOut'
+  12 AccountStateTests.swift: cannot infer contextual base in reference to member 'status'
+  12 AccountStateTests.swift: cannot find type 'AccountState' in scope
+   8 AccountStateTests.swift: cannot infer contextual base in reference to member 'signedIn'
+   7 AccountStateTests.swift: type 'Equatable' has no member 'signedIn'
+   7 AccountStateTests.swift: cannot infer contextual base in reference to member 'signedOut'
+   5 AccountWiringTests.swift: type 'ClaudeService' has no member 'debugService'
+   4 AccountStateTests.swift: type 'Equatable' has no member 'signingIn'
+   3 NonceTests.swift: cannot find 'Nonce' in scope
+   3 AccountWiringTests.swift: type 'ClaudeService' has no member 'account'
+   3 AccountStateTests.swift: cannot infer contextual base in reference to member 'retryLater'
+   3 AccountStateTests.swift: cannot find 'AccountState' in scope
+   3 AccountStateTests.swift: 'nil' requires a contextual type
+   2 AccountWiringTests.swift: type 'Equatable' has no member 'signedOut'
+   2 AccountStateTests.swift: type 'Equatable' has no member 'deleting'
+   2 AccountStateTests.swift: generic parameter 'T' could not be inferred
+   2 AccountStateTests.swift: cannot infer contextual base in reference to member 'offline'
+   2 AccountStateTests.swift: cannot infer contextual base in reference to member 'invalid'
+   2 AccountStateTests.swift: cannot infer contextual base in reference to member 'cancel'
+   1 AccountWiringTests.swift: type 'Equatable' has no member 'signedIn'
+   1 AccountStateTests.swift: cannot infer contextual base in reference to member 'token'
+   1 AccountStateTests.swift: cannot infer contextual base in reference to member 'notAllowed'
+   1 AccountStateTests.swift: cannot find type 'AccountError' in scope
+   1 AccountStateTests.swift: cannot find 'Nonce' in scope
+   1 AccountLiveServiceTests.swift: type 'Equatable' has no member 'signedOut'
+   1 AccountLiveServiceTests.swift: type 'Equatable' has no member 'signedIn'
+   1 AccountLiveServiceTests.swift: type 'Equatable' has no member 'retryLater'
+   1 AccountLiveServiceTests.swift: type 'ClaudeService' has no member 'account'
+   1 AccountLiveServiceTests.swift: cannot find 'AccountState' in scope
+
+## Strukturtest scripts/test_claude_folder_targets.py
+FAIL: test_first_line_names_origin_and_adaptation (__main__.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation)
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+FAIL: test_new_files_stay_within_line_budget (__main__.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget)
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+FAIL: test_no_ui_no_with_session_no_environment (__main__.ClaudeAccountStructureTests.test_no_ui_no_with_session_no_environment)
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+FAIL: test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock)
+AssertionError: Items in the second set but not the first:
+FAIL: test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files)
+AssertionError: Items in the second set but not the first:
+Ran 9 tests in 0.061s
+FAILED (failures=5)

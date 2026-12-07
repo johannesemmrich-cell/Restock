@@ -1,0 +1,43 @@
+// Muster aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountWiring.swift), angepasst für Restock (Issue #289): extension ClaudeService statt eigenem Typ; ohne fallbackURL, isEnabled/serviceURL, --ui-testing und UITestTransport; Debug-Argumente nach Restock-Muster nur unter DEBUG, Host auch 127.0.0.1.
+import Foundation
+
+extension ClaudeService {
+    /// Der Debug-Weg zu einem Dienst auf diesem Rechner: zwei Launch-Argumente, Adresse und Sitzungs-Token, nur im
+    /// Debug-Build. Adresse genau http, Host `localhost` oder `127.0.0.1`, mit Port, ohne Benutzer und Passwort, Pfad
+    /// leer oder `/`, ohne Query und Fragment; Token nicht leer. Alles andere `nil`. Nur gegen eine Wegwerf-Datenbank.
+    static func debugService(
+        arguments: [String], allowsLocalHTTP: Bool = ClaudeService.allowsLocalHTTP
+    ) -> (url: URL, token: String)? {
+        #if DEBUG
+        guard allowsLocalHTTP else { return nil }
+        func value(after flag: String) -> String? {
+            guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+            return arguments[index + 1]
+        }
+        guard let address = value(after: "-claudeDebugServiceForUITests"),
+              let token = value(after: "-claudeDebugSessionForUITests"),
+              !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let parts = URLComponents(string: address), let url = URL(string: address),
+              parts.scheme?.lowercased() == "http", ["localhost", "127.0.0.1"].contains(parts.host?.lowercased() ?? ""),
+              parts.port != nil, parts.user == nil, parts.password == nil, ["", "/"].contains(parts.path),
+              parts.query == nil, parts.fragment == nil else { return nil }
+        return (url, token)
+        #else
+        return nil
+        #endif
+    }
+
+    /// Der eine Kontozustand der App, oder `nil` ohne Schalter und gültige Adresse. Der Debug-Weg gilt auch ohne
+    /// Schalter und hält die Sitzung nur im Speicher; `persistentStore` wird dann nie angefordert. Erzeugen sendet nichts.
+    @MainActor static func account(
+        info: [String: Any], arguments: [String], transport: any HTTPTransport = URLSessionTransport(),
+        persistentStore: @autoclosure () -> any SessionStoring = KeychainSessionStore()
+    ) -> AccountState? {
+        if let debug = debugService(arguments: arguments) {
+            let client = ServiceClient(baseURL: debug.url, transport: transport)
+            return AccountState(client: client, store: InMemorySessionStore(token: debug.token))
+        }
+        guard let client = client(info: info, transport: transport) else { return nil }
+        return AccountState(client: client, store: persistentStore())
+    }
+}

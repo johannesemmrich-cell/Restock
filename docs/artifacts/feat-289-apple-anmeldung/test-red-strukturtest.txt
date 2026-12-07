@@ -1,0 +1,79 @@
+test_first_line_names_origin_and_adaptation (__main__.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation) ... FAIL
+test_new_files_stay_within_line_budget (__main__.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget) ... FAIL
+test_no_sign_in_with_apple_capability (__main__.ClaudeAccountStructureTests.test_no_sign_in_with_apple_capability) ... ok
+test_no_ui_no_with_session_no_environment (__main__.ClaudeAccountStructureTests.test_no_ui_no_with_session_no_environment) ... FAIL
+test_all_targets_found (__main__.ClaudeFolderTargetsTests.test_all_targets_found) ... ok
+test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock) ... FAIL
+test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files) ... FAIL
+test_listed_in_ci_structural_tests (__main__.ClaudeFolderTargetsTests.test_listed_in_ci_structural_tests) ... ok
+test_test_files_only_in_restock_tests (__main__.ClaudeFolderTargetsTests.test_test_files_only_in_restock_tests) ... ok
+
+======================================================================
+FAIL: test_first_line_names_origin_and_adaptation (__main__.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 114, in test_first_line_names_origin_and_adaptation
+    first = self._a2(name).split("\n", 1)[0]
+            ~~~~~~~~^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 108, in _a2
+    self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+
+======================================================================
+FAIL: test_new_files_stay_within_line_budget (__main__.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 133, in test_new_files_stay_within_line_budget
+    counts = {name: len(self._a2(name).splitlines()) for name in sorted(A2_APP_FILES)}
+                        ~~~~~~~~^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 108, in _a2
+    self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+
+======================================================================
+FAIL: test_no_ui_no_with_session_no_environment (__main__.ClaudeAccountStructureTests.test_no_ui_no_with_session_no_environment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 139, in test_no_ui_no_with_session_no_environment
+    self._a2(name)
+    ~~~~~~~~^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 108, in _a2
+    self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : AccountState.swift fehlt in SmartCart/Claude/
+
+======================================================================
+FAIL: test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 79, in test_app_files_only_in_restock
+    self.assertEqual(hits, APP_FILES, f"fehlt in Restock: {sorted(APP_FILES - hits)}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'Nonce.swift'
+'AccountState.swift'
+'AccountWiring.swift' : fehlt in Restock: ['AccountState.swift', 'AccountWiring.swift', 'Nonce.swift']
+
+======================================================================
+FAIL: test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-289-apple-anmeldung/scripts/test_claude_folder_targets.py", line 93, in test_claude_group_holds_the_app_files
+    self.assertEqual(claude_group_children(self.text), APP_FILES)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'ClaudeTranscript.swift'
+Items in the second set but not the first:
+'ServiceClient.swift'
+'AccountWiring.swift'
+'SessionStore.swift'
+'KeychainSessionStore.swift'
+'AccountState.swift'
+'Nonce.swift'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.020s
+
+FAILED (failures=5)

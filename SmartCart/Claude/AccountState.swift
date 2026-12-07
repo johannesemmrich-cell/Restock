@@ -1,0 +1,154 @@
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; ohne withSession (erst A5); dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock.
+import Foundation
+import Observation
+import OSLog
+
+enum AccountError: Error, Equatable {
+    case notPossibleNow
+}
+
+/// Ob dieses Gerät beim Claude-Dienst angemeldet ist, und die Schritte Anmelden, Abmelden, Konto löschen. `signingIn` und
+/// `deleting` sind zugleich die Sperre gegen einen zweiten Request: alles läuft auf dem Hauptakteur. Weder Zustand noch
+/// Fehler noch Protokollzeile nennen je ein Token oder eine Nonce.
+@MainActor @Observable final class AccountState {
+    enum Status: Equatable, Sendable { case signedOut, signingIn, signedIn, deleting, notAllowed, retryLater }
+    enum Problem: Equatable, Sendable { case retryLater }
+
+    private(set) var status: Status
+    private(set) var lastProblem: Problem?
+    @ObservationIgnored private let client: ServiceClient
+    @ObservationIgnored private let store: any SessionStoring
+    /// Offen zwischen `beginSignIn` und dem Request von `completeSignIn`, der sie verbraucht.
+    @ObservationIgnored private var nonce: Nonce?
+
+    private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "account")
+
+    /// Liest die Ablage einmal und sendet nichts.
+    init(client: ServiceClient, store: any SessionStoring) {
+        self.client = client
+        self.store = store
+        status = Self.storedToken(in: store) == nil ? .signedOut : .signedIn
+    }
+
+    /// Beginnt eine Anmeldung und liefert die gehashte Nonce für Apple. Nur aus `signedOut`, `notAllowed`, `retryLater`.
+    func beginSignIn() throws -> String {
+        guard [.signedOut, .notAllowed, .retryLater].contains(status) else { throw AccountError.notPossibleNow }
+        let fresh = try Nonce()
+        nonce = fresh
+        status = .signingIn
+        lastProblem = nil
+        return fresh.hashed
+    }
+
+    /// Gibt Apples Antwort mit der rohen Nonce an den Dienst; erst das gespeicherte Sitzungs-Token gilt als angemeldet.
+    func completeSignIn(identityToken: String, code: String) async {
+        guard status == .signingIn, let open = nonce else { return }
+        nonce = nil
+        let token: String
+        do {
+            token = try await client.signIn(identityToken: identityToken, nonce: open.raw, code: code)
+        } catch {
+            status = Self.signInStatus(after: error)
+            return
+        }
+        do {
+            try store.save(token)
+            status = .signedIn
+        } catch {
+            Self.logger.error("sign-in not stored: \(String(describing: type(of: error)), privacy: .public)")
+            status = .signedOut
+        }
+    }
+
+    /// Verwirft eine offene Nonce, bevor ihr Request startet; in jedem anderen Zustand wirkungslos.
+    func cancelSignIn() {
+        guard status == .signingIn, nonce != nil else { return }
+        nonce = nil
+        status = .signedOut
+    }
+
+    /// Beendet die Sitzung zuerst hier, dann beim Dienst; dessen Antwort ändert nichts.
+    func signOut() async {
+        guard status != .signingIn, status != .deleting else { return }
+        guard let token = Self.storedToken(in: store) else {
+            status = .signedOut
+            return
+        }
+        clearStore()
+        status = .signedOut
+        lastProblem = nil
+        do {
+            try await client.logout(sessionToken: token)
+        } catch {
+            Self.logger.info("logout at service failed: \(Self.caseName(error), privacy: .public)")
+        }
+    }
+
+    /// Löscht das Konto hinter der gespeicherten Sitzung. Nur aus `signedIn`; ein Fehler lässt die Sitzung sichtbar.
+    func deleteAccount() async {
+        guard status == .signedIn else { return }
+        guard let token = Self.storedToken(in: store) else {
+            status = .signedOut
+            return
+        }
+        status = .deleting
+        lastProblem = nil
+        do {
+            try await client.deleteAccount(sessionToken: token)
+            clearStore()
+            status = .signedOut
+        } catch ServiceError.unauthorized {
+            status = dropSession(token)
+        } catch is CancellationError {
+            status = .signedIn
+        } catch {
+            Self.logger.error("delete failed: \(Self.caseName(error), privacy: .public)")
+            status = .signedIn
+            lastProblem = .retryLater
+        }
+    }
+
+    /// Der Dienst kennt `token` nicht mehr: die Ablage nur leeren, wenn sie noch genau dieses hält (ein neueres bleibt).
+    private func dropSession(_ token: String) -> Status {
+        Self.logger.info("delete: session unknown at service")
+        guard let stored = Self.storedToken(in: store) else { return .signedOut }
+        guard stored == token else { return .signedIn }
+        clearStore()
+        return .signedOut
+    }
+
+    private func clearStore() {
+        do {
+            try store.clear()
+        } catch {
+            Self.logger.error("store not cleared: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
+
+    /// Das gespeicherte Token; ein Lesefehler zählt als keines und wird protokolliert.
+    private static func storedToken(in store: any SessionStoring) -> String? {
+        do {
+            return try store.load()
+        } catch {
+            logger.error("store not readable: \(String(describing: type(of: error)), privacy: .public)")
+            return nil
+        }
+    }
+
+    private static func signInStatus(after error: any Error) -> Status {
+        switch error {
+        case ServiceError.unauthorized: return .notAllowed
+        case ServiceError.unavailable, ServiceError.serverError: return .retryLater
+        case is CancellationError: return .signedOut
+        default:
+            logger.error("sign-in failed: \(caseName(error), privacy: .public)")
+            return .signedOut
+        }
+    }
+
+    /// Der Name des Fehlers, nie ein Wert außer einem Statuscode.
+    private static func caseName(_ error: any Error) -> String {
+        if let service = error as? ServiceError { return String(describing: service) }
+        return String(describing: type(of: error))
+    }
+}
