@@ -116,7 +116,8 @@ jobs:
                    scripts/test_asc_offer_codes.py \
                    scripts/test_claude_folder_targets.py \
                    scripts/test_header_image.py \
-                   scripts/test_claude_contract.py; do
+                   scripts/test_claude_contract.py \
+                   scripts/test_keine_schluessel_im_repo.py; do
             echo "== $t"; python3 -I "$t" || exit 1
           done
 
