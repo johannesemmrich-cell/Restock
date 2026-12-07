@@ -32,7 +32,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 - **iOS 18+, Swift 5.9, SwiftUI + SwiftData, keine Fremdabhängigkeiten.** Quellcode in `SmartCart/` (Models, Services, Views, Intents, Claude), Unit-Tests in `RestockTests/`, UI-Tests in `RestockUITests/`.
 - Unit-Tests über `scripts/qa-unit-tests.sh` (nimmt die Sperren, Gerät `Restock-Validate-iMac` bzw. `Restock-Validate`). Schwere Läufe (xcodebuild, Simulator) nie parallel, auch nicht projektübergreifend: Sperren `/tmp/heavy-build.lock` und `/tmp/loose-ends-testlauf.lock` per `mkdir`, fremde Sperren nie anfassen.
-- Sonderläufe mit eigenem Skript und Wegwerf-Simulator: `scripts/run-share-extension-uitest.sh` (Teilen-Erweiterung), `run-notification-permission-uitest.sh`, `run-appintents-uitest.sh`, `run-ai-eval.sh`, `run-ai-price-eval.sh`.
+- Sonderläufe mit eigenem Skript und Wegwerf-Simulator: `scripts/run-share-extension-uitest.sh` (Teilen-Erweiterung), `run-notification-permission-uitest.sh`, `run-appintents-uitest.sh`, `run-ai-eval.sh`, `run-ai-price-eval.sh`, `run-claude-settings-walkthrough.sh` (Einstellungsabschnitt Claude gegen `server/scripts/dev-up.sh`, nur auf committetem Stand).
 - Das Scheme setzt für Tests `language="de"`/`region="DE"`; UI-Tests prüfen deutschen Anzeigetext, Textänderungen können sie brechen.
 - Python-Strukturtests `scripts/test_*.py` laufen in der CI im Schritt „Strukturtests (Python)“; neue gehören in diese Liste.
 - „Executed 0 tests … TEST SUCCEEDED“ ist kein Grün: Nachweise prüfen Testzahl, Fehlschläge und Abbrüche.
@@ -80,7 +80,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 ## Claude-Verbindung (App und Dienst)
 
 - Verbindlich für alle Wege, Beispiele und Werkzeuge ist der Vertrag `docs/vertrag/claude-verbindung.md` (Beispiele und Schema unter `contracts/claude/`), Grundsatzentscheidung in `docs/adr/0001-claude-verbindung.md`. Entscheidungen von Loose Ends übernehmen, nichts neu erfinden.
-- App-Seite in `SmartCart/Claude/` (nur App-Ziel). Dienst in `server/`: Node 26 und TypeScript ohne Build-Schritt, Postgres 18, Laufzeit-Abhängigkeiten exakt gepinnt (`pg`, seit #284 `oidc-provider` und `@modelcontextprotocol/server`). Tests gegen echtes Postgres mit `server/scripts/test-local.sh` (Mac) bzw. `server/scripts/test-docker.sh` (Server); Testmodus für den Simulator `server/scripts/dev-up.sh`.
+- App-Seite in `SmartCart/Claude/` (nur App-Ziel), der Einstellungsabschnitt in `SmartCart/Views/Settings/ClaudeAccountSection.swift`. Dienst in `server/`: Node 26 und TypeScript ohne Build-Schritt, Postgres 18, Laufzeit-Abhängigkeiten exakt gepinnt (`pg`, seit #284 `oidc-provider` und `@modelcontextprotocol/server`). Tests gegen echtes Postgres mit `server/scripts/test-local.sh` (Mac) bzw. `server/scripts/test-docker.sh` (Server); Testmodus für den Simulator `server/scripts/dev-up.sh`.
 - Zwei getrennte Türen (#284): Das Sitzungstoken der App gilt nur an `/app/*` und `/auth/*`, ein Claude-Token (OAuth) nur an `/mcp`; neue App-Wege kommen in den Kreuz-Test `server/test/anmeldung-kreuz.test.ts`. Die Wege des Ausstellers (`/oauth/*`, Discovery) zweigen vor `bridge()` ab und stehen nicht in `ROUTES`.
 - Neue Tabelle mit `account_id`: in `deleteAccount` (`accounts.ts`) und `server/test/fixtures.ts` eintragen. Neues Schema-Wort im Vertrag: `schema.ts` erweitern. Migrationen `server/migrations/NNN_name.sql` lückenlos.
 

@@ -1,11 +1,11 @@
 # Durchlauf AC-13 / T16 – Befund (#290)
 
-- Datum: 2026-12-07, 08:05–08:11 Uhr MEZ (Build 08:05:43, Fälle 08:06:35–08:10:39)
-- Basis-Commit: `787ef68f6cef688d4af98f01ba0feb8aa972202d`
-- Stand: uncommittete Umsetzung im Worktree `indexed-wishing-ullman` (build-for-testing aus diesem Stand)
+- Datum: 2026-12-07, 08:28–08:34 Uhr MEZ (Build 08:28:50, Fälle 08:29:46–08:33:32); erneuter Lauf in Phase 7, ersetzt den Lauf von 08:05 auf uncommittetem Stand
+- Commit: `6274795c6cf23003502132aa5a20dc57b13e5b3f` (enthält die Umsetzung c90d322)
+- Stand: committet; `scripts/run-claude-settings-walkthrough.sh` bricht ab, wenn App-, Test- oder Dienst-Code uncommittet ist, und schreibt den HEAD ins Protokoll
 - Simulator: `Restock-Validate-272` (6728F5AB-712F-46E0-A1D1-2047A9771C8E), Erscheinungsbild per `xcrun simctl ui … appearance`, am Ende wieder `light`
 - Dienst: `server/scripts/dev-up.sh`, **je Fall ein frischer Start mit eigener Wegwerf-Datenbank und einer Sitzung** (10 Starts, je Selbstprüfung „mit Sitzung 204, ohne 401“), nach jedem Fall per SIGTERM beendet, Ordner entfernt
-- Test: `RestockUITests/ClaudeSettingsUITests/testWalkthroughAgainstLocalService` per `xcodebuild test-without-building` mit `TEST_RUNNER_RESTOCK_CLAUDE_UI_{SERVICE,TOKEN,CASE,SHOTS,XXXL,EN}`; jeder der 10 Läufe „Executed 1 test, with 0 failures“, nicht übersprungen
+- Test: `RestockUITests/ClaudeSettingsUITests/testWalkthroughAgainstLocalService` per `scripts/run-claude-settings-walkthrough.sh` (`xcodebuild test-without-building`) mit `TEST_RUNNER_RESTOCK_CLAUDE_UI_{SERVICE,TOKEN,CASE,SHOTS,XXXL,EN}`; jeder der 10 Läufe „Executed 1 test, with 0 failures“, nicht übersprungen
 - Bilder: aus dem echten Lauf (`shot()` schreibt dieselbe Aufnahme als `XCTAttachment` und in den SHOTS-Ordner), unverändert kopiert
 
 ## Gegenprobe am Dienst (`GET /app/ping`, Kopf `Authorization: Bearer <Sitzung>`, außerhalb des Tests)
