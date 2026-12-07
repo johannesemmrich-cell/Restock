@@ -1,7 +1,8 @@
 # Durchlauf AC-13 / T16 – Befund (#290)
 
-- Datum: 2026-12-07, 08:28–08:34 Uhr MEZ (Build 08:28:50, Fälle 08:29:46–08:33:32); erneuter Lauf in Phase 7, ersetzt den Lauf von 08:05 auf uncommittetem Stand
-- Commit: `6274795c6cf23003502132aa5a20dc57b13e5b3f` (enthält die Umsetzung c90d322)
+- Datum: 2026-12-07, 14:00–14:04 Uhr MEZ; erneuter Lauf nach dem Einmischen von main (#331, #332 Abschrift senden), ersetzt den Lauf von 08:28 auf 6274795
+- Commit: `7abaa801ad4a37d93e5509e3182595869bf5b90a` (Umsetzung #290 plus main mit Sender und Auslöser der Abschrift)
+- „Letzter Abgleich“ zeigt weiter „noch keiner“: der Sender aus #292 ruft `recordSync(at:)` nicht, Folge-Issue #333
 - Stand: committet; `scripts/run-claude-settings-walkthrough.sh` bricht ab, wenn App-, Test- oder Dienst-Code uncommittet ist, und schreibt den HEAD ins Protokoll
 - Simulator: `Restock-Validate-272` (6728F5AB-712F-46E0-A1D1-2047A9771C8E), Erscheinungsbild per `xcrun simctl ui … appearance`, am Ende wieder `light`
 - Dienst: `server/scripts/dev-up.sh`, **je Fall ein frischer Start mit eigener Wegwerf-Datenbank und einer Sitzung** (10 Starts, je Selbstprüfung „mit Sitzung 204, ohne 401“), nach jedem Fall per SIGTERM beendet, Ordner entfernt
