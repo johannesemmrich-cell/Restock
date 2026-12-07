@@ -40,6 +40,35 @@ import XCTest
         }
 
         func active() { trace.append("active") }
+
+        // Abholen (Issue #293): `pull` beim Beginn, `pulled` beim Ende.
+
+        /// Das nächste Abholen bleibt offen, bis `releasePull()` gerufen wird.
+        var holdNextPull = false
+        /// Läuft in jedem Abholen, bevor es endet (ein Auftrag, der beim Ausführen speichert).
+        var pullAction: (() -> Void)?
+        private var pullGate: CheckedContinuation<Void, Never>?
+
+        var pulls: Int { trace.filter { $0 == "pull" }.count }
+        var pulled: Int { trace.filter { $0 == "pulled" }.count }
+
+        func pull() async {
+            running += 1
+            if running > 1 { overlapped = true }
+            trace.append("pull")
+            pullAction?()
+            if holdNextPull {
+                holdNextPull = false
+                await withCheckedContinuation { pullGate = $0 }
+            }
+            trace.append("pulled")
+            running -= 1
+        }
+
+        func releasePull() {
+            pullGate?.resume()
+            pullGate = nil
+        }
     }
 
     /// Schein-Uhr für die Entprellzeit: hält jedes Warten offen, bis der Test es ablaufen lässt; ein abgebrochenes
@@ -86,6 +115,10 @@ import XCTest
 
     private var triggers: [TranscriptTrigger] = []
     private var container: ModelContainer!
+    /// Eigene Ablage für Ledger und Kennungsliste des echten Startwegs (Issue #293), nie die App-Gruppe.
+    private var suiteName = ""
+    private var defaults: UserDefaults!
+    private let deviceID = UUID()
 
     /// Zählt `ModelContext.didSave` im ganzen Prozess, auch aus Kontexten, die nicht zu diesem Test gehören.
     private final class SaveCount: @unchecked Sendable { var value = 0 }
@@ -93,6 +126,8 @@ import XCTest
     override func setUp() async throws {
         try await flushForeignContexts()
         container = try TranscriptFixtures.container()
+        suiteName = "test.\(UUID().uuidString)"
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
     }
 
     /// SwiftData speichert bei `didBecomeActive` von sich aus Kontexte, die frühere Tests der Suite übrig gelassen haben,
@@ -117,6 +152,8 @@ import XCTest
         triggers.forEach { $0.stop() }
         triggers = []
         container = nil
+        defaults.removePersistentDomain(forName: suiteName)
+        defaults = nil
     }
 
     /// Ein Auslöser mit gezählter Aktion und Schein-Uhr; die Entprellzeit ist die Vorgabe des Typs (2 s).
@@ -126,6 +163,39 @@ import XCTest
         )
         triggers.append(trigger)
         return trigger
+    }
+
+    /// Wie `make`, dazu das gezählte Abholen (Issue #293).
+    private func makeWithPull(_ calls: Calls, _ clock: FakeClock) -> TranscriptTrigger {
+        let trigger = TranscriptTrigger(
+            send: { await calls.send() }, pull: { await calls.pull() }, onActive: { calls.active() },
+            sleep: { try await clock.sleep($0) }
+        )
+        triggers.append(trigger)
+        return trigger
+    }
+
+    /// Die erste Runde nach dem Start: senden, danach abholen.
+    private static let firstRound = ["send", "sent", "pull", "pulled"]
+
+    private func startedWithPull(_ calls: Calls, _ clock: FakeClock) async throws -> TranscriptTrigger {
+        let trigger = makeWithPull(calls, clock)
+        trigger.start()
+        try await waitUntil("Sendung und Abholen beim Start") { calls.trace == Self.firstRound }
+        return trigger
+    }
+
+    /// Der echte Startweg mit eigener Ablage und fester Kennung statt App-Gruppe und Schlüsselbund.
+    private func startForApp(_ account: AccountState?) -> TranscriptTrigger? {
+        let id = deviceID
+        return TranscriptTrigger.startForApp(
+            container: container, account: account, ledger: OrderLedger(defaults: defaults), device: { id }
+        )
+    }
+
+    /// Nur die Aufrufe an `app/transcript`: mit Sitzung folgt auf die Sendung ein `claim` (Issue #293).
+    private func transcripts(_ wire: AccountWire) async -> [URLRequest] {
+        await wire.requests.filter { $0.url?.path() == "/app/transcript" }
     }
 
     private func started(_ calls: Calls, _ clock: FakeClock) async throws -> TranscriptTrigger {
@@ -356,15 +426,16 @@ import XCTest
     func testA5T28_SignedInAccountSendsTheTranscriptOnceAtStart() async throws {
         try TranscriptFixtures.addItem("Milch", to: container)
         let (account, _, wire) = TranscriptFixtures.account([.status(204), .status(204)])
-        let trigger = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        let trigger = try XCTUnwrap(startForApp(account))
         triggers.append(trigger)
         var sent = 0
         for _ in 0..<500 where sent == 0 {
             try await Task.sleep(for: .milliseconds(10))
-            sent = await count(wire)
+            sent = await transcripts(wire).count
         }
         try await settle()
-        let requests = await wire.requests
+        // Gezählt werden nur Aufrufe an `app/transcript`; der `claim` danach bekommt 204 (Issue #293).
+        let requests = await transcripts(wire)
         XCTAssertEqual(requests.count, 1)
         let request = try XCTUnwrap(requests.first)
         XCTAssertEqual(request.httpMethod, "POST")
@@ -378,34 +449,150 @@ import XCTest
         try TranscriptFixtures.addItem("Milch", to: container)
         let (account, _, wire) = TranscriptFixtures.account([.status(204), .status(204), .status(204), .status(204)])
         let (other, _, otherWire) = TranscriptFixtures.account([.status(204), .status(204)])
-        let first = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
+        let first = try XCTUnwrap(startForApp(account))
         triggers.append(first)
+        // Gezählt werden nur Aufrufe an `app/transcript`; der `claim` nach der ersten Sendung bekommt 204 (Issue #293).
         var sent = 0
         for _ in 0..<500 where sent == 0 {
             try await Task.sleep(for: .milliseconds(10))
-            sent = await count(wire)
+            sent = await transcripts(wire).count
         }
         XCTAssertEqual(sent, 1)
 
-        let again = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: account))
-        let withOther = try XCTUnwrap(TranscriptTrigger.startForApp(container: container, account: other))
+        let again = try XCTUnwrap(startForApp(account))
+        let withOther = try XCTUnwrap(startForApp(other))
         triggers += [again, withOther]
         XCTAssertTrue(again === first)
         XCTAssertTrue(withOther === first)
         try await settle()
-        sent = await count(wire)
+        sent = await transcripts(wire).count
         XCTAssertEqual(sent, 1, "zweiter Start-Aufruf")
 
         // Ein save() löst genau eine Sendung aus (echte Entprellzeit von 2 s).
         try TranscriptFixtures.addItem("Brot", to: container)
         for _ in 0..<500 where sent == 1 {
             try await Task.sleep(for: .milliseconds(10))
-            sent = await count(wire)
+            sent = await transcripts(wire).count
         }
         try await settle(.milliseconds(600))
-        sent = await count(wire)
+        sent = await transcripts(wire).count
         XCTAssertEqual(sent, 2, "ein save() löste nicht genau eine Sendung aus")
         let otherSent = await count(otherWire)
         XCTAssertEqual(otherSent, 0, "der zweite Kontozustand wurde benutzt")
+    }
+
+    // MARK: A6-T33 bis A6-T36 – senden, danach abholen (Issue #293, Spec docs/specs/services/claude-auftraege-abholen.md)
+
+    func testA6T33_StartSendsFirstAndPullsOnlyAfterTheSendHasEnded() async throws {
+        let calls = Calls(), clock = FakeClock()
+        calls.holdNext = true
+        let trigger = makeWithPull(calls, clock)
+        try await settle()
+        XCTAssertEqual(calls.trace, [], "Erzeugen sendet nichts und holt nichts ab")
+        trigger.start()
+        try await waitUntil("Sendung läuft") { calls.trace == ["send"] }
+        try await settle()
+        XCTAssertEqual(calls.trace, ["send"], "das Abholen begann vor dem Ende der Sendung")
+        calls.release()
+        try await waitUntil("Abholen nach der Sendung") { calls.trace == Self.firstRound }
+        trigger.start()
+        try await settle()
+        XCTAssertEqual(calls.trace, Self.firstRound)
+        XCTAssertFalse(calls.overlapped, "Senden und Abholen liefen zugleich")
+        XCTAssertEqual(clock.requested, [], "der Start wartet nicht")
+    }
+
+    func testA6T34_BecomingActiveCallsOnActiveThenSendsThenPulls() async throws {
+        let calls = Calls(), clock = FakeClock()
+        _ = try await startedWithPull(calls, clock)
+        becomeActive()
+        try await waitUntil("Runde nach Vordergrund") { calls.pulled == 2 }
+        try await settle()
+        XCTAssertEqual(calls.trace, Self.firstRound + ["active"] + Self.firstRound)
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested, [], "der Wechsel in den Vordergrund wartet nicht")
+    }
+
+    func testA6T35_SavesAndImportsSendButNeverPull() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = try await startedWithPull(calls, clock)
+        for _ in 0..<5 { postSave() }
+        try await waitUntil("ein offenes Warten") { clock.waiting == 1 }
+        try await settle()
+        XCTAssertEqual(calls.sends, 1, "gesendet vor Ablauf der Entprellzeit")
+        clock.fire()
+        try await waitUntil("Sendung nach dem Speichern") { calls.finished == 2 }
+        try await settle()
+        XCTAssertEqual(calls.sends, 2, "fünf Speichern lösten nicht genau eine Sendung aus")
+
+        trigger.handleCloudEvent(type: .import, succeeded: true, endDate: Date())
+        try await waitUntil("Warten nach Import") { clock.waiting == 1 }
+        clock.fire()
+        try await waitUntil("Sendung nach Import") { calls.finished == 3 }
+        try await settle()
+        XCTAssertEqual(calls.sends, 3)
+        XCTAssertEqual(calls.pulls, 1, "Speichern oder Import haben abgeholt")
+        XCTAssertEqual(calls.trace, Self.firstRound + ["send", "sent", "send", "sent"])
+    }
+
+    func testA6T36_ActiveDuringASendLeadsToExactlyOneMoreRoundWithPull() async throws {
+        let calls = Calls(), clock = FakeClock()
+        _ = try await startedWithPull(calls, clock)
+        // Eine Sendung nach dem Speichern läuft (sie selbst holt nicht ab); währenddessen kommt der Vordergrund.
+        postSave()
+        try await waitUntil("Warten nach dem Speichern") { clock.waiting == 1 }
+        calls.holdNext = true
+        clock.fire()
+        try await waitUntil("Sendung läuft") { calls.sends == 2 }
+        becomeActive()
+        becomeActive()
+        try await settle()
+        XCTAssertEqual(calls.sends, 2, "zweite Sendung begann während der ersten")
+        XCTAssertEqual(calls.pulls, 1, "abgeholt während der Sendung")
+        calls.release()
+        try await waitUntil("nachgeholte Runde") { calls.pulled == 2 }
+        try await settle()
+        XCTAssertEqual(
+            calls.trace.filter { $0 != "active" }, Self.firstRound + ["send", "sent"] + Self.firstRound,
+            "nach dem Ende folgt genau eine Runde send, pull"
+        )
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested.count, 1, "die nachgeholte Runde wurde entprellt")
+    }
+
+    func testA6T36b_ASaveDuringThePullLeadsToExactlyOneMoreSendWithoutPull() async throws {
+        let calls = Calls(), clock = FakeClock()
+        calls.holdNextPull = true
+        let trigger = makeWithPull(calls, clock)
+        trigger.start()
+        try await waitUntil("Abholen läuft") { calls.trace == ["send", "sent", "pull"] }
+        postSave()
+        try await settle()
+        XCTAssertEqual(calls.trace, ["send", "sent", "pull"], "gesendet während des Abholens")
+        XCTAssertEqual(clock.requested, [], "der Auslöser während des Laufs wurde entprellt statt gemerkt")
+        calls.releasePull()
+        try await waitUntil("nachgeholte Sendung") { calls.finished == 2 }
+        try await settle()
+        XCTAssertEqual(calls.trace, Self.firstRound + ["send", "sent"], "nach dem Ende folgt genau eine Sendung ohne pull")
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested, [], "die nachgeholte Sendung wurde entprellt")
+    }
+
+    func testA6T36c_APullThatSavesItselfEndsAfterExactlyOneMoreSend() async throws {
+        let calls = Calls(), clock = FakeClock()
+        var saved = 0
+        calls.pullAction = { [unowned self] in
+            saved += 1
+            try? TranscriptFixtures.addItem("Artikel \(saved)", to: self.container)
+        }
+        let trigger = makeWithPull(calls, clock)
+        trigger.start()
+        try await waitUntil("Sendung nach dem speichernden Abholen") { calls.finished == 2 }
+        try await settle(.milliseconds(500))
+        XCTAssertEqual(calls.trace, Self.firstRound + ["send", "sent"], "die Folge endet nicht nach genau einer Sendung")
+        XCTAssertEqual(saved, 1, "es wurde ein zweites Mal abgeholt (Schleife)")
+        XCTAssertEqual(clock.requested, [], "die Sendung nach dem Ausführen wurde entprellt")
+        XCTAssertEqual(clock.waiting, 0)
+        XCTAssertFalse(calls.overlapped)
     }
 }

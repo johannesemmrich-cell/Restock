@@ -190,6 +190,105 @@ final class ServiceClientTests: XCTestCase {
         }
     }
 
+    // MARK: A6-T2 bis A6-T5 – Aufträge abholen und Ergebnis melden (Issue #293, Spec docs/specs/services/claude-auftraege-abholen.md)
+
+    static let device = UUID(uuidString: "DE71CE00-0000-4000-8000-000000000001")!
+
+    private func assertDevice(_ request: URLRequest, line: UInt = #line) {
+        XCTAssertEqual(
+            request.value(forHTTPHeaderField: "X-Device")?.uppercased(), Self.device.uuidString.uppercased(), line: line
+        )
+    }
+
+    private func assertCarriesNothingSecret(_ error: any Error, line: UInt = #line) {
+        let text = String(describing: error).uppercased()
+        XCTAssertFalse(text.contains(Self.token), text, line: line)
+        XCTAssertFalse(text.contains(Self.device.uuidString.uppercased()), text, line: line)
+        XCTAssertFalse(text.contains("SECRET-BODY"), text, line: line)
+        XCTAssertFalse(text.contains("EXAMPLE.TEST"), text, line: line)
+    }
+
+    func testA6T2_ClaimOrderWire() async throws {
+        let order = Data(#"{"id":"0D0E0000-0000-4000-8000-000000000001","kind":"add_items","lines":[],"version":1}"#.utf8)
+        let transport = FakeTransport([.answer(200, order), .answer(204, Data()), .answer(200, Data())])
+        let client = ServiceClient(baseURL: Self.base, transport: transport)
+
+        let claimed = try await client.claimOrder(sessionToken: Self.token, device: Self.device)
+        XCTAssertEqual(claimed, order, "200 liefert den Körper unverändert")
+        let nothing = try await client.claimOrder(sessionToken: Self.token, device: Self.device)
+        XCTAssertNil(nothing, "204 heißt: kein Auftrag")
+        let empty = try await client.claimOrder(sessionToken: Self.token, device: Self.device)
+        XCTAssertNil(empty, "ein leerer Körper heißt: kein Auftrag")
+
+        let requests = await transport.requests
+        XCTAssertEqual(requests.count, 3)
+        for request in requests {
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.url?.path(), "/app/orders/claim")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+            assertDevice(request)
+            XCTAssertNil(request.httpBody)
+            XCTAssertEqual(request.timeoutInterval, 15)
+        }
+    }
+
+    func testA6T3_ClaimOrderStatusMapping() async {
+        let secret = Data("SECRET-BODY".utf8)
+        let cases: [(FakeTransport.Reply, ServiceError)] = [
+            (.answer(401, secret), .unauthorized), (.answer(409, secret), .refused),
+            (.answer(429, secret), .tooManyRequests), (.answer(400, secret), .rejected(400)),
+            (.answer(500, secret), .serverError(500)), (.answer(503, secret), .serverError(503)),
+            (.fail(URLError(.timedOut)), .unavailable), (.fail(URLError(.notConnectedToInternet)), .unavailable),
+        ]
+        for (reply, expected) in cases {
+            let client = ServiceClient(baseURL: Self.base, transport: FakeTransport([reply]))
+            do {
+                _ = try await client.claimOrder(sessionToken: Self.token, device: Self.device)
+                XCTFail("\(expected): kein Fehler")
+            } catch {
+                XCTAssertEqual(error as? ServiceError, expected)
+                assertCarriesNothingSecret(error)
+            }
+        }
+    }
+
+    func testA6T4_PutResultWire() async throws {
+        let body = Data(#"{"orderID":"0D0E0000-0000-4000-8000-000000000001","outcome":"done"}"#.utf8)
+        let transport = FakeTransport([.answer(204, Data())])
+        let client = ServiceClient(baseURL: Self.base, transport: transport)
+        try await client.putResult(body, sessionToken: Self.token, device: Self.device)
+        let requests = await transport.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path(), "/app/orders/result")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+        assertDevice(request)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+        XCTAssertEqual(request.httpBody, body)
+        XCTAssertEqual(request.timeoutInterval, 15)
+    }
+
+    func testA6T5_PutResultStatusMapping() async {
+        let cases: [(FakeTransport.Reply, ServiceError)] = [
+            (.answer(409, Data()), .refused), (.answer(401, Data()), .unauthorized),
+            (.answer(429, Data()), .tooManyRequests), (.answer(400, Data()), .rejected(400)),
+            (.answer(413, Data()), .rejected(413)), (.answer(415, Data()), .rejected(415)),
+            (.answer(500, Data()), .serverError(500)), (.fail(URLError(.timedOut)), .unavailable),
+            (.answer(200, Data()), .rejected(200)), (.answer(302, Data()), .rejected(302)),
+        ]
+        for (reply, expected) in cases {
+            let client = ServiceClient(baseURL: Self.base, transport: FakeTransport([reply]))
+            do {
+                try await client.putResult(Data("SECRET-BODY".utf8), sessionToken: Self.token, device: Self.device)
+                XCTFail("\(expected): kein Fehler")
+            } catch {
+                XCTAssertEqual(error as? ServiceError, expected)
+                assertCarriesNothingSecret(error)
+            }
+        }
+    }
+
     // MARK: Erzeugen und Fehlertext
 
     func testCreatingSendsNothing() async {
