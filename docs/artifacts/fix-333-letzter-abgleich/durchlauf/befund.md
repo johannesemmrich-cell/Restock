@@ -8,5 +8,4 @@ HEAD a554ea5 (App-, Test- und Dienst-Code committet), Simulator Restock-Validate
   Start an den Dienst gesendet, der sie mit 204 angenommen hat. U2 (`assertLastSyncToday`) im Fall `connected` grün.
 - `b-verbunden-dunkel.png`: dasselbe im dunklen Modus, „Heute, 22:19“, Wert gut lesbar.
 - `b-verbunden-groesste-schrift-hell.png`, `b-verbunden-englisch-hell.png`: Uhrzeit ebenfalls geprüft (englisch „Today“).
-- Übrige Bilder (a-fehler, c-abmelden, d-loeschen): Bestandsfälle aus #290 unverändert grün; nach Abmelden steht „Letzter
-  Abgleich“ nicht mehr (Abschnitt abgemeldet).
+- Übrige Bilder (a-fehler, c-abmelden, d-loeschen): Bestandsfälle aus #290 unverändert grün.
