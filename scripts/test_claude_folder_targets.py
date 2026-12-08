@@ -56,6 +56,12 @@ SPEC_A6 = "docs/specs/services/claude-auftraege-abholen.md"
 MAX_A6_APP_LINES = 250
 SPEC_A7 = "docs/specs/services/claude-auftraege-ausfuehren.md"
 MAX_A7_APP_LINES = 250
+# A8 (#295): Gerät registrieren und Weckruf.
+A8_APP_FILES = {"DeviceRegistration.swift", "PushWakeUp.swift"}
+A8_FIRST_LINE_FILES = {R / "SmartCart" / "AppDelegate.swift", CLAUDE / "TranscriptTrigger.swift",
+                       CLAUDE / "ServiceClient.swift", CLAUDE / "AccountState.swift"}
+PROJECT_YML = R / "project.yml"
+GENERATED_INFO = R / "SmartCart" / "Generated-Info.plist"
 
 
 def _objects(text):
@@ -122,7 +128,8 @@ class ClaudeFolderTargetsTests(unittest.TestCase):
                 self.assertEqual(hits, set(), f"{target} kompiliert {sorted(hits)}")
 
     def test_claude_group_holds_the_app_files(self):
-        self.assertEqual(claude_group_children(self.text), APP_FILES | GROUP_OTHERS)
+        # A8 (#295) fügt zwei Dateien hinzu; ihre Gruppen- und Zielzugehörigkeit prüft ClaudeDeviceWakeStructureTests.
+        self.assertEqual(claude_group_children(self.text) - A8_APP_FILES, APP_FILES | GROUP_OTHERS)
         for name in APP_FILES:
             self.assertTrue((CLAUDE / name).is_file(), name)
 
@@ -435,6 +442,141 @@ class ClaudeCommissioningTests(unittest.TestCase):
         for path in SPECS_WITH_BAN:
             lines = [l for l in _read(path).splitlines() if "aufgehoben" in l and "#296" in l and "applesignin" in l]
             self.assertTrue(lines, f"{path.relative_to(R)}: kein Vermerk „applesignin … aufgehoben … #296“")
+
+
+def _log_calls(text):
+    """Alle Aufrufe `logger.<stufe>(…)` samt Klammerinhalt (Zeichenketten und Klammern darin werden mitgezählt)."""
+    calls = []
+    for m in re.finditer(r"\blogger\.\w+\(", text):
+        depth, i, in_str = 1, m.end(), False
+        while i < len(text) and depth:
+            c = text[i]
+            if in_str:
+                if c == "\\":
+                    i += 1
+                elif c == '"':
+                    in_str = False
+            elif c == '"':
+                in_str = True
+            elif c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+            i += 1
+        calls.append(text[m.start():i])
+    return calls
+
+
+def _interpolations(call):
+    """Inhalte aller `\( … )` in einem Aufruf (Klammern ausgeglichen, auch mehrzeilig)."""
+    out = []
+    for m in re.finditer(r"\\\(", call):
+        depth, i = 1, m.end()
+        while i < len(call) and depth:
+            depth += {"(": 1, ")": -1}.get(call[i], 0)
+            i += 1
+        out.append(call[m.end():i - 1])
+    return out
+
+
+def _strip_type_names(expr):
+    """Entfernt `type(of: …)` und `caseName(…)`: nur Typ- und Fallnamen sind erlaubt."""
+    for head in (r"type\(of:", r"(?:Self\.)?caseName\("):
+        while True:
+            m = re.search(head, expr)
+            if not m:
+                break
+            depth, i = 1, m.end()
+            while i < len(expr) and depth:
+                depth += {"(": 1, ")": -1}.get(expr[i], 0)
+                i += 1
+            expr = expr[:m.start()] + "NAME" + expr[i:]
+    return expr
+
+
+FORBIDDEN_IN_LOG = re.compile(r"token|hex|device|userinfo|url|localizeddescription|payload|\berror\b", re.I)
+
+
+class ClaudeDeviceWakeStructureTests(unittest.TestCase):
+    """Issue #295 (A8): Dateien, Herkunftszeilen, Protokollregel, Hintergrund-Erlaubnis und Umgebung."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = PBX.read_text(encoding="utf-8")
+        cls.sources = sources_by_target(cls.text)
+
+    # A8-T12 / AC-10 (Teil Dateien): die neuen Dateien gibt es und sie liegen nur im App-Ziel.
+    def test_a8_t12_new_files_exist_and_only_in_app_target(self):
+        for name in sorted(A8_APP_FILES):
+            self.assertTrue((CLAUDE / name).is_file(), f"{name} fehlt in SmartCart/Claude/")
+            for target in TARGETS:
+                inside = name in self.sources.get(target, set())
+                if target == "Restock":
+                    self.assertTrue(inside, f"{name} fehlt in den Sources von Restock")
+                else:
+                    self.assertFalse(inside, f"{target} kompiliert {name}")
+        self.assertTrue(A8_APP_FILES <= (claude_group_children(self.text) or set()), "Gruppe Claude enthält die A8-Dateien nicht")
+
+    # A8-T12 / AC-10 (Teil Herkunft)
+    def test_a8_t12_first_lines(self):
+        for name in sorted(A8_APP_FILES):
+            path = CLAUDE / name
+            self.assertTrue(path.is_file(), f"{name} fehlt")
+            first = _read(path).split("\n", 1)[0]
+            self.assertTrue(first.startswith("//"), f"{name}: Zeile 1 ist kein Kommentar")
+            for needle in ("henemm/loose-ends", "df675ef", "#295"):
+                self.assertIn(needle, first, f"{name}: Zeile 1 nennt „{needle}“ nicht")
+        for path in sorted(A8_FIRST_LINE_FILES):
+            first = _read(path).split("\n", 1)[0]
+            self.assertIn("#295", first, f"{path.name}: Zeile 1 nennt #295 nicht")
+
+    # A8-T12 / AC-10: Protokollzeilen nennen nur Fall- und Typnamen.
+    def test_a8_t12_log_lines_carry_only_case_names(self):
+        seen = 0
+        for name in sorted(A8_APP_FILES):
+            path = CLAUDE / name
+            self.assertTrue(path.is_file(), f"{name} fehlt")
+            text = _read(path)
+            for forbidden in ("print(", "NSLog(", "os_log(", "debugPrint(", "dump("):
+                self.assertNotIn(forbidden, text, f"{name}: {forbidden} umgeht die Protokollregel")
+            for call in _log_calls(text):
+                seen += 1
+                for expr in _interpolations(call):
+                    bare = _strip_type_names(expr)
+                    self.assertIsNone(FORBIDDEN_IN_LOG.search(bare), f"{name}: Protokoll nennt „{expr}“ in {call[:80]!r}")
+        self.assertGreater(seen, 0, "keine einzige Protokollzeile gefunden: die Regel prüfte nichts")
+
+    # A8-T27 / AC-7: kein ungültiger Schlüssel mehr, echte Liste in der erzeugten Info.plist.
+    def test_a8_t27_background_modes_is_a_real_list(self):
+        for path in (PROJECT_YML, PBX):
+            self.assertNotIn("INFOPLIST_KEY_UIBackgroundModes", _read(path), f"{path.name} trägt den ungültigen Schlüssel noch")
+        info = plistlib.loads(GENERATED_INFO.read_bytes())
+        modes = info.get("UIBackgroundModes")
+        self.assertIsInstance(modes, list, "UIBackgroundModes ist keine Liste in SmartCart/Generated-Info.plist")
+        self.assertIn("remote-notification", modes)
+
+    # A8-T28 / AC-8: Umgebungsmarke aus dem Build-Setting.
+    def test_a8_t28_aps_environment_marker(self):
+        info = plistlib.loads(GENERATED_INFO.read_bytes())
+        self.assertEqual(info.get("RSApsEnvironment"), "$(RS_APS_ENVIRONMENT)")
+        yml = _read(PROJECT_YML)
+        for config, value in (("Debug", "sandbox"), ("Release", "production")):
+            self.assertRegex(yml, rf"{config}:\s*\n\s*RS_APS_ENVIRONMENT:\s*\"?{value}\"?\s*\n",
+                             f"project.yml: RS_APS_ENVIRONMENT für {config} ist nicht {value}")
+        found = {}
+        for body in _objects(self.text).values():
+            if "isa = XCBuildConfiguration;" in body and 'INFOPLIST_FILE = "SmartCart/Generated-Info.plist";' in body:
+                name = re.search(r"^\t\t\tname = (\w+);", body, re.M).group(1)
+                m = re.search(r"RS_APS_ENVIRONMENT = (\"?)(\w+)\1;", body)
+                found[name] = m.group(2) if m else None
+        self.assertEqual(found, {"Debug": "sandbox", "Release": "production"}, "project.pbxproj: App-Ziel ohne RS_APS_ENVIRONMENT je Konfiguration")
+
+    # A8-T28 / AC-8: Auslieferungsablauf unberührt.
+    def test_a8_t28_testflight_workflow_unchanged(self):
+        if _git("rev-parse", "--verify", "origin/main") is None:
+            self.skipTest("origin/main nicht verfügbar")
+        done = subprocess.run(["git", "diff", "--quiet", "origin/main", "--", ".github/workflows/testflight.yml"], cwd=R)
+        self.assertEqual(done.returncode, 0, "testflight.yml weicht von origin/main ab")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 // Aus dem Healthy-Habits-Dienst (server/test/auth.test.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: Kennungen com.johannesemmrich.Restock*, Tür ist immer eine Liste (allowedSubs Pflicht), Füllung nur Konto/Sitzung/Apple-Token (test/fixtures.ts)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createCipheriv, createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import { createCipheriv, createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type pg from "pg";
@@ -684,4 +684,97 @@ test("auth: loeschen datenbankfehler", async (t) => {
   assert.deepEqual(d.lines, []);
   assert.equal(revokes(d.r), 0);
   assert.equal(await resolveSession(pool, me.token), me.id);
+});
+
+// #295, A8-T1 bis A8-T5: POST /auth/logout mit optionalem X-Device löscht die Gerätezeile des Kontos der Sitzung.
+const logoutWith = (token: string | undefined, device?: string) => {
+  const headers: Record<string, string> = {};
+  if (token !== undefined) headers.authorization = `Bearer ${token}`;
+  if (device !== undefined) headers["x-device"] = device;
+  return new Request("http://x/auth/logout", { method: "POST", headers });
+};
+async function addDevice(pool: pg.Pool, account: string, device = randomUUID()): Promise<string> {
+  await pool.query("INSERT INTO device_tokens (account_id, device, token, environment) VALUES ($1, $2, $3, 'sandbox')", [account, device, randomBytes(32).toString("hex")]);
+  return device;
+}
+const deviceRows = async (pool: pg.Pool, account: string): Promise<string[]> =>
+  (await pool.query("SELECT device FROM device_tokens WHERE account_id = $1 ORDER BY device", [account])).rows.map((row) => row.device as string);
+
+test("A8-T1: logout mit X-Device löscht genau die Zeile des Geräts und beendet die Sitzung", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const account = await findOrCreate(pool, SUB);
+  const token = await createSession(pool, account);
+  const [first, second] = [await addDevice(pool, account), await addDevice(pool, account)];
+  const res = await routes["/auth/logout"](logoutWith(token, first));
+  assert.equal(res.status, 204);
+  assert.deepEqual(await deviceRows(pool, account), [second], "nur die Zeile des ersten Geräts ist weg");
+  assert.equal(await resolveSession(pool, token), null, "Sitzung beendet");
+});
+
+test("A8-T1: X-Device in Großschreibung trifft dieselbe Zeile", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const account = await findOrCreate(pool, SUB);
+  const token = await createSession(pool, account);
+  const device = await addDevice(pool, account);
+  assert.equal((await routes["/auth/logout"](logoutWith(token, device.toUpperCase()))).status, 204);
+  assert.deepEqual(await deviceRows(pool, account), []);
+});
+
+test("A8-T2: logout ohne X-Device lässt beide Zeilen stehen und beendet die Sitzung", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const account = await findOrCreate(pool, SUB);
+  const token = await createSession(pool, account);
+  await addDevice(pool, account); await addDevice(pool, account);
+  assert.equal((await routes["/auth/logout"](logoutWith(token))).status, 204);
+  assert.equal((await deviceRows(pool, account)).length, 2);
+  assert.equal(await resolveSession(pool, token), null);
+});
+
+test("A8-T3: fremdes, ungültiges und unbekanntes X-Device löscht nirgends etwas, Antwort bleibt 204", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const mine = await findOrCreate(pool, SUB);
+  const theirs = await findOrCreate(pool, "fremd");
+  const myDevice = await addDevice(pool, mine);
+  const theirDevice = await addDevice(pool, theirs);
+  for (const header of [theirDevice, "keine-uuid", randomUUID()]) {
+    const token = await createSession(pool, mine);
+    const res = await routes["/auth/logout"](logoutWith(token, header));
+    assert.equal(res.status, 204, header);
+    assert.equal(await res.text(), "", `${header}: Antwort verrät nichts`);
+    assert.deepEqual(await deviceRows(pool, theirs), [theirDevice], `${header}: Zeile des zweiten Kontos bleibt`);
+    assert.deepEqual(await deviceRows(pool, mine), [myDevice], `${header}: eigene Zeile bleibt`);
+    assert.equal(await resolveSession(pool, token), null, `${header}: Sitzung beendet`);
+  }
+});
+
+test("A8-T4: logout mit unbekannter Sitzung löscht nichts; ohne Bearer 401, GET 405", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const account = await findOrCreate(pool, SUB);
+  const device = await addDevice(pool, account);
+  assert.equal((await routes["/auth/logout"](logoutWith("unbekannt", device))).status, 204);
+  assert.deepEqual(await deviceRows(pool, account), [device]);
+  assert.equal((await routes["/auth/logout"](logoutWith(undefined, device))).status, 401);
+  const get = new Request("http://x/auth/logout", { method: "GET", headers: { authorization: "Bearer x", "x-device": device } });
+  assert.equal((await routes["/auth/logout"](get)).status, 405);
+  assert.deepEqual(await deviceRows(pool, account), [device]);
+});
+
+test("A8-T5: ein Claude-Token (OAuth-Zeile, keine App-Sitzung) an logout mit X-Device ändert nichts", async (t) => {
+  const pool = await migrated(t);
+  const { routes } = rig(pool);
+  const account = await findOrCreate(pool, SUB);
+  const device = await addDevice(pool, account);
+  const session = await createSession(pool, account);
+  await fillAccount(pool, account); // legt auch Zeilen des Ausstellers (AccessToken, RefreshToken) an
+  const before = await ownRows(pool, account);
+  const claudeToken = randomBytes(32).toString("base64url"); // kein Sitzungs-Token: die App-Tür kennt es nicht
+  assert.equal((await routes["/auth/logout"](logoutWith(claudeToken, device))).status, 204);
+  assert.ok((await deviceRows(pool, account)).includes(device), "Zeile bleibt");
+  assert.deepEqual(await ownRows(pool, account), before, "Ausstellerzeilen und alles andere unverändert");
+  assert.equal(await resolveSession(pool, session), account, "fremde Sitzung gilt weiter");
 });
