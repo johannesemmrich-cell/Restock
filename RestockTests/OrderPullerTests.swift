@@ -1,4 +1,4 @@
-// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/ClaudeSyncTests.swift, Abhol-Teil), angepasst für Restock (Issue #293): XCTest, Fake-Dienst mit Antworten je Pfad samt Körper, nur die Art add_items, Zeilen-Ledger.
+// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/ClaudeSyncTests.swift, Abhol-Teil), angepasst für Restock (Issue #293, mit #294: async-Ausführung, alle sechs Arten): XCTest, Fake-Dienst mit Antworten je Pfad samt Körper, Zeilen-Ledger.
 import Security
 import SwiftData
 import XCTest
@@ -72,6 +72,8 @@ actor OrderWire: HTTPTransport {
         var outcome: String
         var reason: String?
         var lines: [Line]
+        /// Seit A7 (#294): der betroffene Artikel bei `done` und jeder Ablehnung auf einen Artikel.
+        var itemID: String?
     }
 
     struct Malformed: Error {}
@@ -79,6 +81,12 @@ actor OrderWire: HTTPTransport {
     static func contract(_ path: String) throws -> Data {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         return try Data(contentsOf: root.appendingPathComponent("contracts/claude").appendingPathComponent(path))
+    }
+
+    /// Quelltext einer Datei unter `SmartCart/` (Pfad ab `SmartCart/`, etwa `Views/Home/HomeView.swift`).
+    static func appSource(_ path: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent("SmartCart/\(path)"), encoding: .utf8)
     }
 
     static func source(_ name: String) throws -> String {
@@ -107,6 +115,49 @@ actor OrderWire: HTTPTransport {
     static func order(_ texts: [String], storeID: UUID? = nil) -> (data: Data, id: UUID, lines: [UUID]) {
         let id = UUID(), lines = texts.map { (id: UUID(), text: $0) }
         return (order(id: id, lines: lines, storeID: storeID), id, lines.map(\.id))
+    }
+
+    // MARK: Aufträge auf vorhandene Artikel (A7, #294)
+
+    /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+    static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+    static let exampleStamp = "2026-12-05T18:12:40Z"
+
+    /// Ganze Sekunden, so wie `expectedLastModified` sie trägt.
+    static func date(_ text: String) -> Date { ISO8601DateFormatter().date(from: text)! }
+
+    static func stamp(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
+
+    /// Ein Auftrag der fünf Arten in der Form des Schemas; `extra` überschreibt oder ergänzt Schlüssel der obersten Ebene.
+    static func itemOrder(
+        kind: String, itemID: UUID, expected: String = exampleStamp, id: UUID = UUID(), storeID: UUID? = nil,
+        fields: [String: Any]? = nil, extra: [String: Any] = [:]
+    ) -> Data {
+        var object: [String: Any] = [
+            "version": 1, "id": id.uuidString, "kind": kind, "itemID": itemID.uuidString, "expectedLastModified": expected,
+        ]
+        if let storeID { object["storeID"] = storeID.uuidString }
+        if let fields { object["fields"] = fields }
+        return json(object.merging(extra) { _, new in new })
+    }
+
+    /// Ein Beispiel aus `contracts/claude/`, mit überschriebenen Schlüsseln der obersten Ebene (etwa eine andere `itemID`).
+    static func example(_ path: String, _ changes: [String: Any] = [:]) throws -> Data {
+        guard let object = try JSONSerialization.jsonObject(with: try contract(path)) as? [String: Any] else { throw Malformed() }
+        return json(object.merging(changes) { _, new in new })
+    }
+
+    /// Ein gespeicherter Artikel mit fester Kennung und festem Stand (`lastModified`).
+    @discardableResult
+    static func seed(
+        _ name: String, id: UUID = exampleItemID, stamp: String = exampleStamp, in store: Store?,
+        completed: Bool = false, container: ModelContainer
+    ) throws -> ShoppingItem {
+        let item = try self.item(name, in: store, completed: completed, container: container)
+        item.id = id
+        item.lastModified = date(stamp)
+        try container.mainContext.save()
+        return item
     }
 
     private static func isUUID(_ value: Any?) -> Bool {
@@ -153,7 +204,10 @@ actor OrderWire: HTTPTransport {
             XCTFail("outcome \(outcome)", file: file, line: line)
         }
         if object["itemID"] != nil { XCTAssertTrue(isUUID(object["itemID"]), "itemID", file: file, line: line) }
-        return Result(orderID: object["orderID"] as? String ?? "", outcome: outcome, reason: object["reason"] as? String, lines: lines)
+        return Result(
+            orderID: object["orderID"] as? String ?? "", outcome: outcome, reason: object["reason"] as? String,
+            lines: lines, itemID: object["itemID"] as? String
+        )
     }
 
     /// Das gemeldete Ergebnis einer Ausführung; alles andere als `.report` ist ein Testfehler.
@@ -218,6 +272,14 @@ actor OrderWire: HTTPTransport {
     private let deviceID = UUID()
     /// Wie oft der Abholer die Installations-Kennung gelesen hat.
     private var deviceCalls = 0
+    /// Läden mit gesetzter `shareID` in `UserDefaults.standard`: im `tearDown` entfernt.
+    private var sharedIDs: [UUID] = []
+
+    /// Zeichnet die Schritte einer Ausführung in ihrer Reihenfolge auf.
+    final class EventLog: @unchecked Sendable {
+        private(set) var list: [String] = []
+        func add(_ event: String) { list.append(event) }
+    }
 
     override func setUp() async throws {
         container = try TranscriptFixtures.container()
@@ -229,6 +291,8 @@ actor OrderWire: HTTPTransport {
     override func tearDown() async throws {
         triggers.forEach { $0.stop() }
         triggers = []
+        for id in sharedIDs { UserDefaults.standard.removeObject(forKey: "shareID_\(id.uuidString)") }
+        sharedIDs = []
         defaults.removePersistentDomain(forName: suiteName)
         defaults = nil
         container = nil
@@ -238,14 +302,14 @@ actor OrderWire: HTTPTransport {
 
     /// Abholer am Fake-Dienst; ohne `execute` läuft die echte Ausführung auf dem Container des Tests (ohne Abgleich).
     private func make(
-        _ wire: OrderWire, token: String? = "T1", execute: (@MainActor (Data) -> OrderExecution)? = nil,
+        _ wire: OrderWire, token: String? = "T1", execute: (@MainActor (Data) async -> OrderExecution)? = nil,
         device: (() throws -> UUID)? = nil
     ) -> (OrderPuller, AccountState, InMemorySessionStore) {
         let store = InMemorySessionStore(token: token)
         let account = AccountState(client: ServiceClient(baseURL: OrderFixtures.base, transport: wire), store: store)
         let executor = OrderExecutor(container: container, ledger: ledger, push: { _ in })
         let puller = OrderPuller(
-            account: account, execute: execute ?? { executor.execute($0) },
+            account: account, execute: execute ?? { await executor.execute($0) },
             device: device ?? { [unowned self] in
                 self.deviceCalls += 1
                 return self.deviceID
@@ -633,7 +697,7 @@ actor OrderWire: HTTPTransport {
     func testA6T30_ASecondPullDuringAPassIsBusyAndTheLockFallsInEveryEnding() async throws {
         for reply in [Reply.status(204), .status(500), .body(OrderFixtures.order(["Milch"]).data)] {
             let wire = OrderWire(claim: [reply])
-            let (puller, _, _) = make(wire, execute: { _ in .skip })
+            let (puller, _, _) = make(wire, execute: { _ in .report(Data("{}".utf8)) })
             await wire.onNext(OrderWire.claim) {
                 let second = await puller.pull()
                 XCTAssertEqual(second, .busy, "\(reply)")
@@ -715,16 +779,15 @@ actor OrderWire: HTTPTransport {
         XCTAssertEqual(sent, 1, "nur der claim des zweiten Durchgangs")
     }
 
-    // MARK: A6-T32 – noch nicht ausführbare Art (AC-10)
+    // MARK: A6-T32 / A7-T33 – die fünf Arten werden seit A7 ausgeführt und gemeldet (AC-10)
 
     private static let otherKinds = [
         "valid/order-check_off.json", "valid/order-uncheck.json", "valid/order-update_item.json",
         "valid/order-move_item.json", "valid/order-withdraw_item.json",
     ]
 
-    func testA6T32_TheFiveOtherKindsAreNeitherReportedNorExecutedAndThePassGoesOn() async throws {
-        let existing = try OrderFixtures.item("Bestand", in: nil, container: container)
-        let modified = existing.lastModified
+    /// Die Artikel der fünf Beispiele fehlen im leeren Container: jede Art meldet `rejected/missing` mit `itemID`.
+    func testA6T32_TheFiveOtherKindsAreReportedMissingAndThePassGoesOn() async throws {
         let others = try Self.otherKinds.map { Reply.body(try OrderFixtures.contract($0)) }
         let order = OrderFixtures.order(["Milch"])
         let wire = OrderWire(claim: others + [.body(order.data)])
@@ -734,16 +797,23 @@ actor OrderWire: HTTPTransport {
 
         XCTAssertEqual(ending, .done)
         let paths = await wire.paths
-        XCTAssertEqual(paths, Array(repeating: OrderWire.claim, count: 6) + [OrderWire.result, OrderWire.claim])
+        XCTAssertEqual(paths, (0..<6).flatMap { _ in [OrderWire.claim, OrderWire.result] } + [OrderWire.claim])
         let reported = try await results(wire)
-        XCTAssertEqual(reported.map(\.orderID), [order.id.uuidString], "für eine der fünf Arten wurde ein Ergebnis gesendet")
-        XCTAssertEqual(reported.first?.outcome, "done")
-        let items = try OrderFixtures.items(in: container)
-        XCTAssertEqual(items.map(\.name), ["Bestand", "Milch"])
-        XCTAssertEqual(existing.lastModified, modified)
-        XCTAssertFalse(existing.isCompleted)
+        XCTAssertEqual(reported.count, 6, "nicht für jede Art ein Ergebnis")
+        guard reported.count == 6 else { return }
+        XCTAssertEqual(reported.prefix(5).map(\.outcome), Array(repeating: "rejected", count: 5))
+        XCTAssertEqual(reported.prefix(5).map(\.reason), Array(repeating: "missing", count: 5))
+        XCTAssertEqual(reported.prefix(5).map(\.itemID), [
+            "1E7E0000-0000-4000-8000-000000000001", "1E7E0000-0000-4000-8000-000000000006",
+            "1E7E0000-0000-4000-8000-000000000001", "1E7E0000-0000-4000-8000-000000000005",
+            "1E7E0000-0000-4000-8000-000000000002",
+        ])
+        XCTAssertEqual(reported[5].orderID, order.id.uuidString)
+        XCTAssertEqual(reported[5].outcome, "done", "add_items wird ausgeführt und gemeldet")
+        XCTAssertEqual(try OrderFixtures.items(in: container).map(\.name), ["Milch"])
     }
 
+    /// Die fünf Arten zählen zur Obergrenze von 15 Aufträgen je Durchgang und werden alle gemeldet.
     func testA6T32b_TheFiveOtherKindsCountTowardsTheLimit() async throws {
         let others = try Self.otherKinds.map { Reply.body(try OrderFixtures.contract($0)) }
         let wire = OrderWire(claim: others + others + others + [.body(OrderFixtures.order(["Milch"]).data)])
@@ -751,13 +821,13 @@ actor OrderWire: HTTPTransport {
         let first = await puller.pull()
         XCTAssertEqual(first, .limitReached)
         var paths = await wire.paths
-        XCTAssertEqual(paths, Array(repeating: OrderWire.claim, count: 15))
+        XCTAssertEqual(paths, (0..<15).flatMap { _ in [OrderWire.claim, OrderWire.result] })
         XCTAssertEqual(try OrderFixtures.items(in: container).count, 0)
 
         let second = await puller.pull()
         XCTAssertEqual(second, .done)
         paths = await wire.paths
-        XCTAssertEqual(Array(paths.dropFirst(15)), [OrderWire.claim, OrderWire.result, OrderWire.claim])
+        XCTAssertEqual(Array(paths.dropFirst(30)), [OrderWire.claim, OrderWire.result, OrderWire.claim])
         XCTAssertEqual(try OrderFixtures.items(in: container).map(\.name), ["Milch"])
     }
 
@@ -772,6 +842,112 @@ actor OrderWire: HTTPTransport {
         ])
         XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<Store>()).count, 0)
         XCTAssertEqual(try OrderFixtures.items(in: container).count, 0)
+    }
+
+    // MARK: A7-T34 / A7-T35 – die Kette über den Puller
+
+    /// Ein Artikel der fünf Beispiele samt Auftrag; `update_item` bekommt eine eigene Kennung, weil `check_off` den Artikel des Beispiels abhakt.
+    private func chainOrders(market: Store) throws -> (orders: [Reply], items: [ShoppingItem]) {
+        let updateID = UUID()
+        let items = [
+            try OrderFixtures.seed("Milch", in: market, container: container),
+            try OrderFixtures.seed("Brot", id: UUID(uuidString: "1E7E0000-0000-4000-8000-000000000006")!,
+                                   stamp: "2026-12-05T17:40:00Z", in: market, completed: true, container: container),
+            try OrderFixtures.seed("Butter", id: updateID, in: market, container: container),
+            try OrderFixtures.seed("Zahnseide", id: UUID(uuidString: "1E7E0000-0000-4000-8000-000000000005")!,
+                                   stamp: "2026-12-06T07:45:00Z", in: market, container: container),
+            try OrderFixtures.seed("Käse", id: UUID(uuidString: "1E7E0000-0000-4000-8000-000000000002")!,
+                                   stamp: "2026-12-06T08:55:02Z", in: market, container: container),
+        ]
+        ledger.record([], added: [items[4].id], now: Date())
+        let bodies = [
+            try OrderFixtures.contract("valid/order-check_off.json"), try OrderFixtures.contract("valid/order-uncheck.json"),
+            try OrderFixtures.example("valid/order-update_item.json", ["itemID": updateID.uuidString]),
+            try OrderFixtures.contract("valid/order-move_item.json"), try OrderFixtures.contract("valid/order-withdraw_item.json"),
+        ]
+        return (bodies.map { .body($0) }, items)
+    }
+
+    func testA7T34_FiveKindsThroughThePullerChangeTheContainerAndAreReportedDone() async throws {
+        let market = try OrderFixtures.store("A7-Markt", in: container)
+        let drugstore = try OrderFixtures.store(
+            "dm", id: OrderFixtures.exampleStoreID, categories: Category.drugstore, in: container
+        )
+        let (orders, items) = try chainOrders(market: market)
+        let wire = OrderWire(claim: orders)
+        let (puller, _, _) = make(wire)
+
+        let ending = await puller.pull()
+
+        XCTAssertEqual(ending, .done)
+        XCTAssertTrue(items[0].isCompleted, "check_off")
+        XCTAssertFalse(items[1].isCompleted, "uncheck")
+        XCTAssertEqual(items[2].quantityAmount, 3, "update_item")
+        XCTAssertEqual(items[2].unit, "l")
+        XCTAssertTrue(items[2].isUrgent)
+        XCTAssertEqual(items[3].store?.id, drugstore.id, "move_item")
+        XCTAssertEqual(try OrderFixtures.items(in: container).map(\.name), ["Brot", "Butter", "Milch", "Zahnseide"], "withdraw_item")
+        let paths = await wire.paths
+        XCTAssertEqual(paths, (0..<5).flatMap { _ in [OrderWire.claim, OrderWire.result] } + [OrderWire.claim])
+        let reported = try await results(wire)
+        XCTAssertEqual(reported.map(\.outcome), Array(repeating: "done", count: 5))
+        XCTAssertEqual(reported.map(\.itemID), [
+            items[0].id, items[1].id, items[2].id, items[3].id, UUID(uuidString: "1E7E0000-0000-4000-8000-000000000002")!,
+        ].map(\.uuidString))
+    }
+
+    /// Wartet der Executor auf den Löschvermerk, nimmt der Puller den nächsten Auftrag erst nach dem Speichern.
+    func testA7T34b_ThePullerWaitsForTheExecutorsAwaitBeforeTheNextOrder() async throws {
+        let market = try OrderFixtures.store("A7-Geteilt", in: container)
+        market.shareID = "A7-\(UUID().uuidString)"
+        sharedIDs.append(market.id)
+        let withdrawn = try OrderFixtures.seed("Käse", in: market, container: container)
+        let other = try OrderFixtures.seed("Milch", id: UUID(), in: market, container: container)
+        ledger.record([], added: [withdrawn.id], now: Date())
+        let events = EventLog()
+        var executor = OrderExecutor(container: container, ledger: ledger, push: { _ in })
+        executor.tombstone = { _, _ in
+            events.add("tombstone")
+            try? await Task.sleep(for: .milliseconds(100))
+            events.add("tombstone-end")
+        }
+        executor.save = { context in
+            try context.save()
+            events.add("save")
+        }
+        let first = OrderFixtures.itemOrder(kind: "withdraw_item", itemID: withdrawn.id)
+        let second = OrderFixtures.itemOrder(kind: "check_off", itemID: other.id)
+        let wire = OrderWire(claim: [.body(first), .body(second)])
+        let (puller, _, _) = make(wire, execute: { await executor.execute($0) })
+
+        let ending = await puller.pull()
+
+        XCTAssertEqual(ending, .done)
+        XCTAssertEqual(events.list, ["tombstone", "tombstone-end", "save", "save"])
+        let reported = try await results(wire)
+        XCTAssertEqual(reported.map(\.outcome), ["done", "done"])
+        XCTAssertEqual(reported.map(\.itemID), [withdrawn.id.uuidString, other.id.uuidString])
+    }
+
+    func testA7T35_AFailingSaveOnWithdrawStopsThePassWithoutAResult() async throws {
+        let market = try OrderFixtures.store("A7-Markt", in: container)
+        let withdrawn = try OrderFixtures.seed("Käse", in: market, container: container)
+        ledger.record([], added: [withdrawn.id], now: Date())
+        var executor = OrderExecutor(container: container, ledger: ledger, push: { _ in })
+        executor.save = { _ in throw OrderExecutorTests.SaveFailed() }
+        let next = OrderFixtures.itemOrder(kind: "check_off", itemID: UUID())
+        let wire = OrderWire(claim: [
+            .body(OrderFixtures.itemOrder(kind: "withdraw_item", itemID: withdrawn.id)), .body(next),
+        ])
+        let (puller, _, _) = make(wire, execute: { await executor.execute($0) })
+
+        let ending = await puller.pull()
+
+        XCTAssertEqual(ending, .stopped(.executionFailed))
+        let paths = await wire.paths
+        XCTAssertEqual(paths, [OrderWire.claim], "kein Ergebnis und kein weiterer claim")
+        XCTAssertEqual(try OrderFixtures.items(in: container).map(\.id), [withdrawn.id], "der Artikel wurde zurückgerollt")
+        XCTAssertFalse(container.mainContext.hasChanges)
     }
 
     // MARK: A6-T37 – echter Startweg: senden, abholen, melden, neue Abschrift mit addedByClaude (AC-3, AC-11)
@@ -851,9 +1027,13 @@ actor OrderWire: HTTPTransport {
         XCTAssertLessThanOrEqual(puller.components(separatedBy: "SessionStoring").count - 1, 1, "mehr als die Kennungs-Ablage")
         XCTAssertLessThanOrEqual(puller.components(separatedBy: ".load(").count - 1, 1, "mehr als ein Lesen der Kennungs-Ablage")
 
-        // AC-14: kein `await` zwischen Prüfen und Speichern, die Ausführung ist synchron.
-        let code = executor.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-        XCTAssertFalse(code.contains { $0.contains("await ") }, "OrderExecutor.swift wartet zwischen Prüfen und Speichern")
-        XCTAssertTrue(code.contains { $0.contains("rollback()") }, "kein rollback() bei gescheitertem Speichern")
+        // Seit A7 (#294) ist `execute` async (Löschvermerk vor dem Schreiben); es startet aber nie einen losgelösten `Task`,
+        // sonst käme `done` vor der Wirkung. Das Zurückrollen steht im gemeinsamen `commit` der Datei `OrderExecutor+Items.swift`.
+        let items = try OrderFixtures.source("OrderExecutor+Items.swift")
+        for text in [executor, items] {
+            let code = text.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            XCTAssertFalse(code.contains { $0.contains("Task {") || $0.contains("Task.detached") }, "ein losgelöster Task")
+        }
+        XCTAssertTrue(items.contains("rollback()"), "kein rollback() bei gescheitertem Speichern")
     }
 }

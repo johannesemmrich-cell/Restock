@@ -364,7 +364,8 @@ geht nach 10 Minuten beim nächsten Abholen erneut hinaus (Muster Loose Ends); d
 Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen). Ein zweites Ergebnis zum selben
 Auftrag ändert beim Dienst nichts.
 
-Eine App-Version, die eine Art noch nicht ausführt, meldet kein Ergebnis für sie; der Auftrag bleibt offen. `invalid` wäre
+Eine App-Version, die eine Art noch nicht ausführt, meldet kein Ergebnis für sie; der Auftrag bleibt offen. Das gilt für
+Arten einer künftigen Version; die App mit Issue #294 führt alle sechs aus. `invalid` wäre
 sachlich falsch und endgültig, denn der Auftrag ist gültig und die App kann ihn nur noch nicht ausführen. Er bleibt beim
 Dienst offen, geht nach 10 Minuten erneut hinaus und verfällt nach 7 Tagen (`expired`). Eine Art außerhalb der sechs verletzt
 dagegen das Schema und wird `rejected` mit `invalid` gemeldet.
@@ -563,7 +564,8 @@ nie selbst etwas aus. Kennungen dürfen in beliebiger Schreibung kommen und werd
 
 Festgelegt mit Issue #293 (A6), Einzelheiten in `docs/specs/services/claude-auftraege-abholen.md`. Die App holt nur mit
 angemeldeter Sitzung (Kontozustand `signedIn`) ab; ohne Kontozustand startet nichts, ohne Sitzung geht keine Anfrage hinaus
-und die Installations-Kennung wird weder gelesen noch angelegt. Ausgeführt wird in dieser Version nur `add_items`.
+und die Installations-Kennung wird weder gelesen noch angelegt. Ausgeführt werden alle sechs Arten (seit Issue #294, A7;
+Einzelheiten der fünf Arten auf vorhandene Artikel in `docs/specs/services/claude-auftraege-ausfuehren.md`).
 
 Auslöser: der Start der App und jeder Wechsel in den Vordergrund, jeweils erst senden (Abschrift), danach abholen. Speichern
 und iCloud-Import holen nie ab: Das Ausführen eines Auftrags speichert selbst, und das löst genau eine weitere Sendung aus,
@@ -582,8 +584,8 @@ und nie ersetzt, ist sie nicht lesbar, geht keine Anfrage hinaus.
 | andere 4xx, `claim` 409, 2xx außer 200 und 204, 3xx, unlesbare Antwort | Durchgang endet |
 | Auftragskennung nicht lesbar | meldet nichts, Durchgang endet |
 | Auftrag mit lesbarer Kennung, Form verletzt (auch Art außerhalb der sechs) | meldet `rejected` mit `invalid`, ändert nichts |
-| Art, die diese App-Version noch nicht ausführt | meldet nichts, ändert nichts; der Auftrag bleibt beim Dienst offen und zählt zur Obergrenze von 15 |
-| Speichern scheitert | rollt zurück, meldet nichts, Durchgang endet; der Auftrag kommt nach 10 Minuten wieder |
+| Auftrag auf einen Artikel, dessen erwarteter Stand nicht mehr stimmt / den es nicht gibt / dessen Zustand nicht zur Art passt | meldet `rejected` mit `stale` / `missing` / `invalid` und der `itemID`, ändert nichts |
+| Speichern scheitert | rollt zurück (ein gesetzter Löschvermerk wird zurückgenommen), meldet nichts, Durchgang endet; der Auftrag kommt nach 10 Minuten wieder |
 
 Jede Zeile von `add_items` wirkt höchstens einmal: Die App schreibt erst nach dem erfolgreichen Speichern, zuerst die Liste der
 von Claude angelegten Artikel, dann je Zeilenkennung das Ergebnis samt Datum in das Ledger (App-Gruppe, in der App 60 Tage,
@@ -603,16 +605,20 @@ Liste, Alle-Artikel, Widget-Warteschlange und Intent), Bearbeiten (`EditItemView
 (`StoreDetailView`), Kategorie- und Gang-Änderungen in `Store` (Umbenennen, Löschen, Übernehmen), KI-Preisschätzung,
 Abgleich geteilter Läden (übernimmt den Zeitpunkt des Absenders).
 
-**Lücken, Aufgabe für A7 (#294), vor dem ersten Auftrag mit erwartetem Stand zu schließen, mit Test:**
+**Lücken, Aufgabe für A7 (#294), vor dem ersten Auftrag mit erwartetem Stand zu schließen, mit Test; alle vier geschlossen mit Issue #294:**
 
 `add_items` trägt keinen erwarteten Stand und ist von den Lücken nicht betroffen; deshalb gehören sie nicht zu A6 (#293).
 A7 baut für `move_item` den view-freien Weg „Artikel in Laden verschieben“, an dem zwei der vier Lücken (Laden ändern,
 `assign`) hängen.
 
 1. `QuickAddTargetViews.swift`, `assign(_:to:remember:)`: Artikel ohne Laden bekommt einen Laden, ohne `lastModified`.
+   Geschlossen mit Issue #294: schreibt über `ShoppingItem.move(to:)`, das `lastModified` setzt.
 2. `HomeView.swift`, `correctQuickAddStore(to:)`: „Laden ändern“ im Hinweis nach der Schnell-Eingabe, ohne `lastModified`.
+   Geschlossen mit Issue #294: schreibt über `ShoppingItem.move(to:)`, das `lastModified` setzt.
 3. `ReceiptScannerView.swift` (Lernen aus dem Bon, Fall `.rateOnly`): setzt `unit = "g"`, ohne `lastModified`.
+   Geschlossen mit Issue #294: setzt `lastModified`, wenn die Einheit vorher nicht schon `g` war.
 4. `CommunityPriceService.apply`: setzt bei `unitOverride` die Einheit, ohne `lastModified`.
+   Geschlossen mit Issue #294: setzt `lastModified`, wenn `unitOverride` von der bisherigen Einheit abweicht.
 
 1 und 2 ändern den Laden, 3 und 4 die Einheit; beides sind Felder der Abschrift. Ohne Korrektur könnte ein `update_item`
 oder `move_item` auf einem veralteten Stand durchgehen. Reine Preisänderungen ohne Einheit setzen `lastModified` nicht;

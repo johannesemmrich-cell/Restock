@@ -1,0 +1,245 @@
+# Durchlauf A7-T40 im Simulator (Issue #294, AC-8): die App führt check_off, uncheck, update_item, move_item und withdraw_item aus
+
+Zeit: 2026-12-08, 06:32 bis 06:41 Uhr MEZ (alle Zeiten unten Ortszeit MEZ = UTC+1; generatedAt und lastModified in der Abschrift sind UTC).
+Stand: HEAD 25f53f56009e02fe97bfc9e8c5f2beaa3d117df0 plus uncommitteter Arbeitsstand mit der Umsetzung (git diff HEAD -- SmartCart RestockTests Restock.xcodeproj: sha256[0:16]=b3a5e561d98360a5).
+Rechner: iMac; Dienst und Simulator auf demselben Rechner. Simulator Restock-Validate-iMac (9F67DB93-8079-4721-961D-CCB2905564DB). Kein echtes Gerät.
+Dienst: server/scripts/dev-up.sh (Wegwerf-Postgres und Dienst auf 127.0.0.1); SERVICE_URL, SESSION_TOKEN, MCP_TOKEN, DATABASE_URL aus der Zustandsdatei (Rechte 600). Kein Token steht in dieser Datei.
+App: unveränderter Debug-Build aus dem Arbeitsstand (xcodebuild build, Scheme Restock, derivedDataPath im Scratchpad, BUILD SUCCEEDED), per `xcrun simctl install`; keine Codeänderung, keine Fernbedienung per XCUITest.
+Sperren: /tmp/heavy-build.lock und /tmp/loose-ends-testlauf.lock per mkdir; Wartezeit rund 22 min (fremder Testlauf eines anderen Projekts), genommen 06:32:01, frei 06:39:18; für die UI-Tests erneut 06:39:21 bis 06:41:27.
+
+Die Oberfläche selbst wird durch A7 nicht verändert: alle Bilder zeigen die bestehende Startseite; sichtbar wird nur die Wirkung der Aufträge auf die Daten.
+
+## Wie die App bedient wurde
+
+- Start: `xcrun simctl launch <UDID> com.johannesemmrich.Restock -hasCompletedOnboarding YES -claudeDebugServiceForUITests <SERVICE_URL> -claudeDebugSessionForUITests <SESSION_TOKEN>`,
+  beim ersten Start zusätzlich `-seedQuickAddAssignmentForUITests -quickAddSeedStoreless` (leert den Testsimulator, legt die Läden „Lidl“ und „dm“ an und zwei Nutzerartikel ohne Laden,
+  „Testartikel Eins“ und „Testartikel Zwei“, addedByClaude false). Das ist der einzige DEBUG-Seed in SmartCartApp.swift, der zu Lidl/dm auch Nutzerartikel anlegt.
+  Am Ende Aufräumstart mit `-clearQuickAddAssignmentSeedForUITests`.
+- Vorbereitung (echte MCP-Aufrufe): add_items mit storeID Lidl („500 g Hackfleisch“, „Milch“, „Brot“, addedByClaude true) und move_item „Testartikel Eins“ (ohne Laden) → Lidl,
+  damit ein Nutzerartikel in einem aktiven Laden steht. Beide done.
+- „In den Vordergrund holen“: `simctl launch com.apple.Preferences`, 3 s, dann `simctl launch` der App (gleiche PID). Oben links deshalb „◀ Einstellungen“.
+- Aufträge: echter MCP-Aufruf `curl -s -X POST <SERVICE_URL>/mcp -H "accept: application/json, text/event-stream" -H "authorization: Bearer <MCP_TOKEN>" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"<werkzeug>","arguments":{…}}}'`;
+  expectedLastModified = lastModified des Artikels aus der Abschrift unverändert. Rohantworten in durchlauf-dienst-mcp.txt.
+- Beobachtet von außen: `psql "$DATABASE_URL"` (orders, transcripts), `get_order_result` per MCP, App-Protokoll (`log stream`, Subsystem com.johannesemmrich.Restock), Bilder (`simctl io screenshot`, `simctl ui appearance light|dark`).
+- Was die Bilder zeigen: die Startseite mit Kopf („N Artikel in 2 Läden“), Karte „ohne Laden“ und den Ladenkarten dm und Lidl mit Zähler und Vorschau. Die Ladenansicht wurde nicht geöffnet (siehe Abweichung 1).
+
+## Ergebnis je Art
+
+Kennungen: Lidl E3D701EF-196C-42ED-A499-E1BE635E555C, dm 9602A657-9ECA-4EAF-B7B2-F6D741E0884F; Testartikel Eins 009F6266-…EBEA (Nutzer), Testartikel Zwei B4605DD1-…23E9 (Nutzer, ohne Laden),
+Hackfleisch 39F84995-…4911, Milch EB08C8C6-…9BE7, Brot 9A4BCF1F-…CE90 (alle drei Claude).
+
+1. check_off – BESTANDEN. Auftrag 1D22AB33-3385-44DF-A586-14A3F83DDC05 auf Testartikel Eins (expectedLastModified 05:36:06Z) → get_order_result done, itemID 009F6266-…; orders: check_off, outcome done.
+   Abschrift: Testartikel Eins aus items verschwunden, in recentlyCompleted (completedAt 05:36:24Z). Bild: „5 Artikel“/„Lidl · 4“ → „4 Artikel“/„Lidl · 3“.
+   (Erster check_off C9EC861F-83BC-4198-94CD-E59AD096DFEC ebenfalls done, abgeholt erst beim Neustart nach Abweichung 1; Bilder check_off-lauf1-*-systemdialog.png.)
+2. uncheck (check_off mit undo:true) – BESTANDEN. Auftrag A6287666-C961-47AE-87FE-07D64CC29FA2 (expectedLastModified 05:35:30Z) → Dienst legt kind uncheck an, done, itemID 009F6266-…;
+   Abschrift: Testartikel Eins wieder offen in Lidl (lastModified 05:36:06Z). Bild: „4 Artikel“/„Lidl · 3“ → „5 Artikel“/„Lidl · 4“.
+3. update_item – BESTANDEN. Auftrag 5DE79563-8282-42F5-B4C3-0E689C8BA493 auf Hackfleisch, fields quantity 300, unit „g“, urgent true, note „mager“ → done, itemID 39F84995-…;
+   Abschrift: Hackfleisch 300 g, urgent true, note „mager“, lastModified 05:36:42Z (vorher 500 g, urgent false, keine Notiz). Bild: Lidl-Vorschau „Brot, Hackfleisch…“ → „Hackfleisch, Brot…“ (dringend nach vorn); Menge und Notiz zeigt die Startseite nicht, belegt über die Abschrift.
+4. move_item – BESTANDEN. Auftrag 20D47556-69F1-47E2-9FC4-9B7CBB8516DF, Milch Lidl → dm → done, itemID EB08C8C6-…; Abschrift: Milch storeID = dm. Bild: „dm · Liste ist leer“/„Lidl · 3“ → „dm · 1 Milch“/„Lidl · 2 Hackfleisch, Brot“.
+5. withdraw_item – BESTANDEN. Auftrag 12E811E0-8186-4298-9F05-BF096AB530C2 auf Brot (eigener Claude-Artikel) → done, itemID 9A4BCF1F-…; Abschrift: Brot weg (nicht in recentlyCompleted). Bild: „4 Artikel“/„Lidl · 2“ → „3 Artikel“/„Lidl · 1 Hackfleisch“.
+
+## Gegenproben
+
+a) BESTANDEN – check_off auf Hackfleisch mit dem veralteten expectedLastModified 05:33:39Z (vor update_item) → Auftrag B642F1E8-90DB-4015-950E-4E03D2C46C5D rejected/stale, itemID 39F84995-…; Hackfleisch bleibt offen (Abschrift, Bild „Lidl · 1 Hackfleisch“). Bilder gegenprobe-a-hell/dunkel.png.
+b) BESTANDEN – withdraw_item auf Testartikel Zwei (Nutzerartikel) → Auftrag 8B060936-1B1F-4296-BEBA-9085D70F9EDA rejected/invalid; der Artikel steht noch (Abschrift, Bild „1 Artikel ohne Laden · Testartikel Zwei“). Bilder gegenprobe-b-*.png.
+c) BESTANDEN, beide Varianten – (c1) update_item auf Hackfleisch mit unit „xyz“: der Dienst nimmt den Auftrag an (97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83, pending), die App lehnt ab: rejected/invalid, Hackfleisch weiter „g“.
+   (c2) move_item auf die Zufalls-UUID 290721EF-1384-4CF8-97F9-3F6D0C91167B → B3F05798-D8C2-4B96-8D1A-DDCB471505F4 rejected/missing. c1 und c2 wurden im selben Vordergrundwechsel abgeholt; Bilder gegenprobe-c2-*.png (unverändert 3 Artikel).
+d) BESTANDEN – derselbe check_off wie in Art 1 (Testartikel Eins, expectedLastModified 05:36:06Z) nach done neu angelegt → D59043AF-91B2-40A6-BA1D-E796DA37F982 rejected/stale; Artikel bleibt erledigt. Bilder gegenprobe-d-*.png.
+
+## Abschluss
+
+- Aufräumstart mit `-clearQuickAddAssignmentSeedForUITests` (06:39:07), App beendet, Erscheinungsbild light, dev-up.sh per SIGTERM beendet (Zustandsdatei und Wegwerf-Datenbank entfernt), Sperren frei.
+- Danach die drei UI-Tests der Schnell-Eingabe auf demselben Simulator (QuickAddAssignmentUITests: testChangeStoreMovesItemAndRemembersCorrection, testAcceptAllAssignsEverythingAndRemovesCard,
+  testChoosingStoreForOneItemLeavesTheOtherOpen): „Executed 3 tests, with 0 failures (0 unexpected)“, TEST SUCCEEDED (Ausgabe ui-quickadd-output.txt).
+- Tokenprüfung: keine 43-Zeichen-Tokenfolge in den Belegdateien; die Anfragen im Rohprotokoll tragen nur „Bearer MCP_TOKEN“ als Platzhalter.
+
+## Abweichungen und Auffälligkeiten (kein Fehler der App)
+
+1. Deep Link: `xcrun simctl openurl <UDID> restock://store/<Lidl>` zeigt den Systemdialog „In ‚Restock‘ öffnen?“. Er überdeckt die App, sie wird nicht aktiv, der Vordergrundwechsel löst darum kein Abholen aus
+   (App-Protokoll ohne Zeile ab 06:33:39). Ohne Fernbedienung lässt sich der Dialog nicht bestätigen; der Simulator wurde neu gestartet (06:35), die App normal gestartet, der offene check_off wurde dabei abgeholt (done).
+   Danach wurde die ganze Folge check_off/uncheck über die Startseite neu belegt. Die vier Bilder mit Dialog heißen check_off-lauf1-*-systemdialog.png.
+2. Ein Nutzerartikel in einem Laden lässt sich ohne Oberflächenbedienung nur über einen Auftrag herstellen: der Seed legt die Nutzerartikel ohne Laden an, Testartikel Eins kam per move_item (Vorbereitung) nach Lidl; addedByClaude bleibt false.
+3. Der Dienst prüft die Einheit nicht (c1 wird angenommen); abgelehnt wird erst in der App, wie es die Spec für c vorsieht (invalid).
+
+## Bilder (selbst angesehen: Stichproben uncheck vor/nach, update_item nach, move_item nach dunkel, withdraw_item nach, gegenprobe-d dunkel)
+
+check_off-vor|nach-hell|dunkel.png, uncheck-…, update_item-…, move_item-…, withdraw_item-… (je vier), gegenprobe-a|b|c2|d-hell|dunkel.png, check_off-lauf1-vor|nach-hell|dunkel-systemdialog.png.
+
+## Rohprotokoll
+
+2026-12-08 06:32:05 CET Sperren genommen
+2026-12-08 06:33:12 CET Schritt 3: Start mit Seed (Lidl, dm, zwei Nutzerartikel ohne Laden)
+com.johannesemmrich.Restock: 36188
+generatedAt 2026-12-08T05:33:15Z
+ item 009F6266-41BD-4528-8A59-DCB06F23EBEA Testartikel Eins None 1  False None claude= False 2026-12-08T05:33:14Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+[{"id": "E3D701EF-196C-42ED-A499-E1BE635E555C", "name": "Lidl", "emoji": "🛒", "shared": false, "openCount": 0}, {"id": "9602A657-9ECA-4EAF-B7B2-F6D741E0884F", "name": "dm", "emoji": "💄", "shared": false, "openCount": 0}]
+0
+2026-12-08 06:33:33 CET Vorbereitung: add_items (3 Zeilen, Lidl) und move_item Testartikel Eins (ohne Laden) -> Lidl
+{"orderID":"93CFFF65-3C25-42C0-9987-646D9D5265D5","state":"pending","lines":[{"lineID":"03306FAA-56AE-4088-AA45-E23F56AB5D69","text":"500 g Hackfleisch"},{"lineID":"6233D9BA-8BF1-4F8C-8CBD-AB0FA245EA6B","text":"Milch"},{"lineID":"824EFAB2-D93F-46D4-8A7D-02F2160A9D5A","text":"Brot"}]}
+{"orderID":"8CDD78AA-DC3C-49FC-8E11-17C8CD01EDA4","state":"pending"}
+2026-12-08 06:33:45 CET nach Vordergrundwechsel:
+93CFFF65-3C25-42C0-9987-646D9D5265D5|add_items|{"lines": [{"itemID": "39F84995-EE3E-4C8B-ACC2-8BB283314911", "lineID": "03306FAA-56AE-4088-AA45-E23F56AB5D69", "outcome": "added", "storeID": "E3D701EF-196C-42ED-A499-E1BE635E555C"}, {"itemID": "EB08C8C6-7D83-47D4-B208-DAA9CE069BE7", "lineID": "6233D9BA-8BF1-4F8C-8CBD-AB0FA245EA6B", "outcome": "added", "storeID": "E3D701EF-196C-42ED-A499-E1BE635E555C"}, {"itemID": "9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90", "lineID": "824EFAB2-D93F-46D4-8A7D-02F2160A9D5A", "outcome": "added", "storeID": "E3D701EF-196C-42ED-A499-E1BE635E555C"}], "orderID": "93CFFF65-3C25-42C0-9987-646D9D5265D5", "outcome": "done"}
+8CDD78AA-DC3C-49FC-8E11-17C8CD01EDA4|move_item|{"itemID": "009F6266-41BD-4528-8A59-DCB06F23EBEA", "orderID": "8CDD78AA-DC3C-49FC-8E11-17C8CD01EDA4", "outcome": "done"}
+generatedAt 2026-12-08T05:33:39Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 500 g False None claude= True 2026-12-08T05:33:39Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 009F6266-41BD-4528-8A59-DCB06F23EBEA Testartikel Eins E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= False 2026-12-08T05:33:39Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+2026-12-08 06:33:57 CET Ladenansicht Lidl per Deep Link restock://store/<Lidl> (vor dem Auftrag)
+2026-12-08 06:34:01 CET === check_off: check_off {"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:33:39Z"}
+2026-12-08 06:34:06 CET Bilder check_off-vor-hell.png check_off-vor-dunkel.png
+{"orderID":"C9EC861F-83BC-4198-94CD-E59AD096DFEC","state":"pending"}
+2026-12-08 06:34:15 CET nach Vordergrundwechsel
+2026-12-08 06:34:19 CET Bilder check_off-nach-hell.png check_off-nach-dunkel.png
+get_order_result: {"orderID":"C9EC861F-83BC-4198-94CD-E59AD096DFEC","kind":"check_off","state":"pending"}
+orders: C9EC861F-83BC-4198-94CD-E59AD096DFEC|check_off|
+generatedAt 2026-12-08T05:33:39Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 500 g False None claude= True 2026-12-08T05:33:39Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 009F6266-41BD-4528-8A59-DCB06F23EBEA Testartikel Eins E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= False 2026-12-08T05:33:39Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+2026-12-08 06:35:14 CET Befund Werkzeug: simctl openurl zeigt den Systemdialog 'In Restock oeffnen?'; die App wird nicht aktiv, kein Abholen. Deep Link verworfen, Simulator neu gestartet, Belege ueber die Startseite.
+2026-12-08 06:35:23 CET Start der App (ohne Seed) -> holt den offenen check_off ab
+com.johannesemmrich.Restock: 39252
+get_order_result: {"orderID":"C9EC861F-83BC-4198-94CD-E59AD096DFEC","kind":"check_off","state":"done","itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA"}
+C9EC861F-83BC-4198-94CD-E59AD096DFEC|check_off|{"itemID": "009F6266-41BD-4528-8A59-DCB06F23EBEA", "orderID": "C9EC861F-83BC-4198-94CD-E59AD096DFEC", "outcome": "done"}
+generatedAt 2026-12-08T05:35:31Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 500 g False None claude= True 2026-12-08T05:33:39Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:35:30Z', 'lastModified': '2026-12-08T05:35:30Z'}
+2026-12-08 06:35:53 CET === uncheck: check_off {"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:35:30Z","undo":true}
+2026-12-08 06:35:59 CET Bilder uncheck-vor-hell.png uncheck-vor-dunkel.png
+{"orderID":"A6287666-C961-47AE-87FE-07D64CC29FA2","state":"pending"}
+2026-12-08 06:36:11 CET nach Vordergrundwechsel
+2026-12-08 06:36:16 CET Bilder uncheck-nach-hell.png uncheck-nach-dunkel.png
+get_order_result: {"orderID":"A6287666-C961-47AE-87FE-07D64CC29FA2","kind":"uncheck","state":"done","itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA"}
+orders: A6287666-C961-47AE-87FE-07D64CC29FA2|uncheck|{"itemID": "009F6266-41BD-4528-8A59-DCB06F23EBEA", "orderID": "A6287666-C961-47AE-87FE-07D64CC29FA2", "outcome": "done"}
+generatedAt 2026-12-08T05:36:06Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 500 g False None claude= True 2026-12-08T05:33:39Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 009F6266-41BD-4528-8A59-DCB06F23EBEA Testartikel Eins E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= False 2026-12-08T05:36:06Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+2026-12-08 06:36:16 CET === check_off: check_off {"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:36:06Z"}
+2026-12-08 06:36:20 CET Bilder check_off-vor-hell.png check_off-vor-dunkel.png
+{"orderID":"1D22AB33-3385-44DF-A586-14A3F83DDC05","state":"pending"}
+2026-12-08 06:36:29 CET nach Vordergrundwechsel
+2026-12-08 06:36:34 CET Bilder check_off-nach-hell.png check_off-nach-dunkel.png
+get_order_result: {"orderID":"1D22AB33-3385-44DF-A586-14A3F83DDC05","kind":"check_off","state":"done","itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA"}
+orders: 1D22AB33-3385-44DF-A586-14A3F83DDC05|check_off|{"itemID": "009F6266-41BD-4528-8A59-DCB06F23EBEA", "orderID": "1D22AB33-3385-44DF-A586-14A3F83DDC05", "outcome": "done"}
+generatedAt 2026-12-08T05:36:24Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 500 g False None claude= True 2026-12-08T05:33:39Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:36:34 CET === update_item: update_item {"itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911","expectedLastModified":"2026-12-08T05:33:39Z","fields":{"quantity":300,"unit":"g","urgent":true,"note":"mager"}}
+2026-12-08 06:36:38 CET Bilder update_item-vor-hell.png update_item-vor-dunkel.png
+{"orderID":"5DE79563-8282-42F5-B4C3-0E689C8BA493","state":"pending"}
+2026-12-08 06:36:47 CET nach Vordergrundwechsel
+2026-12-08 06:36:52 CET Bilder update_item-nach-hell.png update_item-nach-dunkel.png
+get_order_result: {"orderID":"5DE79563-8282-42F5-B4C3-0E689C8BA493","kind":"update_item","state":"done","itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911"}
+orders: 5DE79563-8282-42F5-B4C3-0E689C8BA493|update_item|{"itemID": "39F84995-EE3E-4C8B-ACC2-8BB283314911", "orderID": "5DE79563-8282-42F5-B4C3-0E689C8BA493", "outcome": "done"}
+generatedAt 2026-12-08T05:36:42Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:36:52 CET === move_item: move_item {"itemID":"EB08C8C6-7D83-47D4-B208-DAA9CE069BE7","expectedLastModified":"2026-12-08T05:33:39Z","storeID":"9602A657-9ECA-4EAF-B7B2-F6D741E0884F"}
+2026-12-08 06:36:56 CET Bilder move_item-vor-hell.png move_item-vor-dunkel.png
+{"orderID":"20D47556-69F1-47E2-9FC4-9B7CBB8516DF","state":"pending"}
+2026-12-08 06:37:05 CET nach Vordergrundwechsel
+2026-12-08 06:37:10 CET Bilder move_item-nach-hell.png move_item-nach-dunkel.png
+get_order_result: {"orderID":"20D47556-69F1-47E2-9FC4-9B7CBB8516DF","kind":"move_item","state":"done","itemID":"EB08C8C6-7D83-47D4-B208-DAA9CE069BE7"}
+orders: 20D47556-69F1-47E2-9FC4-9B7CBB8516DF|move_item|{"itemID": "EB08C8C6-7D83-47D4-B208-DAA9CE069BE7", "orderID": "20D47556-69F1-47E2-9FC4-9B7CBB8516DF", "outcome": "done"}
+generatedAt 2026-12-08T05:37:00Z
+ item 9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90 Brot E3D701EF-196C-42ED-A499-E1BE635E555C 1  False None claude= True 2026-12-08T05:33:39Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:37:10 CET === withdraw_item: withdraw_item {"itemID":"9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90","expectedLastModified":"2026-12-08T05:33:39Z"}
+2026-12-08 06:37:14 CET Bilder withdraw_item-vor-hell.png withdraw_item-vor-dunkel.png
+{"orderID":"12E811E0-8186-4298-9F05-BF096AB530C2","state":"pending"}
+2026-12-08 06:37:23 CET nach Vordergrundwechsel
+2026-12-08 06:37:27 CET Bilder withdraw_item-nach-hell.png withdraw_item-nach-dunkel.png
+get_order_result: {"orderID":"12E811E0-8186-4298-9F05-BF096AB530C2","kind":"withdraw_item","state":"done","itemID":"9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90"}
+orders: 12E811E0-8186-4298-9F05-BF096AB530C2|withdraw_item|{"itemID": "9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90", "orderID": "12E811E0-8186-4298-9F05-BF096AB530C2", "outcome": "done"}
+generatedAt 2026-12-08T05:37:18Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:37:54 CET === gegenprobe-a: check_off {"itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911","expectedLastModified":"2026-12-08T05:33:39Z"}
+{"orderID":"B642F1E8-90DB-4015-950E-4E03D2C46C5D","state":"pending"}
+2026-12-08 06:38:04 CET nach Vordergrundwechsel
+2026-12-08 06:38:08 CET Bilder gegenprobe-a-hell.png gegenprobe-a-dunkel.png
+get_order_result: {"orderID":"B642F1E8-90DB-4015-950E-4E03D2C46C5D","kind":"check_off","state":"rejected","reason":"stale","itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911"}
+orders: B642F1E8-90DB-4015-950E-4E03D2C46C5D|check_off|{"itemID": "39F84995-EE3E-4C8B-ACC2-8BB283314911", "reason": "stale", "orderID": "B642F1E8-90DB-4015-950E-4E03D2C46C5D", "outcome": "rejected"}
+generatedAt 2026-12-08T05:37:18Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:38:08 CET === gegenprobe-b: withdraw_item {"itemID":"B4605DD1-4CB5-484C-8364-941625E123E9","expectedLastModified":"2026-12-08T05:33:14Z"}
+{"orderID":"8B060936-1B1F-4296-BEBA-9085D70F9EDA","state":"pending"}
+2026-12-08 06:38:17 CET nach Vordergrundwechsel
+2026-12-08 06:38:22 CET Bilder gegenprobe-b-hell.png gegenprobe-b-dunkel.png
+get_order_result: {"orderID":"8B060936-1B1F-4296-BEBA-9085D70F9EDA","kind":"withdraw_item","state":"rejected","reason":"invalid","itemID":"B4605DD1-4CB5-484C-8364-941625E123E9"}
+orders: 8B060936-1B1F-4296-BEBA-9085D70F9EDA|withdraw_item|{"itemID": "B4605DD1-4CB5-484C-8364-941625E123E9", "reason": "invalid", "orderID": "8B060936-1B1F-4296-BEBA-9085D70F9EDA", "outcome": "rejected"}
+generatedAt 2026-12-08T05:37:18Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:38:22 CET === gegenprobe-c1: update_item mit unbekannter Einheit 'xyz' (Dienst-Antwort)
+{"orderID":"97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83","state":"pending"}
+2026-12-08 06:38:22 CET Zufalls-UUID fuer c2: 290721EF-1384-4CF8-97F9-3F6D0C91167B
+2026-12-08 06:38:22 CET === gegenprobe-c2: move_item {"itemID":"290721EF-1384-4CF8-97F9-3F6D0C91167B","expectedLastModified":"2026-12-08T05:33:39Z","storeID":"9602A657-9ECA-4EAF-B7B2-F6D741E0884F"}
+{"orderID":"B3F05798-D8C2-4B96-8D1A-DDCB471505F4","state":"pending"}
+2026-12-08 06:38:31 CET nach Vordergrundwechsel
+2026-12-08 06:38:35 CET Bilder gegenprobe-c2-hell.png gegenprobe-c2-dunkel.png
+get_order_result: {"orderID":"B3F05798-D8C2-4B96-8D1A-DDCB471505F4","kind":"move_item","state":"rejected","reason":"missing","itemID":"290721EF-1384-4CF8-97F9-3F6D0C91167B"}
+orders: B3F05798-D8C2-4B96-8D1A-DDCB471505F4|move_item|{"itemID": "290721EF-1384-4CF8-97F9-3F6D0C91167B", "reason": "missing", "orderID": "B3F05798-D8C2-4B96-8D1A-DDCB471505F4", "outcome": "rejected"}
+generatedAt 2026-12-08T05:37:18Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+2026-12-08 06:38:35 CET === gegenprobe-d: check_off {"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:36:06Z"}
+{"orderID":"D59043AF-91B2-40A6-BA1D-E796DA37F982","state":"pending"}
+2026-12-08 06:38:45 CET nach Vordergrundwechsel
+2026-12-08 06:38:49 CET Bilder gegenprobe-d-hell.png gegenprobe-d-dunkel.png
+get_order_result: {"orderID":"D59043AF-91B2-40A6-BA1D-E796DA37F982","kind":"check_off","state":"rejected","reason":"stale","itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA"}
+orders: D59043AF-91B2-40A6-BA1D-E796DA37F982|check_off|{"itemID": "009F6266-41BD-4528-8A59-DCB06F23EBEA", "reason": "stale", "orderID": "D59043AF-91B2-40A6-BA1D-E796DA37F982", "outcome": "rejected"}
+generatedAt 2026-12-08T05:37:18Z
+ item 39F84995-EE3E-4C8B-ACC2-8BB283314911 Hackfleisch E3D701EF-196C-42ED-A499-E1BE635E555C 300 g True mager claude= True 2026-12-08T05:36:42Z
+ item EB08C8C6-7D83-47D4-B208-DAA9CE069BE7 Milch 9602A657-9ECA-4EAF-B7B2-F6D741E0884F 1  False None claude= True 2026-12-08T05:37:00Z
+ item B4605DD1-4CB5-484C-8364-941625E123E9 Testartikel Zwei None 1  False None claude= False 2026-12-08T05:33:14Z
+ done {'id': '009F6266-41BD-4528-8A59-DCB06F23EBEA', 'name': 'Testartikel Eins', 'storeID': 'E3D701EF-196C-42ED-A499-E1BE635E555C', 'completedAt': '2026-12-08T05:36:24Z', 'lastModified': '2026-12-08T05:36:24Z'}
+gegenprobe-c1 get_order_result: {"orderID":"97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83","kind":"update_item","state":"rejected","reason":"invalid","itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911"}
+97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83|update_item|{"itemID": "39F84995-EE3E-4C8B-ACC2-8BB283314911", "reason": "invalid", "orderID": "97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83", "outcome": "rejected"}
+2026-12-08 06:38:56 CET Gesamtuebersicht orders:
+93CFFF65-3C25-42C0-9987-646D9D5265D5|add_items|done||
+8CDD78AA-DC3C-49FC-8E11-17C8CD01EDA4|move_item|done||009F6266-41BD-4528-8A59-DCB06F23EBEA
+C9EC861F-83BC-4198-94CD-E59AD096DFEC|check_off|done||009F6266-41BD-4528-8A59-DCB06F23EBEA
+A6287666-C961-47AE-87FE-07D64CC29FA2|uncheck|done||009F6266-41BD-4528-8A59-DCB06F23EBEA
+1D22AB33-3385-44DF-A586-14A3F83DDC05|check_off|done||009F6266-41BD-4528-8A59-DCB06F23EBEA
+5DE79563-8282-42F5-B4C3-0E689C8BA493|update_item|done||39F84995-EE3E-4C8B-ACC2-8BB283314911
+20D47556-69F1-47E2-9FC4-9B7CBB8516DF|move_item|done||EB08C8C6-7D83-47D4-B208-DAA9CE069BE7
+12E811E0-8186-4298-9F05-BF096AB530C2|withdraw_item|done||9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90
+B642F1E8-90DB-4015-950E-4E03D2C46C5D|check_off|rejected|stale|39F84995-EE3E-4C8B-ACC2-8BB283314911
+8B060936-1B1F-4296-BEBA-9085D70F9EDA|withdraw_item|rejected|invalid|B4605DD1-4CB5-484C-8364-941625E123E9
+97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83|update_item|rejected|invalid|39F84995-EE3E-4C8B-ACC2-8BB283314911
+B3F05798-D8C2-4B96-8D1A-DDCB471505F4|move_item|rejected|missing|290721EF-1384-4CF8-97F9-3F6D0C91167B
+D59043AF-91B2-40A6-BA1D-E796DA37F982|check_off|rejected|stale|009F6266-41BD-4528-8A59-DCB06F23EBEA
+2026-12-08 06:39:07 CET Schritt 7: Aufraeumstart -clearQuickAddAssignmentSeedForUITests
+com.johannesemmrich.Restock: 44261
+2026-12-08 06:39:18 CET dev-up.sh per SIGTERM beendet
+2026-12-08 06:39:18 CET Zustandsdatei und Wegwerf-Datenbank entfernt

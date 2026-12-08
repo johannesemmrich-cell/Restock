@@ -178,4 +178,19 @@ final class QuickAddParserTests: XCTestCase {
         let result = QuickAddParser.knownProductSuggestions(for: "fel", in: records)
         XCTAssertEqual(result, ["Apfelmus"], "Ohne Präfix-Treffer muss die Teilstring-Suche als Fallback greifen")
     }
+
+    // MARK: - A7-T32 (#294): erlaubte Einheiten von `update_item`
+
+    func testA7T32_IsKnownUnitUsesTheListOfQuickAddCaseInsensitively() {
+        for unit in ["g", "l", "Dose", "DOSEN", "kg", "Stück"] {
+            XCTAssertTrue(QuickAddParser.isKnownUnit(unit), unit)
+        }
+        XCTAssertFalse(QuickAddParser.isKnownUnit("parsec"))
+        XCTAssertFalse(QuickAddParser.isKnownUnit(""), "leer ist keine Einheit: der Aufrufer entscheidet („Einheit entfernen“)")
+        XCTAssertFalse(QuickAddParser.isKnownUnit(" g"), "keine stillschweigende Bereinigung")
+        // Dieselbe Schreibweise wie die Schnell-Eingabe: was `parse` als Einheit erkennt, ist bekannt.
+        for text in ["2 Dose Tomaten", "500 g Mehl", "1 l Milch", "3 Flaschen Bier"] {
+            XCTAssertTrue(QuickAddParser.isKnownUnit(QuickAddParser.parse(text).unit), text)
+        }
+    }
 }

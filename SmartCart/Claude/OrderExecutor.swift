@@ -1,9 +1,9 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293): nur die Art add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger und Kennungsliste in der App-Gruppe.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293, mit #294: alle sechs Arten, async wegen des Löschvermerks): add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger und Kennungsliste in der App-Gruppe.
 import Foundation
 import SwiftData
 
-/// Womit die Ausführung eines Auftrags endet: Ergebnis melden, offen lassen (Art aus A7) oder den Durchgang beenden.
-enum OrderExecution: Equatable { case report(Data), skip, stopped(OrderPuller.Reason) }
+/// Womit die Ausführung eines Auftrags endet: Ergebnis melden oder den Durchgang beenden.
+enum OrderExecution: Equatable { case report(Data), stopped(OrderPuller.Reason) }
 
 /// Zeilen-Ledger (Zeilenkennung → Ergebnis und Datum, gilt 60 Tage) und Liste der von Claude angelegten Artikel.
 struct OrderLedger {
@@ -30,31 +30,72 @@ struct OrderLedger {
     }
 }
 
-/// Prüft die Form eines Auftrags ein zweites Mal („zweite Wand“) und führt `add_items` aus wie die Schnell-Eingabe:
-/// synchron auf dem Hauptkontext, genau ein Speichern, danach Kennungsliste, Ledger und Abgleich.
+/// Prüft die Form eines Auftrags ein zweites Mal („zweite Wand“) und führt ihn auf dem Hauptkontext aus: `add_items` wie die
+/// Schnell-Eingabe (danach Kennungsliste, Ledger, Abgleich), die fünf Arten auf vorhandene Artikel in `OrderExecutor+Items.swift`.
 @MainActor struct OrderExecutor {
-    private static let otherKinds: Set = ["check_off", "uncheck", "update_item", "move_item", "withdraw_item"]
+    static let itemKinds: Set = ["check_off", "uncheck", "update_item", "move_item", "withdraw_item"]
     let container: ModelContainer
     var ledger = OrderLedger()
     var now: () -> Date = { Date() }
     var save: (ModelContext) throws -> Void = { try $0.save() }
     var push: @MainActor ([Store?]) -> Void = { SyncCoordinator.shared.pushInBackground($0) }
+    /// Löschvermerk im geteilten Laden setzen bzw. nach gescheitertem Speichern zurücknehmen (`shareID`, Artikel).
+    var tombstone: (String, UUID) async -> Void = { await SharedStoreService.shared.recordLocalDeletion(shareID: $0, itemID: $1) }
+    var untombstone: (String, UUID) async -> Void = { await SharedStoreService.shared.discardLocalDeletion(shareID: $0, itemID: $1) }
 
-    func execute(_ body: Data) -> OrderExecution {
+    func execute(_ body: Data) async -> OrderExecution {
         guard let order = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
-              let id = (order["id"] as? String).flatMap(UUID.init(uuidString:)) else { return .stopped(.unreadableOrder) }
+              let id = Self.uuid(order["id"]) else { return .stopped(.unreadableOrder) }
         let kind = order["kind"] as? String, wanted = order["storeID"], storeID = (wanted as? String).flatMap(UUID.init(uuidString:))
-        if order["version"] as? Int == 1, Self.otherKinds.contains(kind ?? "") { return .skip }
+        let itemID = Self.uuid(order["itemID"]), version = order["version"] as? Int == 1 && !Self.isBool(order["version"])
         var result: [String: Any]? = ["outcome": "rejected", "reason": "invalid"]
-        if order["version"] as? Int == 1, kind == "add_items", wanted == nil || storeID != nil,
+        if version, kind == "add_items", wanted == nil || storeID != nil,
            Set(order.keys).isSubset(of: ["version", "id", "kind", "lines", "storeID"]),
            let lines = order["lines"] as? [[String: String]], (1...50).contains(lines.count),
            Set(lines.compactMap { $0["id"] }).count == lines.count, lines.allSatisfy(Self.isValid) {
             result = add(lines, storeID: storeID)
+        } else if version, let kind, let itemID, Self.isWellFormed(kind, order) {
+            result = await change(kind, order, itemID: itemID)
         }
-        let object = result?.merging(["orderID": id.uuidString]) { $1 }
+        var object = result?.merging(["orderID": id.uuidString]) { $1 }
+        if let itemID { object?["itemID"] = itemID.uuidString }
         let data = object.flatMap { try? JSONSerialization.data(withJSONObject: $0, options: .sortedKeys) }
         return data.map(OrderExecution.report) ?? .stopped(.executionFailed)
+    }
+
+    /// Eine UUID in Großbuchstaben, wie das Schema sie verlangt; sonst `nil`.
+    static func uuid(_ value: Any?) -> UUID? {
+        guard let text = value as? String, let id = UUID(uuidString: text), id.uuidString == text else { return nil }
+        return id
+    }
+
+    /// Ob ein JSON-Wert ein Bool ist (`true` besteht sonst `as? Int`/`as? Double`).
+    static func isBool(_ value: Any?) -> Bool { (value as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() } ?? false }
+
+    /// Form der fünf Arten nach `order-v1.schema.json`: genau ihre Schlüssel, Kennungen, Stand `YYYY-MM-DDTHH:MM:SSZ`, Felder.
+    private static func isWellFormed(_ kind: String, _ order: [String: Any]) -> Bool {
+        let extra = ["move_item": "storeID", "update_item": "fields"][kind]
+        let keys = Set(["version", "id", "kind", "itemID", "expectedLastModified"] + [extra].compactMap { $0 })
+        guard itemKinds.contains(kind), Set(order.keys) == keys, let stamp = order["expectedLastModified"] as? String,
+              let date = ISO8601DateFormatter().date(from: stamp), ISO8601DateFormatter().string(from: date) == stamp else { return false }
+        if kind == "move_item" { return uuid(order["storeID"]) != nil }
+        return kind != "update_item" || isWellFormed(fields: order["fields"])
+    }
+
+    /// `fields` von `update_item`: mindestens ein Schlüssel, Menge 0 < x ≤ 9999 (keine Bool), bekannte oder leere Einheit.
+    private static func isWellFormed(fields value: Any?) -> Bool {
+        guard let fields = value as? [String: Any], !fields.isEmpty,
+              Set(fields.keys).isSubset(of: ["quantity", "unit", "note", "urgent"]) else { return false }
+        if let quantity = fields["quantity"] {
+            guard !isBool(quantity), let amount = quantity as? Double, amount > 0, amount <= 9999 else { return false }
+        }
+        if let unit = fields["unit"] {
+            guard let text = unit as? String, text.count <= 20, text.isEmpty || QuickAddParser.isKnownUnit(text) else { return false }
+        }
+        if let note = fields["note"] {
+            guard let text = note as? String, text.count <= 500 else { return false }
+        }
+        return fields["urgent"].map { isBool($0) } ?? true
     }
 
     /// Eine Zeile nach `order-v1.schema.json`: genau `id` (UUID in Großbuchstaben) und `text` (bis 200 Zeichen, nicht nur Leerraum).

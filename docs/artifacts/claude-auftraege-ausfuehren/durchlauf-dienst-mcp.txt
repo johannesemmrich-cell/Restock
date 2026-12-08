@@ -1,0 +1,129 @@
+Zeit: 2026-12-08 06:33:12 CET
+Commit: 25f53f5 (Arbeitsstand mit Aenderungen, diff sha256[0:16]=b3a5e561d98360a5)
+Zustandsdatei: Rechte 600, Schluessel: DATABASE_URL, PORT, SERVICE_URL, SESSION_TOKEN=<43 Zeichen>, MCP_TOKEN=<43 Zeichen>
+
+== 2026-12-08 06:33:34 CET Vorbereitung add_items: tools/call add_items an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"add_items","arguments":{"storeID":"E3D701EF-196C-42ED-A499-E1BE635E555C","lines":["500 g Hackfleisch","Milch","Brot"]}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"93CFFF65-3C25-42C0-9987-646D9D5265D5\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"03306FAA-56AE-4088-AA45-E23F56AB5D69\",\"text\":\"500 g Hackfleisch\"},{\"lineID\":\"6233D9BA-8BF1-4F8C-8CBD-AB0FA245EA6B\",\"text\":\"Milch\"},{\"lineID\":\"824EFAB2-D93F-46D4-8A7D-02F2160A9D5A\",\"text\":\"Brot\"}]}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:33:34 CET Vorbereitung move_item Testartikel Eins -> Lidl: tools/call move_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"move_item","arguments":{"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:33:14Z","storeID":"E3D701EF-196C-42ED-A499-E1BE635E555C"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"8CDD78AA-DC3C-49FC-8E11-17C8CD01EDA4\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:34:06 CET check_off: tools/call check_off an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:33:39Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"C9EC861F-83BC-4198-94CD-E59AD096DFEC\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:34:19 CET check_off get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"C9EC861F-83BC-4198-94CD-E59AD096DFEC"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"C9EC861F-83BC-4198-94CD-E59AD096DFEC\",\"kind\":\"check_off\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:35:36 CET check_off (Lauf 1) get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"C9EC861F-83BC-4198-94CD-E59AD096DFEC"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"C9EC861F-83BC-4198-94CD-E59AD096DFEC\",\"kind\":\"check_off\",\"state\":\"done\",\"itemID\":\"009F6266-41BD-4528-8A59-DCB06F23EBEA\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:35:59 CET uncheck: tools/call check_off an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:35:30Z","undo":true}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"A6287666-C961-47AE-87FE-07D64CC29FA2\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:16 CET uncheck get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"A6287666-C961-47AE-87FE-07D64CC29FA2"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"A6287666-C961-47AE-87FE-07D64CC29FA2\",\"kind\":\"uncheck\",\"state\":\"done\",\"itemID\":\"009F6266-41BD-4528-8A59-DCB06F23EBEA\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:20 CET check_off: tools/call check_off an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:36:06Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"1D22AB33-3385-44DF-A586-14A3F83DDC05\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:34 CET check_off get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"1D22AB33-3385-44DF-A586-14A3F83DDC05"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"1D22AB33-3385-44DF-A586-14A3F83DDC05\",\"kind\":\"check_off\",\"state\":\"done\",\"itemID\":\"009F6266-41BD-4528-8A59-DCB06F23EBEA\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:38 CET update_item: tools/call update_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"update_item","arguments":{"itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911","expectedLastModified":"2026-12-08T05:33:39Z","fields":{"quantity":300,"unit":"g","urgent":true,"note":"mager"}}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"5DE79563-8282-42F5-B4C3-0E689C8BA493\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:52 CET update_item get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"5DE79563-8282-42F5-B4C3-0E689C8BA493"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"5DE79563-8282-42F5-B4C3-0E689C8BA493\",\"kind\":\"update_item\",\"state\":\"done\",\"itemID\":\"39F84995-EE3E-4C8B-ACC2-8BB283314911\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:36:56 CET move_item: tools/call move_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"move_item","arguments":{"itemID":"EB08C8C6-7D83-47D4-B208-DAA9CE069BE7","expectedLastModified":"2026-12-08T05:33:39Z","storeID":"9602A657-9ECA-4EAF-B7B2-F6D741E0884F"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"20D47556-69F1-47E2-9FC4-9B7CBB8516DF\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:37:10 CET move_item get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"20D47556-69F1-47E2-9FC4-9B7CBB8516DF"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"20D47556-69F1-47E2-9FC4-9B7CBB8516DF\",\"kind\":\"move_item\",\"state\":\"done\",\"itemID\":\"EB08C8C6-7D83-47D4-B208-DAA9CE069BE7\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:37:14 CET withdraw_item: tools/call withdraw_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"withdraw_item","arguments":{"itemID":"9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90","expectedLastModified":"2026-12-08T05:33:39Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"12E811E0-8186-4298-9F05-BF096AB530C2\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:37:27 CET withdraw_item get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"12E811E0-8186-4298-9F05-BF096AB530C2"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"12E811E0-8186-4298-9F05-BF096AB530C2\",\"kind\":\"withdraw_item\",\"state\":\"done\",\"itemID\":\"9A4BCF1F-C3A6-43D6-B0B1-A630B7BECE90\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:37:54 CET gegenprobe-a: tools/call check_off an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911","expectedLastModified":"2026-12-08T05:33:39Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"B642F1E8-90DB-4015-950E-4E03D2C46C5D\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:08 CET gegenprobe-a get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"B642F1E8-90DB-4015-950E-4E03D2C46C5D"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"B642F1E8-90DB-4015-950E-4E03D2C46C5D\",\"kind\":\"check_off\",\"state\":\"rejected\",\"reason\":\"stale\",\"itemID\":\"39F84995-EE3E-4C8B-ACC2-8BB283314911\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:08 CET gegenprobe-b: tools/call withdraw_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"withdraw_item","arguments":{"itemID":"B4605DD1-4CB5-484C-8364-941625E123E9","expectedLastModified":"2026-12-08T05:33:14Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"8B060936-1B1F-4296-BEBA-9085D70F9EDA\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:22 CET gegenprobe-b get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"8B060936-1B1F-4296-BEBA-9085D70F9EDA"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"8B060936-1B1F-4296-BEBA-9085D70F9EDA\",\"kind\":\"withdraw_item\",\"state\":\"rejected\",\"reason\":\"invalid\",\"itemID\":\"B4605DD1-4CB5-484C-8364-941625E123E9\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:22 CET gegenprobe-c1: tools/call update_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"update_item","arguments":{"itemID":"39F84995-EE3E-4C8B-ACC2-8BB283314911","expectedLastModified":"2026-12-08T05:36:42Z","fields":{"unit":"xyz"}}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:22 CET gegenprobe-c2: tools/call move_item an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"move_item","arguments":{"itemID":"290721EF-1384-4CF8-97F9-3F6D0C91167B","expectedLastModified":"2026-12-08T05:33:39Z","storeID":"9602A657-9ECA-4EAF-B7B2-F6D741E0884F"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"B3F05798-D8C2-4B96-8D1A-DDCB471505F4\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:35 CET gegenprobe-c2 get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"B3F05798-D8C2-4B96-8D1A-DDCB471505F4"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"B3F05798-D8C2-4B96-8D1A-DDCB471505F4\",\"kind\":\"move_item\",\"state\":\"rejected\",\"reason\":\"missing\",\"itemID\":\"290721EF-1384-4CF8-97F9-3F6D0C91167B\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:36 CET gegenprobe-d: tools/call check_off an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"009F6266-41BD-4528-8A59-DCB06F23EBEA","expectedLastModified":"2026-12-08T05:36:06Z"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"D59043AF-91B2-40A6-BA1D-E796DA37F982\",\"state\":\"pending\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:49 CET gegenprobe-d get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"D59043AF-91B2-40A6-BA1D-E796DA37F982"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"D59043AF-91B2-40A6-BA1D-E796DA37F982\",\"kind\":\"check_off\",\"state\":\"rejected\",\"reason\":\"stale\",\"itemID\":\"009F6266-41BD-4528-8A59-DCB06F23EBEA\"}"}]},"jsonrpc":"2.0","id":1}
+
+== 2026-12-08 06:38:56 CET gegenprobe-c1 get_order_result: tools/call get_order_result an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order_result","arguments":{"orderID":"97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83"}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"97475F95-5FB8-4EF6-BF1F-F1B4C3BBDA83\",\"kind\":\"update_item\",\"state\":\"rejected\",\"reason\":\"invalid\",\"itemID\":\"39F84995-EE3E-4C8B-ACC2-8BB283314911\"}"}]},"jsonrpc":"2.0","id":1}
+

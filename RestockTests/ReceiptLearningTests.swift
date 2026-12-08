@@ -145,4 +145,41 @@ final class ReceiptLearningTests: XCTestCase {
         XCTAssertNotEqual(item.estimatedPrice, 0.0125)
         XCTAssertEqual(item.estimatedPrice, before)
     }
+
+    // MARK: - A7-T30 (#294, Lücke 3): `lastModified` nur bei tatsächlich geänderter Einheit
+
+    private let longAgo = Date(timeIntervalSince1970: 1_000_000_000)
+
+    private func itemWithoutAmount(unit: String) -> ShoppingItem {
+        let item = ShoppingItem(name: "Hackfleisch", quantitySource: "none")
+        item.unit = unit
+        item.lastModified = longAgo
+        return item
+    }
+
+    func testA7T30_RateOnlySetsGramUnitAndLastModified() {
+        let item = itemWithoutAmount(unit: "")
+
+        ReceiptLearning.apply(ReceiptLearning.Plan(key: "hackfleisch", perUnitPrice: 0.0125, unit: "g"), to: item)
+
+        XCTAssertEqual(item.unit, "g", "Fall .rateOnly: die Einheit wird Gramm")
+        XCTAssertGreaterThan(item.lastModified, longAgo, "geänderte Einheit ohne neuen lastModified (Abschrift bleibt veraltet)")
+    }
+
+    func testA7T30b_UnchangedUnitAndTheOtherCasesLeaveLastModifiedAlone() {
+        let gram = itemWithoutAmount(unit: "g")
+        ReceiptLearning.apply(ReceiptLearning.Plan(key: "hackfleisch", perUnitPrice: 0.0125, unit: "g"), to: gram)
+        XCTAssertEqual(gram.unit, "g")
+        XCTAssertEqual(gram.lastModified, longAgo, "Einheit war schon g")
+
+        let applied = itemWithoutAmount(unit: "")
+        ReceiptLearning.apply(ReceiptLearning.Plan(key: "hackfleisch", perUnitPrice: 1.99, unit: "stk"), to: applied)
+        XCTAssertEqual(applied.estimatedPrice, 1.99, "Vorbedingung: Fall .apply hat den Preis geschrieben")
+        XCTAssertEqual(applied.lastModified, longAgo, "Fall .apply: Preise stehen nicht in der Abschrift")
+
+        let rejected = itemWithoutAmount(unit: "kg")
+        ReceiptLearning.apply(ReceiptLearning.Plan(key: "hackfleisch", perUnitPrice: 0.0125, unit: "g"), to: rejected)
+        XCTAssertEqual(rejected.unit, "kg")
+        XCTAssertEqual(rejected.lastModified, longAgo, "Fall .reject")
+    }
 }

@@ -1,4 +1,4 @@
-// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/OrderExecutorTests.swift), angepasst für Restock (Issue #293): XCTest, nur die Art add_items, Doppelte-Regel je Laden, Zeilen-Ledger und Kennungsliste in eigener UserDefaults-Suite.
+// Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/OrderExecutorTests.swift), angepasst für Restock (Issue #293, mit #294: execute ist async, Formprüfung aller sechs Arten, kein .skip): XCTest, Ausführung add_items, Doppelte-Regel je Laden, Zeilen-Ledger und Kennungsliste in eigener UserDefaults-Suite.
 import CloudKit
 import SwiftData
 import XCTest
@@ -99,8 +99,8 @@ import XCTest
         })
     }
 
-    private func run(_ body: Data, line: UInt = #line) throws -> OrderFixtures.Result {
-        try OrderFixtures.report(executor().execute(body), line: line)
+    private func run(_ body: Data, line: UInt = #line) async throws -> OrderFixtures.Result {
+        try OrderFixtures.report(await executor().execute(body), line: line)
     }
 
     private func store(
@@ -137,10 +137,10 @@ import XCTest
     }
 
     /// Der Auftrag wird `rejected` gemeldet und lässt Container, Ledger und Kennungsliste unverändert.
-    private func assertRejected(_ body: Data, _ reason: String, _ label: String, line: UInt = #line) throws {
+    private func assertRejected(_ body: Data, _ reason: String, _ label: String, line: UInt = #line) async throws {
         let itemsBefore = try items().map(\.id), state = ledgerState()
         let storesBefore = try container.mainContext.fetch(FetchDescriptor<Store>()).count
-        let result = try run(body, line: line)
+        let result = try await run(body, line: line)
         XCTAssertEqual(result.outcome, "rejected", label, line: line)
         XCTAssertEqual(result.reason, reason, label, line: line)
         XCTAssertEqual(result.orderID, try orderID(of: body), label, line: line)
@@ -154,7 +154,7 @@ import XCTest
 
     // MARK: A6-T7 – Formprüfung („zweite Wand“, AC-5)
 
-    func testA6T7_InvalidExamplesAreRejectedInvalidAndChangeNothing() throws {
+    func testA6T7_InvalidExamplesAreRejectedInvalidAndChangeNothing() async throws {
         let market = try store("A6-Markt")
         try item("Bestand", in: market)
         let files = [
@@ -163,11 +163,11 @@ import XCTest
             "order-withdraw_item-version-2.json",
         ]
         for file in files {
-            try assertRejected(try OrderFixtures.contract("invalid/\(file)"), "invalid", file)
+            try await assertRejected(try OrderFixtures.contract("invalid/\(file)"), "invalid", file)
         }
     }
 
-    func testA6T7b_FormViolationsOfAddItemsRejectTheWholeOrder() throws {
+    func testA6T7b_FormViolationsOfAddItemsRejectTheWholeOrder() async throws {
         let market = try store("A6-Markt")
         let lineID = UUID()
         func order(_ text: Any, extra: [String: Any] = [:], lineExtra: [String: Any] = [:], lineKey: String? = nil) -> Data {
@@ -190,37 +190,33 @@ import XCTest
             ("version als Text", order("Milch", extra: ["version": "1"])),
             ("Art außerhalb der sechs", order("Milch", extra: ["kind": "delete_item"])),
         ]
-        for (label, body) in cases { try assertRejected(body, "invalid", label) }
+        for (label, body) in cases { try await assertRejected(body, "invalid", label) }
 
         let withoutVersion = OrderFixtures.json(["id": UUID().uuidString, "kind": "add_items", "lines": [["id": lineID.uuidString, "text": "Milch"]]])
-        try assertRejected(withoutVersion, "invalid", "version fehlt")
+        try await assertRejected(withoutVersion, "invalid", "version fehlt")
         let withoutKind = OrderFixtures.json(["id": UUID().uuidString, "version": 1, "lines": [["id": lineID.uuidString, "text": "Milch"]]])
-        try assertRejected(withoutKind, "invalid", "kind fehlt")
+        try await assertRejected(withoutKind, "invalid", "kind fehlt")
         XCTAssertFalse(ledgerMentions(lineID), "eine abgelehnte Zeile steht im Ledger")
 
         // Die Grenzen selbst sind gültig: 200 Zeichen, 50 Zeilen.
-        let longest = try run(OrderFixtures.order([String(repeating: "x", count: 200)], storeID: market.id).data)
+        let longest = try await run(OrderFixtures.order([String(repeating: "x", count: 200)], storeID: market.id).data)
         XCTAssertEqual(longest.outcome, "done")
         XCTAssertEqual(longest.lines.map(\.outcome), ["added"])
-        let fifty = try run(OrderFixtures.order((0..<50).map { "Ware\($0)" }, storeID: market.id).data)
+        let fifty = try await run(OrderFixtures.order((0..<50).map { "Ware\($0)" }, storeID: market.id).data)
         XCTAssertEqual(fifty.outcome, "done")
         XCTAssertEqual(fifty.lines.map(\.outcome), Array(repeating: "added", count: 50))
         XCTAssertEqual(try items().count, 51)
     }
 
-    /// Nach „Lösung“ (Tabelle der Formprüfung) entscheiden bei den fünf anderen Arten in A6 allein Kennung, `version`
-    /// und `kind`: Das Beispiel `order-zusatzschluessel.json` ist ein `check_off` mit Zusatzschlüssel und bleibt offen.
-    func testA6T7c_ExtraKeyOnAnotherKindStaysOpenUntilA7() throws {
-        let state = ledgerState()
-        let execution = executor().execute(try OrderFixtures.contract("invalid/order-zusatzschluessel.json"))
-        XCTAssertEqual(execution, .skip)
-        XCTAssertEqual(try items().count, 0)
-        XCTAssertEqual(ledgerState(), state)
+    /// A7-T26: In A6 blieb das Beispiel `order-zusatzschluessel.json` (ein `check_off` mit Zusatzschlüssel) offen (`.skip`);
+    /// seit A7 prüft die Formprüfung alle sechs Arten und meldet `rejected/invalid`.
+    func testA6T7c_ExtraKeyOnAnotherKindIsRejectedInvalidSinceA7() async throws {
+        try await assertRejected(try OrderFixtures.contract("invalid/order-zusatzschluessel.json"), "invalid", "order-zusatzschluessel.json")
     }
 
     // MARK: A6-T8 – Auftragskennung
 
-    func testA6T8_UnreadableOrderIDStopsWithoutAResult() throws {
+    func testA6T8_UnreadableOrderIDStopsWithoutAResult() async throws {
         let line: [String: Any] = ["id": UUID().uuidString, "text": "Milch"]
         let bodies: [(String, Data)] = [
             ("kein JSON", Data("{{".utf8)), ("leer", Data()), ("Feld statt Objekt", Data("[1,2]".utf8)),
@@ -231,14 +227,15 @@ import XCTest
         ]
         let state = ledgerState()
         for (label, body) in bodies {
-            XCTAssertEqual(executor().execute(body), .stopped(.unreadableOrder), label)
+            let execution = await executor().execute(body)
+            XCTAssertEqual(execution, .stopped(.unreadableOrder), label)
         }
         XCTAssertEqual(try items().count, 0)
         XCTAssertEqual(ledgerState(), state)
         XCTAssertEqual(trace.events, [], "es wurde gespeichert oder geschrieben")
     }
 
-    func testA6T8b_ReadableOrderIDWithBrokenFormIsRejectedWithExactlyThatID() throws {
+    func testA6T8b_ReadableOrderIDWithBrokenFormIsRejectedWithExactlyThatID() async throws {
         let id = UUID()
         let bodies: [(String, Data)] = [
             ("nur die Kennung", OrderFixtures.json(["id": id.uuidString])),
@@ -246,19 +243,20 @@ import XCTest
             ("ohne lines", OrderFixtures.json(["id": id.uuidString, "version": 1, "kind": "add_items"])),
         ]
         for (label, body) in bodies {
-            try assertRejected(body, "invalid", label)
-            XCTAssertEqual(try run(body).orderID, id.uuidString, label)
+            try await assertRejected(body, "invalid", label)
+            let reported = try await run(body)
+            XCTAssertEqual(reported.orderID, id.uuidString, label)
         }
-        try assertRejected(try OrderFixtures.contract("invalid/order-create_store.json"), "invalid", "order-create_store.json")
+        try await assertRejected(try OrderFixtures.contract("invalid/order-create_store.json"), "invalid", "order-create_store.json")
     }
 
     // MARK: A6-T9 – Zeile ohne Namen
 
-    func testA6T9_ALineWithoutANameIsInvalidAndTheOthersGoOn() throws {
+    func testA6T9_ALineWithoutANameIsInvalidAndTheOthersGoOn() async throws {
         // „5 \n“ besteht die Formprüfung (nicht nur Leerraum), `QuickAddParser.parse` lässt als Namen aber nur den Zeilenumbruch.
         XCTAssertEqual(QuickAddParser.parse("5 \n").name.trimmingCharacters(in: .whitespacesAndNewlines), "", "Vorbedingung")
         let order = OrderFixtures.order(["5 \n", "Milch"])
-        let result = try run(order.data)
+        let result = try await run(order.data)
         XCTAssertEqual(result.outcome, "done")
         XCTAssertEqual(result.orderID, order.id.uuidString)
         let all = try items()
@@ -268,17 +266,18 @@ import XCTest
             Line(lineID: order.lines[1].uuidString, outcome: "added", itemID: all.first?.id.uuidString, storeID: nil),
         ])
         XCTAssertTrue(ledgerMentions(order.lines[0]) && ledgerMentions(order.lines[1]), "auch die Zeile invalid steht im Ledger")
-        XCTAssertEqual(try run(order.data), result, "die Wiederholung liefert das gemerkte Ergebnis")
+        let repeated = try await run(order.data)
+        XCTAssertEqual(repeated, result, "die Wiederholung liefert das gemerkte Ergebnis")
         XCTAssertEqual(try items().count, 1)
     }
 
     // MARK: A6-T10 – Laden
 
-    func testA6T10_UnknownOrInactiveStoreRejectsMissingAndAnActiveStoreTakesEveryLine() throws {
+    func testA6T10_UnknownOrInactiveStoreRejectsMissingAndAnActiveStoreTakesEveryLine() async throws {
         let market = try store("A6-Markt")
         let closed = try store("A6-Zu", active: false)
-        try assertRejected(OrderFixtures.order(["Milch"], storeID: UUID()).data, "missing", "unbekannter Laden")
-        try assertRejected(OrderFixtures.order(["Milch"], storeID: closed.id).data, "missing", "deaktivierter Laden")
+        try await assertRejected(OrderFixtures.order(["Milch"], storeID: UUID()).data, "missing", "unbekannter Laden")
+        try await assertRejected(OrderFixtures.order(["Milch"], storeID: closed.id).data, "missing", "deaktivierter Laden")
 
         let drugstore = try store("A6-Drogerie", categories: Category.drugstore)
         for name in ["Milch", "Hackfleisch"] {
@@ -291,7 +290,7 @@ import XCTest
             "Vorbedingung: die Automatik wählt einen anderen Laden als den des Auftrags"
         )
         let order = OrderFixtures.order(["Milch", "Hackfleisch"], storeID: drugstore.id)
-        let result = try run(order.data)
+        let result = try await run(order.data)
         XCTAssertEqual(result.outcome, "done")
         XCTAssertEqual(result.lines.map(\.outcome), ["added", "added"])
         XCTAssertEqual(result.lines.map(\.storeID), [drugstore.id.uuidString, drugstore.id.uuidString])
@@ -303,13 +302,13 @@ import XCTest
 
     // MARK: A6-T11 – Doppelte im Laden (AC-13)
 
-    func testA6T11_FormallyEqualNamesInTheTargetStoreAreDuplicatesNeverFuzzy() throws {
+    func testA6T11_FormallyEqualNamesInTheTargetStoreAreDuplicatesNeverFuzzy() async throws {
         XCTAssertEqual(ReplenishmentItemIdentity.formalKey("  Hackfleisch! "), ReplenishmentItemIdentity.formalKey("hackfleisch"))
         let market = try store("A6-Markt")
         let existing = try item("Hackfleisch", in: market)
         try item("Tomaten", in: market)
         let order = OrderFixtures.order(["hackfleisch", "  Hackfleisch! ", "Hackfleisch"], storeID: market.id)
-        let result = try run(order.data)
+        let result = try await run(order.data)
         XCTAssertEqual(result.outcome, "done")
         XCTAssertEqual(result.lines, order.lines.map {
             Line(lineID: $0.uuidString, outcome: "duplicate", itemID: existing.id.uuidString, storeID: market.id.uuidString)
@@ -318,14 +317,14 @@ import XCTest
         XCTAssertEqual(ledger.addedItems(), [], "ein Doppel auf einen Artikel des Nutzers gilt nicht als von Claude angelegt")
         XCTAssertEqual(pushed.flatMap { $0 }, [], "ohne neuen Artikel kein Abgleich")
 
-        let near = try run(OrderFixtures.order(["Hack", "Tomate"], storeID: market.id).data)
+        let near = try await run(OrderFixtures.order(["Hack", "Tomate"], storeID: market.id).data)
         XCTAssertEqual(near.lines.map(\.outcome), ["added", "added"])
         XCTAssertEqual(try items().map(\.name), ["Hack", "Hackfleisch", "Tomate", "Tomaten"])
     }
 
     // MARK: A6-T12 – Doppelte ohne Laden
 
-    func testA6T12_ItemsWithoutAStoreAreTheirOwnGroup() throws {
+    func testA6T12_ItemsWithoutAStoreAreTheirOwnGroup() async throws {
         // Ein aktiver Laden ohne Sortiment: die Zuordnung findet für Lebensmittel keinen Laden.
         let special = try store("A6-Sonderladen-\(UUID().uuidString.prefix(8))", categories: [])
         for name in ["Milch", "Brot"] {
@@ -337,7 +336,7 @@ import XCTest
         let loose = try item("Milch", in: nil)
         try item("Brot", in: special)
         let order = OrderFixtures.order(["milch", "Brot"])
-        let result = try run(order.data)
+        let result = try await run(order.data)
         let all = try items()
         let newBread = try XCTUnwrap(all.first { $0.name == "Brot" && $0.store == nil })
         XCTAssertEqual(result.lines, [
@@ -349,10 +348,10 @@ import XCTest
 
     // MARK: A6-T13 – Doppelte im selben Auftrag
 
-    func testA6T13_TheSecondEqualLineOfAnOrderIsADuplicateOfTheFirst() throws {
+    func testA6T13_TheSecondEqualLineOfAnOrderIsADuplicateOfTheFirst() async throws {
         let market = try store("A6-Markt")
         let order = OrderFixtures.order(["Butter", " butter "], storeID: market.id)
-        let result = try run(order.data)
+        let result = try await run(order.data)
         let all = try items()
         XCTAssertEqual(all.map(\.name), ["Butter"], "nur ein Artikel entsteht")
         let butter = try XCTUnwrap(all.first)
@@ -364,7 +363,7 @@ import XCTest
 
         let cheese = try item("Käse", in: market)
         let again = OrderFixtures.order(["Käse", "käse"], storeID: market.id)
-        let second = try run(again.data)
+        let second = try await run(again.data)
         XCTAssertEqual(second.lines, again.lines.map {
             Line(lineID: $0.uuidString, outcome: "duplicate", itemID: cheese.id.uuidString, storeID: market.id.uuidString)
         })
@@ -373,12 +372,12 @@ import XCTest
 
     // MARK: A6-T14 – kein Doppel
 
-    func testA6T14_CompletedItemsAndItemsInAnotherStoreAreNoDuplicates() throws {
+    func testA6T14_CompletedItemsAndItemsInAnotherStoreAreNoDuplicates() async throws {
         let market = try store("A6-Markt"), other = try store("A6-Zweitmarkt")
         let done = try item("Milch", in: market, completed: true)
         let elsewhere = try item("Brot", in: other)
         let order = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
-        let result = try run(order.data)
+        let result = try await run(order.data)
         XCTAssertEqual(result.lines.map(\.outcome), ["added", "added"])
         XCTAssertEqual(result.lines.map(\.storeID), [market.id.uuidString, market.id.uuidString])
         let all = try items()
@@ -393,7 +392,7 @@ import XCTest
 
     // MARK: A6-T15 – wie die Schnell-Eingabe (AC-15)
 
-    func testA6T15_LinesAreExecutedLikeQuickAddWithoutSuggestionsOrRememberedCorrections() throws {
+    func testA6T15_LinesAreExecutedLikeQuickAddWithoutSuggestionsOrRememberedCorrections() async throws {
         let market = try store("A6-Markt"), other = try store("A6-Zweitmarkt")
         _ = try store("A6-Zu", active: false)
         other.learnedPrices["mozzarella"] = 1.05
@@ -407,7 +406,7 @@ import XCTest
 
         let texts = ["500 g Hackfleisch", "2 Dosen Tomaten", "Milch", "Mozzarella", unique]
         let order = OrderFixtures.order(texts, storeID: market.id)
-        let result = try run(order.data)
+        let result = try await run(order.data)
         XCTAssertEqual(result.lines.map(\.outcome), Array(repeating: "added", count: texts.count))
 
         let all = try items()
@@ -439,12 +438,12 @@ import XCTest
 
     // MARK: A6-T16 – höchstens einmal (AC-2)
 
-    func testA6T16_TheSameOrderExecutedTwiceCreatesEachItemOnceAndReportsTheSameResult() throws {
+    func testA6T16_TheSameOrderExecutedTwiceCreatesEachItemOnceAndReportsTheSameResult() async throws {
         let market = try store("A6-Markt")
         let order = OrderFixtures.order(["Milch", "2 Dosen Tomaten", "Brot"], storeID: market.id)
-        let first = executor().execute(order.data)
+        let first = await executor().execute(order.data)
         let ids = try items().map(\.id)
-        let second = executor().execute(order.data)
+        let second = await executor().execute(order.data)
         XCTAssertEqual(first, second, "das zweite Ergebnis ist nicht gleich dem ersten")
         let result = try OrderFixtures.report(second)
         XCTAssertEqual(result.lines.map(\.outcome), ["added", "added", "added"])
@@ -456,16 +455,17 @@ import XCTest
 
     // MARK: A6-T17 – Zeilenkennung wiederverwendet
 
-    func testA6T17_AKnownLineIDReportsItsRememberedResultAlsoInAnotherOrder() throws {
+    func testA6T17_AKnownLineIDReportsItsRememberedResultAlsoInAnotherOrder() async throws {
         let market = try store("A6-Markt")
         let first = OrderFixtures.order(["Milch"], storeID: market.id)
-        let remembered = try XCTUnwrap(try run(first.data).lines.first)
+        let rememberedLines = try await run(first.data).lines
+        let remembered = try XCTUnwrap(rememberedLines.first)
         XCTAssertEqual(remembered.outcome, "added")
 
         // Andere Auftragskennung, dieselbe Zeilenkennung (und ein anderer Text): nichts wird angelegt.
         let reusedID = UUID()
         let reused = OrderFixtures.order(id: reusedID, lines: [(id: first.lines[0], text: "Brot")], storeID: market.id)
-        let second = try run(reused)
+        let second = try await run(reused)
         XCTAssertEqual(second.orderID, reusedID.uuidString)
         XCTAssertEqual(second.lines, [remembered])
         XCTAssertEqual(try items().map(\.name), ["Milch"])
@@ -473,7 +473,7 @@ import XCTest
         // Nur eine von zwei Zeilen bekannt: die neue wird ausgeführt, die bekannte meldet ihr gemerktes Ergebnis.
         let newLine = UUID()
         let mixed = OrderFixtures.order(lines: [(id: first.lines[0], text: "Milch"), (id: newLine, text: "Butter")], storeID: market.id)
-        let third = try run(mixed)
+        let third = try await run(mixed)
         let butter = try XCTUnwrap(try items().first { $0.name == "Butter" })
         XCTAssertEqual(third.lines, [
             remembered,
@@ -484,7 +484,7 @@ import XCTest
 
     // MARK: A6-T18 – Ledger: Ort und Frist (AC-12)
 
-    func testA6T18_LedgerLivesInTheAppGroupUnderItsTwoKeys() throws {
+    func testA6T18_LedgerLivesInTheAppGroupUnderItsTwoKeys() async throws {
         XCTAssertEqual(OrderLedger.ledgerKey, "claudeOrderLineLedger")
         XCTAssertEqual(OrderLedger.addedKey, "claudeAddedItemIDs")
         XCTAssertEqual(OrderLedger.keepDays, 60)
@@ -498,27 +498,31 @@ import XCTest
         XCTAssertEqual(ledger.addedItems(), [])
     }
 
-    func testA6T18b_LedgerEntriesAreValidForSixtyDaysAndOlderOnesAreDroppedOnTheNextWrite() throws {
+    func testA6T18b_LedgerEntriesAreValidForSixtyDaysAndOlderOnesAreDroppedOnTheNextWrite() async throws {
         let market = try store("A6-Markt")
         let start = nowValue
         let old = OrderFixtures.order(["Milch"], storeID: market.id), never = OrderFixtures.order(["Brot"], storeID: market.id)
-        let oldLine = try XCTUnwrap(try run(old.data).lines.first)
-        _ = try run(never.data)
+        let oldLines = try await run(old.data).lines
+        let oldLine = try XCTUnwrap(oldLines.first)
+        _ = try await run(never.data)
         nowValue = start.addingTimeInterval(2 * 86400)
         let young = OrderFixtures.order(["Butter"], storeID: market.id)
-        let youngLine = try XCTUnwrap(try run(young.data).lines.first)
+        let youngLines = try await run(young.data).lines
+        let youngLine = try XCTUnwrap(youngLines.first)
         let added = ledger.addedItems()
         XCTAssertEqual(added.count, 3)
 
         // 61 Tage nach dem ersten, 59 Tage nach dem dritten Auftrag.
         nowValue = start.addingTimeInterval(61 * 86400)
-        XCTAssertEqual(try run(young.data).lines, [youngLine], "ein Eintrag von vor 59 Tagen gilt nicht mehr")
+        let stillYoung = try await run(young.data).lines
+        XCTAssertEqual(stillYoung, [youngLine], "ein Eintrag von vor 59 Tagen gilt nicht mehr")
         XCTAssertEqual(try items().count, 3)
 
         let milk = try XCTUnwrap(try items().first { $0.name == "Milch" })
         container.mainContext.delete(milk)
         try container.mainContext.save()
-        let again = try XCTUnwrap(try run(old.data).lines.first)
+        let againLines = try await run(old.data).lines
+        let again = try XCTUnwrap(againLines.first)
         XCTAssertEqual(again.outcome, "added", "ein Eintrag von vor 61 Tagen wurde noch geliefert")
         XCTAssertNotEqual(again.itemID, oldLine.itemID, "die Zeile wurde nicht neu ausgeführt")
         XCTAssertEqual(try items().map(\.name), ["Brot", "Butter", "Milch"])
@@ -529,17 +533,18 @@ import XCTest
         XCTAssertTrue(added.isSubset(of: ledger.addedItems()), "die Kennungsliste hat Einträge verloren")
         XCTAssertEqual(ledger.addedItems().count, 4)
         // Die Zeile mit dem entfernten Eintrag wird neu ausgeführt: der Artikel steht noch da, also ein Doppel.
-        XCTAssertEqual(try run(never.data).lines.map(\.outcome), ["duplicate"])
+        let neverAgain = try await run(never.data).lines
+        XCTAssertEqual(neverAgain.map(\.outcome), ["duplicate"])
     }
 
     // MARK: A6-T19 – Speichern scheitert (AC-14)
 
-    func testA6T19_AFailingSaveRollsBackReportsNothingAndTheRetryAddsTheLines() throws {
+    func testA6T19_AFailingSaveRollsBackReportsNothingAndTheRetryAddsTheLines() async throws {
         let market = try store("A6-Markt")
         let order = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
         let state = ledgerState()
         failSave = true
-        let execution = executor().execute(order.data)
+        let execution = await executor().execute(order.data)
         XCTAssertEqual(execution, .stopped(.executionFailed))
         XCTAssertEqual(try items().count, 0, "nach dem Zurückrollen steht ein Artikel im Container")
         XCTAssertFalse(container.mainContext.hasChanges, "kein rollback()")
@@ -548,7 +553,7 @@ import XCTest
         XCTAssertEqual(pushed, [])
 
         failSave = false
-        let retry = try run(order.data)
+        let retry = try await run(order.data)
         XCTAssertEqual(retry.outcome, "done")
         XCTAssertEqual(retry.lines.map(\.outcome), ["added", "added"])
         XCTAssertEqual(try items().map(\.name), ["Brot", "Milch"])
@@ -562,16 +567,16 @@ import XCTest
         trace.events.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }
     }
 
-    func testA6T20_WritesHappenInTheOrderSaveAddedListLedgerPush() throws {
+    func testA6T20_WritesHappenInTheOrderSaveAddedListLedgerPush() async throws {
         let market = try store("A6-Markt")
         let order = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
-        _ = try run(order.data)
+        _ = try await run(order.data)
         XCTAssertEqual(steps(), ["save", OrderLedger.addedKey, OrderLedger.ledgerKey, "push"])
         XCTAssertEqual(pushedStores, [[market.id]])
         XCTAssertEqual(ledger.addedItems(), Set(try items().map(\.id)))
     }
 
-    func testA6T20b_RepeatingAfterACrashNeverCreatesASecondItem() throws {
+    func testA6T20b_RepeatingAfterACrashNeverCreatesASecondItem() async throws {
         let market = try store("A6-Markt")
         func duplicates(_ order: (data: Data, id: UUID, lines: [UUID]), _ own: [ShoppingItem]) -> [Line] {
             zip(order.lines, own).map {
@@ -581,28 +586,31 @@ import XCTest
 
         // Absturz zwischen Speichern und Kennungsliste: Artikel da, Liste und Ledger leer.
         let first = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
-        _ = try run(first.data)
+        _ = try await run(first.data)
         let firstItems = try ["Milch", "Brot"].map { name in try XCTUnwrap(try items().first { $0.name == name }) }
         defaults.removeObject(forKey: OrderLedger.addedKey)
         defaults.removeObject(forKey: OrderLedger.ledgerKey)
-        XCTAssertEqual(try run(first.data).lines, duplicates(first, firstItems))
+        let firstAgain = try await run(first.data).lines
+        XCTAssertEqual(firstAgain, duplicates(first, firstItems))
         XCTAssertEqual(try items().count, 2)
         XCTAssertEqual(ledger.addedItems(), [], "addedByClaude fehlt für diese Artikel dauerhaft (hingenommen)")
 
         // Absturz zwischen Kennungsliste und Ledger: Liste da, Ledger leer.
         let second = OrderFixtures.order(["Butter", "Käse"], storeID: market.id)
-        _ = try run(second.data)
+        _ = try await run(second.data)
         let secondItems = try ["Butter", "Käse"].map { name in try XCTUnwrap(try items().first { $0.name == name }) }
         defaults.removeObject(forKey: OrderLedger.ledgerKey)
-        XCTAssertEqual(try run(second.data).lines, duplicates(second, secondItems))
+        let secondAgain = try await run(second.data).lines
+        XCTAssertEqual(secondAgain, duplicates(second, secondItems))
         XCTAssertEqual(try items().count, 4)
         XCTAssertEqual(ledger.addedItems(), Set(secondItems.map(\.id)), "addedByClaude stimmt")
 
         // Absturz zwischen Ledger und Melden: die Wiederholung liefert das gemerkte `added`.
         let third = OrderFixtures.order(["Eier"], storeID: market.id)
-        let reported = try run(third.data)
+        let reported = try await run(third.data)
         XCTAssertEqual(reported.lines.map(\.outcome), ["added"])
-        XCTAssertEqual(try run(third.data), reported)
+        let thirdAgain = try await run(third.data)
+        XCTAssertEqual(thirdAgain, reported)
         XCTAssertEqual(try items().count, 5)
     }
 
@@ -612,7 +620,7 @@ import XCTest
         let market = try store("A6-Markt")
         try item("Brot", in: market)
         try item("Butter", in: market)
-        let result = try run(OrderFixtures.order(["Milch", "butter"], storeID: market.id).data)
+        let result = try await run(OrderFixtures.order(["Milch", "butter"], storeID: market.id).data)
         XCTAssertEqual(result.lines.map(\.outcome), ["added", "duplicate"])
 
         let (account, _, wire) = TranscriptFixtures.account([.status(204)])
@@ -664,7 +672,8 @@ import XCTest
         SyncCoordinator.shared.modelContext = container.mainContext
 
         let order = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
-        let result = try OrderFixtures.report(executor(realPush: true).execute(order.data))
+        let execution = await executor(realPush: true).execute(order.data)
+        let result = try OrderFixtures.report(execution)
         XCTAssertEqual(result.lines.map(\.outcome), ["added", "added"])
 
         let clock = ContinuousClock()
@@ -678,9 +687,8 @@ import XCTest
         XCTAssertEqual(fake.saveAttempts, 1, "nicht genau ein Abgleich für diesen Laden")
 
         // Ein Auftrag, der nur `duplicate` meldet, stößt keinen Abgleich an.
-        let duplicate = try OrderFixtures.report(
-            executor(realPush: true).execute(OrderFixtures.order(["milch"], storeID: market.id).data)
-        )
+        let duplicateRun = await executor(realPush: true).execute(OrderFixtures.order(["milch"], storeID: market.id).data)
+        let duplicate = try OrderFixtures.report(duplicateRun)
         XCTAssertEqual(duplicate.lines.map(\.outcome), ["duplicate"])
         try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(fake.saveAttempts, 1, "ein Auftrag ohne neuen Artikel hat einen Abgleich angestoßen")

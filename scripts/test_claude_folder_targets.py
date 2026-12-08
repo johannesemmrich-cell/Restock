@@ -27,14 +27,15 @@ A1_APP_FILES = {"ServiceClient.swift", "SessionStore.swift", "KeychainSessionSto
 A2_APP_FILES = {"Nonce.swift", "AccountState.swift", "AccountWiring.swift"}
 A5_APP_FILES = {"TranscriptSender.swift", "TranscriptTrigger.swift"}
 A6_APP_FILES = {"OrderExecutor.swift", "OrderPuller.swift"}
-APP_FILES = A1_APP_FILES | A2_APP_FILES | A5_APP_FILES | A6_APP_FILES
+A7_APP_FILES = {"OrderExecutor+Items.swift", "ShoppingItem+Move.swift"}
+APP_FILES = A1_APP_FILES | A2_APP_FILES | A5_APP_FILES | A6_APP_FILES | A7_APP_FILES
 # Weitere Dateien der Gruppe aus späteren Schritten (A4, #291: Abschrift); ihre Zielzugehörigkeit prüft RestockTests/ClaudeTranscriptTests.
 GROUP_OTHERS = {"ClaudeTranscript.swift"}
 TEST_FILES = {
     "ServiceClientTests.swift", "KeychainSessionStoreTests.swift", "ClaudeServiceTests.swift",
     "NonceTests.swift", "AccountStateTests.swift", "AccountWiringTests.swift", "AccountLiveServiceTests.swift",
     "TranscriptSenderTests.swift", "TranscriptTriggerTests.swift",
-    "OrderExecutorTests.swift", "OrderPullerTests.swift",
+    "OrderExecutorTests.swift", "OrderPullerTests.swift", "OrderExecutorItemsTests.swift",
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 # 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260).
@@ -53,6 +54,8 @@ A3_FILES = {"Restock": "ClaudeAccountSection.swift", "RestockTests": "ClaudeAcco
 MAX_SECTION_LINES = 150
 SPEC_A6 = "docs/specs/services/claude-auftraege-abholen.md"
 MAX_A6_APP_LINES = 250
+SPEC_A7 = "docs/specs/services/claude-auftraege-ausfuehren.md"
+MAX_A7_APP_LINES = 250
 
 
 def _objects(text):
@@ -341,6 +344,62 @@ class ClaudeOrderPullingStructureTests(unittest.TestCase):
         self.assertNotIn("Aufgabe für A6", contract)
         self.assertIn(SPEC_A6, _read(KNOWLEDGE), "projektwissen.md verweist nicht auf die Spec zu A6")
         self.assertIn("claude-auftraege-abholen.md", _read(PROJECT_RULES), "CLAUDE.md verweist nicht auf die Spec zu A6")
+
+
+class ClaudeItemOrdersStructureTests(unittest.TestCase):
+    """Issue #294 (A7, A7-T37 und A7-T38): Ziele, Herkunftszeilen, Umfang, Vertrag und Doku."""
+
+    # A7-T37: Zeile 1 der übernommenen Datei nennt die Herkunft, die Zeile 1 aller geänderten und der Fassade nennt #294.
+    def test_a7_first_lines(self):
+        path = CLAUDE / "OrderExecutor+Items.swift"
+        self.assertTrue(path.is_file(), "OrderExecutor+Items.swift fehlt in SmartCart/Claude/")
+        first = _read(path).split("\n", 1)[0]
+        self.assertTrue(first.startswith("//"), "Zeile 1 ist kein Kommentar")
+        for needle in ("loose-ends", "df675ef", "angepasst"):
+            self.assertIn(needle, first, f"OrderExecutor+Items.swift: Zeile 1 nennt „{needle}“ nicht")
+        self.assertGreater(len(first.split("angepasst", 1)[1].strip(" :.")), 20, "Zeile 1 nennt die Anpassung nicht")
+        changed = [
+            CLAUDE / "ShoppingItem+Move.swift", CLAUDE / "OrderExecutor.swift", CLAUDE / "OrderPuller.swift",
+            R / "SmartCart" / "Services" / "QuickAddParser.swift", R / "SmartCart" / "Services" / "CommunityPriceService.swift",
+            R / "SmartCart" / "Services" / "SharedStoreService.swift", R / "SmartCart" / "Views" / "Home" / "QuickAddTargetViews.swift",
+            R / "SmartCart" / "Views" / "Home" / "HomeView.swift", R / "SmartCart" / "Views" / "Prices" / "ReceiptScannerView.swift",
+        ]
+        for file in changed:
+            self.assertTrue(file.is_file(), f"{file.name} fehlt")
+            self.assertIn("#294", _read(file).split("\n", 1)[0], f"{file.name}: Zeile 1 nennt #294 nicht")
+
+    # A7-T37: keine Oberfläche in den zwei neuen Dateien.
+    def test_a7_new_files_have_no_ui(self):
+        for name in sorted(A7_APP_FILES):
+            path = CLAUDE / name
+            self.assertTrue(path.is_file(), f"{name} fehlt in SmartCart/Claude/")
+            self.assertNotIn("import SwiftUI", _read(path), f"{name} enthält Oberfläche")
+
+    # A7-T37: Vertrag und Doku führen den Stand nach; kein `.skip` mehr im Quelltext (A7-T26).
+    def test_a7_contract_docs_and_no_skip(self):
+        contract = _read(CONTRACT)
+        self.assertNotIn("Ausgeführt wird in dieser Version nur `add_items`", contract)
+        self.assertNotIn("Art, die diese App-Version noch nicht ausführt", contract)
+        self.assertIn("Ausgeführt werden alle sechs Arten", contract)
+        self.assertIn(SPEC_A7, _read(KNOWLEDGE), "projektwissen.md verweist nicht auf die Spec zu A7")
+        source = _read(CLAUDE / "OrderExecutor.swift")
+        for needle in ("case skip", ".skip", "otherKinds"):
+            self.assertNotIn(needle, source, f"OrderExecutor.swift enthält {needle}")
+
+    # A7-T37 / A7-T38: Diff gegen main; übersprungen, wenn git fehlt.
+    def test_a7_diff_scope(self):
+        base = _base()
+        if base is None:
+            self.skipTest("git oder main nicht verfügbar")
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
+        numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
+        total = 0
+        for line in numstat.splitlines():
+            added, removed, _name = line.split("\t", 2)
+            total += (int(added) if added.isdigit() else 0) + (int(removed) if removed.isdigit() else 0)
+        self.assertLessEqual(total, MAX_A7_APP_LINES, f"App-Code im Diff: {total} Zeilen (Grenze {MAX_A7_APP_LINES})")
+
 
 
 PRUEFLISTE = R / "docs" / "claude-anmeldung-pruefliste.md"

@@ -1,3 +1,4 @@
+// Issue #294 (A7): isKnownUnit gibt die Einheiten der Schnell-Eingabe für update_item frei, die Liste bleibt privat.
 import Foundation
 
 struct QuickAddResult {
@@ -20,6 +21,9 @@ enum QuickAddParser {
         "portion", "portionen", "würfel", "rolle", "rollen", "blatt", "blätter",
         "can", "bottle", "box", "bag", "pack", "piece", "pieces",
     ]
+
+    /// Ob `unit` eine Einheit der Schnell-Eingabe ist, ohne Rücksicht auf Groß- und Kleinschreibung; leer ist keine.
+    static func isKnownUnit(_ unit: String) -> Bool { knownUnits.contains(unit.lowercased()) }
 
     private static let wordNumbers: [String: Double] = [
         "ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1,
