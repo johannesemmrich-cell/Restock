@@ -33,11 +33,18 @@
 	<array>
 		<string>com.johannesemmrich.Restock.replenishmentRefresh</string>
 	</array>
+	<key>RSApsEnvironment</key>
+	<string>$(RS_APS_ENVIRONMENT)</string>
 	<key>RSClaudeEnabled</key>
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>ClashDisplay-Semibold.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
 	</array>
 </dict>
 </plist>

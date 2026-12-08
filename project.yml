@@ -28,7 +28,6 @@ targets:
         DEVELOPMENT_TEAM: XK87E2B3VR
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false
         INFOPLIST_KEY_NSSupportsLiveActivities: true
-        INFOPLIST_KEY_UIBackgroundModes: "fetch remote-notification"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -36,6 +35,12 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: Restock needs camera access to scan recipe photos.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Restock needs photo library access to import recipe photos.
         INFOPLIST_KEY_UILaunchScreen_BackgroundColor: LaunchBackground
+      # APNs-Umgebung für den Weckruf (Issue #295): Info-Schlüssel RSApsEnvironment, nur „production“ ist production.
+      configs:
+        Debug:
+          RS_APS_ENVIRONMENT: sandbox
+        Release:
+          RS_APS_ENVIRONMENT: production
     info:
       path: SmartCart/Generated-Info.plist
       properties:
@@ -43,6 +48,11 @@ targets:
         - ClashDisplay-Semibold.ttf
         # Claude-Verbindung (Issue #288): aus, solange kein Dienst feststeht, Dienstadresse bewusst nicht gesetzt.
         RSClaudeEnabled: false
+        # Weckruf (Issue #295): echte Liste statt des ungültigen INFOPLIST_KEY-Eintrags; fetch für BGAppRefreshTask (ReplenishmentDigest).
+        UIBackgroundModes:
+        - fetch
+        - remote-notification
+        RSApsEnvironment: $(RS_APS_ENVIRONMENT)
         # Muss hier stehen, sonst überschreibt der nächste `xcodegen generate`-Lauf die
         # manuell in Generated-Info.plist eingetragene URL-Scheme-Registrierung stillschweigend
         # (restock://store, restock://join, restock://receiptscan brechen dann alle) — siehe
