@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/services/claude-auftraege-ausfuehren.md
+spec_sha256: 75fc9c94b2daf38d6760289957eab23a33bdfe9dd587a92881519b336cbb66de
+spec_frozen_sha256: fb5883a8d7f0e5fead45d47d5ef2e7752b99d7617d5e5251ead494139412402d
+---
+
 # PO-Briefing: feat-294-auftragsarten
 
 - **Spec:** docs/specs/services/claude-auftraege-ausfuehren.md
