@@ -113,12 +113,13 @@ walk() {
   for _ in $(seq 1 60); do [ "$(sql 'select count(*) from device_tokens')" = 1 ] && break; sleep 1; done
   echo "Gerätezeile nach Start: $(device_rows)" >> "$LOG"
   check "$(sql "select count(*) from device_tokens where environment = 'sandbox'")" 1 "A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden"
-  sleep 3
+  # Hintergrund erst 12 s vor dem Auslöser: die Hintergrund-Frist von iOS reicht etwa 30 s, danach suspendiert die App.
+  while [ $((SECONDS - t0)) -lt $((WAKE_AFTER - 12)) ]; do sleep 1; done
   xcrun simctl launch "$UDID" com.apple.Preferences >/dev/null
   sleep 3
   local bg=$((SECONDS - t0))
   echo "App in den Hintergrund (Einstellungen-App vorn) nach $bg s, Auslöser fällig nach $WAKE_AFTER s" >> "$LOG"
-  check "$([ "$bg" -lt "$WAKE_AFTER" ] && echo ja || echo nein)" ja "App liegt vor dem Auslöser im Hintergrund"
+  check "$([ "$bg" -lt "$WAKE_AFTER" ] && [ "$bg" -ge $((WAKE_AFTER - 20)) ] && echo ja || echo nein)" ja "App liegt 8 bis 20 s vor dem Auslöser im Hintergrund"
   local before; before="$(sql "select count(*) from orders where result is null")"
   check "$before" 0 "kein offener Auftrag vor dem Ablegen"
   local placed; placed="$(mcp_call "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"add_items\",\"arguments\":{\"lines\":[\"$probe\"]}}}")"
