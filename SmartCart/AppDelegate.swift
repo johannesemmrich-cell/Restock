@@ -1,3 +1,4 @@
+// Issue #295: reicht Gerätetoken und Weckruf (Schlüssel restock) an PushWakeUp durch; der CloudKit-Zweig bleibt unverändert.
 import UIKit
 import CloudKit
 
@@ -28,6 +29,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// diagnose beyond "it's slow, don't know why". Purely additive: no control flow changes.
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         print("[AppDelegate] push registration succeeded, token length: \(deviceToken.count)")
+        guard let push = PushWakeUp.current else { return }
+        Task { _ = await push.didReceive(token: deviceToken) }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -39,6 +42,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didReceiveRemoteNotification userInfo: [AnyHashable: Any],
         fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
     ) {
+        if let push = PushWakeUp.current, PushWakeUp.isWake(userInfo) {
+            Task { completionHandler(await push.handle(isWake: true).fetchResult) }
+            return
+        }
         guard let notification = CKNotification(fromRemoteNotificationDictionary: userInfo) as? CKQueryNotification,
               let recordID = notification.recordID else {
             print("[AppDelegate] received remote notification but couldn't parse it as a CKQueryNotification with a recordID")

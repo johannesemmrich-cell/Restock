@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?).
 import Foundation
 import Observation
 import OSLog
@@ -23,15 +23,17 @@ enum AccountError: Error, Equatable {
     private(set) var lastSync: Date?
     @ObservationIgnored private let client: ServiceClient
     @ObservationIgnored private let store: any SessionStoring
+    @ObservationIgnored private let device: () throws -> UUID // `X-Device` beim Abmelden (#295), erst nach dem lokalen Abmelden gelesen
     /// Offen zwischen `beginSignIn` und dem Request von `completeSignIn`, der sie verbraucht.
     @ObservationIgnored private var nonce: Nonce?
 
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "account")
 
     /// Liest die Ablage einmal und sendet nichts.
-    init(client: ServiceClient, store: any SessionStoring) {
+    init(client: ServiceClient, store: any SessionStoring, device: @escaping () throws -> UUID = { try DeviceIdentity.current() }) {
         self.client = client
         self.store = store
+        self.device = device
         status = Self.storedToken(in: store) == nil ? .signedOut : .signedIn
     }
 
@@ -85,7 +87,7 @@ enum AccountError: Error, Equatable {
         status = .signedOut
         lastProblem = nil
         do {
-            try await client.logout(sessionToken: token)
+            try await client.logout(sessionToken: token, device: try? device())
         } catch {
             Self.logger.info("logout at service failed: \(Self.caseName(error), privacy: .public)")
         }
