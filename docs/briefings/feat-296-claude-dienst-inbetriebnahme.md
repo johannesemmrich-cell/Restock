@@ -1,18 +1,18 @@
 ---
 spec_file: docs/specs/services/claude-dienst-inbetriebnahme.md
-spec_sha256: ec3d7083b5790fc3226bd369d4fcc9f3d74b33519ae6d5a0a50cc4f20ddafda0
-spec_frozen_sha256: 60d2c433d876a4e461652886a03fb8750fb9796dd033be850a8391c7b3b71f02
+spec_sha256: 801cf5f1301a01d1b2d37e4cdaac89de5f3ac3a44a64c57fd0db43fce54fb247
+spec_frozen_sha256: 4005ab1f829a792f5c537a5363bed7199386677b491312696f12c3d23974db66
 ---
 
 # PO-Briefing: feat-296-claude-dienst-inbetriebnahme
 
 - **Spec:** docs/specs/services/claude-dienst-inbetriebnahme.md
 - **Issue:** #296
-- **Erstellt:** 2026-12-07
+- **Erstellt:** 2026-12-08
 
 ## Was gebaut wird
 
-Der Claude-Dienst läuft unter seiner Adresse, und Claude kann nach Hennings Apple-Portal-Klicks die Läden aus der App lesen.
+Der Claude-Dienst geht unter seiner Adresse in Betrieb, und Claude liest nach Hennings Apple-Portal-Klicks die Läden aus der App.
 
 ## Definition of Done
 
@@ -20,13 +20,13 @@ In einer frischen Claude-Sitzung liefert der verbundene Konnektor die Läden aus
 
 ## Wie geprüft wird
 
-Automatische Prüfungen sichern Recht, Konfiguration und Geheimnisfreiheit; Portal, Start, Sicherung mit Rückspielprobe und Konnektor werden von Hand belegt, nicht automatisch.
+Automatische Tests sichern Recht, Konfiguration und Geheimnisfreiheit; Portal, Start, Sicherung mit Rückspielprobe, Konnektor und Signatur-Nachweis werden von Hand belegt.
 
 ## Kritische Anmerkungen
 
-- Die Fähigkeit an der App-ID ändert die App bei Apple, während 1.0.1 geprüft wird; sie setzt nur auf Hennings Wort.
-- Zusätzlich zum Ticket: Datenbank-Protokoll wird datensparsamer eingestellt, und Vermerke in drei Nachbar-Tickets (#310, #311, #314) entstehen.
-- Abnahme hängt am Simulator des Leitstands und an Henning; ohne beide bleibt das Ticket offen.
+- Die Fähigkeit an der App-ID ändert die App bei Apple, während 1.0.1 geprüft wird; sie wird nur auf Hennings Wort gesetzt.
+- Neu: Der Signatur-Nachweis der App ist nachgelagert (Entscheidung 2026-12-08) und braucht Hennings Freigabe-Klick; ohne ihn übernimmt der Leitstand.
+- Zusätzlich zum Ticket: datensparsameres Datenbank-Protokoll und Vermerke in den Tickets #310, #311, #314.
 
 ## Freigabe-Frage
 
