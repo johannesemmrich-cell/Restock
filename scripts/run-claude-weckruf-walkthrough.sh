@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 OUT="${1:-docs/artifacts/feat-295-geraet-weckruf/durchlauf}"
 LOG="$OUT/lauf-protokoll.txt"
 BUNDLE=com.johannesemmrich.Restock
-WAKE_AFTER=40
+WAKE_AFTER=50
 PSQL=/opt/homebrew/opt/postgresql@18/bin/psql
 
 if [ -n "$(git status --porcelain -- SmartCart RestockUITests Restock.xcodeproj server scripts/run-claude-weckruf-walkthrough.sh)" ]; then
