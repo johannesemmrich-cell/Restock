@@ -83,7 +83,8 @@ mcp_call() {
 raw=sys.stdin.read()
 body=next((l[5:].strip() for l in raw.splitlines() if l.startswith("data:")), raw)
 msg=json.loads(body)
-print(msg["result"]["content"][0]["text"] if "result" in msg else json.dumps(msg))'
+content=msg.get("result", {}).get("content") or []
+print(content[0]["text"] if content else json.dumps(msg))'
 }
 device_rows() { sql "select count(*) || ' Zeile(n), ' || coalesce(string_agg(environment || ', Token ' || length(token) || ' Hex', '; '), '-') from device_tokens"; }
 app_log() {
