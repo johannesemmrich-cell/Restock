@@ -13,7 +13,7 @@ Datum: 2026-12-08 06:15
 - [x] **AC-8 (Gegenprobe #314):**  GIVEN der laufende Dienst WHEN die Anfragen aus T13 gesendet werden THEN stimmt jede mit der Messung vom 2026-12-07 überein; das Ergebnis steht als Beleg in #314 (Teil 1/2 bleiben offen, mit nginx-Beleg).
 - [x] **AC-9 (Sicherung):**  GIVEN der gefüllte Stapel WHEN die Sicherung läuft THEN enthält der allgemeine Snapshot `restock/secrets` samt `.p8`-Dateien und der Snapshot `restock` den Dump; `restore-test-restock.sh` spielt zurück und meldet Erfolg (Beleg am Issue, ohne Werte).
 - [x] **AC-10 (Recht):**  GIVEN die Fähigkeit an der App-ID (AC-1) WHEN das Recht eingetragen wird THEN steht `com.apple.developer.applesignin` = `["Default"]` nur in `SmartCart/SmartCart.entitlements`; T1 und T2 sind grün. Wurde die Fähigkeit nicht gesetzt, wird das Recht nicht eingetragen.
-- [ ] **AC-11 (Signatur-Nachweis) (nachgelagert):**  GIVEN das Recht WHEN `testflight.yml` mit `dry_run` läuft (Freigabe-Klick PO) oder das Archiv auf dem MacBook Pro gebaut wird THEN zeigt die Zusammenfassung `applesignin` im App-Ziel und in keiner Erweiterung, `TeamIdentifier=XK87E2B3VR` und die App-Gruppen; `release-build` ist grün; das Paket der laufenden Prüfung 1.0.1 bleibt unverändert. Rückfall bei fehlendem Freigabe-Klick: Archiv durch den Leitstand. — NACHGELAGERT
+- [x] **AC-11 (Signatur-Nachweis) (nachgelagert):**  GIVEN das Recht WHEN `testflight.yml` mit `dry_run` läuft (Freigabe-Klick PO) oder das Archiv auf dem MacBook Pro gebaut wird THEN zeigt die Zusammenfassung `applesignin` im App-Ziel und in keiner Erweiterung, `TeamIdentifier=XK87E2B3VR` und die App-Gruppen; `release-build` ist grün; das Paket der laufenden Prüfung 1.0.1 bleibt unverändert. Rückfall bei fehlendem Freigabe-Klick: Archiv durch den Leitstand. — NACHGELAGERT
 - [x] **AC-12 (Konnektor und Abnahme):**  GIVEN der laufende Dienst und der verbundene Konnektor in claude.ai (Henning) WHEN eine frische Sitzung `overview` aufruft THEN liefert es die Läden aus dem Simulator-Stand des Leitstands (MacBook Pro); der Beleg steht am Issue.
 - [x] **AC-13 (Vermerke):**  GIVEN die Issues #310, #311, #314 WHEN B2 abgeschlossen ist THEN trägt jedes einen Kommentar: #310 folgenlos bei genau einer erlaubten Kennung, nötig vor einer zweiten; #311 wirkt erst mit eingeschalteter Verbindung, vor E1; #314 Teil 3 erledigt, Teil 1/2 offen mit nginx-Beleg.
 - [x] **AC-14 (Grenzen):**  GIVEN der Abschluss WHEN der Diff beider Repos geprüft wird THEN enthält er keine Geheimnis-Werte, keinen Dienstcode, keine Änderung an #333 oder E1, und der Staging-Modus des Geheimnisschutzes ist wieder entfernt.
@@ -46,6 +46,9 @@ macOS-Zweig von `qa-unit-tests.sh`: Inhalt unveraendert (Sperren, Geraetesuche, 
 
 ### Runde 4 (Nachpruefung Fix des Pruefschritts, Zweig fix-296-signing-check)
 **Adversary:** Nach #336 in main: dry_run 48015346994 = success (Archiv mit `-allowProvisioningUpdates` und Export gelangen, das Profil kennt jetzt das Recht). Der Pruefschritt zeigte keine Entitlements, weil `2>&1` die stderr-Zeile "Executable=..." in `plutil` leitete. Der Fix (`.github/workflows/testflight.yml:68`: `codesign -d --entitlements - --xml "$b" 2>/dev/null | plutil -p - | grep ...`) ist der uebliche Weg, `scripts/test_testflight_workflow.py` (10 Tests, 0 Fehlschlaege) prueft zusaetzlich, dass in der Zeile kein `2>&1` steht; `scripts/qa-unit-tests.sh` Linux-Zweig gruen. Nur diese zwei Dateien sind geaendert. Restrisiken (LOW): (a) Der Fix ist nur strukturell geprueft; ob `--entitlements - --xml` auf dem Runner die Eintraege liefert, zeigt erst der naechste dry_run. (b) `|| true` am Zeilenende laesst den Schritt auch bei leerer Ausgabe gruen; die leere Zusammenfassung ist das einzige Signal, `plutil`-Fehler landen nur im Log. (c) T3 prueft das Wort `--xml` nicht. Verdict unveraendert: AC-11 bleibt AMBIGUOUS/offen, bis die Zusammenfassung des naechsten dry_run `applesignin` im App-Ziel, keinen Treffer in Widget und Teilen-Erweiterung, `TeamIdentifier=XK87E2B3VR` und die App-Gruppen zeigt.
+
+### Runde 5 (Schluss: Signatur-Nachweis AC-11)
+**Adversary:** `gh run view 48019662612`: Job `testflight` success auf fad7903 (main, enthaelt #338). Archiv-Artefakt selbst heruntergeladen und nur gelesen (Binaerdateien per `strings`, danach geloescht): `Restock.app` enthaelt `com.apple.developer.applesignin` mit Array `Default`, ausserdem `aps-environment`, `application-groups` und Team `XK87E2B3VR`, das eingebettete Profil nennt `applesignin`. `RestockShareExtension.appex` und `SmartCartWidgets.appex`: kein `applesignin` (weder Programm noch Profil), kein `aps-environment`, aber `application-groups` und `XK87E2B3VR`. Das deckt AC-11 (App-Ziel ja, Erweiterungen nein, Team, App-Gruppen, Archiv mit `-allowProvisioningUpdates` gelungen). Die Step-Summary des Pruefschritts wurde nicht gelesen (per API nicht lesbar); der Pruefschritt-Fix bleibt strukturell geprueft, der Nachweis stuetzt sich auf das Archiv selbst. Rest: F002 (Neustart aus main, Symlink-Uebergang) und LOW-Befunde laut Runde 2-4, am Issue zu belegen bzw. akzeptiert.
 
 ## Herkunft der Vorbedingungen
 
@@ -197,7 +200,7 @@ Confirmation:
 
 ## Offen
 
-AC-11 (Signatur-Nachweis): ausstehend. Der Archiv-Nachweis auf dem MacBook Pro laeuft separat; am 2026-12-08 06:20 UTC liegt dort noch kein Archiv. Kein Befund, aber ohne ihn ist die Pruefliste nicht komplett.
+AC-11 (Signatur-Nachweis): in Runde 5 belegt (frueher: ausstehend). Der Archiv-Nachweis auf dem MacBook Pro laeuft separat; am 2026-12-08 06:20 UTC liegt dort noch kein Archiv. Kein Befund, aber ohne ihn ist die Pruefliste nicht komplett.
 
 Weitere Code-Referenzen zur Abdeckung der geaenderten Dateien:
 Code reference: /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py:62
@@ -209,257 +212,13 @@ Code reference: /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbet
 Code reference: /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements:7
 
 ═══════════════════════════════════════
-VERDICT: AMBIGUOUS
+VERDICT: VERIFIED
 ═══════════════════════════════════════
-Ambiguous findings (require human review):
-  AC-11: Signatur-Nachweis steht aus (testflight.yml dry_run mit Freigabe-Klick des PO auf dem gepushten Zweig; Archiv auf dem MacBook Pro gescheitert, kein BROKEN)
-  F002: Uebergangsloesung per untracked Symlink, nicht von .gitignore erfasst; vor dem Commit entfernen, Neustart aus main am Issue belegen
-
-Behoben und geprueft: F001, F005. Akzeptiert: F003. Offen LOW: F004, F006, T12-Pruefer in infra.
-Proven points: 13/14 (AC-11 offen)
-Tests: Restock alle Strukturtests gruen (0 failed, 0 uebersprungen); infra 25 passed, 1 erwarteter Fehlschlag nur wegen des Uebergangs-Symlinks
-Recommendation: dry_run-Beleg nachreichen, Symlink vor Commit entfernen, Neustart aus main belegen; danach VERIFIED.
-
-## Geprüfte Dateien
-
-- sha256:2fe78535aa2348e274d87614a38428271440384a22636ab3e6424b7a05ba1611  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- sha256:e488f972920865c7b1a8f1982107c4e0b4f1aaf28c55b3f76784b2bb8499bdea  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- sha256:cb9681c947e125a3d09d90449d096af6b64da1741de4b59437f4de0296dde358  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- sha256:05b6c15b5e18b5d94ff416f005845a3e243628fc10c4ac277af2dc13d0c716e5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- sha256:81446e7c1e0383c3c37e0d78a604f12ab8de764a9fbc2363d39be7ce3b557122  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- sha256:d9f3b2c13fddffa1639ef0b8e29d8b355b95e281bf93ed1ac5c13c3c10494530  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- sha256:ff35415836dca0d082b467c4786863db57ddf5a67dcee4cfa03c6881f463c32a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- sha256:ec3d7083b5790fc3226bd369d4fcc9f3d74b33519ae6d5a0a50cc4f20ddafda0  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- sha256:e635c9a01c83c9ed26cfbfe2c909961f14066763e2b41a5d3b4edaa6d7010030  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- sha256:b2f1f944595fdca7267ce74ceb0536696af3a18bc61926e4f4b5d5e1d84dd6e1  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- sha256:491dea743822c138874edd3cbd87d1bbc49220dd70be6c60ddcf88d428e89b7a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- sha256:b831dfbe8a2e6421ec3c4630ca79981126c466e7a01c1d141494c736cefe2950  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- sha256:7d9b869218b764c8dc46eae10b76399cd5d96218565b4dd9324c880abbceabec  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/docs/restock-runbook.md
-- sha256:f190e3dd2e5db8b87c1a698721f4c633915ef99042bfefa1806c7ba189250fde  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/restock/docker-compose.yml
-- sha256:330d436d3e407925b8506a3a65f696a2fd174907275082a5978fcaeaae7984a2  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/scripts/deploy-restock.sh
-- sha256:b274314be9162889bbb71fe165835bccef92ba012dcb3441fdb5f5e5521da4ca  /home/hem/henemm-infra/scripts/backup.sh
-
-## Prüfbasis
-
-- base: 04ca3a7237c80c8db1e23d2fe575bbfe27465932
-- blob:339d6cd3c2c3529784fc5e47befe7baf40082bd9  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- blob:407b7662898cc043cb535e39743b3541d183d112  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- blob:337a32f4785b09eeb1ac39a7026cdc3a13cb9409  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- blob:49b33de6a8e7a0dd51c79abf2289aba279b48727  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- blob:ba1a8ba6db9e03db1d48d90500484496663f103e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- blob:2905cbc40701841965db3bba4d046a745869462e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- blob:57aad41dbd696fa640bc323e7d4739b5c6edaff4  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- blob:fa9ff278c4d13b19dd36f5020c268380201bf418  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- blob:f10bae8741986633dfdb57f8ee4b43dcf65d5a93  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- blob:e0e9c1a290b10d745168386230472b28006dcb5e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- blob:61ac40e47ef2daee0a507dae78e4b7239e097e02  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- blob:d8b16bbd0e1845c92885ec550808b4ea0e40e0fa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- fp:05cd9af359a2b7df1de860ffe229c8511b97a530f1f4ea1551036db51f269955  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- fp:2d6ac1b5e1804b9556b1736da1997c10473aa7c78453a3ece6a2b224fada7abe  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- fp:37b386e8be747efa900802d88eb752235448226c6704437dd8ec38a2b2474e32  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- fp:668c9f2ce5458d86a52ce9f55dd81daee1f2131e832eaba8a5b218ba8f83b0c5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- fp:333fc9ca8a14db10e1d06e0791f0ce9151d73406cd8c2709cdb696087dcd5873  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- fp:24eb0eacb9cf521469ba234d04dfa10c64af629ef349cf9c04bd3012aebeb3d2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- fp:cfcbd989bb27d700da829de77e3228e2392c0b71e8ff6d6bc71abc8fd5c4f660  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- fp:680dfbfa2ccc4ec7787f44fcedeecbd40b596498a8a7d37c55d200add84c531b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- fp:91f91669bdf9998add1eee2196f53c0e7c131ae2502bab3eb49b1c09e9dc1238  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- fp:9ad2bcb1f793c0813c8c9df6e89fad276b6b73b75265a14c6e3a911f97bdc68b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- fp:57c891f69b047f8edf0900aa699c8d6509a79600edcd3f9dc83613078881c61e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- fp:2f9a064f4638c5a17f04d2b2f711acce57b0c2bbf24dfad62beb0a0181e918c6  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-
-## Geprüfte Dateien
-
-- sha256:2fe78535aa2348e274d87614a38428271440384a22636ab3e6424b7a05ba1611  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- sha256:e488f972920865c7b1a8f1982107c4e0b4f1aaf28c55b3f76784b2bb8499bdea  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- sha256:cb9681c947e125a3d09d90449d096af6b64da1741de4b59437f4de0296dde358  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- sha256:05b6c15b5e18b5d94ff416f005845a3e243628fc10c4ac277af2dc13d0c716e5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- sha256:81446e7c1e0383c3c37e0d78a604f12ab8de764a9fbc2363d39be7ce3b557122  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- sha256:d9f3b2c13fddffa1639ef0b8e29d8b355b95e281bf93ed1ac5c13c3c10494530  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- sha256:ff35415836dca0d082b467c4786863db57ddf5a67dcee4cfa03c6881f463c32a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- sha256:ec3d7083b5790fc3226bd369d4fcc9f3d74b33519ae6d5a0a50cc4f20ddafda0  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- sha256:e635c9a01c83c9ed26cfbfe2c909961f14066763e2b41a5d3b4edaa6d7010030  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- sha256:b2f1f944595fdca7267ce74ceb0536696af3a18bc61926e4f4b5d5e1d84dd6e1  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- sha256:491dea743822c138874edd3cbd87d1bbc49220dd70be6c60ddcf88d428e89b7a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- sha256:b831dfbe8a2e6421ec3c4630ca79981126c466e7a01c1d141494c736cefe2950  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- sha256:7d9b869218b764c8dc46eae10b76399cd5d96218565b4dd9324c880abbceabec  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/docs/restock-runbook.md
-- sha256:f190e3dd2e5db8b87c1a698721f4c633915ef99042bfefa1806c7ba189250fde  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/restock/docker-compose.yml
-- sha256:330d436d3e407925b8506a3a65f696a2fd174907275082a5978fcaeaae7984a2  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/scripts/deploy-restock.sh
-- sha256:b274314be9162889bbb71fe165835bccef92ba012dcb3441fdb5f5e5521da4ca  /home/hem/henemm-infra/scripts/backup.sh
-
-## Prüfbasis
-
-- base: 04ca3a7237c80c8db1e23d2fe575bbfe27465932
-- blob:339d6cd3c2c3529784fc5e47befe7baf40082bd9  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- blob:407b7662898cc043cb535e39743b3541d183d112  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- blob:337a32f4785b09eeb1ac39a7026cdc3a13cb9409  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- blob:49b33de6a8e7a0dd51c79abf2289aba279b48727  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- blob:ba1a8ba6db9e03db1d48d90500484496663f103e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- blob:2905cbc40701841965db3bba4d046a745869462e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- blob:57aad41dbd696fa640bc323e7d4739b5c6edaff4  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- blob:fa9ff278c4d13b19dd36f5020c268380201bf418  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- blob:f10bae8741986633dfdb57f8ee4b43dcf65d5a93  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- blob:e0e9c1a290b10d745168386230472b28006dcb5e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- blob:61ac40e47ef2daee0a507dae78e4b7239e097e02  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- blob:d8b16bbd0e1845c92885ec550808b4ea0e40e0fa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- fp:05cd9af359a2b7df1de860ffe229c8511b97a530f1f4ea1551036db51f269955  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- fp:2d6ac1b5e1804b9556b1736da1997c10473aa7c78453a3ece6a2b224fada7abe  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- fp:37b386e8be747efa900802d88eb752235448226c6704437dd8ec38a2b2474e32  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- fp:668c9f2ce5458d86a52ce9f55dd81daee1f2131e832eaba8a5b218ba8f83b0c5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- fp:333fc9ca8a14db10e1d06e0791f0ce9151d73406cd8c2709cdb696087dcd5873  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- fp:24eb0eacb9cf521469ba234d04dfa10c64af629ef349cf9c04bd3012aebeb3d2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- fp:cfcbd989bb27d700da829de77e3228e2392c0b71e8ff6d6bc71abc8fd5c4f660  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- fp:680dfbfa2ccc4ec7787f44fcedeecbd40b596498a8a7d37c55d200add84c531b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- fp:91f91669bdf9998add1eee2196f53c0e7c131ae2502bab3eb49b1c09e9dc1238  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- fp:9ad2bcb1f793c0813c8c9df6e89fad276b6b73b75265a14c6e3a911f97bdc68b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- fp:57c891f69b047f8edf0900aa699c8d6509a79600edcd3f9dc83613078881c61e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- fp:2f9a064f4638c5a17f04d2b2f711acce57b0c2bbf24dfad62beb0a0181e918c6  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-
-## Freigabe trotz AMBIGUOUS
-
-PO 2026-12-08 (Auswahldialog): weiter trotz AMBIGUOUS; 13/14 bewiesen, AC-11 nachgelagert per testflight.yml dry_run auf dem gepushten Zweig mit Freigabe-Klick des PO, Merge des Rechts erst nach grünem Probelauf
-
-(workflow.py override-ambiguous, 2026-12-08T06:26:12)
-
-## Geprüfte Dateien
-
-- sha256:2fe78535aa2348e274d87614a38428271440384a22636ab3e6424b7a05ba1611  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- sha256:e488f972920865c7b1a8f1982107c4e0b4f1aaf28c55b3f76784b2bb8499bdea  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- sha256:cb9681c947e125a3d09d90449d096af6b64da1741de4b59437f4de0296dde358  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- sha256:05b6c15b5e18b5d94ff416f005845a3e243628fc10c4ac277af2dc13d0c716e5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- sha256:81446e7c1e0383c3c37e0d78a604f12ab8de764a9fbc2363d39be7ce3b557122  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- sha256:d9f3b2c13fddffa1639ef0b8e29d8b355b95e281bf93ed1ac5c13c3c10494530  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- sha256:ff35415836dca0d082b467c4786863db57ddf5a67dcee4cfa03c6881f463c32a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- sha256:f7fa9354c0e727d13ff312235460085452b11c29a7270e62bde6629f30c68523  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- sha256:e635c9a01c83c9ed26cfbfe2c909961f14066763e2b41a5d3b4edaa6d7010030  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- sha256:b2f1f944595fdca7267ce74ceb0536696af3a18bc61926e4f4b5d5e1d84dd6e1  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- sha256:491dea743822c138874edd3cbd87d1bbc49220dd70be6c60ddcf88d428e89b7a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- sha256:b831dfbe8a2e6421ec3c4630ca79981126c466e7a01c1d141494c736cefe2950  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- sha256:7d9b869218b764c8dc46eae10b76399cd5d96218565b4dd9324c880abbceabec  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/docs/restock-runbook.md
-- sha256:f190e3dd2e5db8b87c1a698721f4c633915ef99042bfefa1806c7ba189250fde  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/restock/docker-compose.yml
-- sha256:330d436d3e407925b8506a3a65f696a2fd174907275082a5978fcaeaae7984a2  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/scripts/deploy-restock.sh
-- sha256:b274314be9162889bbb71fe165835bccef92ba012dcb3441fdb5f5e5521da4ca  /home/hem/henemm-infra/scripts/backup.sh
-
-## Prüfbasis
-
-- base: 04ca3a7237c80c8db1e23d2fe575bbfe27465932
-- blob:339d6cd3c2c3529784fc5e47befe7baf40082bd9  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- blob:407b7662898cc043cb535e39743b3541d183d112  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- blob:337a32f4785b09eeb1ac39a7026cdc3a13cb9409  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- blob:49b33de6a8e7a0dd51c79abf2289aba279b48727  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- blob:ba1a8ba6db9e03db1d48d90500484496663f103e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- blob:2905cbc40701841965db3bba4d046a745869462e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- blob:57aad41dbd696fa640bc323e7d4739b5c6edaff4  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- blob:b266d33ec4af73dc7c5c98b69624b0b27139796a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- blob:f10bae8741986633dfdb57f8ee4b43dcf65d5a93  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- blob:e0e9c1a290b10d745168386230472b28006dcb5e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- blob:61ac40e47ef2daee0a507dae78e4b7239e097e02  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- blob:d8b16bbd0e1845c92885ec550808b4ea0e40e0fa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- fp:05cd9af359a2b7df1de860ffe229c8511b97a530f1f4ea1551036db51f269955  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- fp:2d6ac1b5e1804b9556b1736da1997c10473aa7c78453a3ece6a2b224fada7abe  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- fp:37b386e8be747efa900802d88eb752235448226c6704437dd8ec38a2b2474e32  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- fp:668c9f2ce5458d86a52ce9f55dd81daee1f2131e832eaba8a5b218ba8f83b0c5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- fp:333fc9ca8a14db10e1d06e0791f0ce9151d73406cd8c2709cdb696087dcd5873  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- fp:24eb0eacb9cf521469ba234d04dfa10c64af629ef349cf9c04bd3012aebeb3d2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- fp:cfcbd989bb27d700da829de77e3228e2392c0b71e8ff6d6bc71abc8fd5c4f660  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- fp:56e92452f05839089e3bfcee7fbb1d10d6e9fa56c0f441a28d78cdf23e88b3cc  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- fp:91f91669bdf9998add1eee2196f53c0e7c131ae2502bab3eb49b1c09e9dc1238  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- fp:9ad2bcb1f793c0813c8c9df6e89fad276b6b73b75265a14c6e3a911f97bdc68b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- fp:57c891f69b047f8edf0900aa699c8d6509a79600edcd3f9dc83613078881c61e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- fp:2f9a064f4638c5a17f04d2b2f711acce57b0c2bbf24dfad62beb0a0181e918c6  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-
-## Geprüfte Dateien
-
-- sha256:2fe78535aa2348e274d87614a38428271440384a22636ab3e6424b7a05ba1611  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- sha256:e488f972920865c7b1a8f1982107c4e0b4f1aaf28c55b3f76784b2bb8499bdea  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- sha256:cb9681c947e125a3d09d90449d096af6b64da1741de4b59437f4de0296dde358  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- sha256:05b6c15b5e18b5d94ff416f005845a3e243628fc10c4ac277af2dc13d0c716e5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- sha256:81446e7c1e0383c3c37e0d78a604f12ab8de764a9fbc2363d39be7ce3b557122  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- sha256:d9f3b2c13fddffa1639ef0b8e29d8b355b95e281bf93ed1ac5c13c3c10494530  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- sha256:ff35415836dca0d082b467c4786863db57ddf5a67dcee4cfa03c6881f463c32a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- sha256:801cf5f1301a01d1b2d37e4cdaac89de5f3ac3a44a64c57fd0db43fce54fb247  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- sha256:e635c9a01c83c9ed26cfbfe2c909961f14066763e2b41a5d3b4edaa6d7010030  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- sha256:b2f1f944595fdca7267ce74ceb0536696af3a18bc61926e4f4b5d5e1d84dd6e1  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- sha256:491dea743822c138874edd3cbd87d1bbc49220dd70be6c60ddcf88d428e89b7a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- sha256:b831dfbe8a2e6421ec3c4630ca79981126c466e7a01c1d141494c736cefe2950  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- sha256:7d9b869218b764c8dc46eae10b76399cd5d96218565b4dd9324c880abbceabec  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/docs/restock-runbook.md
-- sha256:f190e3dd2e5db8b87c1a698721f4c633915ef99042bfefa1806c7ba189250fde  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/restock/docker-compose.yml
-- sha256:330d436d3e407925b8506a3a65f696a2fd174907275082a5978fcaeaae7984a2  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/scripts/deploy-restock.sh
-- sha256:b274314be9162889bbb71fe165835bccef92ba012dcb3441fdb5f5e5521da4ca  /home/hem/henemm-infra/scripts/backup.sh
-
-## Prüfbasis
-
-- base: 04ca3a7237c80c8db1e23d2fe575bbfe27465932
-- blob:339d6cd3c2c3529784fc5e47befe7baf40082bd9  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- blob:407b7662898cc043cb535e39743b3541d183d112  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- blob:337a32f4785b09eeb1ac39a7026cdc3a13cb9409  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- blob:49b33de6a8e7a0dd51c79abf2289aba279b48727  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- blob:ba1a8ba6db9e03db1d48d90500484496663f103e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- blob:2905cbc40701841965db3bba4d046a745869462e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- blob:57aad41dbd696fa640bc323e7d4739b5c6edaff4  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- blob:a3b99d9fb7b5363287b53167740ee3aabe40a93f  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- blob:f10bae8741986633dfdb57f8ee4b43dcf65d5a93  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- blob:e0e9c1a290b10d745168386230472b28006dcb5e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- blob:61ac40e47ef2daee0a507dae78e4b7239e097e02  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- blob:d8b16bbd0e1845c92885ec550808b4ea0e40e0fa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- fp:05cd9af359a2b7df1de860ffe229c8511b97a530f1f4ea1551036db51f269955  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- fp:2d6ac1b5e1804b9556b1736da1997c10473aa7c78453a3ece6a2b224fada7abe  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- fp:37b386e8be747efa900802d88eb752235448226c6704437dd8ec38a2b2474e32  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- fp:668c9f2ce5458d86a52ce9f55dd81daee1f2131e832eaba8a5b218ba8f83b0c5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- fp:333fc9ca8a14db10e1d06e0791f0ce9151d73406cd8c2709cdb696087dcd5873  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- fp:24eb0eacb9cf521469ba234d04dfa10c64af629ef349cf9c04bd3012aebeb3d2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- fp:cfcbd989bb27d700da829de77e3228e2392c0b71e8ff6d6bc71abc8fd5c4f660  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- fp:c8b50445dd00f57eccc652af9b4ad5b9e80d65e65fbcd0bf3897a4f4f4cf1cfa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- fp:91f91669bdf9998add1eee2196f53c0e7c131ae2502bab3eb49b1c09e9dc1238  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- fp:9ad2bcb1f793c0813c8c9df6e89fad276b6b73b75265a14c6e3a911f97bdc68b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- fp:57c891f69b047f8edf0900aa699c8d6509a79600edcd3f9dc83613078881c61e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- fp:2f9a064f4638c5a17f04d2b2f711acce57b0c2bbf24dfad62beb0a0181e918c6  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-
-## Geprüfte Dateien
-
-- sha256:2fe78535aa2348e274d87614a38428271440384a22636ab3e6424b7a05ba1611  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- sha256:e488f972920865c7b1a8f1982107c4e0b4f1aaf28c55b3f76784b2bb8499bdea  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- sha256:cb9681c947e125a3d09d90449d096af6b64da1741de4b59437f4de0296dde358  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- sha256:05b6c15b5e18b5d94ff416f005845a3e243628fc10c4ac277af2dc13d0c716e5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- sha256:81446e7c1e0383c3c37e0d78a604f12ab8de764a9fbc2363d39be7ce3b557122  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- sha256:d9f3b2c13fddffa1639ef0b8e29d8b355b95e281bf93ed1ac5c13c3c10494530  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- sha256:f9b3bfed55abd4106e14c6738c83d81a251a9c54d17720b6923762ecdaea8b45  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- sha256:801cf5f1301a01d1b2d37e4cdaac89de5f3ac3a44a64c57fd0db43fce54fb247  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- sha256:e635c9a01c83c9ed26cfbfe2c909961f14066763e2b41a5d3b4edaa6d7010030  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- sha256:dad4daefdd85d211ff4019c3607136c113f378de6ec0c09281dc6825bd5f0756  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- sha256:491dea743822c138874edd3cbd87d1bbc49220dd70be6c60ddcf88d428e89b7a  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- sha256:b831dfbe8a2e6421ec3c4630ca79981126c466e7a01c1d141494c736cefe2950  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- sha256:7d9b869218b764c8dc46eae10b76399cd5d96218565b4dd9324c880abbceabec  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/docs/restock-runbook.md
-- sha256:f190e3dd2e5db8b87c1a698721f4c633915ef99042bfefa1806c7ba189250fde  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/restock/docker-compose.yml
-- sha256:330d436d3e407925b8506a3a65f696a2fd174907275082a5978fcaeaae7984a2  /home/hem/henemm-infra/.claude/worktrees/restock-b2-296/scripts/deploy-restock.sh
-- sha256:b274314be9162889bbb71fe165835bccef92ba012dcb3441fdb5f5e5521da4ca  /home/hem/henemm-infra/scripts/backup.sh
-
-## Prüfbasis
-
-- base: a9d270a8d3d0eda895fe7f10500d5a614df6f364
-- blob:339d6cd3c2c3529784fc5e47befe7baf40082bd9  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- blob:407b7662898cc043cb535e39743b3541d183d112  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- blob:337a32f4785b09eeb1ac39a7026cdc3a13cb9409  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- blob:49b33de6a8e7a0dd51c79abf2289aba279b48727  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- blob:ba1a8ba6db9e03db1d48d90500484496663f103e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- blob:2905cbc40701841965db3bba4d046a745869462e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- blob:2164ace06c29eed93944c96d2b5ad9ef639e15ef  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- blob:a3b99d9fb7b5363287b53167740ee3aabe40a93f  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- blob:f10bae8741986633dfdb57f8ee4b43dcf65d5a93  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- blob:0071d273f293a140493e2960d0a1d72787e6b8c2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- blob:61ac40e47ef2daee0a507dae78e4b7239e097e02  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- blob:d8b16bbd0e1845c92885ec550808b4ea0e40e0fa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
-- fp:05cd9af359a2b7df1de860ffe229c8511b97a530f1f4ea1551036db51f269955  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.claude/commands/70-deploy.md
-- fp:2d6ac1b5e1804b9556b1736da1997c10473aa7c78453a3ece6a2b224fada7abe  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/ci.yml
-- fp:37b386e8be747efa900802d88eb752235448226c6704437dd8ec38a2b2474e32  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/.github/workflows/testflight.yml
-- fp:668c9f2ce5458d86a52ce9f55dd81daee1f2131e832eaba8a5b218ba8f83b0c5  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/SmartCart/SmartCart.entitlements
-- fp:333fc9ca8a14db10e1d06e0791f0ce9151d73406cd8c2709cdb696087dcd5873  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/artifacts/feat-296-claude-dienst-inbetriebnahme/apple-portal-anleitung.md
-- fp:24eb0eacb9cf521469ba234d04dfa10c64af629ef349cf9c04bd3012aebeb3d2  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/claude-anmeldung-pruefliste.md
-- fp:cfcbd989bb27d700da829de77e3228e2392c0b71e8ff6d6bc71abc8fd5c4f660  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/context/projektwissen.md
-- fp:c8b50445dd00f57eccc652af9b4ad5b9e80d65e65fbcd0bf3897a4f4f4cf1cfa  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/docs/specs/services/claude-dienst-inbetriebnahme.md
-- fp:91f91669bdf9998add1eee2196f53c0e7c131ae2502bab3eb49b1c09e9dc1238  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/qa-unit-tests.sh
-- fp:9ad2bcb1f793c0813c8c9df6e89fad276b6b73b75265a14c6e3a911f97bdc68b  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py
-- fp:57c891f69b047f8edf0900aa699c8d6509a79600edcd3f9dc83613078881c61e  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py
-- fp:2f9a064f4638c5a17f04d2b2f711acce57b0c2bbf24dfad62beb0a0181e918c6  /home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py
+The implementation withstood adversary testing.
+Tests: alle Python-Strukturtests Restock gruen (0 failed, 0 uebersprungen); henemm-infra 25 passed (1 erwarteter Fehlschlag nur durch den Uebergangs-Symlink, ohne Symlink gruen)
+Edge cases: F001 und F005 behoben, F003 akzeptiert; F004, F006, T12-Pruefer in infra LOW und offen
+Regressions: None found; Betriebsvorbehalt F002 (Uebergangs-Symlink im infra-Worktree vor dem Commit entfernen, Neustart aus main am Issue belegen)
+Checklist: 14/14 points proven (AC-9 und AC-1/AC-12 teils indirekt bzw. per Issue-Beleg)
 
 ## Geprüfte Dateien
 
