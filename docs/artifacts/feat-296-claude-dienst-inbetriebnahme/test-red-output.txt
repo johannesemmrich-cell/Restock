@@ -1,0 +1,94 @@
+# RED Restock 2026-12-07T20:06:39+00:00
+== scripts/test_claude_folder_targets.py
+test_first_line_names_origin_and_adaptation (__main__.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation) ... ok
+test_new_files_stay_within_line_budget (__main__.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget) ... ok
+test_no_sign_in_with_apple_outside_app_target (__main__.ClaudeAccountStructureTests.test_no_sign_in_with_apple_outside_app_target) ... ok
+test_no_ui_no_environment (__main__.ClaudeAccountStructureTests.test_no_ui_no_environment) ... ok
+test_sign_in_with_apple_in_app_target (__main__.ClaudeAccountStructureTests.test_sign_in_with_apple_in_app_target) ... FAIL
+test_b2_rows_carry_dated_evidence (__main__.ClaudeCommissioningTests.test_b2_rows_carry_dated_evidence) ... FAIL
+test_specs_mark_ban_as_lifted (__main__.ClaudeCommissioningTests.test_specs_mark_ban_as_lifted) ... FAIL
+test_all_targets_found (__main__.ClaudeFolderTargetsTests.test_all_targets_found) ... ok
+test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock) ... ok
+test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files) ... ok
+test_listed_in_ci_structural_tests (__main__.ClaudeFolderTargetsTests.test_listed_in_ci_structural_tests) ... ok
+test_test_files_only_in_restock_tests (__main__.ClaudeFolderTargetsTests.test_test_files_only_in_restock_tests) ... ok
+test_authentication_services_only_in_section (__main__.ClaudeSettingsSectionTests.test_authentication_services_only_in_section) ... ok
+test_new_files_only_in_their_target (__main__.ClaudeSettingsSectionTests.test_new_files_only_in_their_target) ... ok
+test_section_budget_and_place (__main__.ClaudeSettingsSectionTests.test_section_budget_and_place) ... ok
+test_contract_and_docs_name_the_rules (__main__.ClaudeTranscriptSendingStructureTests.test_contract_and_docs_name_the_rules) ... ok
+test_first_line_of_sender_and_trigger_names_origin_and_adaptation (__main__.ClaudeTranscriptSendingStructureTests.test_first_line_of_sender_and_trigger_names_origin_and_adaptation) ... ok
+test_no_ui_test_uses_the_debug_service (__main__.ClaudeTranscriptSendingStructureTests.test_no_ui_test_uses_the_debug_service) ... ok
+
+======================================================================
+FAIL: test_sign_in_with_apple_in_app_target (__main__.ClaudeAccountStructureTests.test_sign_in_with_apple_in_app_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py", line 154, in test_sign_in_with_apple_in_app_target
+    self.assertEqual(rights.get("com.apple.developer.applesignin"), ["Default"],
+AssertionError: None != ['Default'] : SmartCart.entitlements: com.apple.developer.applesignin = [Default] fehlt
+
+======================================================================
+FAIL: test_b2_rows_carry_dated_evidence (__main__.ClaudeCommissioningTests.test_b2_rows_carry_dated_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py", line 294, in test_b2_rows_carry_dated_evidence
+    self.assertRegex(rows[nr], BELEG, f"Zeile {nr}: kein „Beleg (B2, JJJJ-MM-TT): …“")
+AssertionError: Regex didn't match: 'Beleg \\(B2, \\d{4}-\\d{2}-\\d{2}\\): \\S' not found in '| 5 | Die `client_id` ist die CIMD-Adresse von claude.ai; abgerufen wird nur `https` auf dem Host `claude.ai` | Test: `oauth-provider.test.ts` › „oauth-provider: cimd und resource streng“; `anmeldung.test.ts` › „ende zu ende: dasselbe konto ueber app und web, claude liefert, app holt ab“. Betrieb (B2): die genaue CIMD-Adresse, die claude.ai heute sendet, und ob ein Rücksprung unter `claude.com` kommt, am echten Lauf prüfen |' : Zeile 5: kein „Beleg (B2, JJJJ-MM-TT): …“
+
+======================================================================
+FAIL: test_specs_mark_ban_as_lifted (__main__.ClaudeCommissioningTests.test_specs_mark_ban_as_lifted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_claude_folder_targets.py", line 304, in test_specs_mark_ban_as_lifted
+    self.assertTrue(lines, f"{path.relative_to(R)}: kein Vermerk „applesignin … aufgehoben … #296“")
+AssertionError: [] is not true : docs/specs/services/claude-kontozustand.md: kein Vermerk „applesignin … aufgehoben … #296“
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.039s
+
+FAILED (failures=3)
+== scripts/test_testflight_workflow.py
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_ci_unchanged (__main__.Repository.test_ci_unchanged) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_scope (__main__.Repository.test_scope) ... ok
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... ok
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... FAIL
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
+
+======================================================================
+FAIL: test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_testflight_workflow.py", line 69, in test_signing_check_shows_sign_in_with_apple
+    self.assertIn(word, grep, f"Prüfschritt sucht {word} nicht")
+AssertionError: 'applesignin' not found in '    codesign -d --entitlements :- "$b" 2>&1 | plutil -p - | grep -A2 -E \'aps-environment|application-groups\' || true' : Prüfschritt sucht applesignin nicht
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.088s
+
+FAILED (failures=1)
+Executed 12 tests, with 1 failures
+== scripts/test_keine_schluessel_im_repo.py
+test_detects_block_and_ignores_mentions (__main__.KeyBlockDetectorTests.test_detects_block_and_ignores_mentions) ... ok
+test_listed_in_ci_structural_tests (__main__.NoKeysInRepoTests.test_listed_in_ci_structural_tests) ... FAIL
+test_no_p8_files (__main__.NoKeysInRepoTests.test_no_p8_files) ... ok
+test_no_private_key_blocks (__main__.NoKeysInRepoTests.test_no_private_key_blocks) ... ok
+
+======================================================================
+FAIL: test_listed_in_ci_structural_tests (__main__.NoKeysInRepoTests.test_listed_in_ci_structural_tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hem/Restock/.claude/worktrees/feat-296-claude-dienst-inbetriebnahme/scripts/test_keine_schluessel_im_repo.py", line 66, in test_listed_in_ci_structural_tests
+    self.assertIn("scripts/test_keine_schluessel_im_repo.py", block)
+AssertionError: 'scripts/test_keine_schluessel_im_repo.py' not found in '\n        run: |\n          python3 -I scripts/build-price-catalog.py --check\n          # test_asc_crashes_workflow.py und die test_ci_*-Tests parsen YAML und brauchen PyYAML (fehlt auf\n          # dem macOS-Runner). Seit #114 läuft der Schritt auch auf Linux: dort landet pip ohne Root im\n          # Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.\n          if ! python3 -I -c "import yaml" 2>/dev/null; then\n            if [ "$RUNNER_OS" = "Linux" ]; then\n              sudo apt-get update -q\n              sudo apt-get install -y -q python3-yaml\n            else\n              python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\n            fi\n          fi\n          python3 -I -c "import yaml"\n          for t in scripts/test_ci_path_filter.py \\\n                   scripts/test_ci_release_build.py \\\n                   scripts/test_ci_share_extension.py \\\n                   scripts/test_ci_ui_retry.py \\\n                   scripts/test_price_catalog_build.py \\\n                   scripts/test_open_prices_medians.py \\\n                   scripts/test_ui_tests_discard_community_prices.py \\\n                   scripts/test_inmemory_containers_no_cloudkit.py \\\n                   scripts/test_asc_texts.py \\\n                   scripts/test_asc_scripts.py \\\n                   scripts/test_asc_check.py \\\n                   scripts/test_asc_crashes.py \\\n                   scripts/test_asc_crashes_workflow.py \\\n                   scripts/test_asc_offer_codes.py \\\n                   scripts/test_claude_folder_targets.py \\\n                   scripts/test_header_image.py \\\n                   scripts/test_claude_contract.py; do\n            echo "== $t"; python3 -I "$t" || exit 1\n          done\n\n      '
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.537s
+
+FAILED (failures=1)

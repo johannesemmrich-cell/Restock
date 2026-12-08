@@ -1,0 +1,131 @@
+== scripts/build-price-catalog.py --check
+OK — PriceCatalogEntries.swift entspricht catalog.json
+== scripts/test_ci_path_filter.py
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.304s
+
+OK
+== scripts/test_ci_release_build.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.063s
+
+OK
+== scripts/test_ci_share_extension.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.063s
+
+OK
+== scripts/test_ci_ui_retry.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.183s
+
+OK
+== scripts/test_price_catalog_build.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.013s
+
+OK
+== scripts/test_open_prices_medians.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+== scripts/test_ui_tests_discard_community_prices.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
+== scripts/test_inmemory_containers_no_cloudkit.py
+test_detector_sees_multiline_calls (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_multiline_calls) ... ok
+test_detector_sees_spelling_variants_and_ignores_false (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_spelling_variants_and_ignores_false) ... ok
+test_every_inmemory_container_in_tests_sets_cloudkit_none (__main__.InMemoryContainersDisableCloudKit.test_every_inmemory_container_in_tests_sets_cloudkit_none) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK
+== scripts/test_asc_texts.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+== scripts/test_asc_scripts.py
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 1.064s
+
+OK
+== scripts/test_asc_check.py
+.......................................................................
+----------------------------------------------------------------------
+Ran 71 tests in 0.119s
+
+OK
+== scripts/test_asc_crashes.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.443s
+
+OK
+== scripts/test_asc_crashes_workflow.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.015s
+
+OK
+== scripts/test_asc_offer_codes.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.029s
+
+OK
+== scripts/test_claude_folder_targets.py
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.058s
+
+OK
+== scripts/test_header_image.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+== scripts/test_claude_contract.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.011s
+
+OK
+== scripts/test_keine_schluessel_im_repo.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.818s
+
+OK
+== scripts/test_testflight_workflow.py
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... ok
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... ok
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.039s
+
+OK
+Executed 10 tests, with 0 failures
+Linux: nur Python-Strukturtests (und ggf. Dienst-Tests) gelaufen; die Swift-Unit-Tests laufen in der CI bzw. auf dem Mac.

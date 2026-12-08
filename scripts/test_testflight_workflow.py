@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Strukturtest für testflight.yml (Issue #109, Stufe A der Spec docs/specs/ci/testflight-upload-workflow.md).
-Prüft nur den Aufbau ohne Zugangsdaten; ob Signieren/Hochladen klappt, zeigt erst der Probelauf (Stufe B)."""
+Prüft nur den Aufbau ohne Zugangsdaten; ob Signieren/Hochladen klappt, zeigt erst der Probelauf (Stufe B).
+Die einmaligen Bereichswächter von #109 (AC-12 ci.yml unverändert, AC-14 Umfang gegen origin/main) sind mit #296 entfallen."""
 import plistlib, shutil, subprocess, unittest
 from pathlib import Path
 import yaml
@@ -8,11 +9,8 @@ import yaml
 R = Path(__file__).resolve().parent.parent
 WF, CI = R / ".github/workflows/testflight.yml", R / ".github/workflows/ci.yml"
 PLIST, DOC = R / "scripts/ExportOptions-testflight.plist", R / "docs/testflight-setup.md"
-NOT_SCOPE = ("docs/specs/", "docs/briefings/", "docs/context/", "docs/artifacts/")
-APP = ("SmartCart/", "SmartCartWidgets/", "RestockShareExtension/", "RestockTests/", "RestockUITests/", "Restock.xcodeproj/")
 load = lambda p: yaml.safe_load(p.read_text()) or {}
 steps = lambda wf: [s for j in (wf.get("jobs") or {}).values() for s in j.get("steps", [])]
-git = lambda *a: subprocess.run(["git", *a], cwd=R, capture_output=True, text=True)
 
 
 class Workflow(unittest.TestCase):
@@ -61,6 +59,15 @@ class Workflow(unittest.TestCase):
         runs = " ".join(s.get("run", "") for s in steps(self.wf))
         self.assertTrue("xcodebuild -version" in runs and "-showsdks" in runs)
 
+    def test_signing_check_shows_sign_in_with_apple(self):  # #296 T3 (Spec claude-dienst-inbetriebnahme, AC-11)
+        step = next((s for s in steps(self.wf) if s.get("name") == "Check signing (dry run)"), None)
+        self.assertIsNotNone(step, "Schritt „Check signing (dry run)“ fehlt")
+        grep = next((l for l in step["run"].splitlines() if "codesign -d --entitlements" in l), "")
+        for word in ("aps-environment", "application-groups", "applesignin"):
+            self.assertIn(word, grep, f"Prüfschritt sucht {word} nicht")
+        # stderr ("Executable=…") darf nicht in die plutil-Pipe, sonst bricht plutil ab (#296, Lauf 48015346994)
+        self.assertNotIn("2>&1", grep, "codesign --entitlements leitet stderr in die plutil-Pipe")
+
     def test_archive_and_export(self):  # AC-10
         ar = [s["run"] for s in steps(self.wf) if "xcodebuild" in s.get("run", "") and " archive" in s["run"]]
         self.assertEqual(len(ar), 1)
@@ -83,27 +90,10 @@ class ExportOptions(unittest.TestCase):
 
 
 class Repository(unittest.TestCase):
-    def test_ci_unchanged(self):  # AC-12
-        out = git("diff", "--exit-code", "origin/main", "--", ".github/workflows/ci.yml")
-        if out.returncode not in (0, 1):
-            self.skipTest("origin/main nicht verfügbar")
-        self.assertEqual(out.returncode, 0, "ci.yml wurde geändert")
-
     def test_documentation(self):  # AC-13
         for w in ("Admin", "Secrets", "Environment", "Rotation", "Rückfall", "nie dieselbe Build-Nummer"):
             self.assertIn(w, DOC.read_text())
         self.assertIn("docs/testflight-setup.md", (R / "CLAUDE.md").read_text())
-
-    def test_scope(self):  # AC-14
-        tracked = [l.split("\t") for l in git("diff", "--numstat", "origin/main").stdout.splitlines()]
-        new = [l[3:] for l in git("status", "--porcelain", "-uall").stdout.splitlines() if l.startswith("??")]
-        ok = lambda f: not f.startswith(NOT_SCOPE)
-        files = sorted({f for _, _, f in tracked if ok(f)} | {f for f in new if ok(f)})
-        lines = sum(int(a) + int(d) for a, d, f in tracked if ok(f) and a != "-")
-        lines += sum(len((R / f).read_text().splitlines()) for f in new if ok(f))
-        self.assertLessEqual(len(files), 5, files)
-        self.assertFalse([f for f in files if f.startswith(APP)], files)
-        self.assertLessEqual(lines, 250, f"{lines} Zeilen in {files}")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,10 @@ wird `project.pbxproj`, weil das Bündel die Zielzugehörigkeit nicht kennt. Daz
 Einstellungsabschnitt `ClaudeAccountSection.swift` nur im App-Ziel und einziger Ort von `import AuthenticationServices`,
 genau ein `.environment(account)` in `SmartCartApp.swift`, Abschnitt vor „Entwickler“ und ohne Entwicklermodus, höchstens
 150 Zeilen. Seit A5 (Issue #292, A5-T30 bis A5-T32): Sender und Auslöser der Abschrift, `withSession` ist erlaubt, kein
-UI-Test außer dem Einstellungsabschnitt (#290, nur Loopback-Adressen) nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln."""
+UI-Test außer dem Einstellungsabschnitt (#290, nur Loopback-Adressen) nutzt den Debug-Weg, Vertrag und Doku nennen die Regeln.
+Seit B2 (Issue #296, T1/T2, T4/T5): das Recht „Mit Apple anmelden“ steht nur im App-Ziel, die B2-Zeilen der Prüfliste
+tragen Belege, und die Specs von A2/A3 vermerken das alte Verbot als aufgehoben."""
+import plistlib
 import re
 import subprocess
 import unittest
@@ -151,11 +154,21 @@ class ClaudeAccountStructureTests(unittest.TestCase):
             self.assertIn(needle, first, f"AccountState.swift: Zeile 1 nennt „{needle}“ nicht")
         self.assertNotIn("erst A5", first, "AccountState.swift: Zeile 1 nennt withSession noch als Entfallenes")
 
-    # T23 (AC-12): Wächter, schon vor der Umsetzung grün.
-    def test_no_sign_in_with_apple_capability(self):
+    # T23 (AC-12) aus A2, seit B2 (#296, T1) umgedreht: das Recht steht im App-Ziel.
+    def test_sign_in_with_apple_in_app_target(self):
+        app = R / "SmartCart" / "SmartCart.entitlements"
+        with app.open("rb") as fh:
+            rights = plistlib.load(fh)
+        self.assertEqual(rights.get("com.apple.developer.applesignin"), ["Default"],
+                         "SmartCart.entitlements: com.apple.developer.applesignin = [Default] fehlt")
+
+    # T2 (#296): Wächter, schon vor der Umsetzung grün; Widget, Teilen-Erweiterung und Projektdateien bleiben ohne das Recht.
+    def test_no_sign_in_with_apple_outside_app_target(self):
+        app = R / "SmartCart" / "SmartCart.entitlements"
         files = sorted(p for p in R.rglob("*.entitlements") if "build" not in p.parts and ".git" not in p.parts)
-        self.assertTrue(files, "keine Entitlements-Datei gefunden")
-        for path in files + [R / "project.yml", PBX]:
+        others = [p for p in files if p != app]
+        self.assertTrue(others, "keine Entitlements-Datei der Erweiterungen gefunden")
+        for path in others + [R / "project.yml", PBX]:
             self.assertNotIn("applesignin", _read(path).lower(), str(path.relative_to(R)))
 
     # T24 (AC-13)
@@ -386,6 +399,42 @@ class ClaudeItemOrdersStructureTests(unittest.TestCase):
             added, removed, _name = line.split("\t", 2)
             total += (int(added) if added.isdigit() else 0) + (int(removed) if removed.isdigit() else 0)
         self.assertLessEqual(total, MAX_A7_APP_LINES, f"App-Code im Diff: {total} Zeilen (Grenze {MAX_A7_APP_LINES})")
+
+
+
+PRUEFLISTE = R / "docs" / "claude-anmeldung-pruefliste.md"
+B2_ROWS = {5, 8, 10, 11, 14, 15, 16, 17, 18, 19, 27, 29}
+BELEG = re.compile(r"Beleg \(B2, \d{4}-\d{2}-\d{2}\): \S")
+SPECS_WITH_BAN = [R / "docs/specs/services/claude-kontozustand.md", R / "docs/specs/views/claude-einstellungen.md"]
+
+
+class ClaudeCommissioningTests(unittest.TestCase):
+    """Issue #296 (B2): Belege der Prüfliste und aufgehobenes Verbot in den Specs (nur Form, nie Werte)."""
+
+    def _rows(self):
+        rows = {}
+        for line in _read(PRUEFLISTE).splitlines():
+            m = re.match(r"^\| (\d+) \|", line)
+            if m:
+                rows[int(m.group(1))] = line
+        return rows
+
+    # T4 (AC-7)
+    def test_b2_rows_carry_dated_evidence(self):
+        rows = self._rows()
+        self.assertTrue(B2_ROWS <= set(rows), f"Zeilen fehlen: {sorted(B2_ROWS - set(rows))}")
+        for nr in sorted(B2_ROWS):
+            self.assertRegex(rows[nr], BELEG, f"Zeile {nr}: kein „Beleg (B2, JJJJ-MM-TT): …“")
+        for nr, line in rows.items():
+            if "Betrieb (B2)" in line:
+                self.assertRegex(line, BELEG, f"Zeile {nr}: „Betrieb (B2)“ ohne Beleg")
+            self.assertNotIn("-----BEGIN", line, f"Zeile {nr} enthält einen Schlüssel")
+
+    # T5 (AC-10)
+    def test_specs_mark_ban_as_lifted(self):
+        for path in SPECS_WITH_BAN:
+            lines = [l for l in _read(path).splitlines() if "aufgehoben" in l and "#296" in l and "applesignin" in l]
+            self.assertTrue(lines, f"{path.relative_to(R)}: kein Vermerk „applesignin … aufgehoben … #296“")
 
 
 if __name__ == "__main__":

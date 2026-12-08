@@ -1,0 +1,328 @@
+# RED henemm-infra 2026-12-07T20:06:40+00:00
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hem/henemm-infra/.claude/worktrees/restock-b2-296
+plugins: anyio-4.13.0
+collecting ... collected 24 items
+
+tests/test_restock_konfiguration.py::test_nginx_erlaubnisliste_genau_diese_pfade PASSED [  4%]
+tests/test_restock_konfiguration.py::test_nginx_der_rest_ist_404 PASSED  [  8%]
+tests/test_restock_konfiguration.py::test_nginx_alle_durchgereichten_pfade_setzen_host_und_proto PASSED [ 12%]
+tests/test_restock_konfiguration.py::test_nginx_mcp_streamt PASSED       [ 16%]
+tests/test_restock_konfiguration.py::test_nginx_nur_eigene_zonen_und_kein_loose_ends PASSED [ 20%]
+tests/test_restock_konfiguration.py::test_nginx_stand_nach_certbot_443_und_weiterleitung PASSED [ 25%]
+tests/test_restock_konfiguration.py::test_compose_port_image_und_grenzen PASSED [ 29%]
+tests/test_restock_konfiguration.py::test_compose_enthaelt_keine_geheimnisse_und_keine_loose_ends_namen PASSED [ 33%]
+tests/test_restock_konfiguration.py::test_deploy_fester_commit_build_und_probe PASSED [ 37%]
+tests/test_restock_konfiguration.py::test_restore_probe_nutzt_postgres_18_7 PASSED [ 41%]
+tests/test_restock_konfiguration.py::test_fail2ban_ausnahme_fuer_claude_netz PASSED [ 45%]
+tests/test_restock_konfiguration.py::test_runbook_und_gitignore PASSED   [ 50%]
+tests/test_restock_konfiguration.py::test_deploy_commit_ist_nicht_mehr_d1 FAILED [ 54%]
+tests/test_restock_konfiguration.py::test_deploy_preflight_kennt_alle_namen FAILED [ 58%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[nur Pflicht-namen0-True-None] FAILED [ 62%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[alles-namen1-True-None] FAILED [ 66%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[Pflicht fehlt-namen2-False-ALLOWED_APPLE_SUBS] FAILED [ 70%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[Apple zum Teil-namen3-False-APPLE_WEB_CLIENT_ID] FAILED [ 75%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[OAuth zum Teil-namen4-False-OAUTH_SIGNING_JWK] FAILED [ 79%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[APNs zum Teil-namen5-False-APNS_PRIVATE_KEY] FAILED [ 83%]
+tests/test_restock_konfiguration.py::test_check_env_names_muster[APNs auskommentiert-namen6-False-APNS_TOPIC] FAILED [ 87%]
+tests/test_restock_konfiguration.py::test_compose_postgres_terse FAILED  [ 91%]
+tests/test_restock_konfiguration.py::test_runbook_namen_und_apple_portal FAILED [ 95%]
+tests/test_restock_konfiguration.py::test_keine_geheimnisse_versioniert PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_deploy_commit_ist_nicht_mehr_d1 _____________________
+
+    def test_deploy_commit_ist_nicht_mehr_d1():  # T7
+        m = re.search(r'^RS_COMMIT="([0-9a-f]{40})"$', DEPLOY.read_text(), flags=re.M)
+        assert m, "RS_COMMIT fehlt"
+>       assert m.group(1) != D1_COMMIT, "RS_COMMIT steht noch auf dem D1-Stand"
+E       AssertionError: RS_COMMIT steht noch auf dem D1-Stand
+E       assert '501c852655ecfa777bb261741102c70ac81f00a9' != '501c852655ecfa777bb261741102c70ac81f00a9'
+E        +  where '501c852655ecfa777bb261741102c70ac81f00a9' = <built-in method group of re.Match object at 0x70db5562b400>(1)
+E        +    where <built-in method group of re.Match object at 0x70db5562b400> = <re.Match object; span=(1119, 1171), match='RS_COMMIT="501c852655ecfa777bb261741102c70ac81f00>.group
+
+tests/test_restock_konfiguration.py:173: AssertionError
+____________________ test_deploy_preflight_kennt_alle_namen ____________________
+
+    def test_deploy_preflight_kennt_alle_namen():  # T8
+        text = DEPLOY.read_text()
+>       assert re.search(r"^check_env_names\(\) \{$", text, flags=re.M), "Funktion check_env_names fehlt"
+E       AssertionError: Funktion check_env_names fehlt
+E       assert None
+E        +  where None = <function search at 0x70db56b3e340>('^check_env_names\\(\\) \\{$', '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n', flags=re.MULTILINE)
+E        +    where <function search at 0x70db56b3e340> = re.search
+E        +    and   re.MULTILINE = re.M
+
+tests/test_restock_konfiguration.py:178: AssertionError
+__________ test_check_env_names_muster[nur Pflicht-namen0-True-None] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_nu0')
+fall = 'nur Pflicht'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS'], ok = True
+genannt = None
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_nu0/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+_____________ test_check_env_names_muster[alles-namen1-True-None] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_al0')
+fall = 'alles'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_CLIENT_IDS', ...]
+ok = True, genannt = None
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_al0/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+__ test_check_env_names_muster[Pflicht fehlt-namen2-False-ALLOWED_APPLE_SUBS] __
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_Pf0')
+fall = 'Pflicht fehlt'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_CLIENT_IDS', 'APPLE_PRIVATE_KEY', ...]
+ok = False, genannt = 'ALLOWED_APPLE_SUBS'
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_Pf0/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+_ test_check_env_names_muster[Apple zum Teil-namen3-False-APPLE_WEB_CLIENT_ID] _
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_Ap0')
+fall = 'Apple zum Teil'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_CLIENT_IDS', ...]
+ok = False, genannt = 'APPLE_WEB_CLIENT_ID'
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_Ap0/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+__ test_check_env_names_muster[OAuth zum Teil-namen4-False-OAUTH_SIGNING_JWK] __
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_OA0')
+fall = 'OAuth zum Teil'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS', 'OAUTH_COOKIE_KEYS']
+ok = False, genannt = 'OAUTH_SIGNING_JWK'
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_OA0/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+___ test_check_env_names_muster[APNs zum Teil-namen5-False-APNS_PRIVATE_KEY] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_AP1')
+fall = 'APNs zum Teil'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS', 'APNS_TEAM_ID', 'APNS_KEY_ID']
+ok = False, genannt = 'APNS_PRIVATE_KEY'
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_AP1/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+___ test_check_env_names_muster[APNs auskommentiert-namen6-False-APNS_TOPIC] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_AP2')
+fall = 'APNs auskommentiert'
+namen = ['DATABASE_URL', 'PUBLIC_URL', 'ALLOWED_APPLE_SUBS', 'APNS_TEAM_ID', 'APNS_KEY_ID', 'APNS_PRIVATE_KEY']
+ok = False, genannt = 'APNS_TOPIC'
+
+    @pytest.mark.parametrize("fall,namen,ok,genannt", [
+        ("nur Pflicht", PFLICHT, True, None),
+        ("alles", ALLE_NAMEN, True, None),
+        ("Pflicht fehlt", [n for n in ALLE_NAMEN if n != "ALLOWED_APPLE_SUBS"], False, "ALLOWED_APPLE_SUBS"),
+        ("Apple zum Teil", PFLICHT + GRUPPEN["Apple"][:-1], False, "APPLE_WEB_CLIENT_ID"),
+        ("OAuth zum Teil", PFLICHT + ["OAUTH_COOKIE_KEYS"], False, "OAUTH_SIGNING_JWK"),
+        ("APNs zum Teil", PFLICHT + GRUPPEN["APNs"][:2], False, "APNS_PRIVATE_KEY"),
+        ("APNs auskommentiert", PFLICHT + GRUPPEN["APNs"][:3], False, "APNS_TOPIC"),
+    ])
+    def test_check_env_names_muster(tmp_path, fall, namen, ok, genannt):  # T9
+        extra = "# APNS_TOPIC=GEHEIMWERT_kommentar_xyz\n" if fall == "APNs auskommentiert" else ""
+>       r = _check(_env(tmp_path, namen, extra))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_restock_konfiguration.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env_file = PosixPath('/tmp/pytest-of-hem/pytest-4612/test_check_env_names_muster_AP2/server.env')
+
+    def _check(env_file):
+        text = DEPLOY.read_text()
+>       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in text, "main laeuft auch beim source (Schutz fehlt)"
+E       AssertionError: main laeuft auch beim source (Schutz fehlt)
+E       assert '[[ "${BASH_SOURCE[0]}" == "$0" ]]' in '#!/bin/bash\n# Zweck: Restock ausrollen (Issue #602, Schritt B1; Restock#279): Server-Teil der Restock-App + eigene Postgres.\n# Manuell aufrufen nach Freigabe, NICHT in cron, nie in der Backup-Zeit (02:45-03:30 Europe/Berlin).\n# Herkunft: Spiegel des Deploy-Skripts von Healthy Haven in henemm-infra (gleicher Ablauf)\n#   (angepasst: Repo johannesemmrich-cell/Restock, Dienst im Unterordner server/, Build-Kontext = Repo-Wurzel mit\n#   -f server/Dockerfile, Stapel restock, Port 8782).\n# Zielpfad in henemm-infra: scripts/deploy-restock.sh\n#\n# Aufruf: bash /home/hem/henemm-infra/scripts/deploy-restock.sh\n#\n# Baut das Image aus dem oeffentlichen Repo an einem festen Commit (RS_COMMIT) und startet den Stapel restock\n# neu, soweit sich etwas geaendert hat. Ein anderer Stand = PR, der RS_COMMIT aendert; Zurueckrollen = Aufruf\n# mit dem vorherigen SHA. Startet oder stoppt nichts ausserhalb des Stapels.\n# In B1 nur geschrieben und mit bash -n geprueft; der erste Lauf gegen die Produktion ist B2 (#296).\nset -euo pipefail\n\n# Stand von Restock main am 2026-12-06 (Geruest D1, Restock#281; per git ls-remote ermittelt).\nRS_COMMIT="501c852655ecfa777bb261741102c70ac81f00a9"\nRS_PORT...        body=$(curl --silent --max-time 2 "http://127.0.0.1:${RS_PORT}/health")\n            say "/health 200: $body"\n            return 0\n        fi\n        sleep 1\n    done\n    say "/health nach 60 s nicht 200 (zuletzt ${code:-keine Antwort}); letzte Logzeilen:"\n    docker logs --tail 50 restock-server 2>&1 || true\n    return 1\n}\n\nprune_images() {\n    local old\n    old=$(docker images restock-server --format \'{{.CreatedAt}}|{{.Repository}}:{{.Tag}}\' \\\n        | sort -r | tail -n +3 | cut -d\'|\' -f2)\n    [ -z "$old" ] && return 0\n    while read -r img; do\n        if docker image rm "$img" >/dev/null 2>&1; then\n            say "altes Image entfernt: $img"\n        else\n            say "altes Image $img bleibt (in Benutzung)"\n        fi\n    done <<< "$old"\n}\n\nmain() {\n    preflight\n    fetch_source\n    say "baue restock-server:${RS_TAG}"\n    nice -n 19 docker build -f "$SRC_DIR/server/Dockerfile" -t "restock-server:${RS_TAG}" "$SRC_DIR"\n    RS_TAG="$RS_TAG" docker compose -f "$COMPOSE_FILE" up -d\n    wait_for_health || die "Dienst nicht gesund, Stapel bleibt wie er ist"\n    prune_images\n    say "fertig: restock-server:${RS_TAG}"\n}\n\nmain "$@"\n'
+
+tests/test_restock_konfiguration.py:192: AssertionError
+_________________________ test_compose_postgres_terse __________________________
+
+    def test_compose_postgres_terse():  # T10
+        yaml = pytest.importorskip("yaml")
+        cmd = yaml.safe_load(COMPOSE.read_text())["services"]["db"]["command"]
+        for wert in ("shared_buffers=128MB", "max_connections=20", "log_error_verbosity=terse"):
+>           assert wert in cmd, f"{wert} fehlt im Postgres-Start"
+E           AssertionError: log_error_verbosity=terse fehlt im Postgres-Start
+E           assert 'log_error_verbosity=terse' in ['postgres', '-c', 'shared_buffers=128MB', '-c', 'max_connections=20']
+
+tests/test_restock_konfiguration.py:220: AssertionError
+_____________________ test_runbook_namen_und_apple_portal ______________________
+
+    def test_runbook_namen_und_apple_portal():  # T11
+        rb = RUNBOOK.read_text()
+        m = re.search(r"^## 4\..*?(?=^## )", rb, flags=re.M | re.S)
+        assert m, "Abschnitt 4 fehlt"
+        abschnitt = m.group(0)
+        for name in ALLE_NAMEN + ["HOST", "PORT"]:
+>           assert re.search(rf"`{name}`", abschnitt), f"Abschnitt 4 nennt `{name}` nicht"
+E           AssertionError: Abschnitt 4 nennt `ALLOWED_APPLE_SUBS` nicht
+E           assert None
+E            +  where None = <function search at 0x70db56b3e340>('`ALLOWED_APPLE_SUBS`', "## 4. Inbetriebnahme (B2, #296) in dieser Reihenfolge\n\n1. **Geheimnisse anlegen:** Ordner `restock/secrets/` neben der Compose-Datei (Ordner `700`, Dateien `600`; per\n   `restock/.gitignore` vom Repo ausgeschlossen):\n   - `db-password`: zufälliges Passwort, eine Zeile ohne Zeilenende (`openssl rand -hex 24 | tr -d '\\n' > db-password`)\n   - `server.env` mit den Pflichtnamen. Stand D1 (Restock#281): `DATABASE_URL` (`postgres://restock:<db-password>@db:5432/restock`)\n     und `PUBLIC_URL` (`https://restock.henemm.com`). Mit D2 (Restock PR #309) kommen weitere Namen dazu; dann die Liste\n     hier und im Preflight von `deploy-restock.sh` ergänzen.\n2. **DNS und Zertifikat:** Schritte 1 und 2.\n3. **nginx aktivieren:** Schritt 2 (Site in `sites-enabled`, `nginx -t`, reload).\n4. **Deploy:** `bash /home/hem/henemm-infra/scripts/deploy-restock.sh`, danach `curl -s https://restock.henemm.com/health`.\n   Nicht in der Backup-Zeit 02:45–03:30 (das Skript bricht dann ab). Der Preflight prüft nur die Namen der Pflichtvariablen\n   (nie Werte) und mindestens 600 MB verfügbaren Arbeitsspeicher.\n5. **Außensicht:** erst jetzt `security/expected-exposure.json` um `restock.henemm.com` ergänzen, nachdem jeder Wert per\n   `curl` bestätigt ist.\n\nKein früher Container: sobald `restock-db` existiert, auch gestoppt, prüfen `monitor.sh` und `backup.sh` den Dienst.\n\n")
+E            +    where <function search at 0x70db56b3e340> = re.search
+
+tests/test_restock_konfiguration.py:229: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_restock_konfiguration.py::test_deploy_commit_ist_nicht_mehr_d1
+FAILED tests/test_restock_konfiguration.py::test_deploy_preflight_kennt_alle_namen
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[nur Pflicht-namen0-True-None]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[alles-namen1-True-None]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[Pflicht fehlt-namen2-False-ALLOWED_APPLE_SUBS]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[Apple zum Teil-namen3-False-APPLE_WEB_CLIENT_ID]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[OAuth zum Teil-namen4-False-OAUTH_SIGNING_JWK]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[APNs zum Teil-namen5-False-APNS_PRIVATE_KEY]
+FAILED tests/test_restock_konfiguration.py::test_check_env_names_muster[APNs auskommentiert-namen6-False-APNS_TOPIC]
+FAILED tests/test_restock_konfiguration.py::test_compose_postgres_terse - Ass...
+FAILED tests/test_restock_konfiguration.py::test_runbook_namen_und_apple_portal
+======================== 11 failed, 13 passed in 0.18s =========================
