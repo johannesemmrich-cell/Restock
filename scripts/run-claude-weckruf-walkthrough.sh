@@ -143,6 +143,10 @@ walk() {
   echo "Bild: weckruf-$appearance.png" >> "$LOG"
 }
 
+# Kalter Erststart (Simulator frisch, Gerätetoken neu) dauert bis 45 s: einmal vorwärmen, damit beide Gänge gleich laufen.
+xcrun simctl launch "$UDID" "$BUNDLE" -hasCompletedOnboarding YES >/dev/null
+sleep 30
+xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
 walk light
 walk dark
 xcrun simctl ui "$UDID" appearance light

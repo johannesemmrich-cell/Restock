@@ -183,6 +183,71 @@ Finding:
 
 **Implementierer:** (nicht beteiligt)
 
+### Runde 4
+**Adversary:** Phase 7, Hintergrund-Frist des DEBUG-Ausloesers (beginBackgroundTask), Rebase auf origin/main (#294 A7). Angriffe:
+1. Hintergrund-Aufgabe: Das Ende (endBackgroundTask) steht nur im Abschluss des Weckruf-Handlers. PushWakeUp hat eine 20-s-Frist und ruft immer zurueck, daher endet die Aufgabe auch bei haengendem Abholen. Es gibt keinen Ablauf-Handler: Die Aufgabe beginnt schon beim Start (Vordergrund) und haelt bis Ausloeser plus Handler. Geht die App frueher als etwa 30 s vor dem Ausloeser in den Hintergrund, laeuft die Frist ab und iOS beendet den Prozess (F004, nur Debug).
+2. Release-frei: Die Erweiterung steht ganz in #if DEBUG (AppDelegate.swift:92 bis 110), der Aufruf in #if DEBUG (Zeile 17 bis 19). Der Produktionsweg (didReceiveRemoteNotification, PushWakeUp) ist unveraendert. Der strings-Beleg stammt aber vom Stand bfe085b vor der Hintergrund-Frist (F006).
+3. Durchlauf: Lauf 12:55 MEZ, dunkler Gang alle Pruefungen OK (Hintergrund nach 42 s, Auslöser nach 50 s, Auftrag abgelegt, done nach 55 s, Protokollzeile "wake-up ended: woken" vor dem Zurueckholen). Heller Gang: Hintergrund erst nach 51 s, also nach dem Ausloeser; die Reihenfolgepruefung schlug an, FAILED=1. Die Vorwaerm-Aenderung im Skript ist uncommittet, ein sauberer Lauf nach ihr liegt nicht vor (F005).
+4. A8-T30/AC-6: in beiden Gaengen genau eine Geraetezeile (sandbox, Token 160 Hex), nach Abmelden 0 Zeilen und /app/ping 401. Belegt.
+5. Umfang: numstat SmartCart/ gegen origin/main: 241 hinzu, 8 entfernt, Summe 249; die Spec-Grenze 250 ist knapp eingehalten, ohne Luft.
+6. Rebase: keine Konfliktmarken; ClaudeServiceTests traegt DeviceRegistration.swift und PushWakeUp.swift zusaetzlich in der erwarteten Dateimenge; pbxproj hat je vier Eintraege fuer die neuen App-Dateien und je drei fuer DeviceRegistrationTests und PushWakeUpTests; der alte INFOPLIST_KEY_UIBackgroundModes ist weg; scripts/test_claude_folder_targets.py laeuft gruen (31 Tests). Kein Schaden gefunden.
+
+Confirmation:
+  AC: AC-5
+  Code reference: SmartCart/AppDelegate.swift:99
+  Evidence: beginBackgroundTask vor dem Task, endBackgroundTask im Abschluss des Handlers (Zeile 105); komplett unter #if DEBUG. Dunkler Gang belegt Reihenfolge Hintergrund, Auftrag, Ausloeser, done ohne Vordergrund-Abholen. Heller Gang nicht belegt (F005).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-6
+  Code reference: scripts/run-claude-weckruf-walkthrough.sh:122
+  Evidence: Protokoll: OK A8-T30 genau eine Geraetezeile nach Anmelden (beide Gaenge), OK keine Geraetezeile nach Abmelden, Sitzung 401.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-11
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:50
+  Evidence: git diff --numstat origin/main -- SmartCart/: 241 plus 8 = 249 von 250.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-3
+  Code reference: SmartCart/Claude/PushWakeUp.swift:1
+  Evidence: Produktionsweg unveraendert; Rebase hat Dateimenge in RestockTests/ClaudeServiceTests.swift:1 und pbxproj vollstaendig erhalten (Strukturtest gruen).
+  Status: CONFIRMED
+
+Finding:
+  ID: F004
+  Severity: LOW
+  Category: edge_case
+  Code reference: SmartCart/AppDelegate.swift:99
+  Description: beginBackgroundTask ohne Ablauf-Handler, gestartet beim Start in den Vordergrund. Laeuft die Frist ab (App mehr als etwa 30 s vor dem Ausloeser im Hintergrund), beendet iOS den Prozess, der Ausloeser feuert nie.
+  Spec requirement: AC-5 — Auslöser holt im Hintergrund einen Auftrag ab.
+  Conflict: Nur Debug und nur bei falschem Skriptablauf; das Skript haelt 8 bis 20 s ein und prueft das. Kein Produktionsrisiko.
+  Remediation: Optional Ablauf-Handler, der die Aufgabe beendet; nicht blockierend (App-Code-Grenze 249 von 250).
+
+Finding:
+  ID: F005
+  Severity: MEDIUM
+  Category: spec_violation
+  Code reference: scripts/run-claude-weckruf-walkthrough.sh:122
+  Description: Das vorliegende Protokoll (Lauf 12:55) endet mit FAILED=1: heller Gang meldete Hintergrund nach 51 s bei Ausloeser nach 50 s. Die Vorwaerm-Aenderung (Skript Zeilen 146 bis 149) ist uncommittet; das Protokoll nennt aber HEAD d2d54ee mit "sauber committet". Bild weckruf-light.png stammt aus dem Lauf, dessen Reihenfolge nicht belegt ist.
+  Spec requirement: AC-5 — Beleg hell und dunkel, App holt im Hintergrund ab.
+  Conflict: Fuer hell ist AC-5 auf dem Stand nicht bewiesen; ein gruener Lauf nach der Vorwaermung fehlt.
+  Remediation: Vorwaermung committen, Durchlauf neu fahren (beide Gaenge OK, FAILED=0), Protokoll und Bilder committen.
+
+Finding:
+  ID: F006
+  Severity: LOW
+  Category: regression
+  Code reference: docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt:6
+  Description: Release-strings-Beleg (0 Treffer) stammt vom Stand bfe085b, vor der Aenderung an scheduleDebugWake.
+  Spec requirement: AC-5 — Ausloeser ist Release-frei (strings-Nachweis).
+  Conflict: Beleg nicht am aktuellen Stand erhoben; der Code liegt zwar weiter vollstaendig in #if DEBUG, aber der Nachweis ist veraltet.
+  Remediation: strings-Nachweis am Endstand (Release-Build, release-build-Job der CI genuegt) erneuern.
+
+**Implementierer:** (nicht beteiligt)
+
 ## Herkunft der Vorbedingungen
 
 Kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Eigene Pruefung des Schreibverdachts: `sent` (DeviceRegistration.swift:42) wird nur nach Erfolg gesetzt, Bedingung davor: erfolgreiches withSession-POST; Test fuer diesen Weg: Abmelden-dann-Anmelden: keiner (siehe F001).
@@ -190,7 +255,7 @@ Kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Eigene Pru
 ## Verdict
 
 VERDICT: AMBIGUOUS
-F001 ist geschlossen und belegt (Test rot vor, gruen nach der Aenderung; Kontowechsel und Wettlauf bewertet). Offen zur Entscheidung: F002 (MEDIUM) Spec und Vertrag sagen noch "je Paar und Prozess", der Code "je Paar und Sitzung"; die Abweichung ist sachlich noetig, die Spec-Aenderung braucht Nachzug und Freigabe. F003 (LOW) enges Busy-Fenster. Tests: 1098 ausgefuehrt, 0 Fehler, 1 uebersprungen (Bestandstest). AC-5/AC-6 Durchlauf offen fuer Phase 7.
+Runde 4: Hintergrund-Frist ist Debug-only, Release-frei und Produktionsweg unveraendert; Rebase hat nichts zerstoert (Strukturtests 31 gruen, pbxproj und Dateimenge vollstaendig); App-Code 249 von 250; AC-6 belegt; dunkler Gang belegt AC-5. Offen: F005 (MEDIUM) heller Gang des Laufs 12:55 FAILED=1, Vorwaermung uncommittet und ohne sauberen Neulauf, AC-5 hell nicht bewiesen. F004 und F006 LOW. Nach committeter Vorwaermung und gruenem Neulauf (FAILED=0) sowie erneuertem strings-Nachweis wird daraus VERIFIED. Unit-Tests laufen separat (nicht Teil dieser Runde).
 
 ## Geprüfte Dateien
 
@@ -271,3 +336,52 @@ F001 ist geschlossen und belegt (Test rot vor, gruen nach der Aenderung; Kontowe
 PO-Wort override 2026-12-08: F001 behoben und belegt; F002 Wortlaut je Sitzung im Changelog und Vertrag nachgezogen; F003 bekannte Grenze
 
 (workflow.py override-ambiguous, 2026-12-08T09:29:24)
+
+## Geprüfte Dateien
+
+- sha256:9cc40f7e7021736452c6796b5eeacd510df418915e60fef6fe6e09456401055c  RestockTests/PushWakeUpTests.swift
+- sha256:840855a577de17052bac0348dbcd0c6e16c7f4f6fdda7157e8749c97e24c56a3  SmartCart/AppDelegate.swift
+- sha256:87ad822bca3ed0de1b7c9151a6cca49d3c17e7bafc9e58a212312c73c2ce4032  SmartCart/Claude/AccountState.swift
+- sha256:be53532447a65be43ad90212b7fff7a084045ab99205a956f2efd00bc3875a3d  SmartCart/Claude/DeviceRegistration.swift
+- sha256:6d02b9f1f068a3f0667906d94fa7998c1469bc60bf1d0630ae2fd6d4a1a29e18  SmartCart/Claude/PushWakeUp.swift
+- sha256:cd686f5bf07d796d533e5b5953a29c99588ce64cb63efdf207dc7c51048fff73  SmartCart/Claude/ServiceClient.swift
+- sha256:daa3fcb591e8171f3e289c4a1a2913f5987bf4672bc1a68b94701b34eb2eaf19  SmartCart/Claude/TranscriptTrigger.swift
+- sha256:f4b06663c7c65ec9b859a7a001948b0a8a4652d8bda522a18608f395264df355  SmartCart/Generated-Info.plist
+- sha256:393dfd57e61e18087ab01bf33cbb2db8d7ea0fa52d0d9212548339b7e475d83f  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- sha256:668500d4b50a9f13d92ba6dea591866e766b53c54a37b45f408a00f613f7186e  scripts/run-claude-weckruf-walkthrough.sh
+- sha256:ee8a8a957b47679381534df46470a7bea526f5883b867ff89f532a434b3b630a  server/src/auth.ts
+- sha256:586e3da273dd9907e8044c34627edb27e241e55bc45a46ca91edd558a2c1dc94  server/src/devices.ts
+
+## Prüfbasis
+
+- base: 5fedfa1011a43790609e3f6a5dcf7c196d0a0076
+- blob:5eb20b42c69caa0e7ee33fe31b549ac7c330d438  RestockTests/PushWakeUpTests.swift
+- blob:14140d8e06903a29d2cc03ca8cebea394ee7e3ea  SmartCart/AppDelegate.swift
+- blob:589bd8e4691534a59801544941a5c3463f05588a  SmartCart/Claude/AccountState.swift
+- blob:07c1447033061c9519436f3a17e1ab615d26bf01  SmartCart/Claude/DeviceRegistration.swift
+- blob:19c483c8802f786a5c3d678c801085d09f31ce23  SmartCart/Claude/PushWakeUp.swift
+- blob:df14549ac7aaeceaee92a5a0f84e6f9b424b1e34  SmartCart/Claude/ServiceClient.swift
+- blob:75f8799a712b6a37cfb9c90621c82289b040a688  SmartCart/Claude/TranscriptTrigger.swift
+- blob:b7cd55caf57d9a81d492a79078581c5f37524245  SmartCart/Generated-Info.plist
+- blob:2acd4d1d178463e2eb55443add736b21652bc5ef  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- blob:50feae4d4c7670774abbc3ea3e211415d69c7633  scripts/run-claude-weckruf-walkthrough.sh
+- blob:bbeba35198200ceb9b1f4f6d83f09b89826806f3  server/src/auth.ts
+- blob:4835fb434ce7ef26f100a634d182c47d433898a3  server/src/devices.ts
+- fp:764084dc1d6bccde36fc9a5b76734f775d7a3acc96ac7dd780a73adb0ffa90f7  RestockTests/PushWakeUpTests.swift
+- fp:2c877c485dc7554abf7253156d5d7174442a5d009ebc77c57746e9e2613c157f  SmartCart/AppDelegate.swift
+- fp:3c4e769953863777020258ef590c52f5d42e243b3272acbe7a39e484eb186eff  SmartCart/Claude/AccountState.swift
+- fp:3a1c2cbf53752d5692f9120c76902d1927326c298021732428703f76f6359338  SmartCart/Claude/DeviceRegistration.swift
+- fp:fdd877698bd5ff73593dfe4433880a39a501dfc93a5321829ddd5e51b495c19c  SmartCart/Claude/PushWakeUp.swift
+- fp:9587b38eb98b733f2f25f6c2c031a62007f8aa10481922a63f9dd1573b991ec4  SmartCart/Claude/ServiceClient.swift
+- fp:91d55926f044377e82dd9d433eef7ff740bfb547c1e4f572a61235faab9b2e77  SmartCart/Claude/TranscriptTrigger.swift
+- fp:4c6e1c1f3310d7dd9f800104bd2e35cee4cce6311ec39c26918f01c066c394fb  SmartCart/Generated-Info.plist
+- fp:ec8a3c2fb0d7257cfc0deb25d2423bc0d558104f085b16d86dd94424fe19d758  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- fp:c6eaf9684f3b746ec3c63c4cdd3406498c803d08ef0e3de889b8057c5987601f  scripts/run-claude-weckruf-walkthrough.sh
+- fp:1d5f113d422bcbfa2c23cb2b39726d3d6c0713fd0b59f22f8e56d13a97d313dd  server/src/auth.ts
+- fp:50ba29d7bd9b4a7ae189d4b29db8209a56fca2bb683e2c4011d41de198f36b65  server/src/devices.ts
+
+## Freigabe trotz AMBIGUOUS
+
+PO override 2026-12-08: F005 nur Neulauf nach Vorwärmung, F004/F006 bekannte Grenzen
+
+(workflow.py override-ambiguous, 2026-12-08T17:18:42)
