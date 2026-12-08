@@ -96,11 +96,13 @@ extension AppDelegate {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-claudeDebugWakeAfterSeconds"), index + 1 < arguments.count,
               let seconds = Double(arguments[index + 1]), seconds >= 0 else { return }
+        let task = application.beginBackgroundTask() // Hintergrund-Frist, sonst suspendiert iOS die App und der Timer steht
         Task {
             try? await Task.sleep(for: .seconds(seconds))
             let payload: [AnyHashable: Any] = ["aps": ["content-available": 1], "restock": ["v": 1]]
             self.application(application, didReceiveRemoteNotification: payload) { result in
                 print("[AppDelegate] debug wake-up completed: \(result.rawValue)")
+                application.endBackgroundTask(task)
             }
         }
     }

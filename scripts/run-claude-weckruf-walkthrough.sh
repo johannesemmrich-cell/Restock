@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 OUT="${1:-docs/artifacts/feat-295-geraet-weckruf/durchlauf}"
 LOG="$OUT/lauf-protokoll.txt"
 BUNDLE=com.johannesemmrich.Restock
-WAKE_AFTER=45
+WAKE_AFTER=40
 PSQL=/opt/homebrew/opt/postgresql@18/bin/psql
 
 if [ -n "$(git status --porcelain -- SmartCart RestockUITests Restock.xcodeproj server scripts/run-claude-weckruf-walkthrough.sh)" ]; then
@@ -113,10 +113,12 @@ walk() {
   for _ in $(seq 1 60); do [ "$(sql 'select count(*) from device_tokens')" = 1 ] && break; sleep 1; done
   echo "Gerätezeile nach Start: $(device_rows)" >> "$LOG"
   check "$(sql "select count(*) from device_tokens where environment = 'sandbox'")" 1 "A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden"
-  sleep 8
+  sleep 3
   xcrun simctl launch "$UDID" com.apple.Preferences >/dev/null
-  sleep 5
-  echo "App in den Hintergrund (Einstellungen-App vorn) nach $((SECONDS - t0)) s" >> "$LOG"
+  sleep 3
+  local bg=$((SECONDS - t0))
+  echo "App in den Hintergrund (Einstellungen-App vorn) nach $bg s, Auslöser fällig nach $WAKE_AFTER s" >> "$LOG"
+  check "$([ "$bg" -lt "$WAKE_AFTER" ] && echo ja || echo nein)" ja "App liegt vor dem Auslöser im Hintergrund"
   local before; before="$(sql "select count(*) from orders where result is null")"
   check "$before" 0 "kein offener Auftrag vor dem Ablegen"
   local placed; placed="$(mcp_call "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"add_items\",\"arguments\":{\"lines\":[\"$probe\"]}}}")"
@@ -129,7 +131,7 @@ walk() {
     sleep 1
   done
   echo "Ergebnis beim Dienst nach $((SECONDS - t0)) s: $outcome" >> "$LOG"
-  echo "get_order_result: $(mcp_call "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"get_order_result\",\"arguments\":{\"orderID\":\"$order\"}}}" | head -c 400)" >> "$LOG"
+  echo "Ergebnis-Dokument: $(sql "select result::text from orders where id = '$order'" | head -c 400)" >> "$LOG"
   check "$outcome" done "A8-T31 Auftrag per Weckruf abgeholt und ausgeführt"
   local wakelog; wakelog="$(app_log "$start")"
   echo "App-Protokoll (vor dem Zurückholen):" >> "$LOG"; printf '%s\n' "$wakelog" | sed 's/^/  /' >> "$LOG"
