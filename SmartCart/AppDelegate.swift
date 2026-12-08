@@ -14,6 +14,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Silent push only (content-available) — no user-facing permission prompt needed,
         // used exclusively to know when a shared list changed on another member's device.
         application.registerForRemoteNotifications()
+        #if DEBUG
+        scheduleDebugWake(application)
+        #endif
 
         if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem,
            item.type == "com.smartcart.quickadd" {
@@ -85,6 +88,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return config
     }
 }
+
+#if DEBUG
+extension AppDelegate {
+    /// Nur Debug (#295): `-claudeDebugWakeAfterSeconds <n>` ruft nach n Sekunden einmal denselben Weg wie eine stille
+    /// Mitteilung mit der Weckruf-Nutzlast auf, weil `simctl push` im Simulator an Fehler 1401 scheitert.
+    func scheduleDebugWake(_ application: UIApplication) {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-claudeDebugWakeAfterSeconds"), index + 1 < arguments.count,
+              let seconds = Double(arguments[index + 1]), seconds >= 0 else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            let payload: [AnyHashable: Any] = ["aps": ["content-available": 1], "restock": ["v": 1]]
+            self.application(application, didReceiveRemoteNotification: payload) { result in
+                print("[AppDelegate] debug wake-up completed: \(result.rawValue)")
+            }
+        }
+    }
+}
+#endif
 
 // Handles warm-launch shortcut items in the iOS 13+ scene-based lifecycle.
 // UIApplicationDelegate.performActionFor is not reliably called in SwiftUI lifecycle apps;
