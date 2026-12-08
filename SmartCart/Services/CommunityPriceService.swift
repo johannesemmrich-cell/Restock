@@ -1,3 +1,4 @@
+// Issue #294 (A7): unitOverride setzt lastModified, wenn die Einheit sich wirklich ändert (Abschrift für Claude).
 import CloudKit
 import CryptoKit
 import Foundation
@@ -286,7 +287,10 @@ actor CommunityPriceService {
             if let resolution {
                 let source = resolution.source
                 if item.priceSource == source, item.estimatedPrice == resolution.price { continue }
-                if let unitOverride = resolution.unitOverride { item.unit = unitOverride }
+                if let unitOverride = resolution.unitOverride, unitOverride != item.unit {
+                    item.unit = unitOverride
+                    item.lastModified = Date()
+                }
                 item.estimatedPrice = resolution.price
                 item.priceSource = source
                 item.priceSourceDate = resolution.latest

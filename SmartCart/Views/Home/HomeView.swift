@@ -1,3 +1,4 @@
+// Issue #294 (A7): correctQuickAddStore(to:) schreibt über ShoppingItem.move(to:) und setzt damit lastModified.
 import SwiftUI
 import SwiftData
 import UIKit
@@ -1567,9 +1568,7 @@ struct HomeView: View {
     /// without waiting on AssignmentService.dominantStore's purchase-history threshold.
     private func correctQuickAddStore(to newStore: Store) {
         guard let item = quickAddToastItem, item.store?.id != newStore.id else { return }
-        let oldStore = item.store
-        newStore.adoptCategory(of: item, from: oldStore)
-        item.store = newStore
+        let oldStore = item.move(to: newStore)
         try? context.save()
         if quickAddOverrideUndo == nil {
             quickAddOverrideUndo = (item.name, StoreAssignmentOverrideService.shared.storeName(for: item.name))

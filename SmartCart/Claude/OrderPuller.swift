@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift pullOrders und DeviceIdentity.swift), angepasst für Restock (Issue #293): Ausführung als Closure mit drei Ausgängen; 5xx ist serverError; die Kennung liegt im Schlüsselbund unter eigenem Dienstnamen, ohne zweiten Lesevorgang.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift pullOrders und DeviceIdentity.swift), angepasst für Restock (Issue #293, mit #294: Ausführung async): Ausführung als Closure mit zwei Ausgängen; 5xx ist serverError; die Kennung liegt im Schlüsselbund unter eigenem Dienstnamen, ohne zweiten Lesevorgang.
 import Foundation
 import OSLog
 
@@ -28,11 +28,11 @@ enum DeviceIdentity {
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "claude-orders")
 
     private let account: AccountState
-    private let execute: @MainActor (Data) -> OrderExecution
+    private let execute: @MainActor (Data) async -> OrderExecution
     private let device: () throws -> UUID
     private var pulling = false
 
-    init(account: AccountState, execute: @escaping @MainActor (Data) -> OrderExecution, device: @escaping () throws -> UUID) {
+    init(account: AccountState, execute: @escaping @MainActor (Data) async -> OrderExecution, device: @escaping () throws -> UUID) {
         (self.account, self.execute, self.device) = (account, execute, device)
     }
 
@@ -57,9 +57,11 @@ enum DeviceIdentity {
                 }
                 guard let claim = answer, let id = known else { return .notSignedIn }
                 guard let order = claim else { return .done }
-                let execution = execute(order)
-                if case .stopped(let reason) = execution { return .stopped(reason) }
-                guard case .report(let result) = execution else { continue }
+                let result: Data
+                switch await execute(order) {
+                case .stopped(let reason): return .stopped(reason)
+                case .report(let data): result = data
+                }
                 do {
                     _ = try await account.withSession { try await $0.putResult(result, sessionToken: $1, device: id) }
                 } catch ServiceError.refused {}

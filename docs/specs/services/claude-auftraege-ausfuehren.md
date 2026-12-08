@@ -119,7 +119,7 @@ Reihenfolge, je Art gleich, **genau nach Vertrag**:
      (Bool). Die Zahl `quantity` ist kein Bool und kein Text; `0`, negativ, über 9999 sind `invalid`.
    Eine Formverletzung wird `rejected/invalid` gemeldet; die Meldung trägt die `orderID` und, wenn die `itemID` als UUID in
    Großbuchstaben lesbar ist, auch sie.
-2. **Vorhanden und aktiv (`missing`):** Der Artikel mit `itemID` existiert auf dem Gerät; bei `move_item` ist der Ziel-Laden vorhanden
+2. **Vorhanden und aktiv (`missing`):** Der Artikel mit `itemID` existiert auf dem Gerät, auch der Laden des Artikels ist aktiv (ein Artikel ohne Laden zählt als vorhanden); bei `move_item` ist der Ziel-Laden vorhanden
    und aktiv (`Store.isActive`). Fehlt etwas, `rejected/missing` mit `itemID`.
 3. **Erwarteter Stand (`stale`):** `expectedLastModified` und `item.lastModified` werden **in ganzen Sekunden** verglichen, beide Seiten
    über `ISO8601Format()` als Text (Muster `same()` der Vorlage). Ein Bruchteil auf dem Gerät (`18:12:40.7`) verfälscht den Vergleich
@@ -398,3 +398,4 @@ Ohne ein Sprachmodell geht es, weil der Vertrag feste Regeln verlangt.
   schreiben weder Ledger noch Kennungsliste (Schutz allein über den erwarteten Stand), Ergebnis immer mit `itemID` bei lesbarer Kennung, Wiederholung nach `done` ergibt
   `stale` bzw. `missing`, Löschvermerk-Naht als Parameter, A6-T32/T32b an die neue Lage angepasst, Dateizahl (9) begründet.
 - 2026-12-08: Validierung: Rücknahme des Löschvermerks bei Speicherfehler (`discardLocalDeletion`, zehnte App-Datei), Notiz leer = `""`, Schnell-Eingabe-Wege ohne sichtbare Änderung begründet.
+- 2026-12-08: Adversary-Befunde: Auftrags-`id` nur in Großbuchstaben (sonst `stopped(.unreadableOrder)`, auch `add_items`), `version: true` ist `invalid`, Einheit kleingeschrieben gespeichert, Preisneuberechnung mit der Kategorie-Regel der Bearbeiten-Ansicht, Artikel in einem deaktivierten Laden ist `missing`.

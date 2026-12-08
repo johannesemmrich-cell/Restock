@@ -1,3 +1,4 @@
+// Issue #294 (A7): assign(_:to:remember:) schreibt über ShoppingItem.move(to:) und setzt damit lastModified.
 import SwiftUI
 import SwiftData
 
@@ -352,8 +353,7 @@ struct UnassignedItemsSheet: View {
     }
 
     private func assign(_ item: ShoppingItem, to store: Store, remember: Bool) {
-        store.adoptCategory(of: item, from: nil)
-        item.store = store
+        item.move(to: store)
         if remember {
             StoreAssignmentOverrideService.shared.remember(itemName: item.name, storeName: store.name)
         }

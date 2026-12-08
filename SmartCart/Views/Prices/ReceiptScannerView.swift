@@ -1,3 +1,4 @@
+// Issue #294 (A7): Fall .rateOnly setzt lastModified, wenn die Einheit sich wirklich ändert (Abschrift für Claude).
 import SwiftUI
 import SwiftData
 import Vision
@@ -272,6 +273,7 @@ enum ReceiptLearning {
             markReceiptSource(item)
         case .rateOnly:
             item.estimatedPrice = plan.perUnitPrice
+            if item.unit != "g" { item.lastModified = Date() }
             item.unit = "g"
             item.estimatedPriceIsAutoDerived = false
             markReceiptSource(item)

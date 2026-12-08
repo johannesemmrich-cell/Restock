@@ -379,18 +379,105 @@ import XCTest
         // Die Vorgabe für den automatischen Preis ist die der Bearbeiten-Ansicht.
         let twin = ShoppingItem(name: "Hackfleisch", category: category)
         let priceBefore = twin.estimatedPrice
-        twin.unit = "kg"
+        twin.unit = "g"
         EditItemView.applyPriceEdit(priceText: "", initialPriceText: "", oldUnit: "", priceCategory: category, to: twin)
         XCTAssertNotEqual(twin.estimatedPrice, priceBefore, "Vorbedingung: die Einheit ändert den geschätzten Preis")
 
-        _ = try await update(auto, ["unit": "kg"])
-        _ = try await update(manual, ["unit": "kg"])
+        _ = try await update(auto, ["unit": "g"])
+        _ = try await update(manual, ["unit": "g"])
 
         XCTAssertEqual(auto.estimatedPrice, twin.estimatedPrice, "automatischer Preis nicht über applyPriceEdit neu berechnet")
         XCTAssertEqual(auto.priceSource, twin.priceSource)
         XCTAssertEqual(manual.estimatedPrice, 1.49, "ein eigener Preis bleibt")
         XCTAssertEqual(manual.priceSource, "manual")
         XCTAssertFalse(manual.estimatedPriceIsAutoDerived)
+    }
+
+    // MARK: Adversary-Befunde F001–F005 (Prüfung 2026-12-08)
+
+    func testA7F001_ALowercaseOrderIDStopsUnreadableForEveryKindIncludingAddItems() async throws {
+        let scene = try makeScene()
+        var bodies: [(String, Data)] = try Self.kinds.map { kind -> (String, Data) in
+            var object = try dictionary(try XCTUnwrap(scene.orders[kind]))
+            object["id"] = (object["id"] as? String ?? "").lowercased()
+            return (kind, OrderFixtures.json(object))
+        }
+        let add: [String: Any] = [
+            "version": 1, "id": UUID().uuidString.lowercased(), "kind": "add_items",
+            "lines": [["id": UUID().uuidString, "text": "Milch"]],
+        ]
+        bodies.append(("add_items", OrderFixtures.json(add)))
+        let before = try snapshot(), state = ledgerState()
+        for (label, body) in bodies {
+            let execution = await executor().execute(body)
+            XCTAssertEqual(execution, .stopped(.unreadableOrder), "\(label): Kennung in Kleinbuchstaben")
+        }
+        XCTAssertEqual(try snapshot(), before)
+        XCTAssertEqual(ledgerState(), state)
+        XCTAssertEqual(trace.events, [])
+    }
+
+    func testA7F004_VersionTrueIsRejectedInvalidForEveryKindIncludingAddItems() async throws {
+        let scene = try makeScene()
+        for kind in Self.kinds {
+            var object = try dictionary(try XCTUnwrap(scene.orders[kind]))
+            object["version"] = true
+            try await assertRejected(OrderFixtures.json(object), "invalid", "\(kind): version true", itemID: scene.items[kind]?.id)
+        }
+        let add: [String: Any] = [
+            "version": true, "id": UUID().uuidString, "kind": "add_items", "lines": [["id": UUID().uuidString, "text": "Milch"]],
+        ]
+        try await assertRejected(OrderFixtures.json(add), "invalid", "add_items: version true")
+        XCTAssertEqual(try items().filter { $0.name == "Milch" }.count, 0, "add_items mit version true hat angelegt")
+    }
+
+    func testA7F002_TheUnitIsStoredInTheQuickAddSpellingAndComparedInIt() async throws {
+        let item = try seed(in: try store("A7-Markt"))
+        _ = try await update(item, ["unit": "G"])
+        XCTAssertEqual(item.unit, "g", "die Zeile vergleicht exakt „g“")
+        _ = try await update(item, ["unit": "KG"])
+        XCTAssertEqual(item.unit, "kg")
+        trace.events.removeAll()
+        pushed.removeAll()
+        try await assertRejected(order("update_item", item, fields: ["unit": "Kg"]), "invalid", "gleiche Einheit, andere Schreibung", itemID: item.id)
+    }
+
+    func testA7F003_APriceRecomputeInACustomCategoryUsesTheAutomaticOneLikeTheEditView() async throws {
+        let market = try store("A7-Markt")
+        let custom = try XCTUnwrap(market.addCustomCategory("A7-Theke", emoji: "🥩"))
+        func price(_ name: String, _ category: String) -> Double? {
+            let twin = ShoppingItem(name: name, category: category)
+            twin.unit = "g"
+            EditItemView.applyPriceEdit(priceText: "", initialPriceText: "", oldUnit: "", priceCategory: category, to: twin)
+            return twin.estimatedPrice
+        }
+        // Ein Name ohne Katalogeintrag, dessen automatische Kategorie einen Preis hat (sonst entscheidet die Kategorie nichts).
+        let candidates = ["Lammkeule", "Entenbrust", "Kalbsbraten", "Rinderroulade", "Ziegenkäse", "Rinderhack", "Hackfleisch", "Putenbrust", "Lachsfilet", "Gouda", "Feldsalat", "Bratwurst"]
+        let name = try XCTUnwrap(
+            candidates.first { price($0, AssignmentService.category(for: $0)) != price($0, custom) },
+            "Vorbedingung: eigene und automatische Kategorie ergeben verschiedene Preise"
+        )
+        let item = try seed(name, id: UUID(), in: market)
+        item.category = custom
+        item.estimatedPriceIsAutoDerived = true
+        try container.mainContext.save()
+
+        _ = try await update(item, ["unit": "g"])
+
+        XCTAssertEqual(item.category, custom, "die Kategorie bleibt")
+        XCTAssertEqual(item.estimatedPrice, price(name, AssignmentService.category(for: name)), "Preis nicht über die automatische Kategorie")
+    }
+
+    func testA7F005_AnItemWhoseOwnStoreIsInactiveIsMissingForEveryKind() async throws {
+        let scene = try makeScene()
+        scene.market.isActive = false
+        try container.mainContext.save()
+        for kind in Self.kinds {
+            let body = try XCTUnwrap(scene.orders[kind])
+            try await assertRejected(body, "missing", "\(kind): Laden des Artikels deaktiviert", itemID: scene.items[kind]?.id)
+        }
+        let loose = try seed("Brot", id: UUID(), in: nil)
+        assertDone(try await run(order("check_off", loose)), loose.id, "Artikel ohne Laden gilt als vorhanden")
     }
 
     func testA7T6_UpdateWithoutAnyRealChangeIsRejectedInvalid() async throws {
@@ -582,7 +669,7 @@ import XCTest
             XCTAssertFalse(changed.isEmpty, "\(changes) hat nichts geändert")
         }
         XCTAssertEqual(item.quantityAmount, 9999)
-        XCTAssertEqual(item.unit, "Dose")
+        XCTAssertEqual(item.unit, "dose", "Schreibweise der Schnell-Eingabe (Adversary F002)")
     }
 
     // MARK: A7-T13 – Prüfreihenfolge
@@ -802,6 +889,8 @@ import XCTest
         for kind in Self.kinds {
             let body = try XCTUnwrap(scene.orders[kind])
             let (before, state) = (try snapshot(), ledgerState())
+            // Vermerke früherer, erfolgreicher Wiederholungen (move_item) bleiben zu Recht stehen.
+            let pendingBefore = await service.pendingDeletions(shareID: shareID)
             trace.events.removeAll()
             pushed = []
             failSave = true
@@ -814,7 +903,7 @@ import XCTest
             XCTAssertEqual(ledgerState(), state, "\(kind): Ledger oder Kennungsliste geschrieben")
             XCTAssertEqual(pushed, [], "\(kind): Abgleich angestoßen")
             let pending = await service.pendingDeletions(shareID: shareID)
-            XCTAssertEqual(pending, [], "\(kind): der Löschvermerk steht noch")
+            XCTAssertEqual(pending, pendingBefore, "\(kind): der Löschvermerk steht noch")
             let sharedOut = ["move_item", "withdraw_item"].contains(kind)
             XCTAssertEqual(trace.events, sharedOut ? ["tombstone", "untombstone"] : [], kind)
 

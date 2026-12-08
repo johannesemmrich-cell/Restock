@@ -1,3 +1,4 @@
+// Issue #294 (A7): discardLocalDeletion nimmt einen Löschvermerk zurück, wenn das Speichern eines Auftrags scheitert.
 import CloudKit
 import Foundation
 import UIKit
@@ -323,6 +324,11 @@ actor SharedStoreService {
         var ids = pendingDeletions(shareID: shareID)
         ids.insert(itemID)
         persistDeletions(shareID: shareID, ids: ids)
+    }
+
+    /// Gegenstück zu `recordLocalDeletion`: entfernt genau diese Kennung (der Artikel steht nach einem Rollback noch).
+    func discardLocalDeletion(shareID: String, itemID: UUID) {
+        persistDeletions(shareID: shareID, ids: pendingDeletions(shareID: shareID).subtracting([itemID]))
     }
 
     func pendingDeletions(shareID: String) -> Set<UUID> {
