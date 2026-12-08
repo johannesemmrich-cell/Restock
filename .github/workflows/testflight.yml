@@ -65,7 +65,7 @@ jobs:
               echo "### $(basename "$b") (Build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$b/Info.plist"))"
               echo '```'
               codesign -dvv "$b" 2>&1 | grep -E '^(Identifier|TeamIdentifier)=' || true
-              codesign -d --entitlements :- "$b" 2>&1 | plutil -p - | grep -A2 -E 'aps-environment|application-groups' || true
+              codesign -d --entitlements :- "$b" 2>&1 | plutil -p - | grep -A2 -E 'aps-environment|application-groups|applesignin' || true
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done

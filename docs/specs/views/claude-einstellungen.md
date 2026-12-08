@@ -169,6 +169,7 @@ T25 aus A2 wird angepasst: Das Verbot `.environment(…account` in `SmartCartApp
 - [ ] T18: GIVEN `SmartCart/` WHEN durchsucht THEN steht `import AuthenticationServices` nur in `SmartCart/Views/Settings/ClaudeAccountSection.swift`, nie in `SmartCart/Claude/`; `withSession` und `.environment(` kommen in `SmartCart/Claude/` nicht vor; `SmartCartApp.swift` enthält genau ein `.environment(account)` und genau einen Aufruf `ClaudeService.account(`.
 - [ ] T19: GIVEN die Section-Datei WHEN gezählt wird THEN höchstens 150 physische Zeilen; `SettingsView.swift` enthält den Abschnitt vor dem Block `if developerMode` und die Section-Datei enthält kein `developerMode`.
 - [ ] T20: GIVEN alle `*.entitlements`, `project.yml`, `project.pbxproj` und `Info.plist`-Quellen WHEN durchsucht THEN kommt `applesignin` nirgends vor und es gibt keinen neuen Nutzungshinweis (T23 aus A2 bleibt grün).
+  - Vermerk (2026-12-07): Das Verbot von `applesignin` (T20, T23 aus A2) ist durch #296 (B2) aufgehoben; das Recht steht seitdem nur im App-Ziel (`SmartCart/SmartCart.entitlements`), Spec `docs/specs/services/claude-dienst-inbetriebnahme.md`.
 
 ## Acceptance Criteria
 
