@@ -50,9 +50,7 @@ enum PushEnvironment: String, Sendable {
         do {
             let done: Void? = try await account.withSession { client, session in
                 guard let id = try? self.device() else { throw Failure.deviceIdentity }
-                try await client.putDevice(
-                    token: Self.hex(token), environment: self.environment, sessionToken: session, device: id
-                )
+                try await client.putDevice(token: Self.hex(token), environment: self.environment, sessionToken: session, device: id)
             }
             guard done != nil else { return .notSignedIn }
             sent = pair
