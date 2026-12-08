@@ -1,0 +1,39 @@
+Datum: 2026-12-07 13:53 CET | Befehl: server/scripts/test-local.sh | Stand: TDD RED (gefiltert)
+ℹ tests 437
+ℹ suites 0
+ℹ pass 435
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+✖ failing tests:
+
+test at test/testmodus.test.ts:170:1
+✖ A6-T41: das Fixture gibt SESSION_TOKEN und MCP_TOKEN aus; jedes Token öffnet nur seine Tür, die Ausgabe nennt weder Schlüssel noch Adresse (910.26ms)
+  AssertionError [ERR_ASSERTION]: genau zwei Zeilen: SESSION_TOKEN und MCP_TOKEN
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/293-auftraege-abholen/server/test/testmodus.test.ts:198:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/testmodus.test.ts:218:1
+✖ A6-T42: dev-up.sh erzeugt die OAuth-Schlüssel frisch, gibt sie nur Dienstprozess und Fixture und schreibt MCP_TOKEN in die Zustandsdatei (0.286584ms)
+  AssertionError [ERR_ASSERTION]: dev-up.sh entfernt die OAuth-Schlüssel noch
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/293-auftraege-abholen/server/test/testmodus.test.ts:220:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {

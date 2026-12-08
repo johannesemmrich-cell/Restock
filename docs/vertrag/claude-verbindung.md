@@ -364,6 +364,11 @@ geht nach 10 Minuten beim nächsten Abholen erneut hinaus (Muster Loose Ends); d
 Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen). Ein zweites Ergebnis zum selben
 Auftrag ändert beim Dienst nichts.
 
+Eine App-Version, die eine Art noch nicht ausführt, meldet kein Ergebnis für sie; der Auftrag bleibt offen. `invalid` wäre
+sachlich falsch und endgültig, denn der Auftrag ist gültig und die App kann ihn nur noch nicht ausführen. Er bleibt beim
+Dienst offen, geht nach 10 Minuten erneut hinaus und verfällt nach 7 Tagen (`expired`). Eine Art außerhalb der sechs verletzt
+dagegen das Schema und wird `rejected` mit `invalid` gemeldet.
+
 Ergänzung D6 (Issue #286):
 
 - **Nur das haltende Gerät meldet.** Ein Ergebnis nimmt der Dienst nur von dem Gerät an, an das der Auftrag zuletzt vergeben
@@ -554,6 +559,40 @@ nie selbst etwas aus. Kennungen dürfen in beliebiger Schreibung kommen und werd
 - **Anmerkungen:** Die fünf Schreibwerkzeuge tragen `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`;
   `get_order_result` ist schreibgeschützt.
 
+### Verhalten der App beim Abholen
+
+Festgelegt mit Issue #293 (A6), Einzelheiten in `docs/specs/services/claude-auftraege-abholen.md`. Die App holt nur mit
+angemeldeter Sitzung (Kontozustand `signedIn`) ab; ohne Kontozustand startet nichts, ohne Sitzung geht keine Anfrage hinaus
+und die Installations-Kennung wird weder gelesen noch angelegt. Ausgeführt wird in dieser Version nur `add_items`.
+
+Auslöser: der Start der App und jeder Wechsel in den Vordergrund, jeweils erst senden (Abschrift), danach abholen. Speichern
+und iCloud-Import holen nie ab: Das Ausführen eines Auftrags speichert selbst, und das löst genau eine weitere Sendung aus,
+aber kein weiteres Abholen. Es laufen nie zwei Durchgänge zugleich; ein Auslöser während eines Laufs führt zu genau einer
+weiteren Runde. Ein Durchgang holt höchstens 15 Aufträge ab (`limitReached`), der Rest folgt beim nächsten Anlass. Die
+Installations-Kennung ist eine UUID im Schlüsselbund unter eigenem Dienstnamen, nur auf diesem Gerät; sie wird einmal angelegt
+und nie ersetzt, ist sie nicht lesbar, geht keine Anfrage hinaus.
+
+| Antwort / Lage | Was die App tut |
+|---|---|
+| `claim` 200 mit Auftrag | führt aus, meldet, holt den nächsten ab |
+| `claim` 204 | Durchgang beendet |
+| 401 (abholen oder melden) | beendet die Sitzung (Ablage leeren, Kontozustand `signedOut`); weitere Anlässe holen nichts ab, bis neu angemeldet ist |
+| `result` 409 | lässt das Ergebnis fallen (der Auftrag gehört einem anderen Gerät oder ist unbekannt); die lokale Änderung und das Ledger bleiben, die App holt weiter ab |
+| 429, 5xx, Netzfehler, Zeitüberschreitung | Durchgang endet, keine Wiederholung; der nächste Anlass kommt von außen. Geschah es beim Melden, bleibt der Auftrag ausgeführt, die erneute Ausgabe liefert dasselbe Ergebnis aus dem Ledger |
+| andere 4xx, `claim` 409, 2xx außer 200 und 204, 3xx, unlesbare Antwort | Durchgang endet |
+| Auftragskennung nicht lesbar | meldet nichts, Durchgang endet |
+| Auftrag mit lesbarer Kennung, Form verletzt (auch Art außerhalb der sechs) | meldet `rejected` mit `invalid`, ändert nichts |
+| Art, die diese App-Version noch nicht ausführt | meldet nichts, ändert nichts; der Auftrag bleibt beim Dienst offen und zählt zur Obergrenze von 15 |
+| Speichern scheitert | rollt zurück, meldet nichts, Durchgang endet; der Auftrag kommt nach 10 Minuten wieder |
+
+Jede Zeile von `add_items` wirkt höchstens einmal: Die App schreibt erst nach dem erfolgreichen Speichern, zuerst die Liste der
+von Claude angelegten Artikel, dann je Zeilenkennung das Ergebnis samt Datum in das Ledger (App-Gruppe, in der App 60 Tage,
+der Vertrag verlangt mindestens 30). Kommt eine Zeile noch einmal, liefert die App ihr gemerktes Ergebnis und legt nichts an.
+Doppelte (Kurzform): Schlüssel ist Laden plus `formalKey` des Namens, verglichen mit den offenen Artikeln im Ziel-Laden (ohne
+Laden bilden die offenen Artikel ohne Laden eine eigene Gruppe); nie unscharf, abgehakte zählen nicht, die zweite gleiche Zeile
+im selben Auftrag meldet `duplicate` auf die erste. Ein Lesefehler der Sitzungsablage beendet die Sitzung nie; der Durchgang
+endet und der nächste Anlass versucht es erneut. Kein Fehlschlag wird in einer Schleife wiederholt, und keiner hält die App auf.
+
 ## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
 
 Der erwartete Stand trägt nur, wenn jede Änderung eines Artikels `lastModified` setzt. Geprüft wurden alle Schreibstellen
@@ -564,7 +603,11 @@ Liste, Alle-Artikel, Widget-Warteschlange und Intent), Bearbeiten (`EditItemView
 (`StoreDetailView`), Kategorie- und Gang-Änderungen in `Store` (Umbenennen, Löschen, Übernehmen), KI-Preisschätzung,
 Abgleich geteilter Läden (übernimmt den Zeitpunkt des Absenders).
 
-**Lücken, Aufgabe für A6 (vor dem ersten Schreibauftrag zu schließen, mit Test):**
+**Lücken, Aufgabe für A7 (#294), vor dem ersten Auftrag mit erwartetem Stand zu schließen, mit Test:**
+
+`add_items` trägt keinen erwarteten Stand und ist von den Lücken nicht betroffen; deshalb gehören sie nicht zu A6 (#293).
+A7 baut für `move_item` den view-freien Weg „Artikel in Laden verschieben“, an dem zwei der vier Lücken (Laden ändern,
+`assign`) hängen.
 
 1. `QuickAddTargetViews.swift`, `assign(_:to:remember:)`: Artikel ohne Laden bekommt einen Laden, ohne `lastModified`.
 2. `HomeView.swift`, `correctQuickAddStore(to:)`: „Laden ändern“ im Hinweis nach der Schnell-Eingabe, ohne `lastModified`.

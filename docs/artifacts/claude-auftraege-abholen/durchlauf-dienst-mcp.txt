@@ -1,0 +1,21 @@
+Zeit: 2026-12-07 13:56:29 CET
+Commit: 6fb38de (Arbeitsstand mit Aenderungen)
+Zustandsdatei: Rechte 600, Zeilen mit SECRET-Schluesseln: 0
+Zustandsdatei enthaelt Schluessel: DATABASE_URL, PORT, SERVICE_URL, SESSION_TOKEN=<43 Zeichen>, MCP_TOKEN=<43 Zeichen>
+
+== 1. tools/call add_items an $SERVICE_URL/mcp (Bearer MCP_TOKEN)
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"add_items","arguments":{"lines":["Milch"]}}}
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"orderID\":\"9781C61B-8D80-445D-9FAE-FC8A8A81990C\",\"state\":\"pending\",\"lines\":[{\"lineID\":\"744A5DD1-8447-4449-B959-5B7500721FD2\",\"text\":\"Milch\"}]}"}]},"jsonrpc":"2.0","id":1}
+
+
+HTTP 200
+
+== 2. POST /app/orders/claim (Bearer SESSION_TOKEN, X-Device)
+{"id":"9781C61B-8D80-445D-9FAE-FC8A8A81990C","kind":"add_items","lines":[{"id":"744A5DD1-8447-4449-B959-5B7500721FD2","text":"Milch"}],"version":1}
+HTTP 200
+
+== 3. Gegenprobe: MCP_TOKEN an /app/orders/claim, SESSION_TOKEN an /mcp
+claim mit MCP_TOKEN: HTTP 401
+mcp mit SESSION_TOKEN: HTTP 401
+Ende: dev-up.sh per SIGTERM beendet, Dienst, Postgres und Ordner entfernt (13:56:42 CET).

@@ -1,0 +1,9 @@
+Datum: 2026-12-07 13:55 CET | Befehl: server/scripts/test-local.sh | Stand: nach Dienst-Testmodus (gekuerzt)
+✔ A6-T41: das Fixture gibt SESSION_TOKEN und MCP_TOKEN aus; jedes Token öffnet nur seine Tür, die Ausgabe nennt weder Schlüssel noch Adresse (1841.568791ms)
+✔ A6-T42: dev-up.sh erzeugt die OAuth-Schlüssel frisch, gibt sie nur Dienstprozess und Fixture und schreibt MCP_TOKEN in die Zustandsdatei (0.560959ms)
+ℹ tests 437
+ℹ suites 0
+ℹ pass 437
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

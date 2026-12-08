@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSyncTrigger.swift), angepasst für Restock (Issue #292): nur Senden (kein pull, wake, Warteliste); onActive vor der Sendung beim Wechsel in den Vordergrund; startForApp hält die eine Instanz der App.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSyncTrigger.swift), angepasst für Restock (Issue #292, #293): ohne wake und Warteliste; onActive vor der Sendung beim Wechsel in den Vordergrund; Abholen nur nach der Sendung bei Start und Vordergrund, nie nach Speichern oder Import; startForApp hält die eine Instanz der App.
 import CoreData
 import SwiftData
 import UIKit
@@ -9,6 +9,7 @@ import UIKit
     private static var running: TranscriptTrigger?
 
     private let send: () async -> Void
+    private let pull: () async -> Void
     private let onActive: () -> Void
     private let debounce: Duration
     private let sleep: (Duration) async throws -> Void
@@ -18,23 +19,35 @@ import UIKit
     private var sending = false
     /// Ein Auslöser kam während einer Sendung: genau eine weitere folgt sofort danach.
     private var again = false
+    /// Start und Vordergrund setzen es: die nächste Runde holt nach der Sendung ab. Speichern und Import setzen es nie.
+    private var pullAfterSend = false
 
     init(
-        send: @escaping () async -> Void, onActive: @escaping () -> Void = {}, debounce: Duration = .seconds(2),
+        send: @escaping () async -> Void, pull: @escaping () async -> Void = {},
+        onActive: @escaping () -> Void = {}, debounce: Duration = .seconds(2),
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.send = send
+        self.pull = pull
         self.onActive = onActive
         self.debounce = debounce
         self.sleep = sleep
     }
 
     /// Der Start der App: ohne Kontozustand nichts; ein zweiter Aufruf liefert die laufende Instanz.
-    static func startForApp(container: ModelContainer, account: AccountState?) -> TranscriptTrigger? {
+    static func startForApp(
+        container: ModelContainer, account: AccountState?, ledger: OrderLedger = OrderLedger(),
+        device: @escaping () throws -> UUID = { try DeviceIdentity.current() }
+    ) -> TranscriptTrigger? {
         guard let account else { return nil }
         if let running { return running }
-        let sender = TranscriptSender(account: account, container: container, now: { Date() }, calendar: .current)
-        let trigger = TranscriptTrigger(send: { _ = await sender.send() }, onActive: { sender.forgetRejection() })
+        let sender = TranscriptSender(
+            account: account, container: container, now: { Date() }, calendar: .current, addedByClaude: ledger.addedItems
+        )
+        let puller = OrderPuller(account: account, execute: OrderExecutor(container: container, ledger: ledger).execute, device: device)
+        let trigger = TranscriptTrigger(
+            send: { _ = await sender.send() }, pull: { _ = await puller.pull() }, onActive: { sender.forgetRejection() }
+        )
         running = trigger
         trigger.start()
         return trigger
@@ -48,6 +61,7 @@ import UIKit
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     self?.onActive()
+                    self?.pullAfterSend = true
                     self?.sendNow()
                 }
             },
@@ -63,6 +77,7 @@ import UIKit
                 MainActor.assumeIsolated { self?.handleCloudEvent(type: type, succeeded: succeeded, endDate: endDate) }
             },
         ]
+        pullAfterSend = true
         sendNow()
     }
 
@@ -100,7 +115,10 @@ import UIKit
         Task {
             repeat {
                 again = false
+                let withPull = pullAfterSend
+                pullAfterSend = false
                 await send()
+                if withPull { await pull() }
             } while again
             sending = false
         }

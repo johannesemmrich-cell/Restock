@@ -1,0 +1,13 @@
+Datum: 2026-12-07 13:51 CET | Befehl: python3 -I scripts/test_claude_folder_targets.py | Stand: TDD RED (gekuerzt)
+FAIL: test_app_files_only_in_restock (__main__.ClaudeFolderTargetsTests.test_app_files_only_in_restock)
+AssertionError: Items in the second set but not the first:
+FAIL: test_claude_group_holds_the_app_files (__main__.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files)
+AssertionError: Items in the second set but not the first:
+FAIL: test_test_files_only_in_restock_tests (__main__.ClaudeFolderTargetsTests.test_test_files_only_in_restock_tests)
+AssertionError: Items in the second set but not the first:
+FAIL: test_a6_contract_and_docs (__main__.ClaudeOrderPullingStructureTests.test_a6_contract_and_docs)
+AssertionError: 'Verhalten der App beim Abholen' not found in '# Vertrag Claude-Verbindung, Version 1 (Issue #280, Epic #279)\n\nRestock zeigt Claude seine Eink
+FAIL: test_a6_first_lines_and_no_ui (__main__.ClaudeOrderPullingStructureTests.test_a6_first_lines_and_no_ui)
+AssertionError: False is not true : OrderExecutor.swift fehlt in SmartCart/Claude/
+Ran 15 tests in 0.038s
+FAILED (failures=5)

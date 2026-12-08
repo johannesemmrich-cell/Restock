@@ -4,9 +4,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { join } from "node:path";
-import { ROUTES } from "../src/main.ts";
+import pg from "pg";
+import { ROUTES, start } from "../src/main.ts";
+import { oauthKeysFromEnv } from "../src/oauth-provider.ts";
 
 const serverDir = join(import.meta.dirname, "..");
 const srcDir = join(serverDir, "src");
@@ -151,4 +155,84 @@ test("T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab", () => {
   const child = runFixture({});
   assert.notEqual(child.status, 0);
   assert.match(child.stdout + child.stderr, /DATABASE_URL/);
+});
+
+// A6 (#293, A6-T41 und A6-T42): Der Testmodus stellt zusätzlich ein Zugriffs-Token für /mcp aus, damit ein Durchlauf einen echten
+// tools/call add_items an /mcp schicken kann. Die Schlüssel entstehen frisch und gehören nur Dienstprozess und Fixture.
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((done) => probe.listen(0, "127.0.0.1", done));
+  const { port } = probe.address() as { port: number };
+  await new Promise<void>((done) => probe.close(() => done()));
+  return port;
+}
+
+test("A6-T41: das Fixture gibt SESSION_TOKEN und MCP_TOKEN aus; jedes Token öffnet nur seine Tür, die Ausgabe nennt weder Schlüssel noch Adresse", async (t) => {
+  const base = process.env.DATABASE_URL;
+  assert.ok(base, "DATABASE_URL fehlt: der Test läuft nur gegen echtes Postgres");
+  const dbName = `t_dev_${randomUUID().replaceAll("-", "")}`;
+  const admin = new pg.Pool({ connectionString: base });
+  await admin.query(`CREATE DATABASE ${dbName}`);
+  const databaseUrl = new URL(base);
+  databaseUrl.pathname = `/${dbName}`;
+  const port = await freePort();
+  const publicUrl = `http://127.0.0.1:${port}`;
+  const cookieKeys = randomBytes(32).toString("hex");
+  const signingJwk = JSON.stringify(generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" }));
+  const keys = oauthKeysFromEnv({ OAUTH_COOKIE_KEYS: cookieKeys, OAUTH_SIGNING_JWK: signingJwk });
+  const running = await start({
+    databaseUrl: databaseUrl.toString(), port, migrationsDir: join(serverDir, "migrations"), applicationName: "restock-test-testmodus",
+    auth: { allowedSubs: new Set(["dev.fixture.simulator"]) }, oauth: { publicUrl, keys },
+  });
+  t.after(async () => {
+    await running.close();
+    await admin.query(`DROP DATABASE ${dbName} WITH (FORCE)`);
+    await admin.end();
+  });
+  await running.ready;
+
+  const child = runFixture({ DATABASE_URL: databaseUrl.toString(), PUBLIC_URL: publicUrl, OAUTH_COOKIE_KEYS: cookieKeys, OAUTH_SIGNING_JWK: signingJwk });
+  assert.equal(child.status, 0, `Fixture endete mit ${child.status}: ${child.stderr}`);
+  const output = child.stdout + child.stderr;
+  const lines = child.stdout.trim().split("\n");
+  assert.equal(lines.length, 2, "genau zwei Zeilen: SESSION_TOKEN und MCP_TOKEN");
+  const session = /^SESSION_TOKEN=(\S+)$/.exec(lines[0])?.[1];
+  const mcpToken = /^MCP_TOKEN=(\S+)$/.exec(lines[1])?.[1];
+  assert.ok(session && mcpToken, "SESSION_TOKEN= und MCP_TOKEN= fehlen");
+  for (const secret of [cookieKeys, signingJwk, JSON.parse(signingJwk).d, "127.0.0.1", String(port)]) assert.ok(!output.includes(secret), "Ausgabe nennt einen Schlüssel oder die Adresse");
+
+  const initialize = (token: string) => fetch(`${publicUrl}/mcp`, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } }),
+  });
+  const ping = (token: string) => fetch(`${publicUrl}/app/ping`, { headers: { authorization: `Bearer ${token}` } });
+  const accepted = await initialize(mcpToken);
+  assert.equal(accepted.status, 200, "MCP_TOKEN besteht initialize an /mcp");
+  await accepted.arrayBuffer();
+  assert.equal((await initialize(session)).status, 401, "SESSION_TOKEN gilt an /mcp nicht");
+  assert.equal((await ping(mcpToken)).status, 401, "MCP_TOKEN gilt an /app/ping nicht");
+  assert.equal((await ping(session)).status, 204, "SESSION_TOKEN öffnet /app/ping");
+});
+
+test("A6-T42: dev-up.sh erzeugt die OAuth-Schlüssel frisch, gibt sie nur Dienstprozess und Fixture und schreibt MCP_TOKEN in die Zustandsdatei", () => {
+  const script = readFileSync(join(serverDir, "scripts/dev-up.sh"), "utf8");
+  assert.ok(!/unset[^\n]*OAUTH_(COOKIE_KEYS|SIGNING_JWK)/.test(script), "dev-up.sh entfernt die OAuth-Schlüssel noch");
+  assert.ok(!/export\s+OAUTH_/.test(script), "dev-up.sh exportiert einen OAuth-Schlüssel");
+  assert.match(script, /generateKeyPairSync\(\s*["']ec["']/, "kein frisches ES256-Schlüsselpaar");
+  assert.match(script, /P-256/, "der Signaturschlüssel ist nicht P-256");
+  const bytes = Number(/randomBytes\((\d+)\)/.exec(script)?.[1]);
+  assert.ok(bytes >= 24, "der Cookie-Schlüssel hat keine 32 Zeichen");
+  // Genau zwei Befehle bekommen die Schlüssel: der Dienstprozess und das Fixture.
+  const givenTo = script.split("\n").filter((line) => /OAUTH_COOKIE_KEYS=/.test(line) || /OAUTH_SIGNING_JWK=/.test(line));
+  assert.equal(givenTo.length, 2, `Schlüssel an ${givenTo.length} Stellen vergeben`);
+  assert.ok(script.includes("dev-fixture.ts"), "das Fixture fehlt");
+  // Nichts davon wird ausgegeben oder in die Zustandsdatei geschrieben.
+  for (const line of script.split("\n").filter((l) => /\b(echo|printf)\b/.test(l))) {
+    assert.ok(!/OAUTH_|cookie_keys|signing_jwk/i.test(line), `Schlüssel in einer Ausgabezeile: ${line.trim()}`);
+  }
+  assert.match(script, /chmod 600 "\$work_dir\/state"/, "die Zustandsdatei hat nicht die Rechte 600");
+  const stateWrite = script.slice(script.indexOf("printf 'DATABASE_URL="), script.indexOf("chmod 600"));
+  assert.match(script, /MCP_TOKEN=\?\*/, "dev-up.sh prüft nicht, dass das Fixture MCP_TOKEN= geliefert hat");
+  assert.ok(stateWrite.includes("$fixture_out"), "die Ausgabe des Fixtures (SESSION_TOKEN und MCP_TOKEN) steht nicht in der Zustandsdatei");
 });

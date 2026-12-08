@@ -1,0 +1,32 @@
+TDD RED, Issue #293 (claude-auftraege-abholen), A6-T1 bis A6-T38
+Datum:  2026-12-07 17:02 MEZ
+Befehl: scripts/qa-unit-tests.sh   (xcodebuild test -scheme Restock -only-testing:RestockTests, Simulator Restock-Validate-iMac)
+HEAD:   eb92da4 (plus ungesicherte Testdateien: RestockTests/OrderPullerTests.swift, OrderExecutorTests.swift,
+        ServiceClientTests.swift, TranscriptTriggerTests.swift, Restock.xcodeproj/project.pbxproj)
+Ausgang: Exit 65. Das Testziel RestockTests übersetzt nicht, weil der App-Code von A6 fehlt (erwarteter roter Zustand).
+         Kein Test wurde ausgeführt.
+
+Fehlerzeilen (entdoppelt, Pfad ab RestockTests/):
+
+OrderExecutorTests.swift:83:25: error: cannot find type 'OrderLedger' in scope
+OrderExecutorTests.swift:87:54: error: cannot find type 'OrderExecutor' in scope
+OrderPullerTests.swift:160:37: error: cannot find type 'OrderExecution' in scope
+OrderPullerTests.swift:237:25: error: cannot find type 'OrderLedger' in scope
+OrderPullerTests.swift:241:82: error: cannot find type 'OrderExecution' in scope
+OrderPullerTests.swift:243:11: error: cannot find type 'OrderPuller' in scope
+OrderPullerTests.swift:587:32: error: type 'Equatable' has no member 'stopped'
+OrderPullerTests.swift:588:41: error: type 'Equatable' has no member 'signedIn'
+OrderPullerTests.swift:594:33: error: type 'Equatable' has no member 'done'
+
+Testing failed:
+** TEST FAILED **
+
+Einordnung: 9 Fehler. 6 nennen die fehlenden Typen OrderLedger, OrderExecutor, OrderExecution, OrderPuller. Die 3 Fehler
+"type 'Equatable' has no member ..." (Zeilen 587 bis 594, testA6T31b) sind Folgefehler: der Rückgabetyp von make(...) enthält
+den fehlenden Typ OrderPuller, deshalb kann der Compiler die Vergleichswerte nicht zuordnen. Der Compiler bricht nach diesen
+Typfehlern ab; die übrigen fehlenden Teile (ServiceClient.claimOrder/putResult, DeviceIdentity, TranscriptTrigger.init mit pull:,
+TranscriptTrigger.startForApp mit ledger:/device:, TranscriptSender.init mit addedByClaude:) erscheinen deshalb nicht in der Liste.
+
+Gegenprobe ohne xcodebuild (vor dem Lauf, mit denselben Rechnersperren): Mit einem Stub der verbindlichen Schnittstelle
+(nur Signaturen, im Scratchpad, nicht im Repo) übersetzen die vier Testdateien samt ihren Helfern fehlerfrei
+(swiftc -typecheck, Exit 0). In den Tests stecken also keine eigenen Tipp-, Namens- oder Typfehler.

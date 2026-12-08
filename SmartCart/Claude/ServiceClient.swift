@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ServiceClient.swift + AccountWiring.swift), angepasst für Restock (Issue #288): nur Anmelde-Wege; 5xx einschließlich 503 → serverError statt unavailable/rejected; kein Rückfall-Dienst bei fehlender oder ungültiger Adresse.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ServiceClient.swift + AccountWiring.swift), angepasst für Restock (Issue #288): nur Anmelde-Wege; 5xx einschließlich 503 → serverError statt unavailable/rejected; kein Rückfall-Dienst bei fehlender oder ungültiger Adresse. Issue #293: Aufträge abholen und Ergebnis melden mit X-Device.
 import Foundation
 
 /// Sendet einen Request und liefert die Antwort; in den Tests ersetzt.
@@ -83,6 +83,20 @@ struct ServiceClient: Sendable {
         _ = try await send(request, success: [204])
     }
 
+    /// `POST /app/orders/claim`: der nächste Auftrag; 204 oder ein leerer Körper heißt „keiner“.
+    func claimOrder(sessionToken: String, device: UUID) async throws -> Data? {
+        let body = try await send(bearer(path: "app/orders/claim", sessionToken, device: device), success: [200, 204])
+        return body.isEmpty ? nil : body
+    }
+
+    /// `POST /app/orders/result`: meldet das kodierte Ergebnis; Erfolg ist nur 204, 409 ist `refused`.
+    func putResult(_ body: Data, sessionToken: String, device: UUID) async throws {
+        var request = bearer(path: "app/orders/result", sessionToken, device: device)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        _ = try await send(request, success: [204])
+    }
+
     private func request(path: String) -> URLRequest {
         var request = URLRequest(
             url: baseURL.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15
@@ -91,9 +105,10 @@ struct ServiceClient: Sendable {
         return request
     }
 
-    private func bearer(path: String, _ token: String) -> URLRequest {
+    private func bearer(path: String, _ token: String, device: UUID? = nil) -> URLRequest {
         var request = request(path: path)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let device { request.setValue(device.uuidString, forHTTPHeaderField: "X-Device") }
         return request
     }
 
