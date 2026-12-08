@@ -110,10 +110,12 @@ final class ClaudeServiceTests: XCTestCase {
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path()).filter { $0.hasSuffix(".swift") }
         // Dazu die Abschrift (A4, #291): sie nutzt kein Netz, das prüft die Schleife unten ebenfalls.
         // Dazu Sender und Auslöser der Abschrift (A5, #292).
-        // Dazu Ausführung und Abholer der Aufträge (A6, #293), die fünf Arten und die Fassade „Laden ändern“ (A7, #294).
+        // Dazu Ausführung und Abholer der Aufträge (A6, #293), die fünf Arten und die Fassade „Laden ändern“ (A7, #294),
+        // Gerät melden und Weckruf (A8, #295).
         XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"] + Self.accountFiles
             + ["TranscriptSender.swift", "TranscriptTrigger.swift", "OrderExecutor.swift", "OrderPuller.swift",
-               "OrderExecutor+Items.swift", "ShoppingItem+Move.swift"]))
+               "OrderExecutor+Items.swift", "ShoppingItem+Move.swift"]
+            + ["DeviceRegistration.swift", "PushWakeUp.swift"]))
         for name in names where name != "ServiceClient.swift" {
             XCTAssertFalse(try source(name).contains("URLSession("), name)
             XCTAssertFalse(try source(name).contains("URLSession."), name)

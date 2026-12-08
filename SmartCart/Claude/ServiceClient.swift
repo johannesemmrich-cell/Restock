@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ServiceClient.swift + AccountWiring.swift), angepasst für Restock (Issue #288): nur Anmelde-Wege; 5xx einschließlich 503 → serverError statt unavailable/rejected; kein Rückfall-Dienst bei fehlender oder ungültiger Adresse. Issue #293: Aufträge abholen und Ergebnis melden mit X-Device.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ServiceClient.swift + AccountWiring.swift), angepasst für Restock (Issue #288): nur Anmelde-Wege; 5xx einschließlich 503 → serverError statt unavailable/rejected; kein Rückfall-Dienst bei fehlender oder ungültiger Adresse. Issue #293: Aufträge abholen und Ergebnis melden mit X-Device. Issue #295: Gerät melden, Abmelden mit X-Device.
 import Foundation
 
 /// Sendet einen Request und liefert die Antwort; in den Tests ersetzt.
@@ -65,9 +65,19 @@ struct ServiceClient: Sendable {
         return token
     }
 
-    /// `POST /auth/logout`: beendet genau diese Sitzung.
-    func logout(sessionToken: String) async throws {
-        _ = try await send(bearer(path: "auth/logout", sessionToken), success: [204])
+    /// `POST /auth/logout`: beendet genau diese Sitzung; mit `device` entfernt der Dienst auch dessen Gerätezeile (#295).
+    func logout(sessionToken: String, device: UUID? = nil) async throws {
+        _ = try await send(bearer(path: "auth/logout", sessionToken, device: device), success: [204])
+    }
+
+    /// `POST /app/device`: meldet das APNs-Gerätetoken (Hex) für den Weckruf; Erfolg ist nur 204.
+    func putDevice(token: String, environment: PushEnvironment, sessionToken: String, device: UUID) async throws {
+        var request = bearer(path: "app/device", sessionToken, device: device)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(
+            withJSONObject: ["environment": environment.rawValue, "token": token], options: .sortedKeys
+        )
+        _ = try await send(request, success: [204])
     }
 
     /// `POST /auth/delete`: löscht das Konto hinter dieser Sitzung.

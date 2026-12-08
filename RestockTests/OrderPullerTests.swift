@@ -970,7 +970,9 @@ actor OrderWire: HTTPTransport {
         try await waitUntil("zweite Abschrift nach dem Auftrag") { await wire.sent(OrderWire.transcript).count >= 2 }
         try await Task.sleep(for: .milliseconds(600))
 
-        let paths = await wire.paths
+        // Seit A8 (#295) meldet der Startweg nach der Anmeldung auch das Gerät, sobald der Simulator ein APNs-Token liefert;
+        // das prüfen DeviceRegistrationTests und PushWakeUpTests, hier zählen nur Abschrift und Aufträge.
+        let paths = await wire.paths.filter { $0 != "/app/device" }
         XCTAssertEqual(paths, [OrderWire.transcript, OrderWire.claim, OrderWire.result, OrderWire.claim, OrderWire.transcript])
         let transcripts = try await wire.sent(OrderWire.transcript).map { try ClaudeTranscript.decode(try XCTUnwrap($0.httpBody)) }
         guard transcripts.count == 2 else { return }
