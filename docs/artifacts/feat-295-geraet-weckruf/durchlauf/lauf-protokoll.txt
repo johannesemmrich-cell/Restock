@@ -1,41 +1,41 @@
-== Durchlauf #295 2026-12-08 09:50:52 CET HEAD 27c4619edf4dba0936d70a517bd2a59a5168309a (App-, Test-, Dienst-Code sauber committet)
-Wegwerf-Simulator Restock-Weckruf-84050 (82FFD5C8-15EB-4B65-AB32-1FC5A0024FF8), com.apple.CoreSimulator.SimRuntime.iOS-27-2
+== Durchlauf #295 2026-12-08 17:19:00 CET HEAD 03e43614dec5811e8e6c3553899e4e2901dd0e03 (App-, Test-, Dienst-Code sauber committet)
+Wegwerf-Simulator Restock-Weckruf-41753 (6A7609B4-868C-494A-966D-C1678391BF71), com.apple.CoreSimulator.SimRuntime.iOS-27-2
 ** TEST BUILD SUCCEEDED **
 Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
---- Weckruf light 09:51:38
+--- Weckruf light 17:20:25
 Gerätezeile nach Start: 1 Zeile(n), sandbox, Token 160 Hex
 OK   A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden: 1
-App in den Hintergrund (Einstellungen-App vorn) nach 30 s, Auslöser fällig nach 40 s
-OK   App liegt vor dem Auslöser im Hintergrund: ja
+App in den Hintergrund (Einstellungen-App vorn) nach 41 s, Auslöser fällig nach 50 s
+OK   App liegt 8 bis 20 s vor dem Auslöser im Hintergrund: ja
 OK   kein offener Auftrag vor dem Ablegen: 0
-add_items über /mcp nach 30 s: orderID 4BB3011B-4D14-4C52-90B6-9542BD2DE19D
-Ergebnis beim Dienst nach 46 s: done
-Ergebnis-Dokument: {"lines": [{"itemID": "EE5590DF-10A4-422A-BAED-A67574E974F8", "lineID": "B2DB0ED0-36AF-460C-B05E-95EB41717F6A", "outcome": "added"}], "orderID": "4BB3011B-4D14-4C52-90B6-9542BD2DE19D", "outcome": "done"}
+add_items über /mcp nach 41 s: orderID 6B353CED-5979-4D8C-B3E6-0F38E7638D9B
+Ergebnis beim Dienst nach 56 s: done
+Ergebnis-Dokument: {"lines": [{"itemID": "C97D2CF8-D4EE-4848-8DF7-C26CD9DD212A", "lineID": "CAD21F38-C5A3-438E-995F-0CFEBD264F30", "outcome": "added"}], "orderID": "6B353CED-5979-4D8C-B3E6-0F38E7638D9B", "outcome": "done"}
 OK   A8-T31 Auftrag per Weckruf abgeholt und ausgeführt: done
 App-Protokoll (vor dem Zurückholen):
-  2026-12-08 09:52:24.188 I  Restock[95202:3934807] [com.johannesemmrich.Restock:push-wake-up] wake-up ended: woken
+  2026-12-08 17:21:20.625 I  Restock[44156:3ba2401] [com.johannesemmrich.Restock:push-wake-up] wake-up ended: woken
 OK   Protokollzeile „wake-up ended: woken“ im Hintergrund: 1
 Bild: weckruf-light.png
---- Weckruf dark 09:52:30
+--- Weckruf dark 17:21:26
 Gerätezeile nach Start: 1 Zeile(n), sandbox, Token 160 Hex
 OK   A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden: 1
-App in den Hintergrund (Einstellungen-App vorn) nach 6 s, Auslöser fällig nach 40 s
-OK   App liegt vor dem Auslöser im Hintergrund: ja
+App in den Hintergrund (Einstellungen-App vorn) nach 41 s, Auslöser fällig nach 50 s
+OK   App liegt 8 bis 20 s vor dem Auslöser im Hintergrund: ja
 OK   kein offener Auftrag vor dem Ablegen: 0
-add_items über /mcp nach 6 s: orderID 2B0D868A-A9DD-448C-9D32-4598D39A49E5
-Ergebnis beim Dienst nach 89 s: offen
-Ergebnis-Dokument: 
-FEHL A8-T31 Auftrag per Weckruf abgeholt und ausgeführt: offen (erwartet done)
+add_items über /mcp nach 41 s: orderID A29ED686-D1C5-4E09-8771-4B69452A6489
+Ergebnis beim Dienst nach 55 s: done
+Ergebnis-Dokument: {"lines": [{"itemID": "DAD3D6A5-9A54-4305-953A-B2FC1785159C", "lineID": "963ADD95-4B41-467C-B2C7-9E4537555501", "outcome": "added"}], "orderID": "A29ED686-D1C5-4E09-8771-4B69452A6489", "outcome": "done"}
+OK   A8-T31 Auftrag per Weckruf abgeholt und ausgeführt: done
 App-Protokoll (vor dem Zurückholen):
-  
-FEHL Protokollzeile „wake-up ended: woken“ im Hintergrund: 0 (erwartet 1)
+  2026-12-08 17:22:22.113 I  Restock[45715:3ba4ef2] [com.johannesemmrich.Restock:push-wake-up] wake-up ended: woken
+OK   Protokollzeile „wake-up ended: woken“ im Hintergrund: 1
 Bild: weckruf-dark.png
---- Abmelden (UI-Durchlauf #290, Fall logout) 09:54:05
-	 Executed 1 test, with 0 failures (0 unexpected) in 14.281 (14.283) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 14.281 (14.284) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 14.281 (14.285) seconds
-2026-12-08 09:54:10.975 xcodebuild[7889:60024650] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+--- Abmelden (UI-Durchlauf #290, Fall logout) 17:22:28
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.311 (14.313) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.311 (14.314) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.311 (14.315) seconds
+2026-12-08 17:22:33.558 xcodebuild[47238:62552054] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
 Gerätezeilen nach Abmelden: 0 Zeile(n), -
 OK   A8-T30 keine Gerätezeile nach Abmelden: 0
 OK   Sitzung nach Abmelden beendet (/app/ping): 401
-== Ende 2026-12-08 09:54:25 CET FAILED=1
+== Ende 2026-12-08 17:22:47 CET FAILED=0
