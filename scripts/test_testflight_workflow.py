@@ -65,6 +65,8 @@ class Workflow(unittest.TestCase):
         grep = next((l for l in step["run"].splitlines() if "codesign -d --entitlements" in l), "")
         for word in ("aps-environment", "application-groups", "applesignin"):
             self.assertIn(word, grep, f"Prüfschritt sucht {word} nicht")
+        # stderr ("Executable=…") darf nicht in die plutil-Pipe, sonst bricht plutil ab (#296, Lauf 48015346994)
+        self.assertNotIn("2>&1", grep, "codesign --entitlements leitet stderr in die plutil-Pipe")
 
     def test_archive_and_export(self):  # AC-10
         ar = [s["run"] for s in steps(self.wf) if "xcodebuild" in s.get("run", "") and " archive" in s["run"]]
