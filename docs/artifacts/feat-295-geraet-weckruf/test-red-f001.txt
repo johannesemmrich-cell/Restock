@@ -1,0 +1,5 @@
+	 Executed 17 tests, with 3 failures (0 unexpected) in 4.088 (4.095) seconds
+	 Executed 17 tests, with 3 failures (0 unexpected) in 4.088 (4.096) seconds
+/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/RestockTests/PushWakeUpTests.swift:176: error: -[RestockTests.PushWakeUpTests testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess] : XCTAssertEqual failed: ("unchanged") is not equal to ("registered") - nach erneutem Anmelden galt das Token als schon gemeldet
+/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/RestockTests/PushWakeUpTests.swift:178: error: -[RestockTests.PushWakeUpTests testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess] : XCTAssertEqual failed: ("1") is not equal to ("2") - die Gerätezeile wurde nach erneutem Anmelden nicht wieder gemeldet
+/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/RestockTests/PushWakeUpTests.swift:179: error: -[RestockTests.PushWakeUpTests testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess] : XCTAssertEqual failed: ("Optional("Bearer session-token")") is not equal to ("Optional("Bearer fresh")")

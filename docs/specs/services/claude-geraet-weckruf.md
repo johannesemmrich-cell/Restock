@@ -274,7 +274,7 @@ App (`RestockTests/`, Fake-Transport, `AccountState` mit `InMemorySessionStore`)
 
 - [ ] A8-T7 (putDevice-Weg): GIVEN `ServiceClient` WHEN `putDevice` THEN `POST app/device`, Bearer, `X-Device` in der Schreibung `uuidString`, `Content-Type: application/json`, Körper mit sortierten Schlüsseln `environment` und `token`; Erfolg nur 204; 401 ist `unauthorized`, 429 `tooManyRequests`, 5xx `serverError`, andere Statuscodes `rejected` bzw. `refused`; kein Fehler trägt Token oder Kennung.
 - [ ] A8-T8 (Registrieren nach Anmelden): GIVEN `AccountState` angemeldet WHEN `DeviceRegistration.register(token:)` THEN genau ein `POST app/device` mit Kleinbuchstaben-Hex und der Umgebung der Marke, Ergebnis `registered`.
-- [ ] A8-T9 (einmal je Paar und Prozess): GIVEN ein erfolgreich gesendetes Paar WHEN dasselbe Token und dieselbe Umgebung noch einmal THEN `unchanged`, keine zweite Anfrage; GIVEN anderes Token oder andere Umgebung THEN eine neue Anfrage.
+- [ ] A8-T9 (einmal je Paar und Sitzung): GIVEN ein erfolgreich gesendetes Paar in derselben Sitzung WHEN dasselbe Token und dieselbe Umgebung noch einmal THEN `unchanged`, keine zweite Anfrage; GIVEN anderes Token oder andere Umgebung THEN eine neue Anfrage.
 - [ ] A8-T10 (Fehlschlag wird nicht gemerkt): GIVEN die erste Meldung scheitert (5xx) WHEN dasselbe Paar noch einmal THEN geht eine zweite Anfrage hinaus; ein zweiter Aufruf während einer laufenden Meldung ergibt `busy` ohne Anfrage.
 - [ ] A8-T11 (nur über withSession): GIVEN nicht angemeldet WHEN `register` THEN `notSignedIn`, keine Anfrage, `DeviceIdentity` nicht gelesen; GIVEN Lesefehler der Sitzungsablage THEN `failed`, Status bleibt `signedIn`, nie „abgemeldet“; GIVEN 401 THEN `failed(.unauthorized)` und die Sitzung ist beendet.
 - [ ] A8-T12 (Fehler nur als Fallname): GIVEN Fehlschläge (401, 429, Netz, Abbruch, unlesbare Kennung) WHEN `register` THEN je `failed(<Fallname>)`; GIVEN unlesbare Kennung THEN keine Anfrage (`deviceIdentity`); Strukturprüfung des Quelltexts: keine Protokollzeile nennt Token, Hex, Kennung oder Fehlertext.
@@ -383,3 +383,9 @@ Ergänzungen des Tech Leads aus Analyse und Auftragsvorgaben (Leitstand #279, 20
 ## Changelog
 
 - 2026-12-08: Erstfassung (Issue #295, Epic #279 A8) nach `docs/context/feat-295-geraet-weckruf.md`; Nachweis „Testauslöser + Gerät“ nach PO-Entscheidung vom 2026-12-08.
+- 2026-12-08: PO-Wort (`override`) nach Adversary-Befund F001/F002: Wo AC-1, „Lösung/Anmelden“ und die Dateitabelle „einmal je Paar (Hex, Umgebung)
+  und Prozess“ sagen, gilt **„einmal je Paar (Hex, Umgebung) und Sitzung“**: Das Abmelden löscht die Gerätezeile (AC-2), eine neue Anmeldung im
+  selben Prozess meldet deshalb erneut (Test `testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess`). Gemerkt wird nur ein Hash der
+  Sitzung, nie das Token. Vertrag `docs/vertrag/claude-verbindung.md` gleich nachgezogen. Bekannte Grenze F003: Läuft beim Abmelden und sofortigen
+  Wiederanmelden noch eine Gerätemeldung, ergibt die Meldung der neuen Sitzung `busy` und wird erst beim nächsten Anlass (spätestens nächster Start)
+  nachgeholt; sehr enges Zeitfenster, bewusst nicht behoben, im Issue genannt.
