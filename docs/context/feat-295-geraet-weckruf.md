@@ -114,3 +114,9 @@ Simulator-Durchlauf gegen `dev-up.sh` auf Restock-Validate-272 (Bilder hell/dunk
 ### Risiken
 Zeilengrenze eng; Verhaltenswechsel CloudKit-Hintergrund (neu, Gerät erst E1); CI-Teile voll (Durchlauf als Skript,
 kein CI-UI-Test).
+
+### PO-Entscheidung (2026-12-08)
+Nachweis „Testauslöser + Gerät“: Im Simulator startet ein nur in DEBUG übersetzter Auslöser denselben Weckruf-Handler mit
+derselben Nutzlast (Abholen und Ausführen am lokalen Dienst, Bilder hell/dunkel); das Wecken durch iOS (echte stille
+Mitteilung) wird im Gerätetest E1 belegt und ist offene Grenze dieses Issues. Die AC „simctl push“ wird so geschärft,
+nicht gestrichen.
