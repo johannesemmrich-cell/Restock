@@ -1,5 +1,4 @@
 // Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/PushWakeUp.swift), angepasst für Restock (Issue #295): Schlüssel restock statt looseends, wake ist TranscriptTrigger.wake(), nur iOS, RSApsEnvironment über DeviceRegistration, Subsystem com.johannesemmrich.Restock, Kategorie push-wake-up.
-import Foundation
 import Observation
 import OSLog
 import UIKit
@@ -9,7 +8,6 @@ import UIKit
 @MainActor final class PushWakeUp {
     enum Result: String, Equatable {
         case woken, deadline, notOurs
-
         /// Nie `.failed`: iOS drosselte danach spätere Weckrufe.
         var fetchResult: UIBackgroundFetchResult { self == .woken ? .newData : .noData }
     }
@@ -19,8 +17,7 @@ import UIKit
     static let defaultDeadline: Duration = .seconds(20)
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "push-wake-up")
 
-    /// Wie oft ein Weckruf an iOS beendet wurde.
-    private(set) var completions = 0
+    private(set) var completions = 0 // wie oft ein Weckruf an iOS beendet wurde
     private let account: AccountState
     private let registration: DeviceRegistration
     private let wake: @MainActor () async -> Void

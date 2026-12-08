@@ -91,8 +91,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
 #if DEBUG
 extension AppDelegate {
-    /// Nur Debug (#295): `-claudeDebugWakeAfterSeconds <n>` ruft nach n Sekunden einmal denselben Weg wie eine stille
-    /// Mitteilung mit der Weckruf-Nutzlast auf, weil `simctl push` im Simulator an Fehler 1401 scheitert.
+    /// Nur Debug (#295): nach n Sekunden einmal derselbe Weg wie eine stille Mitteilung (simctl push scheitert an 1401).
     func scheduleDebugWake(_ application: UIApplication) {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-claudeDebugWakeAfterSeconds"), index + 1 < arguments.count,
