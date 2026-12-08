@@ -1,0 +1,39 @@
+== Durchlauf #295 2026-12-08 09:33:54 CET HEAD e3e6aa3b1351161d07b65a3eaf12198eb7c749b9 (App-, Test-, Dienst-Code sauber committet)
+Wegwerf-Simulator Restock-Weckruf-59588 (0E75442A-72F7-4EC7-9C13-B428438D8ACC), com.apple.CoreSimulator.SimRuntime.iOS-27-2
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- Weckruf light 09:34:29
+Gerätezeile nach Start: 1 Zeile(n), sandbox, Token 160 Hex
+OK   A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden: 1
+App in den Hintergrund (Einstellungen-App vorn) nach 32 s
+OK   kein offener Auftrag vor dem Ablegen: 0
+add_items über /mcp nach 32 s: orderID 1D6896F9-9789-4917-9F48-123A13AAB735
+Ergebnis beim Dienst nach 119 s: offen
+get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null}
+FEHL A8-T31 Auftrag per Weckruf abgeholt und ausgeführt: offen (erwartet done)
+App-Protokoll (vor dem Zurückholen):
+  
+FEHL Protokollzeile „wake-up ended: woken“ im Hintergrund: 0 (erwartet 1)
+Bild: weckruf-light.png
+--- Weckruf dark 09:36:34
+Gerätezeile nach Start: 1 Zeile(n), sandbox, Token 160 Hex
+OK   A8-T30 genau eine Gerätezeile (sandbox) nach Anmelden: 1
+App in den Hintergrund (Einstellungen-App vorn) nach 14 s
+OK   kein offener Auftrag vor dem Ablegen: 0
+add_items über /mcp nach 14 s: orderID D5BB0C97-F0DB-4392-B217-669983F23BD4
+Ergebnis beim Dienst nach 102 s: offen
+get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null} get_order_result: {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON"}, "id": null}
+FEHL A8-T31 Auftrag per Weckruf abgeholt und ausgeführt: offen (erwartet done)
+App-Protokoll (vor dem Zurückholen):
+  
+FEHL Protokollzeile „wake-up ended: woken“ im Hintergrund: 0 (erwartet 1)
+Bild: weckruf-dark.png
+--- Abmelden (UI-Durchlauf #290, Fall logout) 09:38:22
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.639 (14.642) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.639 (14.643) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.639 (14.644) seconds
+2026-12-08 09:38:27.653 xcodebuild[69499:59798715] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Gerätezeilen nach Abmelden: 0 Zeile(n), -
+OK   A8-T30 keine Gerätezeile nach Abmelden: 0
+OK   Sitzung nach Abmelden beendet (/app/ping): 401
+== Ende 2026-12-08 09:38:42 CET FAILED=1
