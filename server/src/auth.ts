@@ -1,9 +1,10 @@
-// Aus dem Healthy-Habits-Dienst (server/src/auth.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: allowedSubs ist Pflicht (kein „erstes Konto“)
+// Aus dem Healthy-Habits-Dienst (server/src/auth.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: allowedSubs ist Pflicht (kein „erstes Konto“); #295: logout löscht mit X-Device die Gerätezeile
 import type pg from "pg";
 import { admit, createSession, type Deletion, deleteAccount, endSession, resolveSession } from "./accounts.ts";
 import { type AppleConfig, type KeyLookup, verifyIdentityToken } from "./apple.ts";
 import { redeemCode, revokeToken } from "./apple-client.ts";
 import { decryptToken, encryptToken, storeRefreshToken } from "./apple-vault.ts";
+import { dropDevice, isDeviceId } from "./devices.ts";
 import type { Route } from "./main.ts";
 
 // log gets only the fixed events "account refused", "apple revoke skipped" and "apple revoke failed"; silent without it.
@@ -98,6 +99,12 @@ async function logout(deps: AuthDeps, request: Request): Promise<Response> {
   if (request.method !== "POST") return notAllowed();
   const token = bearerToken(request);
   if (token === null) return status(401);
+  // #295: with a valid session and a UUID in X-Device, that device's row of the session's account goes first.
+  const device = request.headers.get("x-device");
+  if (isDeviceId(device)) {
+    const account = await resolveSession(deps.pool, token);
+    if (account !== null) await dropDevice(deps.pool, account, device);
+  }
   await endSession(deps.pool, token);
   return status(204);
 }
