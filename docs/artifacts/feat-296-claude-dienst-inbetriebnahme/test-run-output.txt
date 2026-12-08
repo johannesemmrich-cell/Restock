@@ -3,37 +3,37 @@ OK — PriceCatalogEntries.swift entspricht catalog.json
 == scripts/test_ci_path_filter.py
 .....................
 ----------------------------------------------------------------------
-Ran 21 tests in 0.317s
+Ran 21 tests in 0.304s
 
 OK
 == scripts/test_ci_release_build.py
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.060s
+Ran 5 tests in 0.063s
 
 OK
 == scripts/test_ci_share_extension.py
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.061s
+Ran 7 tests in 0.063s
 
 OK
 == scripts/test_ci_ui_retry.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.134s
+Ran 8 tests in 0.183s
 
 OK
 == scripts/test_price_catalog_build.py
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.021s
+Ran 7 tests in 0.013s
 
 OK
 == scripts/test_open_prices_medians.py
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.002s
+Ran 5 tests in 0.003s
 
 OK
 == scripts/test_ui_tests_discard_community_prices.py
@@ -48,7 +48,7 @@ test_detector_sees_spelling_variants_and_ignores_false (__main__.InMemoryContain
 test_every_inmemory_container_in_tests_sets_cloudkit_none (__main__.InMemoryContainersDisableCloudKit.test_every_inmemory_container_in_tests_sets_cloudkit_none) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.009s
+Ran 3 tests in 0.008s
 
 OK
 == scripts/test_asc_texts.py
@@ -60,37 +60,37 @@ OK
 == scripts/test_asc_scripts.py
 ..............................
 ----------------------------------------------------------------------
-Ran 30 tests in 1.062s
+Ran 30 tests in 1.064s
 
 OK
 == scripts/test_asc_check.py
 .......................................................................
 ----------------------------------------------------------------------
-Ran 71 tests in 0.122s
+Ran 71 tests in 0.119s
 
 OK
 == scripts/test_asc_crashes.py
 ................
 ----------------------------------------------------------------------
-Ran 16 tests in 0.362s
+Ran 16 tests in 0.443s
 
 OK
 == scripts/test_asc_crashes_workflow.py
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.017s
+Ran 7 tests in 0.015s
 
 OK
 == scripts/test_asc_offer_codes.py
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 0.027s
+Ran 18 tests in 0.029s
 
 OK
 == scripts/test_claude_folder_targets.py
 .....................
 ----------------------------------------------------------------------
-Ran 21 tests in 0.060s
+Ran 21 tests in 0.058s
 
 OK
 == scripts/test_header_image.py
@@ -108,7 +108,7 @@ OK
 == scripts/test_keine_schluessel_im_repo.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.853s
+Ran 6 tests in 0.818s
 
 OK
 == scripts/test_testflight_workflow.py
@@ -124,7 +124,7 @@ test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
 test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.044s
+Ran 10 tests in 0.039s
 
 OK
 Executed 10 tests, with 0 failures
