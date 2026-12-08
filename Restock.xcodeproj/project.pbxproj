@@ -74,6 +74,8 @@
 		C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29200000000000002001 /* TranscriptTriggerTests.swift */; };
 		C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29300000000000001001 /* OrderPullerTests.swift */; };
 		C0DE29300000000000002002 /* OrderExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29300000000000002001 /* OrderExecutorTests.swift */; };
+		C0DE29500000000000001002 /* DeviceRegistrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29500000000000001001 /* DeviceRegistrationTests.swift */; };
+		C0DE29500000000000002002 /* PushWakeUpTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29500000000000002001 /* PushWakeUpTests.swift */; };
 		C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000003001 /* AccountLiveServiceTests.swift */; };
 		C0DE288000000000000A0002 /* ServiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000A0001 /* ServiceClient.swift */; };
 		C0DE288000000000000B0002 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000B0001 /* SessionStore.swift */; };
@@ -372,6 +374,8 @@
 		C0DE29200000000000002001 /* TranscriptTriggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTriggerTests.swift; sourceTree = "<group>"; };
 		C0DE29300000000000001001 /* OrderPullerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderPullerTests.swift; sourceTree = "<group>"; };
 		C0DE29300000000000002001 /* OrderExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderExecutorTests.swift; sourceTree = "<group>"; };
+		C0DE29500000000000001001 /* DeviceRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistrationTests.swift; sourceTree = "<group>"; };
+		C0DE29500000000000002001 /* PushWakeUpTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushWakeUpTests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000003001 /* AccountLiveServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLiveServiceTests.swift; sourceTree = "<group>"; };
 		C0DE288000000000000A0001 /* ServiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClient.swift; sourceTree = "<group>"; };
 		C0DE288000000000000B0001 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
@@ -954,6 +958,8 @@
 				C0DE29200000000000002001 /* TranscriptTriggerTests.swift */,
 				C0DE29300000000000001001 /* OrderPullerTests.swift */,
 				C0DE29300000000000002001 /* OrderExecutorTests.swift */,
+				C0DE29500000000000001001 /* DeviceRegistrationTests.swift */,
+				C0DE29500000000000002001 /* PushWakeUpTests.swift */,
 				C0DE28900000000000003001 /* AccountLiveServiceTests.swift */,
 				C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */,
 				C0DE1630000000000000B007 /* CommunityPriceTests.swift */,
@@ -1435,6 +1441,8 @@
 				C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */,
 				C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */,
 				C0DE29300000000000002002 /* OrderExecutorTests.swift in Sources */,
+				C0DE29500000000000001002 /* DeviceRegistrationTests.swift in Sources */,
+				C0DE29500000000000002002 /* PushWakeUpTests.swift in Sources */,
 				C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */,
 				C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */,
 				C0DE1630000000000000B008 /* CommunityPriceTests.swift in Sources */,

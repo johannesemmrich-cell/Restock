@@ -289,6 +289,83 @@ final class ServiceClientTests: XCTestCase {
         }
     }
 
+    // MARK: A8-T7 – Gerät melden (Issue #295, Spec docs/specs/services/claude-geraet-weckruf.md)
+
+    func testA8T7_PutDeviceWire() async throws {
+        for (environment, raw) in [(PushEnvironment.sandbox, "sandbox"), (.production, "production")] {
+            for (base, path) in [(Self.base, "/app/device"), (URL(string: "https://example.test/api")!, "/api/app/device")] {
+                let transport = FakeTransport([.answer(204, Data())])
+                let client = ServiceClient(baseURL: base, transport: transport)
+                try await client.putDevice(token: "ab", environment: environment, sessionToken: Self.token, device: Self.device)
+                let requests = await transport.requests
+                XCTAssertEqual(requests.count, 1, "\(raw) \(base)")
+                let request = try XCTUnwrap(requests.first)
+                XCTAssertEqual(request.httpMethod, "POST")
+                XCTAssertEqual(request.url?.path(), path)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+                assertDevice(request)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+                XCTAssertEqual(request.timeoutInterval, 15)
+                XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
+                let body = try XCTUnwrap(request.httpBody)
+                XCTAssertEqual(
+                    String(decoding: body, as: UTF8.self), #"{"environment":"\#(raw)","token":"ab"}"#,
+                    "Körper mit sortierten Schlüsseln"
+                )
+            }
+        }
+    }
+
+    func testA8T7_PutDeviceSucceedsOnlyOn204AndMapsStatus() async {
+        let secret = Data("SECRET-BODY".utf8)
+        let cases: [(FakeTransport.Reply, ServiceError)] = [
+            (.answer(200, secret), .rejected(200)), (.answer(201, secret), .rejected(201)),
+            (.answer(302, secret), .rejected(302)), (.answer(401, secret), .unauthorized),
+            (.answer(409, secret), .refused), (.answer(429, secret), .tooManyRequests),
+            (.answer(400, secret), .rejected(400)), (.answer(413, secret), .rejected(413)),
+            (.answer(500, secret), .serverError(500)), (.answer(503, secret), .serverError(503)),
+            (.fail(URLError(.timedOut)), .unavailable), (.fail(URLError(.notConnectedToInternet)), .unavailable),
+        ]
+        for (reply, expected) in cases {
+            let client = ServiceClient(baseURL: Self.base, transport: FakeTransport([reply]))
+            do {
+                try await client.putDevice(token: "SECRET-DEVICE-TOKEN", environment: .production,
+                                           sessionToken: Self.token, device: Self.device)
+                XCTFail("\(expected): kein Fehler")
+            } catch {
+                XCTAssertEqual(error as? ServiceError, expected)
+                assertCarriesNothingSecret(error)
+                XCTAssertFalse(String(reflecting: error).uppercased().contains("SECRET-DEVICE-TOKEN"))
+            }
+        }
+
+        let cancelled = ServiceClient(baseURL: Self.base, transport: FakeTransport([.fail(URLError(.cancelled))]))
+        do {
+            try await cancelled.putDevice(token: "ab", environment: .sandbox, sessionToken: Self.token, device: Self.device)
+            XCTFail("ein Abbruch galt als Erfolg")
+        } catch {
+            XCTAssertTrue(error is CancellationError, "Abbruch wurde \(error)")
+        }
+    }
+
+    func testA8T7_LogoutCarriesXDeviceOnlyWhenGiven() async throws {
+        let transport = FakeTransport([.answer(204, Data()), .answer(204, Data())])
+        let client = ServiceClient(baseURL: Self.base, transport: transport)
+        try await client.logout(sessionToken: Self.token, device: Self.device)
+        try await client.logout(sessionToken: Self.token)
+        let requests = await transport.requests
+        XCTAssertEqual(requests.count, 2)
+        let with = try XCTUnwrap(requests.first), without = try XCTUnwrap(requests.last)
+        for request in [with, without] {
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.url?.path(), "/auth/logout")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+            XCTAssertNil(request.httpBody)
+        }
+        assertDevice(with)
+        XCTAssertNil(without.value(forHTTPHeaderField: "X-Device"), "ohne Kennung darf kein X-Device hinausgehen")
+    }
+
     // MARK: Erzeugen und Fehlertext
 
     func testCreatingSendsNothing() async {

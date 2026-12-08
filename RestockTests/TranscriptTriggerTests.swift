@@ -600,4 +600,85 @@ import XCTest
         XCTAssertEqual(clock.waiting, 0)
         XCTAssertFalse(calls.overlapped)
     }
+
+    // MARK: A8-T20, A8-T21 – der Weckruf: senden, dann abholen (Issue #295, Spec docs/specs/services/claude-geraet-weckruf.md)
+
+    /// Hält fest, ob `wake()` zurückgekehrt ist und wie die Spur in diesem Moment aussah.
+    @MainActor final class WakeReturn {
+        var returned = false
+        var traceAtReturn: [String] = []
+    }
+
+    func testA8T20_WakeSendsThenPullsAndReturnsOnlyAfterwards() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = try await startedWithPull(calls, clock)
+        await trigger.wake()
+        XCTAssertEqual(calls.trace, Self.firstRound + Self.firstRound, "wake kehrte vor dem Ende von send und pull zurück")
+        try await settle()
+        XCTAssertEqual(calls.trace, Self.firstRound + Self.firstRound, "nach wake lief noch etwas")
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested, [], "der Weckruf wartet nicht auf die Entprellzeit")
+    }
+
+    func testA8T20_WakeWorksWithoutAStartedTrigger() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = makeWithPull(calls, clock)
+        await trigger.wake()
+        XCTAssertEqual(calls.trace, Self.firstRound)
+        XCTAssertFalse(calls.overlapped)
+    }
+
+    func testA8T21_WakeDuringARunningSendWaitsAndLeadsToExactlyOneMoreRoundWithPull() async throws {
+        let calls = Calls(), clock = FakeClock()
+        let trigger = try await startedWithPull(calls, clock)
+        // Eine Sendung nach dem Speichern läuft (sie selbst holt nicht ab); währenddessen kommt der Weckruf.
+        postSave()
+        try await waitUntil("Warten nach dem Speichern") { clock.waiting == 1 }
+        calls.holdNext = true
+        clock.fire()
+        try await waitUntil("Sendung läuft") { calls.sends == 2 }
+        let done = WakeReturn()
+        let waker = Task { @MainActor in
+            await trigger.wake()
+            done.traceAtReturn = calls.trace
+            done.returned = true
+        }
+        try await settle()
+        XCTAssertEqual(calls.sends, 2, "eine zweite Sendung begann während der ersten")
+        XCTAssertEqual(calls.pulls, 1, "abgeholt während der Sendung")
+        XCTAssertFalse(done.returned, "wake kehrte während der laufenden Sendung zurück")
+        calls.release()
+        try await waitUntil("wake kehrt zurück") { done.returned }
+        await waker.value
+        let expected = Self.firstRound + ["send", "sent"] + Self.firstRound
+        XCTAssertEqual(done.traceAtReturn, expected, "wake kehrte nicht genau nach der einen weiteren Runde zurück")
+        try await settle()
+        XCTAssertEqual(calls.trace, expected, "es folgte mehr als genau eine Runde (Schleife)")
+        XCTAssertFalse(calls.overlapped, "zwei Läufe zugleich")
+    }
+
+    func testA8T21_WakeDuringARunningPullWaitsForOneMoreFullRound() async throws {
+        let calls = Calls(), clock = FakeClock()
+        calls.holdNextPull = true
+        let trigger = makeWithPull(calls, clock)
+        trigger.start()
+        try await waitUntil("Abholen läuft") { calls.trace == ["send", "sent", "pull"] }
+        let done = WakeReturn()
+        let waker = Task { @MainActor in
+            await trigger.wake()
+            done.traceAtReturn = calls.trace
+            done.returned = true
+        }
+        try await settle()
+        XCTAssertEqual(calls.trace, ["send", "sent", "pull"], "gesendet während des Abholens")
+        XCTAssertFalse(done.returned)
+        calls.releasePull()
+        try await waitUntil("wake kehrt zurück") { done.returned }
+        await waker.value
+        XCTAssertEqual(done.traceAtReturn, Self.firstRound + Self.firstRound)
+        try await settle()
+        XCTAssertEqual(calls.trace, Self.firstRound + Self.firstRound, "es folgte mehr als genau eine Runde")
+        XCTAssertFalse(calls.overlapped)
+        XCTAssertEqual(clock.requested, [])
+    }
 }

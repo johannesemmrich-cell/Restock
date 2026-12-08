@@ -619,6 +619,101 @@ actor AccountWire: HTTPTransport {
         }
     }
 
+    // MARK: A8-T25, A8-T26 – Abmelden entfernt das Gerät (Issue #295, Spec docs/specs/services/claude-geraet-weckruf.md)
+
+    /// Liest die Gerätekennung für `signOut` und hält fest, ob die Ablage beim Lesen schon leer war.
+    final class DeviceReads: @unchecked Sendable {
+        struct Unreadable: Error {}
+        let id = UUID(uuidString: "DE71CE00-0000-4000-8000-000000000295")!
+        var fail = false
+        private(set) var reads = 0
+        private(set) var storeEmptyAtRead: [Bool] = []
+        weak var store: InMemorySessionStore?
+
+        func read() throws -> UUID {
+            reads += 1
+            storeEmptyAtRead.append(store?.token == nil)
+            if fail { throw Unreadable() }
+            return id
+        }
+    }
+
+    private func makeWithDevice(_ replies: [Reply], _ device: DeviceReads, token: String? = "T1")
+        -> (AccountState, InMemorySessionStore, AccountWire) {
+        let wire = AccountWire(replies), store = InMemorySessionStore(token: token)
+        device.store = store
+        let state = AccountState(
+            client: ServiceClient(baseURL: Self.base, transport: wire), store: store, device: { try device.read() }
+        )
+        return (state, store, wire)
+    }
+
+    func testA8T25_SignOutSendsLogoutWithXDeviceAfterSigningOutLocally() async throws {
+        let device = DeviceReads()
+        let (state, store, wire) = makeWithDevice([.status(204)], device)
+        XCTAssertEqual(state.status, .signedIn)
+        XCTAssertEqual(device.reads, 0, "die Kennung wurde vor dem Abmelden gelesen")
+        await wire.onFirst {
+            XCTAssertNil(store.token, "die Ablage war beim Request noch nicht geleert")
+            XCTAssertEqual(state.status, .signedOut, "der Zustand war beim Request noch nicht signedOut")
+        }
+        await state.signOut()
+        let requests = await wire.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path(), "/auth/logout")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer T1")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Device")?.uppercased(), device.id.uuidString.uppercased())
+        XCTAssertEqual(device.reads, 1)
+        XCTAssertEqual(device.storeEmptyAtRead, [true], "die Kennung wurde vor dem lokalen Abmelden gelesen")
+        XCTAssertEqual(state.status, .signedOut)
+        XCTAssertNil(store.token)
+    }
+
+    func testA8T26_SignOutWithoutReadableDeviceSendsLogoutWithoutXDevice() async throws {
+        let device = DeviceReads()
+        device.fail = true
+        let (state, store, wire) = makeWithDevice([.status(204)], device)
+        await state.signOut()
+        let requests = await wire.requests
+        XCTAssertEqual(requests.count, 1)
+        let request = try XCTUnwrap(requests.first)
+        XCTAssertEqual(request.url?.path(), "/auth/logout")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer T1")
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Device"), "X-Device ohne lesbare Kennung")
+        XCTAssertEqual(device.reads, 1)
+        XCTAssertEqual(state.status, .signedOut)
+        XCTAssertNil(state.lastProblem)
+        XCTAssertNil(store.token)
+    }
+
+    func testA8T26_ServiceErrorsOrOfflineNeverChangeTheLocalSignOut() async throws {
+        for fail in [false, true] {
+            for reply in [Reply.status(401), .status(503), .status(429), .status(400), .offline, .cancel, .unknown] {
+                let device = DeviceReads()
+                device.fail = fail
+                let (state, store, wire) = makeWithDevice([reply], device)
+                await state.signOut()
+                let sent = await wire.requests.count
+                XCTAssertEqual(sent, 1, "\(reply) fail=\(fail)")
+                XCTAssertEqual(state.status, .signedOut, "\(reply) fail=\(fail)")
+                XCTAssertNil(state.lastProblem, "\(reply) fail=\(fail)")
+                XCTAssertNil(store.token, "\(reply) fail=\(fail)")
+            }
+        }
+    }
+
+    func testA8T26_SignOutWithoutStoredTokenReadsNoDeviceAndSendsNothing() async throws {
+        let device = DeviceReads()
+        let (state, _, wire) = makeWithDevice([.status(204)], device, token: nil)
+        await state.signOut()
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+        XCTAssertEqual(state.status, .signedOut)
+        XCTAssertEqual(device.reads, 0)
+    }
+
     // MARK: T15 – Zustand und Fehler nennen nie Token, Nonce oder Hash
 
     func testT15_StateAndErrorsNeverNameSecrets() async throws {
