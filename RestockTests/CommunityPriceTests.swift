@@ -749,4 +749,30 @@ final class FakeCommunityPriceDatabase: CommunityPriceDatabase, @unchecked Senda
             .sorted { (($0[CommunityPriceSchema.observedAt] as? Date) ?? .distantPast) > (($1[CommunityPriceSchema.observedAt] as? Date) ?? .distantPast) }
         return Array(matching.prefix(resultsLimit))
     }
+
+    // MARK: - A7-T31 (#294, Lücke 4): `lastModified` nur bei tatsächlich geänderter Einheit
+
+    func testA7T31_UnitOverrideSetsTheUnitAndLastModifiedButAPriceChangeAloneDoesNot() throws {
+        let longAgo = Date(timeIntervalSince1970: 1_000_000_000)
+        cache.update(chain: "rewe", queriedKeys: [],
+                     aggregates: ["mozzarella": .init(price: 0.01, unit: "g", count: 3, latest: fixedNow)])
+        let rewe = Store(name: "Rewe", emoji: "🛒", colorHex: "#123456")
+        let item = ShoppingItem(name: "Mozzarella", category: "Milchprodukte", quantitySource: "none")
+        item.store = rewe
+        item.lastModified = longAgo
+        XCTAssertEqual(item.unit, "", "Vorbedingung: ohne Einheit")
+
+        XCTAssertEqual(CommunityPriceService.apply(cache: cache, to: [item], storeName: "Rewe"), 1)
+
+        XCTAssertEqual(item.unit, "g", "unitOverride wurde nicht gesetzt")
+        XCTAssertGreaterThan(item.lastModified, longAgo, "geänderte Einheit ohne neuen lastModified")
+
+        // Nur der Preis ändert sich (die Einheit ist schon Gramm, kein unitOverride): lastModified bleibt.
+        item.lastModified = longAgo
+        cache.update(chain: "rewe", queriedKeys: [],
+                     aggregates: ["mozzarella": .init(price: 0.02, unit: "g", count: 3, latest: fixedNow)])
+        XCTAssertEqual(CommunityPriceService.apply(cache: cache, to: [item], storeName: "Rewe"), 1)
+        XCTAssertEqual(try XCTUnwrap(item.estimatedPrice), 0.02, accuracy: 0.0001, "Vorbedingung: der Preis hat sich geändert")
+        XCTAssertEqual(item.lastModified, longAgo, "reine Preisänderung setzt lastModified nicht")
+    }
 }
