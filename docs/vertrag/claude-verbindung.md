@@ -653,6 +653,11 @@ Regeln, auf die sich App und Dienst verlassen:
 - **`POST /auth/logout` antwortet mit einem `Authorization: Bearer …`-Kopf immer 204** (seit D2; auch bei einem unbekannten Token,
   die Antwort verrät nie, ob es galt). Ohne diesen Kopf 401, mit einer anderen Methode 405. Ein Claude-Token dort bewirkt nichts:
   es bleibt gültig, und keine Sitzung endet.
+  Seit A8 (Issue #295) darf die Anfrage den Kopf `X-Device` tragen (UUID der Installation, beliebige Schreibung, wie bei
+  `/app/device`): Gilt die Sitzung und ist `X-Device` eine UUID, löscht der Dienst die Zeile (Konto der Sitzung, Gerät) in
+  `device_tokens`, danach endet die Sitzung. Ein fehlendes, ungültiges oder fremdes `X-Device` (kein Gerät dieses Kontos), eine
+  unbekannte Sitzung und ein Claude-Token bewirken nichts außer dem unveränderten 204; die Antwort verrät nie, ob etwas
+  gelöscht wurde. Gelöscht wird immer nur mit dem Konto der Sitzung, nie mit einem Wert aus der Anfrage.
 - **Widerruf:** `POST /oauth/token/revocation` beendet ein Zugriffs-Token (danach `/mcp` 401) oder ein Refresh-Token (danach
   `invalid_grant`); ein unbekanntes Token ergibt 200 ohne Wirkung. Pushed Authorization Requests (`/oauth/request`) sind
   abgeschaltet (404).
@@ -695,6 +700,27 @@ andere Antwort lässt sie stehen. Die App wertet den Schlüssel `restock` nur al
 
 **Ohne APNs-Einstellungen** (`APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY`, `APNS_TOPIC`: alle oder keine) speichert der
 Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer späterem Abholen.
+
+**Gerät entfernen** (A8, Issue #295): nur über Abmelden. Die App sendet beim Abmelden (`POST /auth/logout`) den Kopf
+`X-Device`; der Dienst löscht damit die Zeile dieses Geräts (siehe „Anmeldung von Claude“). Meldet sich die App offline ab,
+bleibt die Zeile bis zum nächsten Anmelden desselben Geräts (es ersetzt sie) oder bis Apple das Token als ungültig meldet
+(410, der Dienst entfernt sie). Ein Weckruf an eine abgemeldete App holt nichts ab (kein Konto, keine Sitzung).
+
+### Verhalten der App beim Weckruf
+
+Festgelegt in `docs/specs/services/claude-geraet-weckruf.md` (A8, Issue #295):
+
+- **Anmelden meldet das Token:** Bei jedem Übergang nach „angemeldet“ fordert die App ein Gerätetoken bei iOS an und meldet
+  es über `POST /app/device` (Kleinbuchstaben-Hex), einmal je Paar (Token, Umgebung) und Prozess; ein Fehlschlag wird beim
+  nächsten Anlass wiederholt. Das Token wird nie bei iOS abgemeldet (das schaltete auch die CloudKit-Mitteilungen geteilter
+  Läden ab).
+- **Schlüssel `restock` ist nur Anstoß:** Allein sein Vorhandensein macht eine Mitteilung zum Weckruf; sein Inhalt wird nie
+  gelesen. Die App sendet dann die Abschrift und holt Aufträge ab wie beim Öffnen. Jede andere Mitteilung (auch CloudKit)
+  läuft den bisherigen Weg.
+- **Frist 20 s:** Endet das Abholen nicht in 20 Sekunden, meldet die App iOS das Ende trotzdem; das Abholen läuft weiter.
+- **Nie ein Fehlerergebnis an iOS:** nur „neue Daten“ oder „keine Daten“, damit iOS spätere Weckrufe nicht drosselt.
+- **Umgebungsmarke `RSApsEnvironment`** in der Info.plist: nur der Text `production` ist `production`, alles andere
+  (auch fehlend) `sandbox`. Debug-Builds tragen `sandbox`, Release-Builds `production`.
 
 ## Was dieser Vertrag nicht regelt
 
