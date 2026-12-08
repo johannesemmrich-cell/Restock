@@ -1,0 +1,273 @@
+# Adversary Dialog — feat-295-geraet-weckruf
+Spec: docs/specs/services/claude-geraet-weckruf.md
+Datum: 2026-12-08 08:30
+
+## Checkliste
+- [x] **AC-1:** (Registrieren nach Anmelden) Given ein angemeldetes Konto und ein Gerätetoken von iOS / When die App ihr Token meldet / Then geht genau ein `POST /app/device` hinaus: Kleinbuchstaben-Hex, Umgebung aus `RSApsEnvironment`, Kopf `X-Device` = `DeviceIdentity`; einmal je Paar (Hex, Umgebung) und Prozess; nur über `AccountState.withSession` (ohne Sitzung weder Kennung gelesen noch gesendet); Fehler nur als Fallname im Protokoll; bei jedem Übergang nach `signedIn` wird das Token neu angefordert (A8-T7 bis A8-T14).
+- [x] **AC-2:** (Entfernen nach Abmelden, Variante A) Given ein angemeldetes Gerät / When die App abmeldet / Then ist die Gerätezeile beim Dienst entfernt: `POST /auth/logout` mit optionalem `X-Device` löscht bei gültiger Sitzung die Zeile (Konto der Sitzung, Gerät) vor `endSession`; fehlendes, ungültiges oder fremdes `X-Device` und eine unbekannte Sitzung ergeben weiter 204 ohne Löschung; die App sendet `X-Device` beim Abmelden, `signOut` bleibt „lokal zuerst“, `DeviceIdentity` wird mit `try?` gelesen; der Vertrag wird zuerst additiv geändert; der Kreuz-Test bleibt grün (A8-T1 bis A8-T6, A8-T25, A8-T26, A8-T30).
+- [x] **AC-3:** (Weckruf holt ab und führt aus) Given die stille Mitteilung `{"aps":{"content-available":1},"restock":{"v":1}}` / When sie die App erreicht / Then läuft `PushWakeUp.handle(isWake:)` (Erkennung nur am Schlüssel `restock`, Frist 20 s, erstes Ende gewinnt, Ergebnis `.newData` oder `.noData`, nie `.failed`) und holt über das neue abwartbare `TranscriptTrigger.wake()` ab und führt aus; Start und Vordergrund bleiben unverändert (A8-T15 bis A8-T21).
+- [x] **AC-4:** (CloudKit unverändert) Given eine CloudKit-Mitteilung geteilter Läden / When sie eintrifft / Then läuft der bisherige Zweig (`CKQueryNotification` → `SyncCoordinator.pullStore`) unverändert und ruft den Weckruf-Knoten nicht; eine fremde Nutzlast ergibt `.noData`; Test für beide Zweige (A8-T22 bis A8-T24).
+- [x] **AC-5:** (geschärft: Nachweis im Simulator über DEBUG-Auslöser, PO-Entscheidung 2026-12-08) Given der lokale Dienst (`server/scripts/dev-up.sh`) und ein eigener Simulator / When der nur in DEBUG übersetzte Auslöser denselben Weckruf-Handler mit derselben Nutzlast startet / Then holt die App im Hintergrund einen Auftrag ab und führt ihn aus, Bilder hell und dunkel, Beleg unter `docs/artifacts/feat-295-geraet-weckruf/`; der Auslöser ist Release-frei (`strings`-Nachweis). `xcrun simctl push` ist im Simulator nicht erfüllbar (Messbefund 1401). Das Wecken durch iOS (echte stille Mitteilung) wird im Gerätetest E1 belegt und ist **offene Grenze** dieses Issues (A8-T29, A8-T31, A8-T32).
+- [x] **AC-6:** (Registrieren und Entfernen belegt) Given der lokale Dienst und ein eigener Simulator (nicht Hennings Abnahme-Simulator) / When angemeldet und wieder abgemeldet wird / Then ist nach dem Anmelden genau eine Gerätezeile beim Dienst, nach dem Abmelden keine (A8-T30).
+- [x] **AC-7:** (Hintergrund-Erlaubnis) Given die gebaute Info.plist des App-Ziels / When mit `plutil` gelesen / Then ist `UIBackgroundModes` eine echte Liste mit `remote-notification` (`fetch` nur bei nachgewiesener Nutzung), der ungültige `INFOPLIST_KEY_UIBackgroundModes` ist aus `project.yml` und `project.pbxproj` entfernt, die Änderung steht in einem eigenen Commit, und die Nebenwirkung (CloudKit-Mitteilungen wecken im Hintergrund) ist genannt (A8-T27).
+- [x] **AC-8:** (Umgebung) Given Debug und Release / When die Info.plist gelesen wird / Then trägt `RSApsEnvironment` `sandbox` (Debug) bzw. `production` (Release); nur der Text „production“ ist production; `testflight.yml` ist unberührt (A8-T13, A8-T28).
+- [x] **AC-9:** (Herkunft) Given Zeile 1 der neuen App-Dateien `DeviceRegistration.swift` und `PushWakeUp.swift` / When gelesen / Then nennt sie `henemm/loose-ends`, `df675ef` und die Anpassung (Schlüssel `restock`, `RSApsEnvironment`, `TranscriptTrigger.wake()`); Zeile 1 der geänderten Dateien nennt #295 (Strukturtest).
+- [x] **AC-10:** (Protokoll) Given jede Protokollzeile in `DeviceRegistration.swift` und `PushWakeUp.swift` / When der Quelltext geprüft wird / Then enthält sie nur Fallnamen, Fehlertypen oder Statuscodes als Zahl, nie Token, Hex, Kennung, Adresse, Nutzlast oder Fehlertext (A8-T12).
+- [x] **AC-11:** (Umfang) Given der Diff / When mit `git diff --numstat origin/main -- SmartCart/` gezählt wird / Then höchstens 250 Zeilen App-Code (Schätzung 175 bis 200), Funktionen höchstens 50 Zeilen; sonst anhalten und die Zahl nennen.
+- [x] **AC-12:** (nichts Sichtbares, nichts Neues bei Apple) Given der Stand nach A8 / When geprüft / Then gibt es keine sichtbare UI-Änderung, keine neuen Texte, keine Änderung an Entitlements, `PrivacyInfo.xcprivacy`, `SmartCartApp.swift`, keine neue Abhängigkeit, keine App-Gruppen- oder `@AppStorage`-Schlüssel, keine Änderung an App-ID oder Fähigkeiten bei Apple, kein neuer Test in vollen CI-Teilen.
+- [x] **AC-13:** (Bestand) Given die Bestandssuite und die Dienst-Tests / When sie laufen / Then sind sie grün (`server/scripts/test-local.sh`, `scripts/qa-unit-tests.sh`, Strukturtests); „Executed 0 tests“ gilt nicht als Grün.
+
+## Dialog
+
+### Runde 1
+**Adversary:** Beweise je AC. Unit-Lauf 1097 Tests, TEST SUCCEEDED (test-run-output.txt), Strukturtests 24 OK (selbst gefahren), Dienst 443/443 (test-green-server.txt).
+
+Confirmation:
+  AC: AC-1
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:42
+  Evidence: Hex klein (hex, "%02x"), Umgebung RSApsEnvironment, einmal je Paar (guard sent != pair), nur ueber withSession, Fehler nur rawValue im Log (Zeile 60).
+  Status: CONFIRMED (Einschraenkung F001)
+
+Confirmation:
+  AC: AC-2
+  Code reference: server/src/auth.ts:104
+  Evidence: logout loest Sitzung auf, dropDevice mit Konto der Sitzung vor endSession; ungueltiges X-Device ueberspringt isDeviceId; unbekannte Sitzung account null; immer 204.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-2
+  Code reference: server/src/devices.ts:78
+  Evidence: DELETE ... WHERE account_id = $1 AND device = $2, Konto nie aus der Anfrage.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-2
+  Code reference: SmartCart/Claude/AccountState.swift:90
+  Evidence: logout(sessionToken:device: try? device()) nach status = .signedOut (lokal zuerst).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-2
+  Code reference: SmartCart/Claude/ServiceClient.swift:69
+  Evidence: logout und putDevice senden X-Device ueber bearer(...device:), Erfolg nur 204.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-3
+  Code reference: SmartCart/Claude/PushWakeUp.swift:57
+  Evidence: handle(isWake:) mit race (Frist 20 s, FinishOnce, erstes Ende gewinnt), fetchResult nur newData/noData; isWake nur am Schluessel restock.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-3
+  Code reference: SmartCart/Claude/TranscriptTrigger.swift:101
+  Evidence: wake() setzt pullAfterSend, haengt Waiter an, sendNow; Waiter werden nach der letzten Runde (while again) geweckt; Weckruf waehrend laufender Runde setzt again=true, also Folge-Runde mit Abholen.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-4
+  Code reference: SmartCart/AppDelegate.swift:48
+  Evidence: Weckzweig nur bei current != nil und Schluessel restock, sonst unveraenderter CKQueryNotification-Zweig (Diff nur additiv).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-5
+  Code reference: SmartCart/AppDelegate.swift:95
+  Evidence: DEBUG-Ausloeser -claudeDebugWakeAfterSeconds ruft denselben Handler mit gleicher Nutzlast; strings: Release 0, Debug 1 (release-debug-plist-strings.txt). Durchlauf mit Bildern offen fuer Phase 7, kein BROKEN.
+  Status: CONFIRMED (Teil offen)
+
+Confirmation:
+  AC: AC-7
+  Code reference: SmartCart/Generated-Info.plist:42
+  Evidence: UIBackgroundModes echte Liste; INFOPLIST_KEY_UIBackgroundModes aus project.yml entfernt, in pbxproj nicht mehr vorhanden (grep leer). fetch: BGAppRefreshTaskRequest in ReplenishmentDigest.swift:166 belegt die Nutzung. Eigener Commit 5795229.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-8
+  Code reference: SmartCart/Claude/TranscriptTrigger.swift:53
+  Evidence: PushEnvironment(infoValue:) nur "production" = production; pbxproj RS_APS_ENVIRONMENT sandbox (Debug) / production (Release); Plist-Nachweis in release-debug-plist-strings.txt; keine Aenderung an .github.
+  Status: CONFIRMED
+
+AC-6 (Zeile in der DB nach Anmelden, keine nach Abmelden): Weg verdrahtet, Durchlauf offen fuer Phase 7; Serverseite durch auth.test.ts belegt.
+
+**Implementierer:** (nicht beteiligt, kontextisoliert)
+
+### Runde 2
+**Adversary:** Gezielter Angriff auf Zustandsuebergaenge. Szenario: angemeldet, Token gemeldet (sent = Paar), Abmelden loescht die Zeile beim Dienst (AC-2), erneutes Anmelden im selben Prozess. PushWakeUp.track fordert erneut ein Token an (A8-T14), iOS liefert dasselbe Token, DeviceRegistration.register findet sent == pair und gibt .unchanged zurueck. Die Gerätezeile bleibt geloescht, der Weckruf ist bis zum Prozessneustart tot. Weder DeviceRegistration noch PushWakeUp setzen sent beim Abmelden zurueck, und kein Test deckt Abmelden-dann-Anmelden gegen register ab (grep leer in DeviceRegistrationTests/PushWakeUpTests). Gleiches bei Kontowechsel.
+
+Finding:
+  ID: F001
+  Severity: HIGH
+  Category: edge_case
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:42
+  Description: `guard sent != pair else { return .unchanged }`; sent wird nie zurueckgesetzt, auch nicht wenn der Status signedIn verlaesst (PushWakeUp.track merkt nur wasSignedIn).
+  Spec requirement: AC-1/AC-2 — Gerät nach Anmelden beim Dienst registriert; Abmelden entfernt die Zeile.
+  Conflict: Nach Abmelden (Zeile geloescht) und Wiederanmelden im selben Prozess bleibt .unchanged, keine Meldung; Weckruf dauerhaft ohne Zeile. Auch bei anderem Konto.
+  Remediation: sent beim Verlassen von signedIn verwerfen (z. B. PushWakeUp.track ruft registration.forget() bei !signedIn) und Test Abmelden, Anmelden, genau zwei POST /app/device.
+
+Weitere Punkte: PushWakeUp.current bleibt nach stop() gesetzt (PushWakeUp.swift:17): handle ruft weiter den Trigger, dessen wake nach stop() ggf. nur sendNow ausfuehrt; harmlos, LOW, kein Befund. Angepasste Bestandstests: ClaudeServiceTests T14 erweitert nur die erlaubte Dateimenge, OrderPullerTests A6-T37 filtert nur /app/device, Reihenfolge der uebrigen Pfade bleibt exakt geprueft; schwaecht nicht (Gerätemeldung hat eigene Tests). AC-9 (Zeile 1 aller Dateien nennt #295, Herkunft), AC-10 (nur rawValue in beiden Logger-Zeilen; AppDelegate-Debugzeile gibt nur Zahl), AC-11 (238+8 = 246 Zeilen App-Code, Grenze 250), AC-12 (kein Diff an SmartCartApp, Entitlements, Privacy, .github), AC-13 (Suites gruen, 1097 Tests) bestaetigt.
+
+Confirmation:
+  AC: AC-9
+  Code reference: SmartCart/Claude/PushWakeUp.swift:1
+  Evidence: Zeile 1 nennt loose-ends, df675ef, Schluessel restock, RSApsEnvironment, wake().
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-10
+  Code reference: SmartCart/Claude/PushWakeUp.swift:47
+  Evidence: einzige Protokollzeile mit rawValue; DeviceRegistration.swift:60 analog.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-11
+  Code reference: SmartCart/AppDelegate.swift:1
+  Evidence: numstat a9d270a..HEAD SmartCart/: 238 hinzu, 8 entfernt = 246.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-12
+  Code reference: SmartCart/Claude/TranscriptTrigger.swift:1
+  Evidence: keine Aenderung an Entitlements, xcprivacy, SmartCartApp.swift, .github.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-13
+  Code reference: SmartCart/Claude/TranscriptTrigger.swift:137
+  Evidence: Unit 1097 Tests gruen, Dienst 443/443, Strukturtests 24 OK; F001 ist ein ungetesteter Pfad, kein roter Test.
+  Status: CONFIRMED
+
+**Implementierer:** (nicht beteiligt)
+
+### Runde 3
+**Adversary:** Nachbesserung F001 (uncommittet). Angriffe:
+1. Wiederanmelden im selben Prozess: Schluessel enthaelt session.hashValue, neue Sitzung gibt anderen Schluessel, also erneuter POST. Test testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess: rot belegt (test-red-f001.txt: unchanged statt registered, 1 statt 2 POSTs, falscher Bearer), gruen im test-run-output.txt (passed, 1098 Tests, 1 uebersprungen, 0 Fehler; der eine Skip ist ein Bestandstest, Lauf nicht null gruen).
+2. Kontowechsel: anderes Konto heisst andere Sitzung, anderer Hash, Meldung erneut. Geschlossen.
+3. Wettlauf, alte Meldung endet nach Abmelden: sent wird mit dem Schluessel der alten Sitzung gesetzt, die neue Sitzung hat anderen Hash, also wird neu gemeldet; die alte Meldung kann die neue nicht maskieren. Offen nur: laeuft die alte Meldung noch (running), liefert register der neuen Sitzung .busy (siehe F003).
+4. AC-1 "nur ueber withSession": Vergleich und device() liegen jetzt innerhalb von withSession; ohne Sitzung wird weder Kennung gelesen noch gesendet (Test oben, Zeile 150 ff). Lesefehler der Ablage wirft AccountError.sessionUnreadable, wird zu failed(.serviceError), nie zu abgemeldet oder unchanged; CLAUDE.md-Regel eingehalten (Fallname ungenau, aber nur Protokoll).
+5. A8-T9: DeviceRegistrationTests unveraendert und gruen; gleiches Paar in derselben Sitzung sendet weiter keine zweite Anfrage (nur ein Lesen der Ablage). Nicht geschwaecht. Unnoetige POSTs: nur bei neuer Sitzung oder neuem Paar; sonst keine Netzanfrage.
+6. Datenschutz: hashValue ist ein pro Prozess zufaellig gesalzener Swift-Hash, nie geloggt oder gesendet.
+7. Umfang: App-Code 247 von 250.
+
+Confirmation:
+  AC: AC-1
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:50
+  Evidence: Vergleich, device() und putDevice innerhalb withSession; Schluessel Hex + Umgebung + Sitzungs-Hash (Zeile 51); sent erst nach Erfolg (Zeile 55). F001 geschlossen.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-2
+  Code reference: RestockTests/PushWakeUpTests.swift:162
+  Evidence: Test Abmelden, Anmelden, genau zwei POST /app/device, zweiter mit Bearer fresh; rot vor, gruen nach der Aenderung.
+  Status: CONFIRMED
+
+Finding:
+  ID: F002
+  Severity: MEDIUM
+  Category: spec_violation
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:18
+  Description: Code meldet einmal je Paar und Sitzung; Spec (Zeilen 62, 114, 277, 313) und Vertrag docs/vertrag/claude-verbindung.md:708 sagen weiter "und Prozess".
+  Spec requirement: AC-1 — einmal je Paar (Hex, Umgebung) und Prozess.
+  Conflict: Wortlaut weicht ab; die Abweichung ist technisch noetig (AC-2 loescht die Zeile), aber Spec und Vertrag sind nicht nachgezogen, A8-T9/T14 widersprechen sich im Text.
+  Remediation: Spec (AC-1, A8-T9, A8-T14, Abschnitt Zeile 114) und Vertrag auf "je Paar und Sitzung" aendern, mit PO-Freigabe der Spec-Aenderung.
+
+Finding:
+  ID: F003
+  Severity: LOW
+  Category: edge_case
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:46
+  Description: guard !running liefert .busy; endet Abmelden und Anmelden waehrend einer noch laufenden Meldung, wird die der neuen Sitzung verworfen und erst beim naechsten Token-Anlass (naechster Start) nachgeholt.
+  Spec requirement: AC-1 — bei jedem Uebergang nach signedIn wird gemeldet.
+  Conflict: sehr enges Zeitfenster (Netzanfrage laeuft waehrend Abmelden und Anmelden), Wirkung nur bis zum naechsten Prozessstart.
+  Remediation: optional, busy merken und nach Ende wiederholen; nicht blockierend.
+
+**Implementierer:** (nicht beteiligt)
+
+## Herkunft der Vorbedingungen
+
+Kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Eigene Pruefung des Schreibverdachts: `sent` (DeviceRegistration.swift:42) wird nur nach Erfolg gesetzt, Bedingung davor: erfolgreiches withSession-POST; Test fuer diesen Weg: Abmelden-dann-Anmelden: keiner (siehe F001).
+
+## Verdict
+
+VERDICT: AMBIGUOUS
+F001 ist geschlossen und belegt (Test rot vor, gruen nach der Aenderung; Kontowechsel und Wettlauf bewertet). Offen zur Entscheidung: F002 (MEDIUM) Spec und Vertrag sagen noch "je Paar und Prozess", der Code "je Paar und Sitzung"; die Abweichung ist sachlich noetig, die Spec-Aenderung braucht Nachzug und Freigabe. F003 (LOW) enges Busy-Fenster. Tests: 1098 ausgefuehrt, 0 Fehler, 1 uebersprungen (Bestandstest). AC-5/AC-6 Durchlauf offen fuer Phase 7.
+
+## Geprüfte Dateien
+
+- sha256:9cc40f7e7021736452c6796b5eeacd510df418915e60fef6fe6e09456401055c  RestockTests/PushWakeUpTests.swift
+- sha256:4b5319f381f1af22beb4b0bb519e779328e76b370f5e0a76e941223809aeea42  SmartCart/AppDelegate.swift
+- sha256:87ad822bca3ed0de1b7c9151a6cca49d3c17e7bafc9e58a212312c73c2ce4032  SmartCart/Claude/AccountState.swift
+- sha256:be53532447a65be43ad90212b7fff7a084045ab99205a956f2efd00bc3875a3d  SmartCart/Claude/DeviceRegistration.swift
+- sha256:6d02b9f1f068a3f0667906d94fa7998c1469bc60bf1d0630ae2fd6d4a1a29e18  SmartCart/Claude/PushWakeUp.swift
+- sha256:cd686f5bf07d796d533e5b5953a29c99588ce64cb63efdf207dc7c51048fff73  SmartCart/Claude/ServiceClient.swift
+- sha256:daa3fcb591e8171f3e289c4a1a2913f5987bf4672bc1a68b94701b34eb2eaf19  SmartCart/Claude/TranscriptTrigger.swift
+- sha256:f4b06663c7c65ec9b859a7a001948b0a8a4652d8bda522a18608f395264df355  SmartCart/Generated-Info.plist
+- sha256:ee8a8a957b47679381534df46470a7bea526f5883b867ff89f532a434b3b630a  server/src/auth.ts
+- sha256:586e3da273dd9907e8044c34627edb27e241e55bc45a46ca91edd558a2c1dc94  server/src/devices.ts
+
+## Prüfbasis
+
+- base: a9d270a8d3d0eda895fe7f10500d5a614df6f364
+- blob:5eb20b42c69caa0e7ee33fe31b549ac7c330d438  RestockTests/PushWakeUpTests.swift
+- blob:fa81ed0080ea17b1aea204860ad52b4513038122  SmartCart/AppDelegate.swift
+- blob:589bd8e4691534a59801544941a5c3463f05588a  SmartCart/Claude/AccountState.swift
+- blob:07c1447033061c9519436f3a17e1ab615d26bf01  SmartCart/Claude/DeviceRegistration.swift
+- blob:19c483c8802f786a5c3d678c801085d09f31ce23  SmartCart/Claude/PushWakeUp.swift
+- blob:df14549ac7aaeceaee92a5a0f84e6f9b424b1e34  SmartCart/Claude/ServiceClient.swift
+- blob:75f8799a712b6a37cfb9c90621c82289b040a688  SmartCart/Claude/TranscriptTrigger.swift
+- blob:b7cd55caf57d9a81d492a79078581c5f37524245  SmartCart/Generated-Info.plist
+- blob:bbeba35198200ceb9b1f4f6d83f09b89826806f3  server/src/auth.ts
+- blob:4835fb434ce7ef26f100a634d182c47d433898a3  server/src/devices.ts
+- fp:764084dc1d6bccde36fc9a5b76734f775d7a3acc96ac7dd780a73adb0ffa90f7  RestockTests/PushWakeUpTests.swift
+- fp:04eb84c9c32c94196dda18d826177196e8dc17e7e66399ac44f6db34725e7892  SmartCart/AppDelegate.swift
+- fp:3c4e769953863777020258ef590c52f5d42e243b3272acbe7a39e484eb186eff  SmartCart/Claude/AccountState.swift
+- fp:3a1c2cbf53752d5692f9120c76902d1927326c298021732428703f76f6359338  SmartCart/Claude/DeviceRegistration.swift
+- fp:fdd877698bd5ff73593dfe4433880a39a501dfc93a5321829ddd5e51b495c19c  SmartCart/Claude/PushWakeUp.swift
+- fp:9587b38eb98b733f2f25f6c2c031a62007f8aa10481922a63f9dd1573b991ec4  SmartCart/Claude/ServiceClient.swift
+- fp:91d55926f044377e82dd9d433eef7ff740bfb547c1e4f572a61235faab9b2e77  SmartCart/Claude/TranscriptTrigger.swift
+- fp:4c6e1c1f3310d7dd9f800104bd2e35cee4cce6311ec39c26918f01c066c394fb  SmartCart/Generated-Info.plist
+- fp:1d5f113d422bcbfa2c23cb2b39726d3d6c0713fd0b59f22f8e56d13a97d313dd  server/src/auth.ts
+- fp:50ba29d7bd9b4a7ae189d4b29db8209a56fca2bb683e2c4011d41de198f36b65  server/src/devices.ts
+
+## Geprüfte Dateien
+
+- sha256:9cc40f7e7021736452c6796b5eeacd510df418915e60fef6fe6e09456401055c  RestockTests/PushWakeUpTests.swift
+- sha256:4b5319f381f1af22beb4b0bb519e779328e76b370f5e0a76e941223809aeea42  SmartCart/AppDelegate.swift
+- sha256:87ad822bca3ed0de1b7c9151a6cca49d3c17e7bafc9e58a212312c73c2ce4032  SmartCart/Claude/AccountState.swift
+- sha256:be53532447a65be43ad90212b7fff7a084045ab99205a956f2efd00bc3875a3d  SmartCart/Claude/DeviceRegistration.swift
+- sha256:6d02b9f1f068a3f0667906d94fa7998c1469bc60bf1d0630ae2fd6d4a1a29e18  SmartCart/Claude/PushWakeUp.swift
+- sha256:cd686f5bf07d796d533e5b5953a29c99588ce64cb63efdf207dc7c51048fff73  SmartCart/Claude/ServiceClient.swift
+- sha256:daa3fcb591e8171f3e289c4a1a2913f5987bf4672bc1a68b94701b34eb2eaf19  SmartCart/Claude/TranscriptTrigger.swift
+- sha256:f4b06663c7c65ec9b859a7a001948b0a8a4652d8bda522a18608f395264df355  SmartCart/Generated-Info.plist
+- sha256:ee8a8a957b47679381534df46470a7bea526f5883b867ff89f532a434b3b630a  server/src/auth.ts
+- sha256:586e3da273dd9907e8044c34627edb27e241e55bc45a46ca91edd558a2c1dc94  server/src/devices.ts
+
+## Prüfbasis
+
+- base: a9d270a8d3d0eda895fe7f10500d5a614df6f364
+- blob:5eb20b42c69caa0e7ee33fe31b549ac7c330d438  RestockTests/PushWakeUpTests.swift
+- blob:fa81ed0080ea17b1aea204860ad52b4513038122  SmartCart/AppDelegate.swift
+- blob:589bd8e4691534a59801544941a5c3463f05588a  SmartCart/Claude/AccountState.swift
+- blob:07c1447033061c9519436f3a17e1ab615d26bf01  SmartCart/Claude/DeviceRegistration.swift
+- blob:19c483c8802f786a5c3d678c801085d09f31ce23  SmartCart/Claude/PushWakeUp.swift
+- blob:df14549ac7aaeceaee92a5a0f84e6f9b424b1e34  SmartCart/Claude/ServiceClient.swift
+- blob:75f8799a712b6a37cfb9c90621c82289b040a688  SmartCart/Claude/TranscriptTrigger.swift
+- blob:b7cd55caf57d9a81d492a79078581c5f37524245  SmartCart/Generated-Info.plist
+- blob:bbeba35198200ceb9b1f4f6d83f09b89826806f3  server/src/auth.ts
+- blob:4835fb434ce7ef26f100a634d182c47d433898a3  server/src/devices.ts
+- fp:764084dc1d6bccde36fc9a5b76734f775d7a3acc96ac7dd780a73adb0ffa90f7  RestockTests/PushWakeUpTests.swift
+- fp:04eb84c9c32c94196dda18d826177196e8dc17e7e66399ac44f6db34725e7892  SmartCart/AppDelegate.swift
+- fp:3c4e769953863777020258ef590c52f5d42e243b3272acbe7a39e484eb186eff  SmartCart/Claude/AccountState.swift
+- fp:3a1c2cbf53752d5692f9120c76902d1927326c298021732428703f76f6359338  SmartCart/Claude/DeviceRegistration.swift
+- fp:fdd877698bd5ff73593dfe4433880a39a501dfc93a5321829ddd5e51b495c19c  SmartCart/Claude/PushWakeUp.swift
+- fp:9587b38eb98b733f2f25f6c2c031a62007f8aa10481922a63f9dd1573b991ec4  SmartCart/Claude/ServiceClient.swift
+- fp:91d55926f044377e82dd9d433eef7ff740bfb547c1e4f572a61235faab9b2e77  SmartCart/Claude/TranscriptTrigger.swift
+- fp:4c6e1c1f3310d7dd9f800104bd2e35cee4cce6311ec39c26918f01c066c394fb  SmartCart/Generated-Info.plist
+- fp:1d5f113d422bcbfa2c23cb2b39726d3d6c0713fd0b59f22f8e56d13a97d313dd  server/src/auth.ts
+- fp:50ba29d7bd9b4a7ae189d4b29db8209a56fca2bb683e2c4011d41de198f36b65  server/src/devices.ts
+
+## Freigabe trotz AMBIGUOUS
+
+PO-Wort override 2026-12-08: F001 behoben und belegt; F002 Wortlaut je Sitzung im Changelog und Vertrag nachgezogen; F003 bekannte Grenze
+
+(workflow.py override-ambiguous, 2026-12-08T09:29:24)

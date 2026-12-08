@@ -15,8 +15,9 @@ enum PushEnvironment: String, Sendable {
     }
 }
 
-/// Meldet das APNs-Gerätetoken beim Dienst (`POST /app/device`), einmal je Paar (Hex, Umgebung) und Instanz, nur über
-/// `AccountState.withSession`. Ein Fehlschlag wird nicht gemerkt; das Protokoll nennt nur den Fallnamen.
+/// Meldet das APNs-Gerätetoken beim Dienst (`POST /app/device`), einmal je Paar (Hex, Umgebung) und Sitzung, nur über
+/// `AccountState.withSession`; eine neue Anmeldung (der Dienst löschte die Zeile beim Abmelden) meldet erneut. Ein
+/// Fehlschlag wird nicht gemerkt; das Protokoll nennt nur den Fallnamen.
 @MainActor final class DeviceRegistration {
     enum Failure: String, Error, Equatable {
         case unauthorized, tooManyRequests, unavailable, serviceError, cancelled, deviceIdentity
@@ -29,7 +30,7 @@ enum PushEnvironment: String, Sendable {
     private let account: AccountState
     private let device: () throws -> UUID
     private let environment: PushEnvironment
-    private var sent: String?
+    private var sent: String? // Paar und Hash der Sitzung (nie das Sitzungs-Token selbst), zuletzt erfolgreich gemeldet
     private var running = false
 
     init(account: AccountState, device: @escaping () throws -> UUID, environment: PushEnvironment = .current) {
@@ -42,19 +43,19 @@ enum PushEnvironment: String, Sendable {
     }
 
     func register(token: Data) async -> Outcome {
-        let pair = "\(Self.hex(token)) \(environment.rawValue)"
-        guard sent != pair else { return .unchanged }
         guard !running else { return .busy }
         running = true
         defer { running = false }
         do {
-            let done: Void? = try await account.withSession { client, session in
+            let outcome: Outcome? = try await account.withSession { client, session in
+                let key = "\(Self.hex(token)) \(self.environment.rawValue) \(session.hashValue)"
+                guard self.sent != key else { return .unchanged }
                 guard let id = try? self.device() else { throw Failure.deviceIdentity }
                 try await client.putDevice(token: Self.hex(token), environment: self.environment, sessionToken: session, device: id)
+                self.sent = key
+                return .registered
             }
-            guard done != nil else { return .notSignedIn }
-            sent = pair
-            return .registered
+            return outcome ?? .notSignedIn
         } catch {
             let failure = Self.failure(for: error)
             Self.logger.error("registration failed: \(failure.rawValue, privacy: .public)")

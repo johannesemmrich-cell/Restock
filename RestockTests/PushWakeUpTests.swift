@@ -157,6 +157,28 @@ import XCTest
         XCTAssertTrue(nothing.isEmpty, "ein Token ging ohne Sitzung hinaus")
     }
 
+    /// Adversary F001: Abmelden löscht die Gerätezeile beim Dienst; nach erneutem Anmelden im selben Prozess muss dasselbe
+    /// Token wieder gemeldet werden, sonst fehlt die Zeile bis zum Neustart und der Weckruf ist tot.
+    func testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess() async throws {
+        let wire = Wire([.status(204), .status(204), .status(200, #"{"sessionToken":"fresh"}"#), .status(204)])
+        let state = account(wire)
+        let push = node(account: state)
+        push.observeSignIn()
+        let first = await push.didReceive(token: Self.tokenBytes)
+        XCTAssertEqual(first, .registered)
+        await state.signOut()
+        try await settle()
+        _ = try state.beginSignIn()
+        await state.completeSignIn(identityToken: "id", code: "c")
+        XCTAssertEqual(state.status, .signedIn)
+        try await settle()
+        let second = await push.didReceive(token: Self.tokenBytes)
+        XCTAssertEqual(second, .registered, "nach erneutem Anmelden galt das Token als schon gemeldet")
+        let devices = await wire.requests.filter { $0.url?.path() == "/app/device" }
+        XCTAssertEqual(devices.count, 2, "die Gerätezeile wurde nach erneutem Anmelden nicht wieder gemeldet")
+        XCTAssertEqual(devices.last?.value(forHTTPHeaderField: "Authorization"), "Bearer fresh")
+    }
+
     // MARK: A8-T15 – Weckruf erkennen
 
     func testA8T15_OnlyTheRestockKeyIsAWake() {

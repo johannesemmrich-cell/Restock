@@ -711,7 +711,7 @@ bleibt die Zeile bis zum nächsten Anmelden desselben Geräts (es ersetzt sie) o
 Festgelegt in `docs/specs/services/claude-geraet-weckruf.md` (A8, Issue #295):
 
 - **Anmelden meldet das Token:** Bei jedem Übergang nach „angemeldet“ fordert die App ein Gerätetoken bei iOS an und meldet
-  es über `POST /app/device` (Kleinbuchstaben-Hex), einmal je Paar (Token, Umgebung) und Prozess; ein Fehlschlag wird beim
+  es über `POST /app/device` (Kleinbuchstaben-Hex), einmal je Paar (Token, Umgebung) und Sitzung (nach Abmelden und erneutem Anmelden also wieder); ein Fehlschlag wird beim
   nächsten Anlass wiederholt. Das Token wird nie bei iOS abgemeldet (das schaltete auch die CloudKit-Mitteilungen geteilter
   Läden ab).
 - **Schlüssel `restock` ist nur Anstoß:** Allein sein Vorhandensein macht eine Mitteilung zum Weckruf; sein Inhalt wird nie
