@@ -126,3 +126,14 @@ an PO-Entscheidung 2026-12-07 anpassen (ohne Entwicklermodus, Claude-Bau über T
 `claude`, `plutil` am heruntergeladenen Archiv. Kein Upload, nichts bei Apple.
 
 Vorschau: `docs/artifacts/feat-344-claude-testflight/vorschau.html` (hell/dunkel als PNG).
+
+### PO-Entscheidung (2026-12-09, ca. 14:50 MEZ, wörtlich)
+
+„Hier kommt doch nichts einfach soo in den AppStore. Das ist doch ein bewusster Schritt den ich veranlasse. Also fokussiere
+dich darauf, die Version fertig zu stellen und nicht Nebenkriegsschauplätze zu eröffnen.“
+
+Folge für den Umfang: **keine Store-Sperre** (weder Marke + `asc_check` noch Versionsschiene), keine Frage zur Testergruppe.
+Es bleibt: Eingabe `claude` im TestFlight-Ablauf (Standard aus), Schalt-Schritt vor dem Archiv (Schalter + Dienstadresse),
+Archivprüfung in jedem Lauf (belegt, dass das Paket den gewählten Zustand trägt, sonst rot vor dem Export), Strukturtests,
+T13 präzisiert (Quelle bleibt aus), `docs/testflight-setup.md`, Text von #297 an die Entscheidung vom 2026-12-07 angepasst.
+Beleg: `dry_run` mit und ohne `claude`, Werte am Archiv. Verworfen: Varianten A–D oben (Vorschau im Issue-Kommentar).
