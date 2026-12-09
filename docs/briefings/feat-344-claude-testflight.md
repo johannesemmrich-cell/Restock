@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/ci/testflight-claude-bau.md
-spec_sha256: 69cc2fb57a633c68718cb3ecac2ae7fee49532fcc75503bfbed739c8790c4550
-spec_frozen_sha256: 5e000878bf88ec2ed2ddd02891788c1de1dd403443c2ccaf308f0dc5f6e395cb
+spec_sha256: e40a7f73575c249f39c1d20eac2c90f51ee3aa712a93823f4a9a1455f439447d
+spec_frozen_sha256: 4c86f8f41b8b03c7458fa2abfc494678b64dc0ac7afb46650378850ade2833f1
 ---
 
 # PO-Briefing: feat-344-claude-testflight
@@ -12,20 +12,20 @@ spec_frozen_sha256: 5e000878bf88ec2ed2ddd02891788c1de1dd403443c2ccaf308f0dc5f6e3
 
 ## Was gebaut wird
 
-Der TestFlight-Ablauf bekommt eine Option, die für Testbauten die Claude-Verbindung samt Dienstadresse einschaltet, sonst bleibt sie aus.
+Jede Version der App, auch für TestFlight, hat die Claude-Verbindung fest eingeschaltet, ohne Schalter.
 
 ## Definition of Done
 
-Zwei Probeläufe ohne Upload (mit und ohne Option) sind grün, und das fertige Paket zeigt jeweils den gewählten Zustand.
+Das Archiv jedes TestFlight-Laufs belegt "Claude an, Adresse gesetzt", sonst bricht der Lauf ab; die Einstellungen zeigen den Abschnitt "Claude".
 
 ## Wie geprüft wird
 
-Automatische Tests prüfen Ablaufstruktur und Prüflogik an Beispieldaten; die echten Pakete und die Textänderung in #297 prüft nur eine manuelle Abnahme.
+Automatische Tests prüfen Einstellung, Prüfschritt und Oberfläche; der echte Probelauf auf main folgt erst nach dem Merge, ohne Upload.
 
 ## Kritische Anmerkungen
 
-- Keine Store-Sperre, wie von dir entschieden: Ein Claude-Bau könnte versehentlich eingereicht werden, nichts im Ablauf verhindert das.
-- Doku-Abschnitt, Diff-Umfang und #297-Text haben keinen automatischen Test, nur Sichtprüfung.
+- Weil kein Schalter existiert, trägt auch eine spätere App-Store-Version Claude; das entspricht deiner Entscheidung, ist aber unumkehrbar ohne neuen Umbau.
+- Der Probelauf mit echtem Archiv (AC-12) ist erst nach dem Merge möglich, nicht vorher.
 
 ## Freigabe-Frage
 
