@@ -75,6 +75,8 @@ final class ClaudeServiceTests: XCTestCase {
     }
 
     // MARK: T13 – Wert im Bündel
+    // Quelle aus, ohne Adresse: Der Claude-Bau entsteht nur im TestFlight-Lauf mit Eingabe `claude` (#344).
+    // Das fertige Archiv belegt der Ablaufschritt „Check Claude switch in archive“, nicht T13.
 
     func testT13_BundleHasSwitchOffAndNoServiceURL() throws {
         let value = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "RSClaudeEnabled") as? NSNumber,

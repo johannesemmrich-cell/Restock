@@ -1,0 +1,23 @@
+test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
+test_valid_off (__main__.ClaudeArchiveCheck.test_valid_off) ... ok
+test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... ok
+test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
+test_input_and_env (__main__.ClaudeBuild.test_input_and_env) ... ok
+test_set_step (__main__.ClaudeBuild.test_set_step) ... ok
+test_t13_unchanged_and_named (__main__.ClaudeBuild.test_t13_unchanged_and_named) ... ok
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... ok
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... ok
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.186s
+
+OK
+Executed 17 tests, with 0 failures
