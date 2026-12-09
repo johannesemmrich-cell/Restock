@@ -1,0 +1,24 @@
+== Durchlauf #342 2026-12-09 15:23:53 CET HEAD fb39e4c1691ff93360ea97fbf57d2347f33a561f (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Resignin-342 (7444A5A0-FE51-4268-9A41-7392DC87AB8D), Wegwerf
+** TEST BUILD SUCCEEDED **
+--- Fall delete 15:24:29
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.211 (0.213) seconds
+** TEST EXECUTE SUCCEEDED **
+2026-12-09 15:25:07.079119+0100 Restock[42270:161367777] [Metadata] Failed to refresh AppShortcut parameters with error: Error Domain=LNMetadataProviderErrorDomain Code=9004 "No app shortcuts provider mangled type name in bundle: com.johannesemmrich.Restock" UserInfo={NSLocalizedDescription=No app shortcuts provider mangled type name in bundle: com.johannesemmrich.Restock}
+2026-12-09 15:25:07.949398+0100 Restock[42270:161366296] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-09 15:25:08.337810+0100 Restock[42270:161366296] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+nachher: dev.fixture.simulator=0/0/0 dev.resignin.second=1/1/2 
+OK delete: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+--- Fall unauthorized 15:25:14
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.453 (0.459) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.453 (0.460) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.453 (0.461) seconds
+** TEST EXECUTE SUCCEEDED **
+2026-12-09 15:25:24.679036+0100 Restock[43039:161370550] [Metadata] Failed to refresh AppShortcut parameters with error: Error Domain=LNMetadataProviderErrorDomain Code=9004 "No app shortcuts provider mangled type name in bundle: com.johannesemmrich.Restock" UserInfo={NSLocalizedDescription=No app shortcuts provider mangled type name in bundle: com.johannesemmrich.Restock}
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+nachher: dev.fixture.simulator=1/1/2 dev.resignin.second=1/1/2 
+OK unauthorized: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+== Ende 2026-12-09 15:25:27 CET FAILED=0

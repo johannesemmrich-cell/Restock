@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung. Zusatz (#333): eine angenommene Sendung setzt „Letzter Abgleich“ (recordSync), solange die Sitzung noch besteht. Issue #293: addedByClaude aus der Kennungsliste.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSync.swift, Sende-Teil), angepasst für Restock (Issue #292): nur Senden (kein pull, keine Warteliste); Sitzung nur über AccountState.withSession; Merker für unveränderte und abgelehnte Abschrift; generatedAt nie in derselben Sekunde wie die letzte Sendung. Zusatz (#333): eine angenommene Sendung setzt „Letzter Abgleich“ (recordSync), solange die Sitzung noch besteht. Issue #293: addedByClaude aus der Kennungsliste. Issue #342: Merker je Sitzung (sessionEpoch).
 import Foundation
 import OSLog
 import SwiftData
@@ -21,6 +21,8 @@ import SwiftData
     private var lastContent: Data?
     /// Der Statuscode, mit dem `lastContent` abgelehnt wurde; `nil` heißt angenommen.
     private var lastRejection: Int?
+    /// Die Sitzung (`AccountState.sessionEpoch`), zu der der Merker gehört (#342).
+    private var lastEpoch: Int?
     private var lastGeneratedAt: Date?
 
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "claude-transcript")
@@ -51,6 +53,7 @@ import SwiftData
 
     private func attempt() async -> Ending {
         guard account.status == .signedIn else { return .notSignedIn }
+        let epoch = account.sessionEpoch
         let content: Data, body: Data, generatedAt: Date
         do {
             let context = container.mainContext
@@ -63,7 +66,7 @@ import SwiftData
             generatedAt = max(transcript.generatedAt, lastGeneratedAt.map { $0.addingTimeInterval(1) } ?? .distantPast)
             transcript.generatedAt = Date(timeIntervalSince1970: 0)
             content = try ClaudeTranscript.encode(transcript)
-            if content == lastContent { return lastRejection.map(Ending.rejected) ?? .unchanged }
+            if content == lastContent, epoch == lastEpoch { return lastRejection.map(Ending.rejected) ?? .unchanged }
             transcript.generatedAt = generatedAt
             body = try ClaudeTranscript.encode(transcript)
         } catch {
@@ -75,21 +78,22 @@ import SwiftData
             }
             guard sent != nil else { return .notSignedIn }
         } catch {
-            return ending(after: error, content: content)
+            return ending(after: error, content: content, epoch: epoch)
         }
-        (lastContent, lastRejection, lastGeneratedAt) = (content, nil, generatedAt)
+        lastGeneratedAt = generatedAt
+        if account.sessionEpoch == epoch { (lastContent, lastRejection, lastEpoch) = (content, nil, epoch) }
         if account.status == .signedIn { account.recordSync(at: generatedAt) }
         return .done
     }
 
     /// Nur eine 4xx außer 401, 409 und 429 ist eine Ablehnung und setzt den Merker.
-    private func ending(after error: any Error, content: Data) -> Ending {
+    private func ending(after error: any Error, content: Data, epoch: Int) -> Ending {
         switch error {
         case ServiceError.unauthorized: return .stopped(.unauthorized)
         case ServiceError.serverError: return .stopped(.serverError)
         case ServiceError.unavailable: return .stopped(.unavailable)
         case ServiceError.rejected(let code) where (400...499).contains(code):
-            (lastContent, lastRejection) = (content, code)
+            if account.sessionEpoch == epoch { (lastContent, lastRejection, lastEpoch) = (content, code, epoch) }
             return .rejected(code)
         case AccountError.sessionUnreadable: return .stopped(.sessionUnreadable)
         case is CancellationError: return .stopped(.cancelled)

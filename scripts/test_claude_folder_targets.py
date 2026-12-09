@@ -38,8 +38,8 @@ TEST_FILES = {
     "OrderExecutorTests.swift", "OrderPullerTests.swift", "OrderExecutorItemsTests.swift",
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
-# 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260).
-MAX_A2_LINES = 260
+# 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260), #342: sessionEpoch (+3).
+MAX_A2_LINES = 265
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
 KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"
