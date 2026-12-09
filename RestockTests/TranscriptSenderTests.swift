@@ -406,6 +406,112 @@ import XCTest
         XCTAssertEqual(paths.count, 2)
     }
 
+    // MARK: #342 F342-T1 … T5 – der Merker gilt nur für die Sitzung, mit der gesendet wurde
+
+    /// Neue Anmeldung über den echten Weg; die nächste Antwort am Draht muss `.token(token)` sein.
+    private func signInAgain(_ account: AccountState, file: StaticString = #filePath, line: UInt = #line) async throws {
+        _ = try account.beginSignIn()
+        await account.completeSignIn(identityToken: "id", code: "c")
+        XCTAssertEqual(account.status, .signedIn, "neue Anmeldung", file: file, line: line)
+    }
+
+    /// Der Inhalt einer gesendeten Abschrift ohne `generatedAt`.
+    private func content(_ request: URLRequest) throws -> Data {
+        var sent = try transcript(request)
+        sent.generatedAt = Date(timeIntervalSince1970: 0)
+        return try ClaudeTranscript.encode(sent)
+    }
+
+    // GIVEN angenommene Abschrift, WHEN Konto löschen und neu anmelden, THEN geht dieselbe Liste unter der neuen Sitzung hinaus.
+    func testF342T1_AfterDeleteAndNewSignInTheUnchangedTranscriptGoesOut() async throws {
+        try add("Milch")
+        let (sender, account, _, wire) = make([.status(204), .status(204), .token("T2"), .status(204)])
+        let first = await sender.send()
+        XCTAssertEqual(first, .done)
+        await account.deleteAccount()
+        XCTAssertEqual(account.status, .signedOut)
+        try await signInAgain(account)
+        nowValue += 60
+        let second = await sender.send()
+        XCTAssertEqual(second, .done, "nach Löschen und neuer Anmeldung muss die Abschrift hinausgehen")
+        let puts = await wire.requests.filter { $0.url?.path() == "/app/transcript" }
+        XCTAssertEqual(puts.count, 2)
+        guard puts.count == 2 else { return }
+        XCTAssertEqual(puts[1].value(forHTTPHeaderField: "Authorization"), "Bearer T2")
+        XCTAssertEqual(try content(puts[1]), try content(puts[0]), "Liste unverändert")
+        XCTAssertEqual(account.lastSync, nowValue)
+    }
+
+    // GIVEN angenommene Abschrift, WHEN ein anderer Weg 401 bekommt und neu angemeldet wird, THEN geht dieselbe Liste hinaus.
+    func testF342T2_AfterUnauthorizedAndNewSignInTheUnchangedTranscriptGoesOut() async throws {
+        try add("Milch")
+        let (sender, account, _, wire) = make([.status(204), .status(401), .token("T2"), .status(204)])
+        let first = await sender.send()
+        XCTAssertEqual(first, .done)
+        do {
+            _ = try await account.withSession { client, token in try await client.claimOrder(sessionToken: token, device: UUID()) }
+            XCTFail("401 erwartet")
+        } catch {
+            XCTAssertEqual(error as? ServiceError, .unauthorized)
+        }
+        XCTAssertEqual(account.status, .signedOut)
+        try await signInAgain(account)
+        let second = await sender.send()
+        XCTAssertEqual(second, .done, "nach 401 und neuer Anmeldung muss die Abschrift hinausgehen")
+        let puts = await wire.requests.filter { $0.url?.path() == "/app/transcript" }
+        XCTAssertEqual(puts.last?.value(forHTTPHeaderField: "Authorization"), "Bearer T2")
+        XCTAssertEqual(puts.count, 2)
+    }
+
+    // GIVEN eine laufende Sendung, WHEN währenddessen ab- und neu angemeldet wird, THEN hindert ihre Antwort die neue Sitzung nicht.
+    func testF342T3_AnswerOfAnEarlierSessionSetsNoMarkerForTheNewOne() async throws {
+        try add("Milch")
+        // Haken in der ersten Abschrift: Abmelden (204) und neue Anmeldung (T2), danach die Antwort der Abschrift (204).
+        let (sender, account, _, wire) = make([.status(204), .token("T2"), .status(204), .status(204)])
+        await wire.onFirst {
+            await account.signOut()
+            try? await self.signInAgain(account)
+        }
+        let first = await sender.send()
+        XCTAssertEqual(first, .done)
+        XCTAssertEqual(account.status, .signedIn)
+        let second = await sender.send()
+        XCTAssertEqual(second, .done, "die Antwort der alten Sitzung darf die neue nicht blockieren")
+        let puts = await wire.requests.filter { $0.url?.path() == "/app/transcript" }
+        XCTAssertEqual(puts.count, 2)
+        XCTAssertEqual(puts.last?.value(forHTTPHeaderField: "Authorization"), "Bearer T2")
+    }
+
+    // GIVEN eine Ablehnung, WHEN ab- und neu angemeldet wird, THEN versucht die neue Sitzung denselben Inhalt einmal.
+    func testF342T4_RejectionOfAnEarlierSessionDoesNotBlockTheNewOne() async throws {
+        try add("Milch")
+        let (sender, account, _, wire) = make([.status(400), .status(204), .token("T2"), .status(204)])
+        let first = await sender.send()
+        XCTAssertEqual(first, .rejected(400))
+        await account.signOut()
+        try await signInAgain(account)
+        let second = await sender.send()
+        XCTAssertEqual(second, .done, "die Ablehnung der alten Sitzung darf die neue nicht blockieren")
+        let puts = await wire.requests.filter { $0.url?.path() == "/app/transcript" }
+        XCTAssertEqual(puts.count, 2)
+    }
+
+    // GIVEN angenommene Abschrift, WHEN ohne neue Anmeldung erneut gesendet wird (auch nach gescheitertem Löschen),
+    // THEN bleibt es bei „unverändert“ (Gegenprobe zu T1–T4).
+    func testF342T5_WithoutNewSignInUnchangedStaysUnchanged() async throws {
+        try add("Milch")
+        let (sender, account, _, wire) = make([.status(204), .status(500)])
+        let first = await sender.send()
+        XCTAssertEqual(first, .done)
+        await account.deleteAccount()
+        XCTAssertEqual(account.status, .signedIn, "gescheitertes Löschen lässt die Sitzung")
+        nowValue += 60
+        let second = await sender.send()
+        XCTAssertEqual(second, .unchanged)
+        let puts = await wire.requests.filter { $0.url?.path() == "/app/transcript" }
+        XCTAssertEqual(puts.count, 1)
+    }
+
     // MARK: A5-T18 – Rechendauer mit rund 1000 Artikeln (AC-15)
 
     func testA5T18_LoadMakeAndEncodeOfAThousandItemsStayUnderOneSecond() throws {
