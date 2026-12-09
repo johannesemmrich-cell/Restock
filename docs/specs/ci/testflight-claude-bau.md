@@ -135,6 +135,18 @@ steht. Das Archiv wird als Artefakt heruntergeladen und mit `plutil` geprüft (`
 Rot-Beleg des Strukturtests: Lauf von `scripts/test_testflight_workflow.py` vor der Änderung an `testflight.yml` (Exit ≠ 0).
 Kein Upload, nichts in App Store Connect (nur auf Wort des PO).
 
+**Befund 2026-12-09 (Phase 6):** Die Umgebung `testflight` lässt Läufe nur von `main` zu (Branch-Policy, nur der
+Repo-Besitzer kann sie ändern). Beide Läufe vom Zweig wurden vor dem ersten Schritt abgewiesen („not allowed to deploy to
+testflight due to environment protection rules“). Der Testweg wird daher zweigeteilt:
+
+1. **Vor dem Merge (lokal):** In einer Wegwerf-Kopie des Zweigs wird der `run:`-Text von „Set Claude switch“ ausgeführt, die App
+   unsigniert archiviert (`xcodebuild archive … CODE_SIGNING_ALLOWED=NO`) und der `run:`-Text von „Check Claude switch in
+   archive“ gegen das echte Archiv ausgeführt; dasselbe ohne Schalt-Schritt für „aus“. Belegt, dass die Werte aus
+   `Generated-Info.plist` unverändert ins Archiv der App gelangen und die Prüfung beide Fälle als OK erkennt.
+2. **Nach dem Merge (Endbeleg AC-12):** die beiden `dry_run`-Läufe von `main` (`--ref main`, `claude=true` und `claude=false`).
+   Der Export läuft nur bei `!inputs.dry_run`, ein Upload ist damit ausgeschlossen. Da „aus“ der Standard ist, ändert der Merge
+   am bisherigen Verhalten nichts. Das Issue wird erst nach diesem Beleg geschlossen.
+
 ### Verworfen (PO-Entscheidung 2026-12-09)
 
 PO wörtlich: „Hier kommt doch nichts einfach soo in den AppStore. Das ist doch ein bewusster Schritt den ich veranlasse. Also
@@ -191,3 +203,4 @@ Auftrags:
 ## Changelog
 
 - 2026-12-09: Initial spec created (Umfang nach PO-Entscheidung vom 2026-12-09: keine Store-Sperre, kein asc_check, keine Versionsschiene, keine Testergruppen-Einschränkung)
+- 2026-12-09: Testweg zweigeteilt (lokales Archiv vor dem Merge, dry_run-Läufe von main danach), weil die Umgebung testflight nur main zulässt
