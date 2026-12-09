@@ -1,0 +1,25 @@
+/Users/hem/Developer/Restock/.claude/worktrees/fix-343-ergebnis-ledger/scripts/test_claude_folder_targets.py:471: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  """Inhalte aller `\( … )` in einem Aufruf (Klammern ausgeglichen, auch mehrzeilig)."""
+...............................F.F
+======================================================================
+FAIL: test_343_t17_contract_carries_half_sentence_and_paragraph (scripts.test_claude_folder_targets.ResultLedgerStructureTests.test_343_t17_contract_carries_half_sentence_and_paragraph)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/fix-343-ergebnis-ledger/scripts/test_claude_folder_targets.py", line 610, in test_343_t17_contract_carries_half_sentence_and_paragraph
+    self.assertTrue(self.HALBSATZ in text, "Halbsatz in „Zustellung“ fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Halbsatz in „Zustellung“ fehlt
+
+======================================================================
+FAIL: test_343_t17_spec_a7_no_longer_forbids_a_ledger (scripts.test_claude_folder_targets.ResultLedgerStructureTests.test_343_t17_spec_a7_no_longer_forbids_a_ledger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/fix-343-ergebnis-ledger/scripts/test_claude_folder_targets.py", line 621, in test_343_t17_spec_a7_no_longer_forbids_a_ledger
+    self.assertFalse("Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)" in text, "Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.145s
+
+FAILED (failures=2)

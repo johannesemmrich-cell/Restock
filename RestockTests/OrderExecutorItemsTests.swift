@@ -1297,7 +1297,8 @@ extension OrderExecutorItemsTests {
         let scene = try makeScene()
         for kind in Self.kinds {
             let body = try XCTUnwrap(scene.orders[kind]), id = try XCTUnwrap(scene.items[kind]).id
-            XCTAssertEqual(try await run(body).outcome, "done", kind)
+            let first = try await run(body)
+            XCTAssertEqual(first.outcome, "done", kind)
             defaults.removeObject(forKey: Self.resultKey)
             trace.events.removeAll()
             pushed = []
