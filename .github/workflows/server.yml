@@ -10,6 +10,8 @@ on:
       - "contracts/**"
       - ".dockerignore"
       - ".github/workflows/server.yml"
+      # Der Geheimnis-Scan liest das ganze Repo; mitgeschriebene Belege landen hier (#341).
+      - "docs/artifacts/**"
   push:
     branches: [main]
     paths:
@@ -17,6 +19,8 @@ on:
       - "contracts/**"
       - ".dockerignore"
       - ".github/workflows/server.yml"
+      # Der Geheimnis-Scan liest das ganze Repo; mitgeschriebene Belege landen hier (#341).
+      - "docs/artifacts/**"
 
 jobs:
   test:

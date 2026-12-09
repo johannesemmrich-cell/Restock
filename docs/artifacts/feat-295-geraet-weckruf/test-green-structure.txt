@@ -1,0 +1,29 @@
+test_first_line_names_origin_and_adaptation (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation) ... ok
+test_new_files_stay_within_line_budget (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget) ... ok
+test_no_sign_in_with_apple_capability (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_no_sign_in_with_apple_capability) ... ok
+test_no_ui_no_environment (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_no_ui_no_environment) ... ok
+test_a8_t12_first_lines (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_first_lines) ... ok
+test_a8_t12_log_lines_carry_only_case_names (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_log_lines_carry_only_case_names) ... ok
+test_a8_t12_new_files_exist_and_only_in_app_target (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_new_files_exist_and_only_in_app_target) ... ok
+test_a8_t27_background_modes_is_a_real_list (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t27_background_modes_is_a_real_list) ... ok
+test_a8_t28_aps_environment_marker (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t28_aps_environment_marker) ... ok
+test_a8_t28_testflight_workflow_unchanged (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t28_testflight_workflow_unchanged) ... ok
+test_all_targets_found (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_all_targets_found) ... ok
+test_app_files_only_in_restock (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_app_files_only_in_restock) ... ok
+test_claude_group_holds_the_app_files (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files) ... ok
+test_listed_in_ci_structural_tests (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_listed_in_ci_structural_tests) ... ok
+test_test_files_only_in_restock_tests (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_test_files_only_in_restock_tests) ... ok
+test_a6_contract_and_docs (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_contract_and_docs) ... ok
+test_a6_diff_scope (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_diff_scope) ... ok
+test_a6_first_lines_and_no_ui (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_first_lines_and_no_ui) ... ok
+test_authentication_services_only_in_section (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_authentication_services_only_in_section) ... ok
+test_new_files_only_in_their_target (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_new_files_only_in_their_target) ... ok
+test_section_budget_and_place (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_section_budget_and_place) ... ok
+test_contract_and_docs_name_the_rules (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_contract_and_docs_name_the_rules) ... ok
+test_first_line_of_sender_and_trigger_names_origin_and_adaptation (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_first_line_of_sender_and_trigger_names_origin_and_adaptation) ... ok
+test_no_ui_test_uses_the_debug_service (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_no_ui_test_uses_the_debug_service) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.280s
+
+OK

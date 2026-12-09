@@ -74,6 +74,11 @@ export async function dropToken(pool: pg.Pool, token: string, environment: Envir
   return (result.rowCount ?? 0) > 0;
 }
 
+// Drops the row (account, device) on sign-out (#295); the account always comes from the session, never from the request.
+export async function dropDevice(pool: pg.Pool, account: string, device: string): Promise<void> {
+  await pool.query("DELETE FROM device_tokens WHERE account_id = $1 AND device = $2", [account, device.toLowerCase()]);
+}
+
 // One statement: the wake-up of this device at `now`, if its last one is at least gapMs old (or there was none). Concurrent
 // calls wait on the row lock and then see the new last_woken_at, so exactly one gets the row. null = not now (or no such device).
 export async function claimWake(pool: pg.Pool, account: string, device: string, now: Date, gapMs: number): Promise<DeviceDoc | null> {

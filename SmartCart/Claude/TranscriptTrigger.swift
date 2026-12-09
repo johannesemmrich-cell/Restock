@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSyncTrigger.swift), angepasst für Restock (Issue #292, #293): ohne wake und Warteliste; onActive vor der Sendung beim Wechsel in den Vordergrund; Abholen nur nach der Sendung bei Start und Vordergrund, nie nach Speichern oder Import; startForApp hält die eine Instanz der App.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/ClaudeSyncTrigger.swift), angepasst für Restock (Issue #292, #293): ohne Warteliste; onActive vor der Sendung beim Wechsel in den Vordergrund; Abholen nur nach der Sendung bei Start und Vordergrund, nie nach Speichern oder Import; startForApp hält die eine Instanz der App. Issue #295: abwartbares wake(); startForApp baut den Weckruf-Knoten PushWakeUp.
 import CoreData
 import SwiftData
 import UIKit
@@ -21,6 +21,7 @@ import UIKit
     private var again = false
     /// Start und Vordergrund setzen es: die nächste Runde holt nach der Sendung ab. Speichern und Import setzen es nie.
     private var pullAfterSend = false
+    private var wakeWaiters: [CheckedContinuation<Void, Never>] = [] // Weckrufe, die auf das Ende der Runden warten (#295)
 
     init(
         send: @escaping () async -> Void, pull: @escaping () async -> Void = {},
@@ -49,6 +50,12 @@ import UIKit
             send: { _ = await sender.send() }, pull: { _ = await puller.pull() }, onActive: { sender.forgetRejection() }
         )
         running = trigger
+        let push = PushWakeUp(
+            account: account, registration: DeviceRegistration(account: account, device: device), wake: { await trigger.wake() },
+            registerForRemote: { UIApplication.shared.registerForRemoteNotifications() }
+        )
+        PushWakeUp.current = push
+        push.observeSignIn()
         trigger.start()
         return trigger
     }
@@ -90,6 +97,12 @@ import UIKit
         if Self.running === self { Self.running = nil }
     }
 
+    /// Der Weckruf (#295): senden, dann abholen, unter derselben Sperre; kehrt nach dieser (oder der gemerkten) Runde zurück.
+    func wake() async {
+        pullAfterSend = true
+        await withCheckedContinuation { wakeWaiters.append($0); sendNow() }
+    }
+
     /// Nur ein beendeter, erfolgreicher Import löst aus.
     func handleCloudEvent(type: NSPersistentCloudKitContainer.EventType, succeeded: Bool, endDate: Date?) {
         guard type == .import, succeeded, endDate != nil else { return }
@@ -121,6 +134,8 @@ import UIKit
                 if withPull { await pull() }
             } while again
             sending = false
+            wakeWaiters.forEach { $0.resume() }
+            wakeWaiters = []
         }
     }
 }

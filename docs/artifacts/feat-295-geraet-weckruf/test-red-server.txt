@@ -1,0 +1,12 @@
+✖ A8-T1: logout mit X-Device löscht genau die Zeile des Geräts und beendet die Sitzung (19.360958ms)
+✖ A8-T1: X-Device in Großschreibung trifft dieselbe Zeile (16.903042ms)
+✔ A8-T2: logout ohne X-Device lässt beide Zeilen stehen und beendet die Sitzung (16.750625ms)
+✔ A8-T3: fremdes, ungültiges und unbekanntes X-Device löscht nirgends etwas, Antwort bleibt 204 (17.297542ms)
+✔ A8-T4: logout mit unbekannter Sitzung löscht nichts; ohne Bearer 401, GET 405 (16.857416ms)
+✔ A8-T5: ein Claude-Token (OAuth-Zeile, keine App-Sitzung) an logout mit X-Device ändert nichts (21.76125ms)
+ℹ fail 2
+✖ failing tests:
+✔ kreuz: claude-access- und refresh-token an den app-tueren -> 401 (56.98675ms)
+✔ kreuz: gueltige app-sitzung an /mcp -> 401 mit www-authenticate (84.990333ms)
+ℹ pass 40
+ℹ tests 42

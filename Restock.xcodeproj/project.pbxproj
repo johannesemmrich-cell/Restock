@@ -75,6 +75,8 @@
 		C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29300000000000001001 /* OrderPullerTests.swift */; };
 		C0DE29300000000000002002 /* OrderExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29300000000000002001 /* OrderExecutorTests.swift */; };
 		C0DE29400000000000001002 /* OrderExecutorItemsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29400000000000001001 /* OrderExecutorItemsTests.swift */; };
+		C0DE29500000000000001002 /* DeviceRegistrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29500000000000001001 /* DeviceRegistrationTests.swift */; };
+		C0DE29500000000000002002 /* PushWakeUpTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29500000000000002001 /* PushWakeUpTests.swift */; };
 		C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000003001 /* AccountLiveServiceTests.swift */; };
 		C0DE288000000000000A0002 /* ServiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000A0001 /* ServiceClient.swift */; };
 		C0DE288000000000000B0002 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE288000000000000B0001 /* SessionStore.swift */; };
@@ -88,6 +90,8 @@
 		C0DE293000000000000B0002 /* OrderPuller.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE293000000000000B0001 /* OrderPuller.swift */; };
 		C0DE29400000000000002002 /* OrderExecutor+Items.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29400000000000002001 /* OrderExecutor+Items.swift */; };
 		C0DE29400000000000003002 /* ShoppingItem+Move.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29400000000000003001 /* ShoppingItem+Move.swift */; };
+		C0DE295000000000000A0002 /* DeviceRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE295000000000000A0001 /* DeviceRegistration.swift */; };
+		C0DE295000000000000B0002 /* PushWakeUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE295000000000000B0001 /* PushWakeUp.swift */; };
 		C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */; };
 		C0DE1620000000000000B002 /* LocalizationKeyParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */; };
 		C0DE1630000000000000B002 /* CommunityPriceCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE1630000000000000B001 /* CommunityPriceCache.swift */; };
@@ -376,6 +380,8 @@
 		C0DE29300000000000001001 /* OrderPullerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderPullerTests.swift; sourceTree = "<group>"; };
 		C0DE29300000000000002001 /* OrderExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderExecutorTests.swift; sourceTree = "<group>"; };
 		C0DE29400000000000001001 /* OrderExecutorItemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderExecutorItemsTests.swift; sourceTree = "<group>"; };
+		C0DE29500000000000001001 /* DeviceRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistrationTests.swift; sourceTree = "<group>"; };
+		C0DE29500000000000002001 /* PushWakeUpTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushWakeUpTests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000003001 /* AccountLiveServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLiveServiceTests.swift; sourceTree = "<group>"; };
 		C0DE288000000000000A0001 /* ServiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceClient.swift; sourceTree = "<group>"; };
 		C0DE288000000000000B0001 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
@@ -389,6 +395,8 @@
 		C0DE293000000000000B0001 /* OrderPuller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderPuller.swift; sourceTree = "<group>"; };
 		C0DE29400000000000002001 /* OrderExecutor+Items.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OrderExecutor+Items.swift"; sourceTree = "<group>"; };
 		C0DE29400000000000003001 /* ShoppingItem+Move.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShoppingItem+Move.swift"; sourceTree = "<group>"; };
+		C0DE295000000000000A0001 /* DeviceRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistration.swift; sourceTree = "<group>"; };
+		C0DE295000000000000B0001 /* PushWakeUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushWakeUp.swift; sourceTree = "<group>"; };
 		C0DE1620000000000000B001 /* LocalizationKeyParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationKeyParityTests.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B001 /* CommunityPriceCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceCache.swift; sourceTree = "<group>"; };
 		C0DE1630000000000000B005 /* CommunityPriceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPriceService.swift; sourceTree = "<group>"; };
@@ -674,6 +682,8 @@
 				C0DE293000000000000B0001 /* OrderPuller.swift */,
 				C0DE29400000000000002001 /* OrderExecutor+Items.swift */,
 				C0DE29400000000000003001 /* ShoppingItem+Move.swift */,
+				C0DE295000000000000A0001 /* DeviceRegistration.swift */,
+				C0DE295000000000000B0001 /* PushWakeUp.swift */,
 				0CF16E2935CF1589243EF97F /* ClaudeTranscript.swift */,
 			);
 			path = Claude;
@@ -963,6 +973,8 @@
 				C0DE29300000000000001001 /* OrderPullerTests.swift */,
 				C0DE29300000000000002001 /* OrderExecutorTests.swift */,
 				C0DE29400000000000001001 /* OrderExecutorItemsTests.swift */,
+				C0DE29500000000000001001 /* DeviceRegistrationTests.swift */,
+				C0DE29500000000000002001 /* PushWakeUpTests.swift */,
 				C0DE28900000000000003001 /* AccountLiveServiceTests.swift */,
 				C0DE17600000000000000001 /* PaywallLegalLinksTests.swift */,
 				C0DE1630000000000000B007 /* CommunityPriceTests.swift */,
@@ -1302,6 +1314,8 @@
 				C0DE293000000000000B0002 /* OrderPuller.swift in Sources */,
 				C0DE29400000000000002002 /* OrderExecutor+Items.swift in Sources */,
 				C0DE29400000000000003002 /* ShoppingItem+Move.swift in Sources */,
+				C0DE295000000000000A0002 /* DeviceRegistration.swift in Sources */,
+				C0DE295000000000000B0002 /* PushWakeUp.swift in Sources */,
 				30E6C2EC12A083FADF6AFAC1 /* PriceOverviewView.swift in Sources */,
 				724971FF469D398F3392EE4D /* ProductSuggestionChips.swift in Sources */,
 				35F5935E8A87960AE4AC2B66 /* PurchaseRecord.swift in Sources */,
@@ -1447,6 +1461,8 @@
 				C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */,
 				C0DE29300000000000002002 /* OrderExecutorTests.swift in Sources */,
 				C0DE29400000000000001002 /* OrderExecutorItemsTests.swift in Sources */,
+				C0DE29500000000000001002 /* DeviceRegistrationTests.swift in Sources */,
+				C0DE29500000000000002002 /* PushWakeUpTests.swift in Sources */,
 				C0DE28900000000000003002 /* AccountLiveServiceTests.swift in Sources */,
 				C0DE17600000000000000002 /* PaywallLegalLinksTests.swift in Sources */,
 				C0DE1630000000000000B008 /* CommunityPriceTests.swift in Sources */,
@@ -1680,7 +1696,6 @@
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Restock needs photo library access to import recipe photos.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "fetch remote-notification";
 				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -1692,6 +1707,7 @@
 				);
 				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johannesemmrich.Restock;
+				RS_APS_ENVIRONMENT = production;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -1771,7 +1787,6 @@
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Restock needs photo library access to import recipe photos.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "fetch remote-notification";
 				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -1783,6 +1798,7 @@
 				);
 				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.johannesemmrich.Restock;
+				RS_APS_ENVIRONMENT = sandbox;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = 1;

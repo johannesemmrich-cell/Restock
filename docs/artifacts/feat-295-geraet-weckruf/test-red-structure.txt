@@ -1,0 +1,76 @@
+/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py:365: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  """Inhalte aller `\( … )` in einem Aufruf (Klammern ausgeglichen, auch mehrzeilig)."""
+test_first_line_names_origin_and_adaptation (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_first_line_names_origin_and_adaptation) ... ok
+test_new_files_stay_within_line_budget (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_new_files_stay_within_line_budget) ... ok
+test_no_sign_in_with_apple_capability (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_no_sign_in_with_apple_capability) ... ok
+test_no_ui_no_environment (scripts.test_claude_folder_targets.ClaudeAccountStructureTests.test_no_ui_no_environment) ... ok
+test_a8_t12_first_lines (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_first_lines) ... FAIL
+test_a8_t12_log_lines_carry_only_case_names (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_log_lines_carry_only_case_names) ... FAIL
+test_a8_t12_new_files_exist_and_only_in_app_target (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_new_files_exist_and_only_in_app_target) ... FAIL
+test_a8_t27_background_modes_is_a_real_list (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t27_background_modes_is_a_real_list) ... FAIL
+test_a8_t28_aps_environment_marker (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t28_aps_environment_marker) ... FAIL
+test_a8_t28_testflight_workflow_unchanged (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t28_testflight_workflow_unchanged) ... ok
+test_all_targets_found (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_all_targets_found) ... ok
+test_app_files_only_in_restock (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_app_files_only_in_restock) ... ok
+test_claude_group_holds_the_app_files (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_claude_group_holds_the_app_files) ... ok
+test_listed_in_ci_structural_tests (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_listed_in_ci_structural_tests) ... ok
+test_test_files_only_in_restock_tests (scripts.test_claude_folder_targets.ClaudeFolderTargetsTests.test_test_files_only_in_restock_tests) ... ok
+test_a6_contract_and_docs (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_contract_and_docs) ... ok
+test_a6_diff_scope (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_diff_scope) ... ok
+test_a6_first_lines_and_no_ui (scripts.test_claude_folder_targets.ClaudeOrderPullingStructureTests.test_a6_first_lines_and_no_ui) ... ok
+test_authentication_services_only_in_section (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_authentication_services_only_in_section) ... ok
+test_new_files_only_in_their_target (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_new_files_only_in_their_target) ... ok
+test_section_budget_and_place (scripts.test_claude_folder_targets.ClaudeSettingsSectionTests.test_section_budget_and_place) ... ok
+test_contract_and_docs_name_the_rules (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_contract_and_docs_name_the_rules) ... ok
+test_first_line_of_sender_and_trigger_names_origin_and_adaptation (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_first_line_of_sender_and_trigger_names_origin_and_adaptation) ... ok
+test_no_ui_test_uses_the_debug_service (scripts.test_claude_folder_targets.ClaudeTranscriptSendingStructureTests.test_no_ui_test_uses_the_debug_service) ... ok
+
+======================================================================
+FAIL: test_a8_t12_first_lines (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_first_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py", line 418, in test_a8_t12_first_lines
+    self.assertTrue(path.is_file(), f"{name} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : DeviceRegistration.swift fehlt
+
+======================================================================
+FAIL: test_a8_t12_log_lines_carry_only_case_names (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_log_lines_carry_only_case_names)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py", line 432, in test_a8_t12_log_lines_carry_only_case_names
+    self.assertTrue(path.is_file(), f"{name} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : DeviceRegistration.swift fehlt
+
+======================================================================
+FAIL: test_a8_t12_new_files_exist_and_only_in_app_target (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t12_new_files_exist_and_only_in_app_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py", line 405, in test_a8_t12_new_files_exist_and_only_in_app_target
+    self.assertTrue((CLAUDE / name).is_file(), f"{name} fehlt in SmartCart/Claude/")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : DeviceRegistration.swift fehlt in SmartCart/Claude/
+
+======================================================================
+FAIL: test_a8_t27_background_modes_is_a_real_list (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t27_background_modes_is_a_real_list)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py", line 446, in test_a8_t27_background_modes_is_a_real_list
+    self.assertNotIn("INFOPLIST_KEY_UIBackgroundModes", _read(path), f"{path.name} trägt den ungültigen Schlüssel noch")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'INFOPLIST_KEY_UIBackgroundModes' unexpectedly found in 'name: Restock\noptions:\n  bundleIdPrefix: com.johannesemmrich\n  deploymentTarget:\n    iOS: \'18.0\'\ntargets:\n  Restock:\n    type: application\n    platform: iOS\n    deploymentTarget: \'18.0\'\n    sources:\n    - path: SmartCart\n    dependencies:\n    - target: SmartCartWidgets\n      embed: true\n    settings:\n      base:\n        SWIFT_VERSION: 5.9\n        PRODUCT_BUNDLE_IDENTIFIER: com.johannesemmrich.Restock\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor\n        TARGETED_DEVICE_FAMILY: 1\n        GENERATE_INFOPLIST_FILE: true\n        CURRENT_PROJECT_VERSION: 41\n        MARKETING_VERSION: 1.0.1\n        CODE_SIGN_ENTITLEMENTS: SmartCart/SmartCart.entitlements\n        CODE_SIGN_STYLE: Automatic\n        DEVELOPMENT_TEAM: XK87E2B3VR\n        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false\n        INFOPLIST_KEY_NSSupportsLiveActivities: true\n        INFOPLIST_KEY_UIBackgroundModes: "fetch remote-notification"\n        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true\n        INFOPLIST_KEY_UILaunchScreen_Generation: true\n        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\n        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\n        INFOPLIST_KEY_NSCameraUsageDescription: Restock needs camera access to scan recipe photos.\n        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Restock needs photo library access to import recipe photos.\n        INFOPLIST_KEY_UILaunchScreen_BackgroundColor: LaunchBackground\n    info:\n      path: SmartCart/Generated-Info.plist\n      properties:\n        UIAppFonts:\n        - ClashDisplay-Semibold.ttf\n        # Claude-Verbindung (Issue #288): aus, solange kein Dienst feststeht, Dienstadresse bewusst nicht gesetzt.\n        RSClaudeEnabled: false\n        # Muss hier stehen, sonst überschreibt der nächste `xcodegen generate`-Lauf die\n        # manuell in Generated-Info.plist eingetragene URL-Scheme-Registrierung stillschweigend\n        # (restock://store, restock://join, restock://receiptscan brechen dann alle) — siehe\n        # Memory "XcodeGen-Drift-Warnung".\n        CFBundleURLTypes:\n        - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)\n          CFBundleURLSchemes:\n          - restock\n  SmartCartWidgets:\n    type: app-extension\n    platform: iOS\n    deploymentTarget: \'18.0\'\n    sources:\n    - path: SmartCartWidgets\n    - path: SmartCart/Models/ShoppingActivityAttributes.swift\n    - path: SmartCart/Intents/CheckOffItemIntent.swift\n    - path: SmartCart/Intents/QuickAddControlIntent.swift\n    - path: SmartCart/Models/Store.swift\n    - path: SmartCart/Models/ShoppingItem.swift\n    - path: SmartCart/Models/PurchaseRecord.swift\n    - path: SmartCart/Models/FeedbackItem.swift\n    - path: SmartCart/Models/TodoItem.swift\n    - path: SmartCart/Models/SharedModelContainer.swift\n    - path: SmartCart/Extensions/Color+Hex.swift\n    - path: SmartCart/Services/SchemaVersions.swift\n    settings:\n      base:\n        SWIFT_VERSION: 5.9\n        PRODUCT_NAME: $(TARGET_NAME)\n        PRODUCT_BUNDLE_IDENTIFIER: com.johannesemmrich.Restock.SmartCartWidgets\n        TARGETED_DEVICE_FAMILY: 1\n        CURRENT_PROJECT_VERSION: 41\n        MARKETING_VERSION: 1.0.1\n        GENERATE_INFOPLIST_FILE: false\n        INFOPLIST_FILE: SmartCartWidgets/Info.plist\n        CODE_SIGN_ENTITLEMENTS: SmartCartWidgets/SmartCartWidgets.entitlements\n        CODE_SIGN_STYLE: Automatic\n        DEVELOPMENT_TEAM: XK87E2B3VR\n        SKIP_INSTALL: true\n        LD_RUNPATH_SEARCH_PATHS:\n        - $(inherited)\n        - \'@executable_path/Frameworks\'\n        - \'@executable_path/../../Frameworks\'\nschemes:\n  Restock:\n    build:\n      targets:\n        Restock: all\n        SmartCartWidgets: all\n    run:\n      config: Debug\n    test:\n      config: Debug\n    profile:\n      config: Release\n    analyze:\n      config: Debug\n    archive:\n      config: Release\n' : project.yml trägt den ungültigen Schlüssel noch
+
+======================================================================
+FAIL: test_a8_t28_aps_environment_marker (scripts.test_claude_folder_targets.ClaudeDeviceWakeStructureTests.test_a8_t28_aps_environment_marker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-295-geraet-weckruf/scripts/test_claude_folder_targets.py", line 455, in test_a8_t28_aps_environment_marker
+    self.assertEqual(info.get("RSApsEnvironment"), "$(RS_APS_ENVIRONMENT)")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != '$(RS_APS_ENVIRONMENT)'
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.111s
+
+FAILED (failures=5)
