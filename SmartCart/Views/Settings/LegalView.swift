@@ -149,22 +149,28 @@ struct LegalView: View {
 
     static let privacyPolicy = """
 **Datenschutzerklärung**
-Stand: Oktober 2026
+Stand: Dezember 2026
 
 ---
 
 **1. Verantwortlicher**
 
+Für die App:
 Johannes Emmrich
 Eichenaue 14, 48157 Münster
 E-Mail: support@emmrich-business.com
+
+Für den Dienst der freiwilligen Verbindung zu Claude (siehe „Verbindung zu Claude (freiwillig)“):
+HENEMM GmbH, vertreten durch den Geschäftsführer Henning Emmrich
+Eichenaue 14, 48157 Münster
+E-Mail: henning@henemm.com
 
 ---
 
 **2. Welche Daten werden verarbeitet?**
 
 **Lokale Datenspeicherung**
-Restock speichert alle Einkaufsdaten (Listen, Artikel, Geschäfte, Kaufhistorie, Preise) ausschließlich lokal auf deinem Gerät mittels SwiftData. Diese Daten verlassen dein Gerät nur im Rahmen der unten beschriebenen Dienste.
+Restock speichert alle Einkaufsdaten (Listen, Artikel, Geschäfte, Kaufhistorie, Preise) lokal auf deinem Gerät mittels SwiftData. Diese Daten verlassen dein Gerät nur im Rahmen der unten beschriebenen Dienste. Einen eigenen Dienst (Server) gibt es nur für die freiwillige Verbindung zu Claude, siehe „Verbindung zu Claude (freiwillig)“; ohne sie gibt es kein Konto bei uns und keinen Datenverkehr zu unserem Dienst.
 
 **iCloud-Synchronisierung**
 Wenn iCloud auf deinem Gerät aktiviert ist, werden die App-Daten über Apples CloudKit-Dienst zwischen deinen eigenen Apple-Geräten synchronisiert. Dabei gelten die Datenschutzrichtlinien von Apple (apple.com/legal/privacy). Restock hat keinen Zugriff auf diese iCloud-Daten.
@@ -184,6 +190,42 @@ Solange in den Einstellungen „Preise anonym mit anderen teilen" eingeschaltet 
 **Open Prices (nur nach ausdrücklicher Anmeldung)**
 Wenn du in den Einstellungen „Bons an Open Prices beitragen" einschaltest und dich mit deinem Open-Food-Facts-Konto anmeldest, werden gespeicherte Bons an Open Prices (prices.openfoodfacts.org, ein Projekt von Open Food Facts) übertragen: das Bonfoto als Nachweis (öffentlich unter der Lizenz CC BY-SA 4.0 — decke persönliche Angaben vorher ab), die von dir gewählte Filiale als OpenStreetMap-Ort, Datum sowie je erkannter Position Produktkategorie und Preis (Lizenz ODbL). Die Filiale ist dort öffentlich sichtbar und lässt deinen ungefähren Aufenthaltsort erkennen. Dein Open-Food-Facts-Nutzername erscheint dort als Beitragender. Das Zugangstoken liegt im Schlüsselbund dieses Geräts. Ausgeschaltet oder abgemeldet wird nichts übertragen. Datenschutz: world.openfoodfacts.org/privacy.
 
+**Verbindung zu Claude (freiwillig)**
+Das ist freiwillig. Ohne sie gibt es kein Konto bei uns und keinen Datenverkehr zu unserem Dienst. Du nutzt sie, indem du dich in den Einstellungen unter „Claude“ mit „Mit Apple anmelden“ anmeldest; damit entsteht dein Konto bei uns. Dann gilt zusätzlich:
+
+**Anmeldung**
+Du meldest dich nur mit Apple an. Wir fragen Apple weder nach deinem Namen noch nach deiner E-Mail-Adresse. Gespeichert wird nur die Kennung, die Apple für dich in dieser App vergibt, und der Zeitpunkt, zu dem das Konto angelegt wurde.
+
+**Was unser Dienst speichert**
+Eine Anmeldung (Sitzung) speichern wir nur als Prüfsumme, nicht im Klartext; sie endet, wenn du sie 90 Tage nicht benutzt oder wenn du dich abmeldest. Das Zugangsmerkmal, das Apple uns bei der Anmeldung gibt, speichern wir verschlüsselt, um es beim Löschen deines Kontos bei Apple zu widerrufen. Verbindest du Claude (den Konnektor in claude.ai), speichern wir dessen Zugangsdaten ebenfalls nur als Prüfsumme.
+
+**Abschrift deiner Einkaufslisten**
+Solange du angemeldet bist, schickt die App eine Abschrift deiner Einkaufslisten an den Dienst, auch wenn du Claude noch nicht verbunden hast. Je Artikel sind das der Name, die Notiz, Menge und Einheit, die Kategorie, ob er dringend ist, und der Laden. Je Laden sind es der Name, das Symbol und ob er geteilt ist. Dazu kommen die Artikel, die du in den letzten 7 Tagen erledigt hast, und die fälligen Nachkäufe mit Name, Laden und Fälligkeitstag; sie werden aus deiner Kaufhistorie abgeleitet, die Kaufhistorie selbst wird nicht gesendet. Nicht dabei sind Fotos, Namen von Mitgliedern geteilter Läden, Preise, Bons, Menüplan und Rezepte, deine Einstellungen und der Name deines Geräts. In geteilten Läden stehen auch Artikel anderer Mitglieder darin, ohne deren Namen. Außerdem steht darin, wann die Abschrift erstellt wurde. Die App sendet beim Start, wenn du zur App zurückkehrst, kurz nach Änderungen an deinen Listen und wenn der Weckruf sie weckt. Der Dienst behält nur die jeweils neueste Abschrift; jede neuere überschreibt die vorige. Sie dient dazu, dass Claude deine Listen lesen kann, wenn du Claude verbindest. „Abmelden“ hält das Senden von diesem Gerät an; die zuletzt gesendete Abschrift bleibt beim Dienst, bis du dein Konto löschst.
+
+**Aufträge aus Claude**
+Bittest du Claude, einen Artikel hinzuzufügen, abzuhaken, zu ändern, zu verschieben oder zurückzuziehen, speichert der Dienst diesen Auftrag mit seinem Inhalt (zum Beispiel Artikelname, Notiz und Menge), bis deine App ihn übernimmt, und danach das Ergebnis. Holt deine App einen Auftrag 7 Tage lang nicht ab, wird er nicht mehr ausgeführt; gespeichert bleibt er trotzdem. Aufträge und Ergebnisse bleiben gespeichert, bis du dein Konto löschst.
+
+**Kennung dieser Installation**
+Wenn die App Aufträge von Claude abholt und deren Ergebnis meldet, schickt sie eine zufällige Kennung dieser Installation mit. Die App erzeugt sie einmal selbst und legt sie im Schlüsselbund dieses Geräts ab; sie wird nicht über iCloud abgeglichen und ist kein Merkmal des Geräts wie Seriennummer oder Werbekennung. Der Dienst vermerkt sie an dem Auftrag, den dieses Gerät übernimmt, und am Ergebnis, damit ein Auftrag jeweils an ein Gerät geht und nur dieses das Ergebnis melden kann. Sie bleibt mit dem Auftrag gespeichert, bis du dein Konto löschst. Dieselbe Kennung schickt die App auch mit, wenn sie sich für den Weckruf meldet; sie wird dann zusammen mit dem Gerätetoken gespeichert.
+
+**Weckruf**
+Damit deine App Aufträge aus Claude zügig abholt, ohne dass du sie öffnen musst, kann der Dienst sie still wecken. Dafür fragt die App nach der Anmeldung und bei jedem Start, solange du angemeldet bist, bei Apple ein Gerätetoken an und schickt es an den Dienst, zusammen mit der Art des Systems (Test oder Produktion) und der Kennung dieser Installation. Das Gerätetoken ist eine Adresse, die Apple für diese App auf diesem Gerät vergibt; es enthält weder deinen Namen noch etwas aus deinen Listen. Der Dienst speichert je Gerät eines, mit dem Zeitpunkt der letzten Meldung, höchstens zehn Geräte je Konto; kommt ein elftes dazu, fällt das älteste weg. Hinterlegt Claude einen neuen Auftrag, schickt der Dienst über den Push-Dienst von Apple (APNs) eine stille Mitteilung an deine Geräte. Sie hat einen festen Inhalt, enthält nichts aus deinen Listen und zeigt nichts an; die App holt daraufhin den Auftrag ab. Der Dienst schickt je Gerät höchstens eine solche Mitteilung in 15 Minuten. Das Gerätetoken bleibt gespeichert, bis du dich auf diesem Gerät abmeldest, bis du dein Konto löschst, bis Apple es als ungültig meldet, bis dasselbe Token bei einem anderen Konto oder Gerät gemeldet wird oder bis es als ältestes von mehr als zehn Geräten wegfällt.
+
+**Wo**
+Der Dienst läuft auf einem Server der Hetzner Online GmbH in Deutschland.
+
+**Server-Protokolle**
+Wenn du den Dienst aufrufst, schreibt der Webserver deine IP-Adresse, die aufgerufene Adresse, den Zeitpunkt und den Antwortcode in ein Protokoll. Wir brauchen es, um Fehler zu finden und Missbrauch abzuwehren (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse). Die Protokolle werden nach 14 Tagen gelöscht.
+
+**Sicherungen**
+Die Datenbank des Dienstes wird nachts gesichert, verschlüsselt auf einem weiteren Rechner in Deutschland. Sicherungen werden höchstens 30 Tage aufbewahrt.
+
+**Löschen**
+In den Einstellungen unter „Claude“ löschst du mit „Konto löschen ...“ dein Konto. Das entfernt dein Konto und alle Daten, die der Dienst zu diesem Konto gespeichert hat, darunter die Abschrift deiner Listen, Aufträge und Ergebnisse und die Gerätetoken für den Weckruf, und widerruft die Anmeldung bei Apple. Vorhandene Sicherungen laufen innerhalb von 30 Tagen aus. „Abmelden“ beendet die Sitzung auf diesem Gerät und löscht das Gerätetoken dieses Geräts.
+
+**Apple und Claude**
+Bei der Anmeldung und beim Weckruf handelt Apple nach Apples Datenschutz; die stille Mitteilung stellt Apples Push-Dienst zu. Was Claude (Anthropic) mit dem macht, was du dort schreibst oder abrufst, regelt Anthropics Datenschutz, nicht dieser Text.
+
 **In-App-Käufe**
 Käufe werden ausschließlich über Apples StoreKit-Dienst abgewickelt. Restock erhält dabei keine Zahlungsinformationen oder Kontodaten.
 
@@ -194,13 +236,13 @@ Restock verwendet keine Analyse-Tools, keine Werbenetzwerke und kein Tracking. E
 
 **3. Weitergabe an Dritte**
 
-Deine Daten werden nicht verkauft oder vermarktet. Eine Weitergabe erfolgt ausschließlich im Rahmen der oben genannten Dienste (Apple CloudKit, Open Food Facts, Open Prices, OpenStreetMap-Ortssuche) und nur in dem Umfang, der für die jeweilige Funktion notwendig ist.
+Deine Daten werden nicht verkauft oder vermarktet. Eine Weitergabe erfolgt ausschließlich im Rahmen der oben genannten Dienste (Apple CloudKit, Open Food Facts, Open Prices, OpenStreetMap-Ortssuche) und nur in dem Umfang, der für die jeweilige Funktion notwendig ist. Nutzt du die Verbindung zu Claude, kommen Apple (Anmeldung) und Apples Push-Dienst (stille Mitteilung für den Weckruf) dazu; dabei gilt Apples Datenschutz.
 
 ---
 
 **4. Speicherdauer**
 
-Daten auf deinem Gerät bleiben bis zur Deinstallation der App erhalten. iCloud-Daten werden nach Apples Richtlinien verwaltet und können in den iCloud-Einstellungen gelöscht werden.
+Daten auf deinem Gerät bleiben bis zur Deinstallation der App erhalten. iCloud-Daten werden nach Apples Richtlinien verwaltet und können in den iCloud-Einstellungen gelöscht werden. Daten bei unserem Dienst (nur bei der Verbindung zu Claude) bleiben gespeichert, bis du dein Konto löschst; Ausnahmen: eine Anmeldung endet nach 90 Tagen ohne Nutzung, Server-Protokolle werden nach 14 Tagen gelöscht, Sicherungen höchstens 30 Tage aufbewahrt.
 
 ---
 
@@ -220,7 +262,7 @@ Für Anfragen wende dich an: support@emmrich-business.com
 
 **6. Datenlöschung**
 
-Alle lokalen Daten kannst du durch Deinstallation der App löschen. Für iCloud-Daten nutze Einstellungen → [dein Name] → iCloud auf deinem Gerät. Geteilte Listen-Daten bleiben in Apples CloudKit gespeichert, bis du uns unter der unten genannten Adresse um Löschung bittest.
+Alle lokalen Daten kannst du durch Deinstallation der App löschen. Für iCloud-Daten nutze Einstellungen → [dein Name] → iCloud auf deinem Gerät. Geteilte Listen-Daten bleiben in Apples CloudKit gespeichert, bis du uns unter der unten genannten Adresse um Löschung bittest. Dein Konto bei unserem Dienst löschst du selbst in den Einstellungen unter „Claude“ mit „Konto löschen ...“; das entfernt alle Daten, die der Dienst zu diesem Konto gespeichert hat.
 
 ---
 
