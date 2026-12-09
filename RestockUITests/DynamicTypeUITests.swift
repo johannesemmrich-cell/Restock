@@ -274,7 +274,7 @@ final class DynamicTypeUITests: XCTestCase {
         let heading = app.staticTexts["1. Verantwortlicher"]
         XCTAssertTrue(heading.waitForExistence(timeout: UITestWait.defaultTimeout),
                       "Überschrift „1. Verantwortlicher“ ist kein eigenes Textelement (alles ein Block?).")
-        XCTAssertFalse(legalText(app, "label CONTAINS %@ AND label CONTAINS %@", "Stand: Oktober 2026", "1. Verantwortlicher").exists,
+        XCTAssertFalse(legalText(app, "label CONTAINS %@ AND label CONTAINS %@", "Stand: Dezember 2026", "1. Verantwortlicher").exists,
                        "Titel und Abschnitt 1 stehen im selben Textelement.")
         for raw in ["———", "---"] {
             XCTAssertFalse(legalText(app, "label CONTAINS %@", raw).exists, "Rohe Trennlinie „\(raw)“ sichtbar.")
@@ -285,6 +285,17 @@ final class DynamicTypeUITests: XCTestCase {
         assertInsideWindowHorizontally(app, heading, description: "Überschrift „1. Verantwortlicher“")
         assertInsideWindowHorizontally(app, address, description: "Adress-Absatz")  // AC-14
         attach(app, "datenschutz-xxxl")
+        // Issue #298: Abschnitt der Claude-Verbindung ist ein eigenes Textelement.
+        let claudeSection = legalText(app, "label BEGINSWITH %@", "Verbindung zu Claude (freiwillig)")
+        // Der Absatz ist bei XXXL höher als der Bildschirm: geprüft wird die Existenz, nicht „antippbar“.
+        var swipes = 0
+        while !claudeSection.exists && swipes < 40 {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(claudeSection.waitForExistence(timeout: UITestWait.defaultTimeout),
+                      "Abschnitt „Verbindung zu Claude (freiwillig)“ fehlt auch nach \(swipes) Wischern.")
+        attach(app, "datenschutz-claude-abschnitt-xxxl")
         closeLegalDocument(app)
 
         // AC-12: Nutzungsbedingungen und Impressum

@@ -12,7 +12,7 @@ final class PrivacyManifestTests: XCTestCase {
         ("NSPrivacyCollectedDataTypePhotosorVideos", true),
         ("NSPrivacyCollectedDataTypePurchaseHistory", true),
         ("NSPrivacyCollectedDataTypeUserID", true),
-        ("NSPrivacyCollectedDataTypeDeviceID", false),
+        ("NSPrivacyCollectedDataTypeDeviceID", true),  // #298: Installationskennung/Gerätetoken der Claude-Verbindung
         ("NSPrivacyCollectedDataTypeCoarseLocation", true),
     ]
 
@@ -85,7 +85,7 @@ final class PrivacyManifestTests: XCTestCase {
         let source = try legalSource()
         XCTAssertFalse(source.contains("Geteilte Listen Add-on"), "Das Add-on entfällt (PO 2026-10-23)")
         XCTAssertFalse(source.contains("Premium / Add-on"))
-        XCTAssertTrue(source.contains("**Datenschutzerklärung**\nStand: Oktober 2026"), "Stand der Datenschutzerklärung")
+        XCTAssertTrue(source.contains("**Datenschutzerklärung**\nStand: Dezember 2026"), "Stand der Datenschutzerklärung")
         XCTAssertTrue(source.contains("**Nutzungsbedingungen**\nStand: Oktober 2026"), "Stand der Nutzungsbedingungen")
         XCTAssertTrue(source.contains("**Fotos geteilter Artikel**"),
                       "Abschnitt „Fotos geteilter Artikel“ fehlt in der Datenschutzerklärung")
@@ -109,7 +109,7 @@ final class PrivacyManifestTests: XCTestCase {
             .components(separatedBy: "\n\n").first, "Abschnitt „Open Prices“ fehlt")
         XCTAssertTrue(openPrices.contains("ungefähren Aufenthaltsort"), "Standort-Satz fehlt (de)")
         XCTAssertTrue(source.contains("ohne Filiale oder Standort"), "Community-Preise bleiben ohne Standort")
-        XCTAssertTrue(source.contains("**Datenschutzerklärung**\nStand: Oktober 2026"))
+        XCTAssertTrue(source.contains("**Datenschutzerklärung**\nStand: Dezember 2026"))
         let page = try String(contentsOf: repoFile("docs/appstore/datenschutz.md"), encoding: .utf8)
         let english = try XCTUnwrap(page.components(separatedBy: "## English").dropFirst().first)
         XCTAssertTrue(english.contains("approximate whereabouts"), "Standort-Satz fehlt (en)")
@@ -309,5 +309,64 @@ final class PrivacyManifestTests: XCTestCase {
                 XCTAssertEqual(value, "Noch keine Rezepte gespeichert. Gericht im Wochenplan nach rechts wischen \u{2192} \"Speichern\".")
             }
         }
+    }
+    // MARK: - Issue #298: Datenschutz der Claude-Verbindung
+
+    /// Liefert die Stellen der Titel in `text`, jeweils ab der vorigen Fundstelle gesucht (Reihenfolge).
+    private func orderedOffsets(of titles: [String], in text: String, after start: String,
+                                before end: String, file: StaticString = #filePath, line: UInt = #line) throws {
+        let from = try XCTUnwrap(text.range(of: start), "„\(start)“ fehlt", file: file, line: line)
+        let to = try XCTUnwrap(text.range(of: end, range: from.upperBound..<text.endIndex),
+                               "„\(end)“ fehlt nach „\(start)“", file: file, line: line)
+        var cursor = from.upperBound
+        for title in titles {
+            let hit = text.range(of: title, range: cursor..<to.lowerBound)
+            XCTAssertNotNil(hit, "„\(title)“ fehlt zwischen „\(start)“ und „\(end)“ oder steht in falscher Reihenfolge",
+                            file: file, line: line)
+            if let hit { cursor = hit.upperBound }
+        }
+    }
+
+    // AC-1, AC-5 (Test 1)
+    func testPrivacyPolicyHasClaudeSectionBetweenOpenPricesAndPurchases() throws {
+        let policy = LegalView.privacyPolicy
+        let titles = ["Verbindung zu Claude (freiwillig)", "Anmeldung", "Was unser Dienst speichert",
+                      "Abschrift deiner Einkaufslisten", "Aufträge aus Claude", "Kennung dieser Installation",
+                      "Weckruf", "Wo", "Server-Protokolle", "Sicherungen", "Löschen", "Apple und Claude"]
+        try orderedOffsets(of: titles.map { "**\($0)**\n" }, in: policy,
+                           after: "**Open Prices (nur nach ausdrücklicher Anmeldung)**", before: "**In-App-Käufe**")
+        for fact in ["Hetzner Online GmbH in Deutschland", "nach 14 Tagen gelöscht", "höchstens 30 Tage",
+                     "in den letzten 7 Tagen erledigt", "7 Tage lang nicht ab",
+                     "Art. 6 Abs. 1 lit. f DSGVO", "löscht das Gerätetoken dieses Geräts"] {
+            XCTAssertTrue(policy.contains(fact), "Kernaussage fehlt: „\(fact)“")
+        }
+        let controller = try XCTUnwrap(policy.components(separatedBy: "**1. Verantwortlicher**").dropFirst().first?
+            .components(separatedBy: "---").first, "Abschnitt 1 fehlt")
+        XCTAssertTrue(controller.contains("HENEMM GmbH"), "Abschnitt 1 nennt die HENEMM GmbH nicht")
+        XCTAssertTrue(controller.contains("Johannes Emmrich"), "Abschnitt 1 nennt Johannes Emmrich nicht mehr")
+    }
+
+    // AC-2 (Test 2)
+    func testPrivacyPolicyNoLongerClaimsExclusivelyLocal() {
+        let policy = LegalView.privacyPolicy
+        XCTAssertFalse(policy.contains("ausschließlich lokal"), "„ausschließlich lokal“ stimmt mit dem eigenen Dienst nicht mehr")
+        XCTAssertTrue(policy.contains("Einen eigenen Dienst (Server) gibt es nur für die freiwillige Verbindung zu Claude"),
+                      "Satz zum eigenen Dienst fehlt in „Lokale Datenspeicherung“")
+        XCTAssertTrue(policy.contains("**Keine Analyse, kein Tracking**"), "Absatz „Keine Analyse, kein Tracking“ muss bleiben")
+    }
+
+    // AC-2, AC-4 (Test 8)
+    func testEnglishPrivacyPageHasClaudeSectionAndDecemberDate() throws {
+        let page = try String(contentsOf: repoFile("docs/appstore/datenschutz.md"), encoding: .utf8)
+        let english = try XCTUnwrap(page.components(separatedBy: "## English").dropFirst().first)
+        XCTAssertTrue(english.contains("Last updated: December 2026"), "Stand (en)")
+        XCTAssertFalse(english.contains("exclusively locally"), "„exclusively locally“ (en) muss weg")
+        XCTAssertTrue(english.contains("HENEMM GmbH"), "Section 1 (en) nennt die HENEMM GmbH nicht")
+        try orderedOffsets(of: ["**Connection to Claude (voluntary)**\n"], in: english,
+                           after: "**Open Prices (only after explicit sign-in)**", before: "**In-app purchases**")
+        let german = try XCTUnwrap(page.components(separatedBy: "## Deutsch").dropFirst().first?
+            .components(separatedBy: "## English").first)
+        XCTAssertTrue(german.contains("Stand: Dezember 2026"), "Stand (de) der Datenschutzseite")
+        XCTAssertFalse(german.contains("ausschließlich lokal"), "„ausschließlich lokal“ (de) muss weg")
     }
 }
