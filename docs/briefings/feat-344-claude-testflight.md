@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/ci/testflight-claude-bau.md
+spec_sha256: f35e4a3aea596089a90c5b1eb34a7c7bdfe316c9f2db5dd053bd5155c7fdbf82
+spec_frozen_sha256: becdbd7fde85cb0843d1b90d85fbcb358949ea5fcea6e1798dccede56fbd69d1
+---
+
 # PO-Briefing: feat-344-claude-testflight
 
 - **Spec:** docs/specs/ci/testflight-claude-bau.md
