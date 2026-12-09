@@ -75,23 +75,29 @@ final class ClaudeServiceTests: XCTestCase {
     }
 
     // MARK: T13 – Wert im Bündel
+    // #344 (PO 2026-12-09): Quelle an mit Adresse, jeder Build trägt die Claude-Verbindung.
+    // Das fertige Archiv belegt der Ablaufschritt „Check Claude switch in archive“ in jedem TestFlight-Lauf.
 
-    func testT13_BundleHasSwitchOffAndNoServiceURL() throws {
+    private static let serviceURL = "https://restock.henemm.com"
+
+    func testT13_BundleHasSwitchOnAndServiceURL() throws {
         let value = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "RSClaudeEnabled") as? NSNumber,
                                   "RSClaudeEnabled fehlt im Bündel")
         XCTAssertEqual(CFGetTypeID(value), CFBooleanGetTypeID(), "RSClaudeEnabled muss ein Bool sein")
-        XCTAssertFalse(value.boolValue)
-        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "RSServiceURL"))
-        XCTAssertNil(ClaudeService.client(info: Bundle.main.infoDictionary ?? [:], transport: CountingTransport()))
+        XCTAssertTrue(value.boolValue)
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "RSServiceURL") as? String, Self.serviceURL)
+        XCTAssertNotNil(ClaudeService.client(info: Bundle.main.infoDictionary ?? [:], transport: CountingTransport()))
     }
 
     func testT13_PlistAndProjectYmlMirrorTheSwitch() throws {
         let plist = try String(contentsOf: Self.root.appending(path: "SmartCart/Generated-Info.plist"), encoding: .utf8)
-        XCTAssertTrue(plist.range(of: #"<key>RSClaudeEnabled</key>\s*<false/>"#, options: .regularExpression) != nil)
-        XCTAssertFalse(plist.contains("RSServiceURL"))
+        XCTAssertTrue(plist.range(of: #"<key>RSClaudeEnabled</key>\s*<true/>"#, options: .regularExpression) != nil)
+        XCTAssertTrue(plist.range(of: #"<key>RSServiceURL</key>\s*<string>https://restock\.henemm\.com</string>"#,
+                                  options: .regularExpression) != nil, "Generated-Info.plist ohne Dienstadresse")
         let yml = try String(contentsOf: Self.root.appending(path: "project.yml"), encoding: .utf8)
-        XCTAssertTrue(yml.range(of: #"RSClaudeEnabled:\s*false"#, options: .regularExpression) != nil, "project.yml spiegelt den Schalter nicht")
-        XCTAssertFalse(yml.contains("RSServiceURL"))
+        XCTAssertTrue(yml.range(of: #"RSClaudeEnabled:\s*true"#, options: .regularExpression) != nil, "project.yml spiegelt den Schalter nicht")
+        XCTAssertTrue(yml.range(of: #"RSServiceURL:\s*"?https://restock\.henemm\.com"?"#, options: .regularExpression) != nil,
+                      "project.yml spiegelt die Adresse nicht")
     }
 
     // MARK: T14 – Quelltext

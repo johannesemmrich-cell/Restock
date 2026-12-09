@@ -1,0 +1,23 @@
+Lokaler Archiv-Nachweis #344 · Commit b1c50c83176b5a3f6983f9be79a09a5245c29309 · 2026-12-09 17:46 CET · 27.0.1 · plutil -type vorhanden: 3
+Set-Schritt Exit 0
+== claude=true: archive exit 0 (** ARCHIVE SUCCEEDED **)
+  "RSClaudeEnabled" => true
+  "RSServiceURL" => "https://restock.henemm.com"
+  RestockShareExtension.appex: 0 Claude-Schlüssel
+  SmartCartWidgets.appex: 0 Claude-Schlüssel
+Prüfschritt Exit 0
+| Eingabe claude | Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |
+|---|---|---|---|
+| true | true (bool) | https://restock.henemm.com | OK |
+== claude=false: archive exit 0 (** ARCHIVE SUCCEEDED **)
+  "RSClaudeEnabled" => false
+  RestockShareExtension.appex: 0 Claude-Schlüssel
+  SmartCartWidgets.appex: 0 Claude-Schlüssel
+Prüfschritt Exit 0
+| Eingabe claude | Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |
+|---|---|---|---|
+| false | false (bool) | fehlt | OK |
+== Gegenprobe: Archiv an, Eingabe aus
+::error::Claude-Zustand im Archiv weicht ab: erwartet Schalter false (bool), Adresse fehlt; gefunden Schalter true (bool), Adresse https://restock.henemm.com
+Prüfschritt Exit 1 (erwartet 1)
+FERTIG

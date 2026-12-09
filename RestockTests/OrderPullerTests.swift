@@ -282,6 +282,8 @@ actor OrderWire: HTTPTransport {
     }
 
     override func setUp() async throws {
+        // #344: Die Testhost-App hat Claude an und hält schon eine Instanz; sonst lieferte startForApp deren statt der eigenen.
+        TranscriptTrigger.running?.stop()
         container = try TranscriptFixtures.container()
         suiteName = "test.\(UUID().uuidString)"
         defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))

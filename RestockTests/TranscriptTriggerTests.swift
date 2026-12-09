@@ -127,6 +127,8 @@ import XCTest
     private final class SaveCount: @unchecked Sendable { var value = 0 }
 
     override func setUp() async throws {
+        // #344: Die Testhost-App hat Claude an und hält schon eine Instanz; sonst lieferte startForApp deren statt der eigenen.
+        TranscriptTrigger.running?.stop()
         try await flushForeignContexts()
         container = try TranscriptFixtures.container()
         suiteName = "test.\(UUID().uuidString)"

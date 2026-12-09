@@ -48,7 +48,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 - Die Kategorie-Erkennung läuft über `KeywordIndex` (liegt in App-, Widget- und Teilen-Ziel); wer Stichwortlisten oder die Suche ändert, hält `RestockTests/KeywordReference.swift` als unabhängigen Vergleich aktuell und prüft `storeTypeFlags(forLowercased:)` mit (Spec `assignment-service-keyword-index.md`).
 - Siri-Phrasen enthalten keine `\(\.$parameter)`-Platzhalter für `String`-Parameter.
 - Code, der nur unter `#if DEBUG` übersetzt, fällt erst im CI-Job `release-build` auf. DEBUG-Testhilfen dürfen nicht im Release-Binary landen (Nachweis per `strings`).
-- In 1.0 abgeschaltet, nicht versehentlich einschalten: Open Prices beitragen (`OpenPricesContribution.isAvailable = false`, App Review 2.1), KI-Preisschätzung (bis zum Nachweis), Claude-Verbindung (`RSClaudeEnabled` Standard `false`).
+- In 1.0 abgeschaltet, nicht versehentlich einschalten: Open Prices beitragen (`OpenPricesContribution.isAvailable = false`, App Review 2.1), KI-Preisschätzung (bis zum Nachweis).
+- Claude-Verbindung eingeschaltet (PO 2026-12-09, #344): `RSClaudeEnabled` `true` und `RSServiceURL` in der Quelle, jeder TestFlight-Lauf prüft das am Archiv.
 
 ## Stolperfallen in UI-Tests
 

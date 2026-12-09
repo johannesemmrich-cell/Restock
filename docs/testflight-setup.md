@@ -23,6 +23,15 @@ Lokaler Upload über Xcode (Organizer) oder `xcodebuild -exportArchive` wie bish
 
 Lokaler Weg und CI teilen den Zähler in App Store Connect. Vor jedem Upload die letzte Nummer dort prüfen; nie beide Wege gleichzeitig nutzen.
 
+## Claude-Bau
+
+Jeder TestFlight-Bau trägt die Claude-Verbindung (Issue #344, PO 2026-12-09, Spec `docs/specs/ci/testflight-claude-bau.md`). Der Ablauf hat dafür keine Eingabe und keinen Schalter.
+
+- **Quelle an:** `SmartCart/Generated-Info.plist` und `project.yml` setzen `RSClaudeEnabled` auf `true` (Bool) und `RSServiceURL` auf `https://restock.henemm.com`; das prüft T13 in `RestockTests/ClaudeServiceTests.swift`. Damit hat jeder Build (Simulator, UI-Tests, Archiv) den Abschnitt „Claude“ in den Einstellungen; ohne Anmeldung geht kein Verkehr an den Dienst.
+- **Start:** `gh workflow run testflight.yml --ref main`. `dry_run` ist Standard an (nur archivieren und prüfen, kein Upload); hochgeladen wird nur von `main` mit `-f dry_run=false`.
+- **Prüfung am Archiv in jedem Lauf:** Der Schritt „Check Claude switch in archive“ liest die Info.plist der App im fertigen Archiv und verlangt immer `RSClaudeEnabled` vom Typ `bool` mit Wert `true` und genau die Adresse oben. Er schreibt eine Tabellenzeile (Schalter, Adresse, Ergebnis OK oder ABWEICHUNG) in die Zusammenfassung des Laufs; bei einer Abweichung wird er rot, bevor Signaturprüfung, Artefakt-Upload und Export laufen. Widget und Teilen-Erweiterung tragen die Schlüssel nie und werden nicht geprüft.
+- **App Store:** Die Einreichung eines Baus in den App Store ist ein bewusster Schritt des PO. Der Ablauf kennt dafür keine Sperre.
+
 ## CloudKit-Schema veröffentlichen, wenn sich die Felder von `SharedStore` ändern
 
 **Auch für `CommunityPrice` (Issue #163):** Der Record-Typ für den Community-Preispool (Felder `itemKey`, `chain`, `price`, `unit`, `observedAt`, `clientID`; Vorlage in `docs/cloudkit/private-schema-aktuell.ckdb`) muss vor dem ersten Upload mit #163 in Development angelegt (cktool-Weg unten oder erster Xcode-Lauf mit eingeschaltetem Schalter „Preise anonym mit anderen teilen“) und nach Production deployt werden. Fehlt er in Production, scheitert nur das Teilen still (Protokoll `community`), Lesen liefert nichts, die App läuft weiter. Drift-Test: `CommunityPriceTests.testSchemaFieldsMatchPublishedExport`.

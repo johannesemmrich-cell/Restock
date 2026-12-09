@@ -1,0 +1,176 @@
+# GREEN gezielt #344
+== python3 scripts/test_testflight_workflow.py
+test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
+test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... ok
+test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
+test_claude_md_rule (__main__.ClaudeBuild.test_claude_md_rule) ... ok
+test_no_input_no_env_no_set_step (__main__.ClaudeBuild.test_no_input_no_env_no_set_step) ... ok
+test_source_switch_on (__main__.ClaudeBuild.test_source_switch_on) ... ok
+test_t13_requires_on (__main__.ClaudeBuild.test_t13_requires_on) ... ok
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... ok
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... ok
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.187s
+
+OK
+Executed 17 tests, with 0 failures
+
+== Simulator-Build
+** BUILD SUCCEEDED **
+== xcodebuild test (Gerät 9F67DB93-8079-4721-961D-CCB2905564DB)
+exit 0
+Test Case '-[RestockTests.AccountWiringTests testT16_InvalidDebugArgumentsGiveNil]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ReleaseBehaviourIgnoresValidDebugArguments]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ValidDebugArgumentsGiveAddressAndToken]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_SwitchOnWithAddressUsesThePersistentStoreOnceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_WithoutSwitchOrAddressThereIsNoAccountAndNoTraffic]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT18_DebugPathKeepsTheTestSessionInMemoryOnly]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner]' passed (0.002 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.011 (0.014) seconds
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL]' passed (0.012 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' passed (0.005 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.028 (0.030) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.039 (0.045) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.039 (0.045) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testClaudeSectionVisibleWithoutDebugArguments]' passed (41.983 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConfirmedDeleteWithUnreachableServiceStaysSignedIn]' passed (18.956 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteDialogCancelChangesNothing]' passed (23.017 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testEnglishTexts]' passed (20.103 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLargestTextKeepsEverythingReachable]' passed (47.154 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLastSyncShowsTodayAfterAcceptedTranscript]' passed (12.186 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionAboveDeveloperSection]' passed (13.738 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' passed (17.136 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' passed (19.210 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThenFailedSignInShowsPlainError]' passed (18.204 seconds).
+	 Executed 11 tests, with 1 test skipped and 0 failures (0 unexpected) in 231.762 (231.775) seconds
+	 Executed 11 tests, with 1 test skipped and 0 failures (0 unexpected) in 231.762 (231.775) seconds
+	 Executed 11 tests, with 1 test skipped and 0 failures (0 unexpected) in 231.762 (231.776) seconds
+** TEST SUCCEEDED **
+
+# Fix Runde 1 (Testisolation TranscriptTrigger.running)
+== python3 scripts/test_testflight_workflow.py
+
+OK
+Executed 17 tests, with 0 failures
+
+== Simulator-Build
+** BUILD SUCCEEDED **
+== xcodebuild test (Gerät 9F67DB93-8079-4721-961D-CCB2905564DB)
+exit 0
+Test Case '-[RestockTests.AccountWiringTests testT16_InvalidDebugArgumentsGiveNil]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ReleaseBehaviourIgnoresValidDebugArguments]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ValidDebugArgumentsGiveAddressAndToken]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_SwitchOnWithAddressUsesThePersistentStoreOnceAndSendsNothing]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_WithoutSwitchOrAddressThereIsNoAccountAndNoTraffic]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT18_DebugPathKeepsTheTestSessionInMemoryOnly]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner]' passed (0.002 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL]' passed (0.010 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' passed (0.005 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.025 (0.027) seconds
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T10_AFailureIsNotRememberedAndTheSamePairIsSentAgain]' passed (0.005 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T10_ASecondCallWhileOneRunsIsBusyWithoutRequest]' passed (0.311 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T11_UnauthorizedEndsTheSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T11_UnreadableSessionStoreFailsAndStaysSignedIn]' passed (0.011 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T11_WithoutSessionNothingIsSentAndTheDeviceIsNotRead]' passed (0.000 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T12_FailuresMapToCaseNamesOnly]' passed (0.009 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T12_UnreadableDeviceSendsNothing]' passed (0.002 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T13_OnlyExactlyProductionIsProduction]' passed (0.000 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T8_HexIsLowercaseTwoDigitsPerByte]' passed (0.000 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T8_RegisterSendsOneDeviceRequestWithLowercaseHexAndTheEnvironment]' passed (0.001 seconds).
+Test Case '-[RestockTests.DeviceRegistrationTests testA8T9_SamePairIsSentOnlyOnceOtherTokenOrEnvironmentAgain]' passed (0.001 seconds).
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.341 (0.346) seconds
+Test Case '-[RestockTests.OrderPullerTests testA6T1_DeliveryProbeFiveLinesLandInTheRightStoresAndEachOrderIsReportedDone]' passed (0.101 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T23_UnauthorizedOnClaimEndsTheSessionAndLaterPullsStaySilent]' passed (0.008 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T23b_UnauthorizedOnResultEndsTheSessionAndKeepsTheLedger]' passed (0.008 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T24_RefusedResultIsDroppedAndTheNextOrdersAreStillPulled]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T25_TooManyRequestsEndsThePassWithoutRetry]' passed (0.210 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T26_ServerErrorAndOfflineEndThePassOnClaimAndOnResult]' passed (0.040 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T26b_AfterAFailedReportTheRedeliveredOrderReportsTheSameResultFromTheLedger]' passed (0.011 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T27_OtherAnswersStopAsServiceErrorWithoutAnotherRequest]' passed (0.009 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T28_UnreadableDeviceIdentitySendsNothingAndTheNextPullGoesOut]' passed (0.005 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T29_AtMostFifteenOrdersPerPassTheRestFollowsWithTheNextPull]' passed (0.005 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T30_ASecondPullDuringAPassIsBusyAndTheLockFallsInEveryEnding]' passed (0.004 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T31_WithoutASessionNothingIsSentAndTheDeviceIdentityIsNotTouched]' passed (0.008 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T31b_UnreadableSessionStoreStopsWithoutSigningOutAndAnEmptyStoreSignsOut]' passed (0.004 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T32_TheFiveOtherKindsAreReportedMissingAndThePassGoesOn]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T32b_TheFiveOtherKindsCountTowardsTheLimit]' passed (0.018 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T32c_AKindOutsideTheSixIsReportedRejectedInvalid]' passed (0.003 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T37_StartForAppSendsThenPullsAndTheNextTranscriptMarksTheNewItem]' passed (0.648 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T38_LogLinesNameOnlyCasesAndTheNewFilesKeepTheirBoundaries]' passed (0.007 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T6_DeviceIdentityIsCreatedOnceUnderItsOwnServiceAndNeverReplaced]' passed (0.004 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA6T6b_UnreadableOrBrokenDeviceIdentityStopsWithoutAnyRequestAndIsNeverOverwritten]' passed (0.004 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA7T34_FiveKindsThroughThePullerChangeTheContainerAndAreReportedDone]' passed (0.031 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA7T34b_ThePullerWaitsForTheExecutorsAwaitBeforeTheNextOrder]' passed (0.117 seconds).
+Test Case '-[RestockTests.OrderPullerTests testA7T35_AFailingSaveOnWithdrawStopsThePassWithoutAResult]' passed (0.017 seconds).
+	 Executed 23 tests, with 0 failures (0 unexpected) in 1.288 (1.293) seconds
+Test Case '-[RestockTests.PushWakeUpTests testA8T14_LaterSignInRequestsOnceAndSignOutThenSignInAgainRequestsOnceMore]' passed (0.900 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T14_SameTokenIsSentAgainAfterSignOutAndSignInInTheSameProcess]' passed (0.409 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T14_SignedInAtStartRequestsATokenOnceAndObservingTwiceObservesOnce]' passed (0.205 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T14_TokenIsForwardedOnlyWithSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T15_OnlyTheRestockKeyIsAWake]' passed (0.000 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T16_WakeRunsOnceAndEndsAsWoken]' passed (0.023 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T17_ALateWakeFinishesNothingASecondTime]' passed (0.167 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T17_DeadlineWinsWhenWakeHangs]' passed (0.103 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T17_TheDefaultDeadlineIsTwentySeconds]' passed (0.000 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T17_WakeBeforeTheDeadlineWinsAndTheTimerEndsNothing]' passed (0.306 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T18_NoResultIsEverFailed]' passed (0.000 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T19_AForeignNotificationReturnsAtOnceWithoutWake]' passed (0.001 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T22_TheWakePayloadRunsWakeOnceAndCompletesOnceWithNewData]' passed (0.333 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T24_AForeignPayloadEndsWithNoDataAndCallsNothing]' passed (0.307 seconds).
+Test Case '-[RestockTests.PushWakeUpTests testA8T24_WithoutANodeTheWakePayloadTakesTheExistingBranch]' passed (0.305 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.711 (3.715) seconds
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T19_StartSendsOnceAndASecondStartChangesNothing]' passed (0.854 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T20_SavesAreDebouncedIntoOneSendAfterTheLastOne]' passed (0.916 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T21_TriggersDuringASendLeadToExactlyOneMoreRightAfterIt]' passed (0.600 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T22_BecomingActiveCallsOnActiveBeforeSendingAndNothingElseDoes]' passed (0.126 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T23_OnlyAFinishedSuccessfulImportTriggers]' passed (0.352 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T24_ARealSaveOnAnInMemoryContainerTriggers]' passed (0.095 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T25_AFailedSendIsCaughtUpByTheNextTriggerWithoutWaiting]' passed (0.341 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T26_WithoutAnAccountNothingIsStarted]' passed (0.569 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T27_SignedOutAccountStartsObserversButNeverSends]' passed (2.793 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T28_SignedInAccountSendsTheTranscriptOnceAtStart]' passed (0.338 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA5T29_StartForAppIsIdempotent]' passed (2.994 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T33_StartSendsFirstAndPullsOnlyAfterTheSendHasEnded]' passed (0.852 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T34_BecomingActiveCallsOnActiveThenSendsThenPulls]' passed (0.343 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T35_SavesAndImportsSendButNeverPull]' passed (0.895 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T36_ActiveDuringASendLeadsToExactlyOneMoreRoundWithPull]' passed (0.616 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T36b_ASaveDuringThePullLeadsToExactlyOneMoreSendWithoutPull]' passed (0.596 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA6T36c_APullThatSavesItselfEndsAfterExactlyOneMoreSend]' passed (0.572 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA8T20_WakeSendsThenPullsAndReturnsOnlyAfterwards]' passed (0.333 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA8T20_WakeWorksWithoutAStartedTrigger]' passed (0.057 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA8T21_WakeDuringARunningPullWaitsForOneMoreFullRound]' passed (0.596 seconds).
+Test Case '-[RestockTests.TranscriptTriggerTests testA8T21_WakeDuringARunningSendWaitsAndLeadsToExactlyOneMoreRoundWithPull]' passed (0.650 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 15.489 (15.496) seconds
+	 Executed 88 tests, with 0 failures (0 unexpected) in 20.865 (20.901) seconds
+	 Executed 88 tests, with 0 failures (0 unexpected) in 20.865 (20.901) seconds
+** TEST SUCCEEDED **
+
+== scripts/qa-unit-tests.sh (volle Unit-Suite)
+Test Case '-[RestockTests.OrderPullerTests testA6T37_StartForAppSendsThenPullsAndTheNextTranscriptMarksTheNewItem]' passed (0.663 seconds).
+	 Executed 1145 tests, with 1 test skipped and 0 failures (0 unexpected) in 83.076 (83.332) seconds
+** TEST SUCCEEDED **
+qa exit 0

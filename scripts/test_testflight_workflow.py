@@ -2,7 +2,7 @@
 """Strukturtest für testflight.yml (Issue #109, Stufe A der Spec docs/specs/ci/testflight-upload-workflow.md).
 Prüft nur den Aufbau ohne Zugangsdaten; ob Signieren/Hochladen klappt, zeigt erst der Probelauf (Stufe B).
 Die einmaligen Bereichswächter von #109 (AC-12 ci.yml unverändert, AC-14 Umfang gegen origin/main) sind mit #296 entfallen."""
-import plistlib, shutil, subprocess, unittest
+import os, plistlib, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 import yaml
 
@@ -76,6 +76,106 @@ class Workflow(unittest.TestCase):
             self.assertIn(f, ar[0])
         ex = [s["run"] for s in steps(self.wf) if "-exportArchive" in s.get("run", "")]
         self.assertIn("scripts/ExportOptions-testflight.plist", ex[0])
+
+
+SERVICE_URL = "https://restock.henemm.com"
+SET_STEP, CHECK_STEP = "Set Claude switch", "Check Claude switch in archive"
+SWIFT_T13 = R / "RestockTests/ClaudeServiceTests.swift"
+
+
+def names(wf):
+    return [s.get("name", s.get("uses", "")) for s in steps(wf)]
+
+
+def step(wf, name):
+    return next((s for s in steps(wf) if s.get("name") == name), None)
+
+
+class ClaudeBuild(unittest.TestCase):
+    """#344, Spec docs/specs/ci/testflight-claude-bau.md: Quelle an, kein Schalter im Ablauf, Prüfung am Archiv."""
+
+    def setUp(self):
+        self.wf = load(WF)
+        self.on = self.wf.get("on", self.wf.get(True)) or {}
+
+    def test_no_input_no_env_no_set_step(self):  # AC-3
+        self.assertNotIn("claude", self.on["workflow_dispatch"]["inputs"], "Eingabe claude muss entfallen")
+        self.assertNotIn("CLAUDE_BUILD", WF.read_text(), "CLAUDE_BUILD muss entfallen")
+        self.assertIsNone(step(self.wf, SET_STEP), f"Schritt „{SET_STEP}“ muss entfallen")
+
+    def test_check_step_position_and_content(self):  # AC-4
+        s = step(self.wf, CHECK_STEP)
+        self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
+        self.assertNotIn("if", s, "Archivprüfung muss in jedem Lauf laufen")
+        n = names(self.wf)
+        ex = next(x.get("name") for x in steps(self.wf) if "-exportArchive" in x.get("run", ""))
+        up = next(x.get("name") for x in steps(self.wf) if "upload-artifact" in x.get("uses", ""))
+        self.assertLess(n.index("Archive"), n.index(CHECK_STEP))
+        for later in ("Check signing (dry run)", up, ex):
+            self.assertLess(n.index(CHECK_STEP), n.index(later), later)
+        run = s["run"]
+        for w in ("bool", SERVICE_URL, "GITHUB_STEP_SUMMARY", "Products/Applications"):
+            self.assertIn(w, run)
+        self.assertRegex(run, r"#.*(Widget|Erweiterung)", "Kommentar zu nicht geprüften Erweiterungen fehlt")
+
+    def test_source_switch_on(self):  # AC-1
+        info = plistlib.loads((R / "SmartCart/Generated-Info.plist").read_bytes())
+        self.assertIs(info.get("RSClaudeEnabled"), True, "Generated-Info.plist: RSClaudeEnabled nicht Bool true")
+        self.assertEqual(info.get("RSServiceURL"), SERVICE_URL)
+        props = load(R / "project.yml")["targets"]["Restock"]["info"]["properties"]
+        self.assertIs(props.get("RSClaudeEnabled"), True, "project.yml: RSClaudeEnabled nicht true")
+        self.assertEqual(props.get("RSServiceURL"), SERVICE_URL)
+
+    def test_t13_requires_on(self):  # AC-2
+        src = SWIFT_T13.read_text()
+        block = src[src.index("MARK: T13"):src.index("MARK: T14")]
+        for f in ("testT13_BundleHasSwitchOnAndServiceURL", "CFBooleanGetTypeID", "XCTAssertTrue(value.boolValue)",
+                  "XCTAssertNotNil(ClaudeService.client", SERVICE_URL, "Generated-Info.plist", "project.yml"):
+            self.assertIn(f, block)
+        self.assertNotIn("XCTAssertFalse(value.boolValue)", block)
+
+    def test_claude_md_rule(self):  # AC-9
+        line = next(l for l in (R / "CLAUDE.md").read_text().splitlines() if "In 1.0 abgeschaltet" in l)
+        self.assertNotIn("Claude-Verbindung", line, "CLAUDE.md führt Claude noch als abgeschaltet")
+        self.assertRegex((R / "CLAUDE.md").read_text(), r"Claude-Verbindung[^\n]*eingeschaltet[^\n]*#344")
+
+
+@unittest.skipUnless(shutil.which("plutil"), "plutil fehlt (nur macOS); Prüflogik nur strukturell geprüft")
+class ClaudeArchiveCheck(unittest.TestCase):
+    """AC-5, AC-6: run-Text des Prüfschritts gegen nachgebaute Archive ausführen."""
+
+    def run_check(self, info):
+        s = step(load(WF), CHECK_STEP)
+        self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
+        with tempfile.TemporaryDirectory() as t:
+            app = Path(t, "Restock.xcarchive/Products/Applications/Restock.app")
+            (app / "PlugIns/W.appex").mkdir(parents=True)
+            (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "x", **info}))
+            (app / "PlugIns/W.appex/Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "w"}))
+            summary = Path(t, "summary.md")
+            env = {k: v for k, v in os.environ.items() if k != "CLAUDE_BUILD"}
+            env.update(RUNNER_TEMP=t, GITHUB_STEP_SUMMARY=str(summary))
+            p = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", s["run"]], env=env, capture_output=True, text=True)
+            return p.returncode, summary.read_text() if summary.exists() else ""
+
+    def test_valid_on(self):
+        rc, out = self.run_check({"RSClaudeEnabled": True, "RSServiceURL": SERVICE_URL})
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"\|.*true.*\|.*OK")
+
+    def test_bad_cases(self):
+        bad = {
+            "Schalter false": {"RSClaudeEnabled": False, "RSServiceURL": SERVICE_URL},
+            "String statt Bool": {"RSClaudeEnabled": "true", "RSServiceURL": SERVICE_URL},
+            "Adresse fehlt": {"RSClaudeEnabled": True},
+            "falsche Adresse": {"RSClaudeEnabled": True, "RSServiceURL": "https://example.com"},
+            "Schalter fehlt": {"RSServiceURL": SERVICE_URL},
+        }
+        for label, info in bad.items():
+            with self.subTest(label):
+                rc, out = self.run_check(info)
+                self.assertNotEqual(rc, 0, label)
+                self.assertIn("ABWEICHUNG", out, label)
 
 
 class ExportOptions(unittest.TestCase):

@@ -56,6 +56,30 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             -skipMacroValidation ${BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$BUILD_NUMBER}
 
+      - name: Check Claude switch in archive
+        run: |
+          # Issue #344: Die Quelle hat Claude an (RSClaudeEnabled true, RSServiceURL gesetzt). Jeder Lauf belegt
+          # am fertigen Archiv, dass die App "an mit Adresse" ist, sonst endet er vor dem Export rot.
+          # Geprüft wird nur die Info.plist der App; Widget und Teilen-Erweiterung tragen die Schlüssel nie
+          # und werden bewusst nicht geprüft.
+          URL=https://restock.henemm.com
+          set -- "$RUNNER_TEMP"/Restock.xcarchive/Products/Applications/*.app/Info.plist
+          INFO="$1"
+          TYPE=$(plutil -type RSClaudeEnabled -o - "$INFO" 2>/dev/null || echo fehlt)
+          VALUE=$(plutil -extract RSClaudeEnabled raw -o - "$INFO" 2>/dev/null || echo fehlt)
+          ADDR=$(plutil -extract RSServiceURL raw -o - "$INFO" 2>/dev/null || echo fehlt)
+          RESULT=OK
+          if [ "$TYPE" != bool ] || [ "$VALUE" != true ] || [ "$ADDR" != "$URL" ]; then RESULT=ABWEICHUNG; fi
+          {
+            echo "| Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |"
+            echo "|---|---|---|"
+            echo "| $VALUE ($TYPE) | $ADDR | $RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RESULT" != OK ]; then
+            echo "::error::Claude-Zustand im Archiv weicht ab: erwartet Schalter true (bool), Adresse $URL; gefunden Schalter $VALUE ($TYPE), Adresse $ADDR"
+            exit 1
+          fi
+
       - name: Check signing (dry run)
         if: inputs.dry_run
         run: |
