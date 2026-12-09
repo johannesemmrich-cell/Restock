@@ -1,0 +1,121 @@
+# Durchlauf #343-T19 im Simulator (Issue #343, AC-12): erneute Ausgabe eines check_off nach verlorener Rückmeldung liefert „done“, nicht „stale“
+
+Zeit: 2026-12-09, 17:18 bis 17:22 Uhr MEZ (alle Zeiten unten Ortszeit MEZ = UTC+1; generatedAt, lastModified und completedAt in der Abschrift sind UTC).
+Stand: HEAD 2c94ed2424445c8fb37cee33dd3b241ee42a6043 (committet, Arbeitsstand ohne Änderung an SmartCart, RestockTests, Restock.xcodeproj, server; einzige unversionierte Datei adversary-dialog.md).
+Rechner: MacBook Pro; Dienst, Vorschaltdienst und Simulator auf demselben Rechner. Simulator: eigener Wegwerf-Simulator Restock-343-Wegwerf
+(CE840410-92F8-4385-9836-333C7A88B82B, iPhone 17 Pro, iOS 27.2), am Ende gelöscht. Kein echtes Gerät.
+Dienst: server/scripts/dev-up.sh (Wegwerf-Postgres und Dienst auf 127.0.0.1); SERVICE_URL, SESSION_TOKEN, MCP_TOKEN, DATABASE_URL aus der Zustandsdatei (Rechte 600). Kein Token steht in dieser Datei.
+Vorschaltdienst: Wegwerf-Skript im Scratchpad der Sitzung (Python, http.server, nicht im Repo): reicht jede Anfrage an SERVICE_URL durch, beantwortet aber das
+ERSTE POST /app/orders/result mit 503, ohne es weiterzureichen; protokolliert nur Methode, Pfad, Status und den Ergebnis-Körper, nie Kopfzeilen.
+App: unveränderter Debug-Build aus HEAD (xcodebuild build, Scheme Restock, Debug, derivedDataPath im Scratchpad, BUILD SUCCEEDED), per `xcrun simctl install`; keine Codeänderung, keine Fernbedienung per XCUITest.
+Sperren: /tmp/heavy-build.lock und /tmp/loose-ends-testlauf.lock per mkdir; Wartezeit rund 2,5 min (fremder UI-Testlauf eines anderen Projekts), genommen 17:18:43, frei 17:21:42.
+
+Die Oberfläche selbst wird durch #343 nicht verändert: beide Bilder zeigen die bestehende Startseite; sichtbar wird nur die Wirkung des Auftrags auf die Daten
+(Testartikel Eins abgehakt, Karte „1 Artikel ohne Laden · Testartikel Zwei“, Kopf „1 Artikel in 2 Läden“).
+
+## Wie die App bedient wurde
+
+- Start: `xcrun simctl launch <UDID> com.johannesemmrich.Restock -hasCompletedOnboarding YES -claudeDebugServiceForUITests <VORSCHALT_URL> -claudeDebugSessionForUITests <SESSION_TOKEN>
+  -seedQuickAddAssignmentForUITests -quickAddSeedStoreless` (legt Lidl, dm und zwei offene Nutzerartikel ohne Laden an, „Testartikel Eins“ und „Testartikel Zwei“).
+  Die App spricht also NUR mit dem Vorschaltdienst. Am Ende Aufräumstart mit `-clearQuickAddAssignmentSeedForUITests`.
+- Auftrag: echter MCP-Aufruf direkt an den Dienst, `curl -s -X POST <SERVICE_URL>/mcp -H "accept: application/json, text/event-stream" -H "authorization: Bearer <MCP_TOKEN>"
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"check_off","arguments":{"itemID":"<Testartikel Eins>","expectedLastModified":"<lastModified aus der Abschrift>"}}}'`.
+- „In den Vordergrund holen“: `simctl launch com.apple.Preferences`, 3 s, dann `simctl launch` der App (gleiche PID 48621 über den ganzen Durchlauf). Oben links deshalb „◀ Einstellungen“.
+- Schritt 6: `update orders set claimed_at = claimed_at - interval '11 minutes' where id = '<orderID>'` per psql, dann derselbe Vordergrundwechsel.
+- Beobachtet von außen: `psql "$DATABASE_URL"` (orders, transcripts), `get_order_result` per MCP, App-Protokoll (`simctl spawn … log stream`, Subsystem com.johannesemmrich.Restock),
+  Protokoll des Vorschaltdienstes, Bilder (`simctl io screenshot`, Erscheinungsbild light).
+
+## Ergebnis: BESTANDEN
+
+Auftrag 25A9DBCB-D839-4748-BAD6-BA32D1651E0F (check_off auf Testartikel Eins 6345CFCE-8E9F-4321-B2B1-0B45ED756721, expectedLastModified 2026-12-09T16:20:21Z).
+
+- Nach Schritt 5: Artikel abgehakt (Abschrift: in recentlyCompleted, completedAt 16:20:35Z; Bild nach-schritt-5-hell.png), `orders.result` leer, claimed_at 17:20:35;
+  get_order_result → {"state":"pending"}. Der Vorschaltdienst hat die Meldung {"itemID":"6345…","orderID":"25A9…","outcome":"done"} mit 503 beantwortet und nicht weitergereicht.
+  App-Protokoll: „pull ended: stopped(Restock.OrderPuller.Reason.serverError)“.
+- Nach Schritt 6 (claimed_at auf 17:09:35 zurückgestellt, Vordergrundwechsel): der Dienst gibt denselben Auftrag ein ZWEITES Mal aus (claim 200 um 17:20:57),
+  die App meldet aus dem Ergebnis-Ledger dasselbe Ergebnis, Byte für Byte gleich dem ersten Körper ({"itemID":"6345CFCE-…","orderID":"25A9DBCB-…","outcome":"done"}),
+  der Vorschaltdienst reicht es durch, der Dienst antwortet 204 (gespeichert). get_order_result → {"state":"done","itemID":"6345CFCE-…"} (nicht „stale“).
+  App-Protokoll: „pull ended: done“. Der Artikel bleibt abgehakt (Abschrift unverändert, generatedAt 16:20:35Z: kein zweites Speichern, keine neue Abschrift; Bild nach-schritt-6-hell.png).
+
+Ohne Ergebnis-Ledger hätte die zweite Ausgabe den erwarteten Stand (16:20:21Z) gegen den nach dem Abhaken geänderten Stand (16:20:35Z) geprüft und „rejected/stale“ gemeldet.
+
+## Belege (Auszug)
+
+App-Protokoll (Kategorie claude-orders, eine App-Sitzung, PID 48621):
+  2026-12-09 17:20:21.888 I  Restock[48621:3e5a955] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+  2026-12-09 17:20:21.896 I  Restock[48621:3e5a955] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+  2026-12-09 17:20:35.445 I  Restock[48621:3e5a955] [com.johannesemmrich.Restock:claude-orders] pull ended: stopped(Restock.OrderPuller.Reason.serverError)
+  2026-12-09 17:20:57.984 I  Restock[48621:3e5a955] [com.johannesemmrich.Restock:claude-orders] pull ended: done
+  (17:20:21 zwei leere Abholungen beim Start; 17:20:35 erste Ausgabe des Auftrags, Melden scheitert an 503; 17:20:57 zweite Ausgabe, gemerktes Ergebnis gemeldet)
+
+Vorschaltdienst (vollständig, ohne Kopfzeilen; 204 ist die Erfolgsantwort des Dienstes auf POST /app/orders/result):
+  17:20:12 GET /health -> 200 (durchgereicht)
+  17:20:21 POST /app/transcript -> 204 (durchgereicht)
+  17:20:21 POST /app/device -> 204 (durchgereicht)
+  17:20:21 POST /app/orders/claim -> 204 (durchgereicht) (leer)
+  17:20:21 POST /app/orders/claim -> 204 (durchgereicht) (leer)
+  17:20:35 POST /app/orders/claim -> 200 (durchgereicht) orderID=25A9DBCB-D839-4748-BAD6-BA32D1651E0F kind=check_off
+  17:20:35 POST /app/orders/result -> 503 (Vorschaltdienst, NICHT weitergereicht) orderID=25A9DBCB-D839-4748-BAD6-BA32D1651E0F outcome=done itemID=6345CFCE-8E9F-4321-B2B1-0B45ED756721 body={"itemID": "6345CFCE-8E9F-4321-B2B1-0B45ED756721", "orderID": "25A9DBCB-D839-4748-BAD6-BA32D1651E0F", "outcome": "done"}
+  17:20:35 POST /app/transcript -> 204 (durchgereicht)
+  17:20:57 POST /app/orders/claim -> 200 (durchgereicht) orderID=25A9DBCB-D839-4748-BAD6-BA32D1651E0F kind=check_off
+  17:20:57 POST /app/orders/result -> 204 (durchgereicht) orderID=25A9DBCB-D839-4748-BAD6-BA32D1651E0F outcome=done itemID=6345CFCE-8E9F-4321-B2B1-0B45ED756721 body={"itemID": "6345CFCE-8E9F-4321-B2B1-0B45ED756721", "orderID": "25A9DBCB-D839-4748-BAD6-BA32D1651E0F", "outcome": "done"}
+  17:20:57 POST /app/orders/claim -> 204 (durchgereicht) (leer)
+
+## Rohprotokoll
+
+2026-12-09 17:18:50 CET Sperren genommen (gewartet ab 17:16:15 CET, genommen 17:18:43 CET)
+2026-12-09 17:18:51 CET Wegwerf-Simulator Restock-343-Wegwerf (CE840410-92F8-4385-9836-333C7A88B82B), com.apple.CoreSimulator.SimRuntime.iOS-27-2, iPhone 17 Pro
+2026-12-09 17:19:09 CET Simulator gebootet
+2026-12-09 17:19:15 CET Build Debug (Scheme Restock, HEAD 2c94ed2, derivedDataPath Scratchpad)
+** BUILD SUCCEEDED **
+2026-12-09 17:19:53 CET App installiert
+2026-12-09 17:20:11 CET dev-up.sh läuft: Selbstprüfung /app/ping: mit Sitzung 204, ohne 401; Dienst http://127.0.0.1:64112
+2026-12-09 17:20:12 CET Vorschaltdienst auf http://127.0.0.1:64154 -> http://127.0.0.1:64112 (erstes POST /app/orders/result -> 503)
+2026-12-09 17:20:19 CET Schritt 5: Start mit Seed (-seedQuickAddAssignmentForUITests -quickAddSeedStoreless), Dienst = Vorschaltdienst
+com.johannesemmrich.Restock: 48621
+generatedAt 2026-12-09T16:20:21Z
+ item 6345CFCE-8E9F-4321-B2B1-0B45ED756721 Testartikel Eins None claude= False 2026-12-09T16:20:21Z
+ item 8DB506A1-712D-42ED-A0CB-BA06E86254F7 Testartikel Zwei None claude= False 2026-12-09T16:20:21Z
+2026-12-09 17:20:31 CET check_off per MCP (Dienst direkt): {"itemID":"6345CFCE-8E9F-4321-B2B1-0B45ED756721","expectedLastModified":"2026-12-09T16:20:21Z"}
+{"orderID":"25A9DBCB-D839-4748-BAD6-BA32D1651E0F","state":"pending"}
+2026-12-09 17:20:31 CET App in den Hintergrund (Einstellungen) und wieder nach vorn
+2026-12-09 17:20:42 CET nach Vordergrundwechsel
+get_order_result: {"orderID":"25A9DBCB-D839-4748-BAD6-BA32D1651E0F","kind":"check_off","state":"pending"}
+select id, kind, result, claimed_at from orders:
+25A9DBCB-D839-4748-BAD6-BA32D1651E0F|check_off|<leer>|2026-12-09 17:20:35.421+01
+generatedAt 2026-12-09T16:20:35Z
+ item 8DB506A1-712D-42ED-A0CB-BA06E86254F7 Testartikel Zwei None claude= False 2026-12-09T16:20:21Z
+ done 6345CFCE-8E9F-4321-B2B1-0B45ED756721 Testartikel Eins completedAt 2026-12-09T16:20:35Z lastModified 2026-12-09T16:20:35Z
+2026-12-09 17:20:54 CET Bild nach-schritt-5-hell.png
+2026-12-09 17:20:54 CET Schritt 6: claimed_at um 11 Minuten zurückstellen
+25A9DBCB-D839-4748-BAD6-BA32D1651E0F|2026-12-09 17:09:35.421+01
+UPDATE 1
+select id, kind, result, claimed_at from orders (vor dem Vordergrundwechsel):
+25A9DBCB-D839-4748-BAD6-BA32D1651E0F|check_off|<leer>|2026-12-09 17:09:35.421+01
+2026-12-09 17:20:54 CET App in den Hintergrund (Einstellungen) und wieder nach vorn
+2026-12-09 17:21:05 CET nach Vordergrundwechsel
+get_order_result: {"orderID":"25A9DBCB-D839-4748-BAD6-BA32D1651E0F","kind":"check_off","state":"done","itemID":"6345CFCE-8E9F-4321-B2B1-0B45ED756721"}
+select id, kind, result, claimed_at from orders (nach Schritt 6):
+25A9DBCB-D839-4748-BAD6-BA32D1651E0F|check_off|{"itemID": "6345CFCE-8E9F-4321-B2B1-0B45ED756721", "orderID": "25A9DBCB-D839-4748-BAD6-BA32D1651E0F", "outcome": "done"}|2026-12-09 17:20:57.97+01
+generatedAt 2026-12-09T16:20:35Z
+ item 8DB506A1-712D-42ED-A0CB-BA06E86254F7 Testartikel Zwei None claude= False 2026-12-09T16:20:21Z
+ done 6345CFCE-8E9F-4321-B2B1-0B45ED756721 Testartikel Eins completedAt 2026-12-09T16:20:35Z lastModified 2026-12-09T16:20:35Z
+2026-12-09 17:21:05 CET Bild nach-schritt-6-hell.png
+Gesamtübersicht orders:
+25A9DBCB-D839-4748-BAD6-BA32D1651E0F|check_off|done|t|2026-12-09 17:20:57.98+01
+2026-12-09 17:21:29 CET Aufräumstart -clearQuickAddAssignmentSeedForUITests
+2026-12-09 17:21:34 CET Vorschaltdienst beendet
+2026-12-09 17:21:38 CET dev-up.sh per SIGTERM beendet
+2026-12-09 17:21:38 CET Zustandsdatei und Wegwerf-Datenbank entfernt
+2026-12-09 17:21:42 CET Wegwerf-Simulator CE840410-92F8-4385-9836-333C7A88B82B gelöscht
+2026-12-09 17:21:42 CET Sperren freigegeben
+
+## Bilder (selbst angesehen)
+
+nach-schritt-5-hell.png (17:20:54) und nach-schritt-6-hell.png (17:21:05): Startseite, „1 Artikel in 2 Läden“, Karte „1 Artikel ohne Laden · Testartikel Zwei“,
+Testartikel Eins nicht mehr offen; beide Bilder gleich, d. h. die zweite Ausgabe hat nichts geändert.
+
+## Hinweise
+
+- Der Puller ordnet 503 als serverError ein (nicht unavailable); für den Ablauf gleichwertig: Auftrag bleibt beim Dienst offen und wird nach 10 min erneut ausgegeben.
+- Tokenprüfung: keine Token in dieser Datei; Anfragen stehen nur mit Platzhaltern (<SESSION_TOKEN>, <MCP_TOKEN>).

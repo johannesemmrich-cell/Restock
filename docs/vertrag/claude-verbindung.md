@@ -363,7 +363,8 @@ CloudKit, weder privat noch öffentlich. Eine Änderung eines anderen Mitglieds,
 
 Der Dienst vergibt jeden Auftrag an genau ein Gerät, ohne zugesagte Reihenfolge. Ein vergebener Auftrag ohne Ergebnis
 geht nach 10 Minuten beim nächsten Abholen erneut hinaus (Muster Loose Ends); deshalb ist „höchstens einmal wirksam“
-Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen). Ein zweites Ergebnis zum selben
+Pflicht der App (Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen, zusätzlich ein Ergebnis-Ledger je
+Auftragskennung bei allen sechs Arten). Ein zweites Ergebnis zum selben
 Auftrag ändert beim Dienst nichts.
 
 Eine App-Version, die eine Art noch nicht ausführt, meldet kein Ergebnis für sie; der Auftrag bleibt offen. Das gilt für
@@ -596,6 +597,14 @@ Doppelte (Kurzform): Schlüssel ist Laden plus `formalKey` des Namens, vergliche
 Laden bilden die offenen Artikel ohne Laden eine eigene Gruppe); nie unscharf, abgehakte zählen nicht, die zweite gleiche Zeile
 im selben Auftrag meldet `duplicate` auf die erste. Ein Lesefehler der Sitzungsablage beendet die Sitzung nie; der Durchgang
 endet und der nächste Anlass versucht es erneut. Kein Fehlschlag wird in einer Schleife wiederholt, und keiner hält die App auf.
+
+Jeder ausgeführte Auftrag wirkt höchstens einmal, auch für die fünf Arten auf Artikeln: Die App merkt sich je Auftragskennung das
+gemeldete Ergebnis samt Datum in einem Ergebnis-Ledger (App-Gruppe, in der App 60 Tage, der Vertrag verlangt mindestens 30), nach dem
+Speichern und vor dem Melden. Gemerkt werden `done` und jede Ablehnung aus der Prüfung des Zustands (`stale`, `missing`, `invalid`),
+nicht eine verletzte Form und nicht ein Lese- oder Speicherfehler. Kommt der Auftrag noch einmal (die Rückmeldung ging verloren), liefert
+die App nach der Formprüfung das gemerkte Ergebnis, ohne erneut zu prüfen, zu speichern oder abzugleichen. Restrisiken: Ein anderes
+Gerät hat das Ledger nicht und prüft neu (dort bleibt es bei `stale` bzw. `missing`); stürzt die App zwischen dem Speichern und dem
+Schreiben des Ledgers ab, ergibt die Wiederholung `stale` (bei `add_items` greift das Zeilen-Ledger wie beschrieben).
 
 ## Befund `lastModified` (Prüfung D0, Stand `main` 2026-12-06)
 

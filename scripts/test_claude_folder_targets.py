@@ -579,5 +579,54 @@ class ClaudeDeviceWakeStructureTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, "testflight.yml weicht von origin/main ab")
 
 
+
+def _flat(path):
+    """Text mit zusammengefasstem Leerraum, damit Zeilenumbrüche im Markdown nicht zählen."""
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+class ResultLedgerStructureTests(unittest.TestCase):
+    """Issue #343-T17: Vertrag nur ergänzt (Halbsatz und Absatz zum Ergebnis-Ledger), Spec A7 ohne „kein Ledger für die
+    fünf Arten“, `contracts/claude/` und `server/` nicht Teil des Diffs gegen `main`."""
+
+    VERTRAG = R / "docs" / "vertrag" / "claude-verbindung.md"
+    A7 = R / "docs" / "specs" / "services" / "claude-auftraege-ausfuehren.md"
+    HALBSATZ = ("(Zeilen-Ledger bei `add_items`, erwarteter Stand bei allen anderen, zusätzlich ein Ergebnis-Ledger je "
+                "Auftragskennung bei allen sechs Arten)")
+    ABSATZ = ("Jeder ausgeführte Auftrag wirkt höchstens einmal, auch für die fünf Arten auf Artikeln: Die App merkt sich je "
+              "Auftragskennung das gemeldete Ergebnis samt Datum in einem Ergebnis-Ledger (App-Gruppe, in der App 60 Tage, der "
+              "Vertrag verlangt mindestens 30), nach dem Speichern und vor dem Melden. Gemerkt werden `done` und jede Ablehnung "
+              "aus der Prüfung des Zustands (`stale`, `missing`, `invalid`), nicht eine verletzte Form und nicht ein Lese- oder "
+              "Speicherfehler. Kommt der Auftrag noch einmal (die Rückmeldung ging verloren), liefert die App nach der "
+              "Formprüfung das gemerkte Ergebnis, ohne erneut zu prüfen, zu speichern oder abzugleichen. Restrisiken: Ein "
+              "anderes Gerät hat das Ledger nicht und prüft neu (dort bleibt es bei `stale` bzw. `missing`); stürzt die App "
+              "zwischen dem Speichern und dem Schreiben des Ledgers ab, ergibt die Wiederholung `stale` (bei `add_items` greift "
+              "das Zeilen-Ledger wie beschrieben).")
+    ZEILE = ("Jede Zeile von `add_items` wirkt höchstens einmal: Die App schreibt erst nach dem erfolgreichen Speichern, zuerst "
+             "die Liste der von Claude angelegten Artikel, dann je Zeilenkennung das Ergebnis samt Datum in das Ledger")
+
+    def test_343_t17_contract_carries_half_sentence_and_paragraph(self):
+        text = _flat(self.VERTRAG)
+        self.assertTrue(self.HALBSATZ in text, "Halbsatz in „Zustellung“ fehlt")
+        self.assertTrue(self.ABSATZ in text, "neuer Absatz zum Ergebnis-Ledger fehlt oder weicht ab")
+        self.assertTrue(self.ZEILE in text, "der Absatz „Jede Zeile von add_items …“ wurde verändert")
+        self.assertTrue("| 429, 5xx, Netzfehler, Zeitüberschreitung |" in text, "Tabellenzeile „429, 5xx …“ fehlt")
+        start = text.index(self.ZEILE)
+        self.assertGreater(text.index(self.ABSATZ), start, "der neue Absatz steht nicht nach „Jede Zeile …“")
+        end = text.index("keiner hält die App auf.", start)
+        self.assertGreater(text.index(self.ABSATZ), end, "der neue Absatz steht vor dem Ende des Absatzes „Jede Zeile …“")
+
+    def test_343_t17_spec_a7_no_longer_forbids_a_ledger(self):
+        text = _flat(self.A7)
+        self.assertFalse("Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)" in text, "Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)")
+        self.assertFalse("schreiben **weder Ledger noch Kennungsliste**" in text, "schreiben **weder Ledger noch Kennungsliste**")
+
+    def test_343_t17_contracts_and_server_untouched(self):
+        if _git("rev-parse", "--verify", "origin/main") is None:
+            self.skipTest("origin/main nicht verfügbar")
+        diff = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "contracts/claude", "server"],
+                              cwd=R, capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(diff, "", f"contracts/claude oder server im Diff: {diff}")
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 entity_id: claude-auftraege-ausfuehren
 type: feature
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 status: draft
 workflow: feat-294-auftragsarten
 tags: [feature, claude-verbindung, auftraege, check_off, uncheck, update_item, move_item, withdraw_item, lastModified, issue-294, epic-279]
@@ -69,7 +69,7 @@ PBXSourcesBuildPhase) und die neue Testdatei nur in `RestockTests`. Die Fassade 
 
 | Entität | Art | Zweck |
 |---|---|---|
-| `OrderExecutor`, `OrderExecution`, `OrderLedger` (A6) | erweitert | Verteiler, Formprüfung, Ergebnisse; das Ledger bleibt unberührt (siehe „Ledger und Kennungsliste“) |
+| `OrderExecutor`, `OrderExecution`, `OrderLedger` (A6) | erweitert | Verteiler, Formprüfung, Ergebnisse; Zeilen-Ledger und Kennungsliste bleiben unberührt, neu das Ergebnis-Ledger je Auftrag (#343, Spec `claude-auftraege-ergebnis-ledger.md`; siehe „Ledger und Kennungsliste“) |
 | `OrderPuller` (A6), `TranscriptTrigger.startForApp` (A5) | angepasst | `execute` wird `async`; `TranscriptTrigger` baut den Puller weiter mit `OrderExecutor(container:, ledger:).execute` |
 | `ShoppingItem.markCompleted()`, `markPending()` | nutzt | setzen `lastModified`, Kaufdatensatz, Widget-Reload; wie der Tipp auf die Zeile |
 | `ShoppingItem` (`quantity`, `quantityAmount`, `quantitySource`, `unit`, `note`, `isUrgent`, `store`, `assignedTo`, `lastModified`) | nutzt | Felder von `update_item` und `move_item` |
@@ -78,7 +78,7 @@ PBXSourcesBuildPhase) und die neue Testdatei nur in `RestockTests`. Die Fassade 
 | `QuickAddParser` (`knownUnits` → `isKnownUnit`) | erweitert | erlaubte Einheiten von `update_item` (die der Schnell-Eingabe) |
 | `Store` (`id`, `isActive`, `shareID`, Mitglieder), `Store.recordCheckOff/recordUncheck` | nutzt bzw. ausdrücklich **nicht** | Aufträge lernen den Einkaufsweg nicht |
 | `SharedStoreService.shared.recordLocalDeletion` (Actor), `SyncCoordinator.shared.pushInBackground(_:)` | nutzt | Löschvermerk vor Löschen und Verschieben aus einem geteilten Laden; Abgleich nach dem Speichern |
-| `OrderLedger.addedItems()` (App-Gruppe) | nutzt | Menge der Artikelkennungen, die Claude angelegt hat (`addedByClaude`) |
+| `OrderLedger.addedItems()` (App-Gruppe) | nutzt | Menge der Artikelkennungen, die Claude angelegt hat (`addedByClaude`); geprüft mit #343, bleibt (die Kennungsliste ändert sich nicht) |
 | `StoreAssignmentOverrideService` | nutzt **nicht** | `move_item` merkt keine Korrektur |
 | `QuickAddTargetViews.assign`, `HomeView.correctQuickAddStore`, `ReceiptScannerView.apply`, `CommunityPriceService.apply` | geändert | die vier `lastModified`-Lücken |
 | Vertrag Abschnitte „Aufträge“, „Aufträge auf vorhandene Artikel“, „Ergebnis“, „Zustellung“, „Verhalten der App beim Abholen“, „Befund `lastModified`“; Schemata `order-v1.schema.json`, `result-v1.schema.json` | Gegenstelle | Form, Prüfreihenfolge, Ergebnisse |
@@ -128,8 +128,9 @@ Reihenfolge, je Art gleich, **genau nach Vertrag**:
    nur an abgehakten; `move_item` nicht in den Laden, in dem der Artikel schon steht; `withdraw_item` nur an Artikeln, deren Kennung
    in `OrderLedger.addedItems()` steht; `update_item` nur, wenn mindestens ein Feld sich tatsächlich ändert (Menge, Einheit, Notiz oder
    Dringend unterscheiden sich vom aktuellen Wert).
-5. **Danach ein Schreiben** (siehe „Schreiben“). Vor Schritt 5 wird nichts am Container, am Ledger, an der Kennungsliste, am Abgleich
-   und an den `UserDefaults` verändert; bei jeder Ablehnung steht `context.hasChanges` auf `false`.
+5. **Danach ein Schreiben** (siehe „Schreiben“). Vor Schritt 5 wird nichts am Container, am Zeilen-Ledger, an der Kennungsliste, am
+   Abgleich und an den `UserDefaults` verändert; bei jeder Ablehnung steht `context.hasChanges` auf `false`. Das Ergebnis-Ledger (#343)
+   wird erst nach der Entscheidung geschrieben, auch bei einer Ablehnung.
 
 Das Ergebnis trägt in allen Ausgängen `orderID`; wo ein Artikel betroffen ist (alle fünf Arten, jede Ablehnung nach Schritt 1 und jede
 Ablehnung in Schritt 1 mit lesbarer `itemID`) auch `itemID`, kodiert mit sortierten Schlüsseln, UUIDs in Großbuchstaben, nach
@@ -167,10 +168,11 @@ Laden sonst; Läden ohne `shareID` ignoriert der Koordinator wie bisher), dann d
 
 ### Ledger und Kennungsliste
 
-Das Zeilen-Ledger gilt nur für Zeilen von `add_items`. Die fünf Arten schreiben **weder Ledger noch Kennungsliste**: Sie sind über den
-erwarteten Stand gegen Wiederholung geschützt (die erste Ausführung hat `lastModified` weitergesetzt). Folge, in den Tests belegt: Wiederholt
-sich ein ausgeführter Auftrag, meldet die App `stale` (`check_off`, `uncheck`, `update_item`, `move_item`: `lastModified` ist
-weitergerückt) oder `missing` (`withdraw_item`: der Artikel ist weg). Eine Kennung bleibt nach `withdraw_item` in der Kennungsliste stehen
+Das Zeilen-Ledger gilt nur für Zeilen von `add_items`. Die fünf Arten schreiben kein Zeilen-Ledger und keine Kennungsliste, aber seit #343
+das Ergebnis-Ledger je Auftrag (`claudeOrderResultLedger`, Spec `claude-auftraege-ergebnis-ledger.md`): Wiederholt sich ein entschiedener
+Auftrag (die Rückmeldung ging verloren), liefert die App das gemerkte Ergebnis, ohne zu prüfen, zu speichern oder abzugleichen. Nur auf einem
+anderen Gerät oder nach 60 Tagen prüft die Wiederholung neu und meldet `stale` (`check_off`, `uncheck`, `update_item`, `move_item`:
+`lastModified` ist weitergerückt) oder `missing` (`withdraw_item`: der Artikel ist weg). Eine Kennung bleibt nach `withdraw_item` in der Kennungsliste stehen
 (harmlos: es gibt den Artikel nicht mehr).
 
 ### Offene Lücken (`lastModified`)
@@ -255,7 +257,7 @@ Tests unter „Test Plan“ ist die Reihenfolge der Umsetzung (TDD): A7-T1 ist d
 Alle Swift-Tests laufen im Unit-Job (`scripts/qa-unit-tests.sh`, Sperren `/tmp/heavy-build.lock` und `/tmp/loose-ends-testlauf.lock` per `mkdir`). Beispiele
 werden über `#filePath` aus `contracts/claude/` gelesen. Der Artikel der Beispiele hat die Kennung `1E7E0000-0000-4000-8000-000000000001`, der Stand
 `2026-12-05T18:12:40Z`. Keine UI-Testklasse entsteht: nichts Sichtbares ändert sich; wäre eine nötig, käme sie in CI-Teil E, nie in einen vollen Teil.
-„Nichts ändert sich“ heißt in jedem Test: Artikel und Läden im Container gleich, `context.hasChanges == false`, Ledger und Kennungsliste gleich, kein Aufruf der
+„Nichts ändert sich“ heißt in jedem Test: Artikel und Läden im Container gleich, `context.hasChanges == false`, Zeilen-Ledger und Kennungsliste gleich, kein Aufruf der
 Abgleich-Naht, kein Löschvermerk.
 
 `RestockTests/OrderExecutorItemsTests.swift` (In-Memory-Container, eigene `UserDefaults`-Suite, Uhr als Schein, Nähte als Aufzeichnung):
@@ -278,14 +280,14 @@ Abgleich-Naht, kein Löschvermerk.
 - [ ] A7-T15 (ganze Sekunden): GIVEN `lastModified == 18:12:40.700` und erwartet `18:12:40Z` THEN `done`; GIVEN `18:12:41.200` und erwartet `18:12:40Z` THEN `stale`; GIVEN `18:12:39.999` und erwartet `18:12:40Z` THEN `stale`.
 - [ ] A7-T16 (Zustand, alle Arten): GIVEN `check_off` an abgehaktem, `uncheck` an offenem, `update_item`, `move_item` und `withdraw_item` an abgehaktem Artikel (jeweils richtiger Stand) THEN je `rejected/invalid` mit `itemID`, nichts ändert sich.
 - [ ] A7-T17 (Ergebnisform): GIVEN jedes `done` und jede Ablehnung der fünf Arten WHEN das Ergebnis kodiert ist THEN trägt es `orderID` und (wo ein Artikel betroffen ist) `itemID`, kein `lines`, UUIDs in Großbuchstaben, sortierte Schlüssel; es entspricht `valid/result-check_off.json`, `result-stale.json`, `result-missing.json`, `result-invalid.json`.
-- [ ] A7-T18 (nichts ändert sich bei Ablehnung, gesammelt): GIVEN alle Ablehnungen aus A7-T6, T8, T10 bis T16 WHEN ausgeführt THEN Container, `hasChanges`, Ledger, Kennungsliste, Abgleich-Naht und Löschvermerk-Naht unverändert; kein Artikel wird gelöscht.
+- [ ] A7-T18 (nichts ändert sich bei Ablehnung, gesammelt): GIVEN alle Ablehnungen aus A7-T6, T8, T10 bis T16 WHEN ausgeführt THEN Container, `hasChanges`, Zeilen-Ledger, Kennungsliste, Abgleich-Naht und Löschvermerk-Naht unverändert; kein Artikel wird gelöscht; das Ergebnis-Ledger enthält danach genau den abgelehnten Auftrag (#343).
 - [ ] A7-T19 (geteilter Laden, `withdraw_item`): GIVEN ein Laden mit `shareID` und `SharedStoreService(database: FakeSharedStoreDatabase(…))` wie in `SharedStoreSchemaTests` WHEN `withdraw_item` ausgeführt wird THEN steht der Löschvermerk **vor** dem Löschen (aufgezeichnete Reihenfolge: Vermerk, Löschen, Speichern, Abgleich), genau ein Abgleich für diesen Laden, der Artikel erscheint nach dem Abgleich nicht wieder.
 - [ ] A7-T20 (geteilter Laden, `move_item`): GIVEN ein Artikel in einem geteilten Laden und ein Auftrag in einen anderen Laden WHEN ausgeführt THEN Löschvermerk im alten Laden vor dem Verschieben, danach Abgleich **beider** Läden (genau ein Aufruf mit beiden); GIVEN der Artikel kommt aus einem nicht geteilten Laden THEN kein Löschvermerk, Abgleich nur für den Ziel-Laden, wenn er geteilt ist.
 - [ ] A7-T21 (geteilter Laden, Rest): GIVEN `check_off`, `uncheck` und `update_item` in einem geteilten Laden WHEN ausgeführt THEN je ein Abgleich dieses Ladens, kein Löschvermerk; GIVEN ein nicht geteilter Laden THEN der Abgleich ändert dort nichts (wie bisher).
-- [ ] A7-T22 (Speichern scheitert): GIVEN die Speicher-Naht wirft WHEN je Art ausgeführt THEN `rollback`, Artikel wie vorher, Ausgang `stopped(.executionFailed)`, kein Ergebnis, Ledger, Kennungsliste und Abgleich unverändert; bei `withdraw_item` und `move_item` in einem geteilten Laden ist der Löschvermerk danach wieder entfernt (`pendingDeletions` wie vor dem Auftrag); GIVEN die Wiederholung mit funktionierendem Speichern THEN wird der Auftrag `done`.
-- [ ] A7-T23 (Wiederholung nach `done`): GIVEN derselbe Auftrag nach erfolgreicher Ausführung ein zweites Mal WHEN ausgeführt THEN `rejected/stale` bei `check_off`, `uncheck`, `update_item`, `move_item` (der Artikel bleibt, wie die erste Ausführung ihn ließ), `rejected/missing` bei `withdraw_item`; nichts wird ein zweites Mal wirksam.
-- [ ] A7-T24 (Schreibreihenfolge): GIVEN aufzeichnende Nähte WHEN `withdraw_item` und `move_item` im geteilten Laden ausgeführt werden THEN ist die Reihenfolge Löschvermerk, Änderung, Speichern, Abgleich; bei `check_off` Speichern, Abgleich; Ledger und Kennungsliste werden von den fünf Arten nie geschrieben.
-- [ ] A7-T25 (Ledger unberührt): GIVEN ein Ledger mit Zeilen aus `add_items` und eine Kennungsliste WHEN die fünf Arten (erfolgreich und abgelehnt) laufen THEN sind beide byteweise unverändert; `addedItems()` enthält die Kennung eines zurückgezogenen Artikels weiter.
+- [ ] A7-T22 (Speichern scheitert): GIVEN die Speicher-Naht wirft WHEN je Art ausgeführt THEN `rollback`, Artikel wie vorher, Ausgang `stopped(.executionFailed)`, kein Ergebnis, Zeilen-Ledger, Kennungsliste, Ergebnis-Ledger (nicht gemerkt, #343) und Abgleich unverändert; bei `withdraw_item` und `move_item` in einem geteilten Laden ist der Löschvermerk danach wieder entfernt (`pendingDeletions` wie vor dem Auftrag); GIVEN die Wiederholung mit funktionierendem Speichern THEN wird der Auftrag `done`.
+- [ ] A7-T23 (Wiederholung nach `done`): GIVEN derselbe Auftrag nach erfolgreicher Ausführung ein zweites Mal WHEN ausgeführt THEN liefert die App dasselbe `done`-JSON aus dem Ergebnis-Ledger (#343), nichts wird ein zweites Mal wirksam; `rejected/stale` bei `check_off`, `uncheck`, `update_item`, `move_item` bzw. `rejected/missing` bei `withdraw_item` nur bei leerem Ergebnis-Ledger (der Artikel bleibt, wie die erste Ausführung ihn ließ).
+- [ ] A7-T24 (Schreibreihenfolge): GIVEN aufzeichnende Nähte WHEN `withdraw_item` und `move_item` im geteilten Laden ausgeführt werden THEN ist die Reihenfolge Löschvermerk, Änderung, Speichern, Abgleich; bei `check_off` Speichern, Abgleich; Zeilen-Ledger und Kennungsliste werden von den fünf Arten nie geschrieben, das Ergebnis-Ledger (#343) nach Speichern und Abgleich.
+- [ ] A7-T25 (Ledger unberührt): GIVEN ein Zeilen-Ledger mit Zeilen aus `add_items` und eine Kennungsliste WHEN die fünf Arten (erfolgreich und abgelehnt) laufen THEN sind Zeilen-Ledger und Kennungsliste byteweise unverändert, das Ergebnis-Ledger (#343) darf wachsen; `addedItems()` enthält die Kennung eines zurückgezogenen Artikels weiter.
 - [ ] A7-T26 (kein `.skip`, A6-T7c, AC Issue): GIVEN `order-zusatzschluessel.json` (ein `check_off` mit Zusatzschlüssel) WHEN ausgeführt THEN `rejected/invalid` (in A6 war das `.skip`); GIVEN der Quelltext THEN kommt `case skip`, `.skip` und `otherKinds` nicht mehr vor.
 - [ ] A7-T27 (Quelltextprüfung): GIVEN `OrderExecutor.swift`, `OrderExecutor+Items.swift`, `ShoppingItem+Move.swift` WHEN durchsucht THEN nutzt jede Protokollzeile nur feste Fallnamen oder Fehlertypen; `developerMode`, `CommandLine`, `launchArguments`, `@Model`, `import SwiftUI`, `Task {` und `recordCheckOff` kommen nicht vor; `execute` ist `async`.
 - [ ] A7-T28 (Fassade): GIVEN ein Artikel ohne Laden und ein Artikel in einem Laden WHEN `move(to:)` aufgerufen wird THEN setzen beide `store`, übernehmen die Kategorie wie `adoptCategory`, leeren `assignedTo` bei unbekanntem Mitglied und setzen `lastModified` (Lücken 1 und 2 belegt auf der Datenebene).
@@ -330,10 +332,10 @@ Die Akzeptanzkriterien des Issues #294 sind AC-1 bis AC-8, unverändert übernom
 - **AC-8 (Durchlauf):** Given `server/scripts/dev-up.sh` im Testmodus und der Simulator `Restock-Validate-iMac` / When je Art ein echter `tools/call` (`check_off`, `uncheck`, `update_item`, `move_item`, `withdraw_item`) angelegt und die App geöffnet wird / Then ist die Wirkung sichtbar und beim Dienst `done`, Belegbilder hell und dunkel je Art unter `docs/artifacts/claude-auftraege-ausfuehren/`, und mindestens ein `stale` und ein `rejected` (`withdraw_item` auf einen Artikel des Nutzers) werden herbeigeführt und stimmen (A7-T40).
 - **AC-9 (ganze Sekunden):** Given ein Stand auf dem Gerät mit Bruchteil / When verglichen wird / Then entscheidet nur die ganze Sekunde (A7-T15).
 - **AC-10 (Ergebnis mit `itemID`):** Given jeder Auftrag auf einen Artikel / When er endet / Then trägt das Ergebnis `orderID` und, wo ein Artikel betroffen ist, `itemID`; es entspricht den Schemata und Beispielen (A7-T11, A7-T17).
-- **AC-11 (nichts ändert sich bei Ablehnung):** Given jede Ablehnung / When gemeldet / Then sind Container, Ledger, Kennungsliste, Abgleich und Löschvermerke unverändert (A7-T18).
+- **AC-11 (nichts ändert sich bei Ablehnung):** Given jede Ablehnung / When gemeldet / Then sind Container, Zeilen-Ledger, Kennungsliste, Abgleich und Löschvermerke unverändert; das Ergebnis-Ledger enthält danach genau den abgelehnten Auftrag (#343) (A7-T18).
 - **AC-12 (geteilte Läden):** Given ein Artikel in einem geteilten Laden / When er gelöscht oder verschoben wird / Then steht der Löschvermerk vor dem Löschen oder Verschieben, danach folgt der Abgleich beider betroffenen Läden (A7-T19 bis A7-T21, A7-T24).
 - **AC-13 (Speichern scheitert):** Given die Speicher-Naht wirft / When ausgeführt wird / Then Rollback samt Rücknahme eines gesetzten Löschvermerks, kein Ergebnis, `stopped(.executionFailed)`, Wiederholung nach 10 Minuten möglich (A7-T22, A7-T35).
-- **AC-14 (Wiederholung):** Given derselbe Auftrag ein zweites Mal / When ausgeführt / Then `stale` (`lastModified` weitergerückt) bzw. bei `withdraw_item` `missing`; nichts wird zweimal wirksam (A7-T23).
+- **AC-14 (Wiederholung):** Given derselbe Auftrag ein zweites Mal / When ausgeführt / Then liefert die App das gemerkte Ergebnis aus dem Ergebnis-Ledger (#343, Spec `claude-auftraege-ergebnis-ledger.md`); nichts wird zweimal wirksam; nur bei leerem Ergebnis-Ledger `stale` (`lastModified` weitergerückt) bzw. bei `withdraw_item` `missing` (A7-T23).
 - **AC-15 (Umfang, Herkunft, Projektdatei):** Given der Diff / When gezählt wird / Then höchstens 250 Zeilen App-Code (Schätzung ~190), Funktionen höchstens 50 Zeilen, Zeile 1 der übernommenen Datei nennt `loose-ends`, `df675ef` und die Anpassung, die neuen Dateien stehen an den vier Stellen der Projektdatei nur im richtigen Ziel (A7-T37, A7-T38).
 - **AC-16 (Vertrag und Bestand):** Given der Vertrag, `projektwissen.md` und die Bestandssuite / When A7 fertig ist / Then sind „Ausgeführt wird in dieser Version nur `add_items`“ und die Tabellenzeile „Art, die diese App-Version noch nicht ausführt“ aktualisiert, die Lücken im Befund als geschlossen vermerkt, `projektwissen.md` verweist auf diese Spec, und die Bestandssuite ist grün (A7-T36, A7-T37, A7-T39).
 
@@ -341,7 +343,7 @@ Die Akzeptanzkriterien des Issues #294 sind AC-1 bis AC-8, unverändert übernom
 
 - Weckruf und Geräte-Anmeldung (A8, #295); Einstellungen und Anzeige in der Oberfläche (A3, #290).
 - Neue Auftragsarten (Löschen fremder Artikel, Läden anlegen, Preise, Namen, Kategorien ändern): gibt es laut Vertrag nicht.
-- Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es).
+- Ergebnis-Ledger: Issue #343, Spec `claude-auftraege-ergebnis-ledger.md`.
 - Eine neue UI-Testklasse (nichts Sichtbares ändert sich; wäre eine nötig, käme sie in CI-Teil E).
 - Einschalten von `RSClaudeEnabled` und alles, was zur Öffnung der Verbindung gehört (B1/B2).
 
@@ -399,3 +401,6 @@ Ohne ein Sprachmodell geht es, weil der Vertrag feste Regeln verlangt.
   `stale` bzw. `missing`, Löschvermerk-Naht als Parameter, A6-T32/T32b an die neue Lage angepasst, Dateizahl (9) begründet.
 - 2026-12-08: Validierung: Rücknahme des Löschvermerks bei Speicherfehler (`discardLocalDeletion`, zehnte App-Datei), Notiz leer = `""`, Schnell-Eingabe-Wege ohne sichtbare Änderung begründet.
 - 2026-12-08: Adversary-Befunde: Auftrags-`id` nur in Großbuchstaben (sonst `stopped(.unreadableOrder)`, auch `add_items`), `version: true` ist `invalid`, Einheit kleingeschrieben gespeichert, Preisneuberechnung mit der Kategorie-Regel der Bearbeiten-Ansicht, Artikel in einem deaktivierten Laden ist `missing`.
+- 2026-12-09: Korrektur nach Issue #343 (Spec `claude-auftraege-ergebnis-ledger.md`): Die fünf Arten schreiben das Ergebnis-Ledger je Auftrag
+  (`claudeOrderResultLedger`); die Wiederholung nach `done` liefert das gemerkte Ergebnis statt `stale` bzw. `missing`. Zeilen-Ledger und Kennungsliste
+  bleiben unberührt; angepasst: Dependencies, Prüfreihenfolge Schritt 5, „Ledger und Kennungsliste“, Test Plan (A7-T18, T22 bis T25), AC-11, AC-14, „Nicht in diesem Schritt“.

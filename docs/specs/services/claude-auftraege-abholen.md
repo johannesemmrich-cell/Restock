@@ -38,7 +38,9 @@ Vorlage ist `henemm/loose-ends`, Stand `df675ef` (Kopien im Scratchpad der Sitzu
 `ClaudeSync.swift` (Abholer, `pullOrders`, Fehlerabbildung), `ClaudeSyncTrigger.swift`, `DeviceIdentity.swift`, `ServiceClient.swift`).
 Zeile 1 jeder neuen App-Datei nennt Herkunft (`loose-ends`, `df675ef`) und Anpassung. Nicht übernommen: die Arten außer `add_items`,
 `wake`, die Geräte-Anmeldung für den Weckruf, die Warteliste, ein Fehlerweg „Aufgabe“. **Neu gegenüber Loose Ends:** das
-Zeilen-Ledger (verlangt der Vertrag; Loose Ends hat keines, ein zurückgeholtes `capture` konnte dort doppelt erfassen).
+Zeilen-Ledger (verlangt der Vertrag; Loose Ends hat keines, ein zurückgeholtes `capture` konnte dort doppelt erfassen). Ab #343 gibt es
+zusätzlich das Ergebnis-Ledger je Auftrag (`claudeOrderResultLedger`, Spec `claude-auftraege-ergebnis-ledger.md`); das Zeilen-Ledger von
+`add_items` bleibt.
 
 **Bezeichnung der Tests:** `A6-T1` bis `A6-T43`; im Swift-Code Funktionsname `testA6T<n>_…` (Teilfälle `testA6T7b_…`), im
 Dienst-Test der Titel beginnt mit `A6-T<n>`. Bestandstests werden immer mit Datei und echtem Testnamen genannt (`testT…` in
@@ -193,6 +195,8 @@ Void`, Vorgabe `{ try $0.save() }`), damit Tests ein Scheitern erzeugen können.
 - **Ort:** `UserDefaults(suiteName: SharedModelContainer.appGroupID)`, Schlüssel `claudeOrderLineLedger` (JSON: Zeilenkennung → Ergebnis
   der Zeile samt Datum) und `claudeAddedItemIDs` (Liste der Artikelkennungen, ohne Verfall). Kein SwiftData-Feld, kein CloudKit.
 - **Frist:** Ein Ledger-Eintrag gilt 60 Tage (Vertrag: mindestens 30). Beim Schreiben werden Einträge, die älter sind, entfernt.
+- **Ergebnis-Ledger (#343):** Daneben merkt sich die App je Auftragskennung das gemeldete Ergebnis unter `claudeOrderResultLedger`
+  (Spec `claude-auftraege-ergebnis-ledger.md`); die Absturz-Tabelle und A6-T17, A6-T18, A6-T20 bleiben gültig.
 - **Schreibzeitpunkt nach dem Speichern, mit dieser Absturz-Tabelle:**
 
 | Absturz zwischen | Folge bei der Wiederholung (Zustellung nach 10 Minuten) |
