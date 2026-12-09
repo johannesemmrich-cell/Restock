@@ -261,7 +261,7 @@ import XCTest
         XCTAssertGreaterThan(item.lastModified, seeded, "lastModified wurde nicht weitergesetzt")
         XCTAssertEqual((item.purchaseRecords ?? []).count, 1, "kein Kaufdatensatz wie beim Tipp (markCompleted)")
         XCTAssertEqual(pushedStores, [[market.id]], "genau ein Abgleich für den Laden")
-        XCTAssertEqual(trace.events, ["save", "push"])
+        XCTAssertEqual(trace.events, ["save", "push", Self.resultKey])
     }
 
     // MARK: A7-T2 – kein Einkaufsweg
@@ -794,7 +794,7 @@ import XCTest
         let result = try await run(try XCTUnwrap(scene.orders["withdraw_item"]))
 
         assertDone(result, id, "withdraw_item")
-        XCTAssertEqual(trace.events, ["tombstone", "save", "push"], "Reihenfolge: Löschvermerk, Löschen, Speichern, Abgleich")
+        XCTAssertEqual(trace.events, ["tombstone", "save", "push", Self.resultKey], "Reihenfolge: Löschvermerk, Löschen, Speichern, Abgleich")
         XCTAssertEqual(trace.tombstones, ["\(shareID)|\(id.uuidString)"])
         XCTAssertEqual(trace.changesAt["tombstone"], [false], "der Artikel wurde schon vor dem Löschvermerk geändert")
         XCTAssertEqual(trace.changesAt["save"], [true], "beim Speichern stand keine Änderung an")
@@ -836,7 +836,7 @@ import XCTest
         let result = try await run(try XCTUnwrap(scene.orders["move_item"]))
 
         assertDone(result, item.id, "move_item")
-        XCTAssertEqual(trace.events, ["tombstone", "save", "push"])
+        XCTAssertEqual(trace.events, ["tombstone", "save", "push", Self.resultKey])
         XCTAssertEqual(trace.tombstones, ["\(shareID)|\(item.id.uuidString)"], "Löschvermerk im alten Laden")
         XCTAssertEqual(trace.changesAt["tombstone"], [false])
         XCTAssertEqual(trace.changesAt["save"], [true])
@@ -853,7 +853,7 @@ import XCTest
 
         assertDone(result, item.id, "move_item")
         XCTAssertEqual(trace.tombstones, [], "nicht geteilter Laden: kein Löschvermerk")
-        XCTAssertEqual(trace.events, ["save", "push"])
+        XCTAssertEqual(trace.events, ["save", "push", Self.resultKey])
         XCTAssertEqual(pushedStores.count, 1)
         XCTAssertTrue(pushedStores.first?.contains(scene.target.id) == true, "der geteilte Ziel-Laden wurde nicht abgeglichen")
     }
@@ -869,7 +869,7 @@ import XCTest
             let result = try await run(try XCTUnwrap(scene.orders[kind]))
             assertDone(result, item.id, kind)
             XCTAssertEqual(pushedStores, [[scene.market.id]], "\(kind): genau ein Abgleich des Ladens")
-            XCTAssertEqual(trace.events, ["save", "push"], kind)
+            XCTAssertEqual(trace.events, ["save", "push", Self.resultKey], kind)
         }
         XCTAssertEqual(trace.tombstones, [])
     }
@@ -1226,6 +1226,8 @@ extension OrderExecutorItemsTests {
         let item = try seed(in: try store("343-Markt"))
         let id = UUID()
         _ = try await reported(OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: id))
+        trace.events.removeAll()
+        pushed = []
         let stored = OrderFixtures.raw(defaults, Self.resultKey)
         XCTAssertNotNil(resultLedger()[id.uuidString], "Vorbedingung: das done ist gemerkt")
 

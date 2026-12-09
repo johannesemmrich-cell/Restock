@@ -1,13 +1,15 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293, mit #294: alle sechs Arten, async wegen des Löschvermerks): add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger und Kennungsliste in der App-Gruppe.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293, mit #294 und #343: alle sechs Arten, async wegen des Löschvermerks): add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger, Ergebnis-Ledger je Auftrag und Kennungsliste in der App-Gruppe.
 import Foundation
 import SwiftData
 
 /// Womit die Ausführung eines Auftrags endet: Ergebnis melden oder den Durchgang beenden.
 enum OrderExecution: Equatable { case report(Data), stopped(OrderPuller.Reason) }
 
-/// Zeilen-Ledger (Zeilenkennung → Ergebnis und Datum, gilt 60 Tage) und Liste der von Claude angelegten Artikel.
+/// Zeilen-Ledger (Zeilenkennung → Ergebnis und Datum), Ergebnis-Ledger (Auftragskennung → gemeldetes Ergebnis und Datum, #343),
+/// beide gelten 60 Tage, und Liste der von Claude angelegten Artikel.
 struct OrderLedger {
     static let ledgerKey = "claudeOrderLineLedger", addedKey = "claudeAddedItemIDs", keepDays = 60
+    static let resultKey = "claudeOrderResultLedger"
     let defaults: UserDefaults
 
     init(defaults: UserDefaults = UserDefaults(suiteName: SharedModelContainer.appGroupID) ?? .standard) { self.defaults = defaults }
@@ -15,8 +17,21 @@ struct OrderLedger {
     func addedItems() -> Set<UUID> { Set((defaults.stringArray(forKey: Self.addedKey) ?? []).compactMap(UUID.init(uuidString:))) }
 
     /// Die noch gültigen Einträge: das Zeilenergebnis und sein Datum unter `at`.
-    func lines(now: Date) -> [String: [String: Any]] {
-        let stored = defaults.data(forKey: Self.ledgerKey).flatMap { try? JSONSerialization.jsonObject(with: $0) }
+    func lines(now: Date) -> [String: [String: Any]] { entries(Self.ledgerKey, now: now) }
+
+    /// Das gemerkte Ergebnis eines Auftrags (ohne `at`), solange es nicht verfallen ist; sonst `nil`.
+    func result(for id: UUID, now: Date) -> [String: Any]? { entries(Self.resultKey, now: now)[id.uuidString]?.filter { $0.key != "at" } }
+
+    /// Merkt das Ergebnis eines entschiedenen Auftrags samt Datum; verfallene Einträge fallen dabei weg.
+    func remember(_ result: [String: Any], for id: UUID, now: Date) {
+        var results = entries(Self.resultKey, now: now)
+        results[id.uuidString] = result.merging(["at": now.timeIntervalSince1970]) { $1 }
+        defaults.set(try? JSONSerialization.data(withJSONObject: results), forKey: Self.resultKey)
+    }
+
+    /// Die noch gültigen Einträge unter einem Schlüssel (gemeinsamer Filter `keepDays`).
+    private func entries(_ key: String, now: Date) -> [String: [String: Any]] {
+        let stored = defaults.data(forKey: key).flatMap { try? JSONSerialization.jsonObject(with: $0) }
         let limit = now.timeIntervalSince1970 - Double(Self.keepDays) * 86400
         return (stored as? [String: [String: Any]] ?? [:]).filter { $0.value["at"] as? Double ?? 0 >= limit }
     }
@@ -53,14 +68,23 @@ struct OrderLedger {
            Set(order.keys).isSubset(of: ["version", "id", "kind", "lines", "storeID"]),
            let lines = order["lines"] as? [[String: String]], (1...50).contains(lines.count),
            Set(lines.compactMap { $0["id"] }).count == lines.count, lines.allSatisfy(Self.isValid) {
-            result = add(lines, storeID: storeID)
+            result = await decide(id) { add(lines, storeID: storeID) }
         } else if version, let kind, let itemID, Self.isWellFormed(kind, order) {
-            result = await change(kind, order, itemID: itemID)
+            result = await decide(id) { await change(kind, order, itemID: itemID) }
         }
         var object = result?.merging(["orderID": id.uuidString]) { $1 }
         if let itemID { object?["itemID"] = itemID.uuidString }
         let data = object.flatMap { try? JSONSerialization.data(withJSONObject: $0, options: .sortedKeys) }
         return data.map(OrderExecution.report) ?? .stopped(.executionFailed)
+    }
+
+    /// Ein formgültiger Auftrag: das gemerkte Ergebnis (ohne Prüfen, Speichern, Abgleich) oder ausführen und nach Speichern und
+    /// Abgleich-Anstoß merken. `nil` (Lese- oder Speicherfehler) wird nicht gemerkt, damit der Auftrag wieder laufen kann (#343).
+    private func decide(_ id: UUID, _ run: () async -> [String: Any]?) async -> [String: Any]? {
+        if let known = ledger.result(for: id, now: now()) { return known }
+        let result = await run()
+        if let result { ledger.remember(result, for: id, now: now()) }
+        return result
     }
 
     /// Eine UUID in Großbuchstaben, wie das Schema sie verlangt; sonst `nil`.

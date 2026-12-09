@@ -334,3 +334,4 @@ Dienst und Simulator laufen auf demselben Rechner, weil `dev-up.sh` an `127.0.0.
 
 - 2026-12-09: Erstfassung (Issue #343, Epic #279) nach `docs/context/fix-343-ergebnis-ledger.md` (Variante A, PO-Vorgabe: Ergebnis-Ledger je `orderID`
   für alle sechs Arten). Korrigiert die Spec A7, die „kein Ledger für die fünf Arten“ festlegte und dem Vertrag widersprach.
+- 2026-12-09: Umsetzung: zusätzlich testA7T1, T19, T20, T20b, T21 (Schreibreihenfolge um Ergebnis-Ledger ergänzt) und Vorbedingung in #343-T8 (Aufzeichnung zurückgesetzt) angepasst.
