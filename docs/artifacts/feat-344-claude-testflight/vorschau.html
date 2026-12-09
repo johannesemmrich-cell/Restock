@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Claude-Bau TestFlight</title>
+<style>
+:root{--bg:#f4f1ea;--fg:#2b2a26;--mut:#6b675d;--card:#fcfaf3;--brand:#5f6f3a;--warn:#a5462d;--line:#d9d4c7}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--fg:#eee9dd;--mut:#a39e90;--card:#22211c;--brand:#a9b97a;--warn:#e38a6d;--line:#3a382f}.l{display:none!important}}
+@media (prefers-color-scheme:light){.d{display:none!important}}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:14px -apple-system,Helvetica,sans-serif;width:1180px}
+h1{font-size:20px;margin:0 0 4px}p.lead{margin:0 0 16px;color:var(--mut)}
+.row{display:flex;gap:18px;align-items:flex-start}.c{flex:1}
+.c h2{font-size:15px;margin:0 0 8px}.c p{font-size:13px;margin:6px 0 0;color:var(--mut)}
+.shot{width:260px;border-radius:18px;border:1px solid #8884;overflow:hidden}
+.part{width:260px;background-size:260px auto;background-repeat:no-repeat}
+.l .part{background-image:url(claude-bau-hell.png)}.d .part{background-image:url(claude-bau-dunkel.png)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px}
+.card b{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.mark{color:var(--warn);font-weight:700}.ok{color:var(--brand);font-weight:600}.no{color:var(--warn);font-weight:600}
+.tf{list-style:none;padding:0;margin:0}.tf li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.tf li:last-child{border:0}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--line)}
+</style></head><body>
+<h1>Claude-Verbindung im TestFlight-Bau – Issue #344</h1>
+<p class="lead">Bilder aus dem Simulator (iOS 27, echte App-Farben). Links der normale Bau wie heute, Mitte der Entwurf nach Loose Ends (Empfehlung), rechts die Alternative.</p>
+<div class="row">
+ <div class="c"><h2>Heute · jeder Bau</h2>
+  <div class="shot l"><div class="part" style="height:306px"></div><div class="part" style="height:136px;background-position:0 -429px"></div></div>
+  <div class="shot d"><div class="part" style="height:306px"></div><div class="part" style="height:136px;background-position:0 -429px"></div></div>
+  <p>Kein Abschnitt „Claude“ in den Einstellungen, in TestFlight wie im App Store. Das bleibt für jeden normalen Bau so.</p>
+ </div>
+ <div class="c"><h2>Entwurf A · Claude-Bau mit Kennzeichen (Empfehlung)</h2>
+  <img class="shot l" src="claude-bau-hell.png"><img class="shot d" src="claude-bau-dunkel.png">
+  <div class="card"><b>„Was testen?“ in TestFlight</b><span class="mark">CLAUDE-BAU – nie für den App Store</span><br>In den Einstellungen gibt es den Abschnitt „Claude“. Mit Apple anmelden, dann in Claude fragen: „Was steht auf meiner Lidl-Liste?“</div>
+  <div class="card"><b>Prüfung vor dem Einreichen</b>Version 1.0.1, Build 42: <span class="no">Claude-Bau – gesperrt, bitte anderen Build wählen</span><br>Build 43: <span class="ok">ok</span></div>
+  <p>Gleiche Versionsnummer wie die Store-Fassung. Den Claude-Bau erkennt die Prüfung am Kennzeichen; fehlt der Text oder ist er unlesbar, gilt der Bau als gesperrt.</p>
+ </div>
+ <div class="c"><h2>Alternative B · eigene Versionsnummer</h2>
+  <img class="shot l" src="claude-bau-hell.png"><img class="shot d" src="claude-bau-dunkel.png">
+  <div class="card"><b>TestFlight auf dem iPhone</b><ul class="tf"><li><span>Restock 1.0.1 (43)</span><span class="tag">normal</span></li><li><span>Restock 1.1.0 (42)</span><span class="tag">Claude</span></li></ul></div>
+  <div class="card"><b>App Store Connect, Version 1.0.1</b>Wählbar sind nur Builds 1.0.1. Der Claude-Bau taucht dort gar nicht auf – Apple selbst verhindert die Verwechslung.</div>
+  <p>Stärkste Sicherung, aber zwei Versionsnummern nebeneinander; sobald es eine echte Version 1.1.0 gibt, fällt der Schutz weg und es braucht eine neue Nummer.</p>
+ </div>
+</div></body></html>
