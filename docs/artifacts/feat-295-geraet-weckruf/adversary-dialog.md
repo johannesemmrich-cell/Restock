@@ -248,14 +248,36 @@ Finding:
 
 **Implementierer:** (nicht beteiligt)
 
+### Runde 5
+**Adversary:** Phase 7, Gegenprüfung von F005 und F006 nach Vorwärmung und Neulauf. Angriffe:
+1. Protokoll-Stand: lauf-protokoll.txt nennt HEAD 03e4361; `git log -1 -- scripts/run-claude-weckruf-walkthrough.sh` liefert genau 03e4361, `git diff 03e4361 HEAD --stat` zeigt seither nur Belege (Protokoll, Bilder), keinen App-, Test- oder Skriptcode. Der Stand passt.
+2. Heller Gang: Hintergrund nach 41 s, Auslöser nach 50 s (Abstand 9 s, Prüfung "8 bis 20 s" OK), Auftrag nach 41 s abgelegt, done nach 56 s, Protokollzeile "wake-up ended: woken" 17:21:20 aus dem Hintergrund, vor dem Zurückholen. Dunkler Gang gleich (41 s, 50 s, done nach 55 s, Zeile 17:22:22). Ende FAILED=0, Abmelden-Fall 0 Gerätezeilen und 401. F005 erledigt.
+3. Release-Beleg: release-debug-plist-strings.txt nennt Stand 6bdd3c4; strings 0 für claudeDebugWakeAfterSeconds, scheduleDebugWake, debug wake-up, beginBackgroundTask. App-Code seit Runde 4 unverändert, die Datei ist ein Arbeitsbaum-Beleg (noch nicht committet, Commit folgt auf das Verdict). F006 erledigt.
+4. F004 erneut: Ablauf-Handler fehlt weiter in scheduleDebugWake (nur DEBUG, Skript erzwingt 8 bis 20 s und prüft es, zweimal grün gemessen). Kein Produktionsrisiko, bleibt LOW und blockiert nicht.
+5. Umfang: numstat SmartCart/ gegen origin/main 241 hinzu, 8 entfernt, Summe 249 von 250. Strukturtests: 31 gruen.
+
+Confirmation:
+  AC: AC-5
+  Code reference: scripts/run-claude-weckruf-walkthrough.sh:122
+  Evidence: Protokoll HEAD 03e4361, beide Gänge Hintergrund vor Auslöser, done, Protokollzeile "wake-up ended: woken" vor dem Zurückholen, FAILED=0; Release strings 0.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-11
+  Code reference: SmartCart/Claude/DeviceRegistration.swift:50
+  Evidence: git diff --numstat origin/main -- SmartCart/: 241 plus 8 = 249 von 250.
+  Status: CONFIRMED
+
+**Implementierer:** (nicht beteiligt)
+
 ## Herkunft der Vorbedingungen
 
 Kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Eigene Pruefung des Schreibverdachts: `sent` (DeviceRegistration.swift:42) wird nur nach Erfolg gesetzt, Bedingung davor: erfolgreiches withSession-POST; Test fuer diesen Weg: Abmelden-dann-Anmelden: keiner (siehe F001).
 
 ## Verdict
 
-VERDICT: AMBIGUOUS
-Runde 4: Hintergrund-Frist ist Debug-only, Release-frei und Produktionsweg unveraendert; Rebase hat nichts zerstoert (Strukturtests 31 gruen, pbxproj und Dateimenge vollstaendig); App-Code 249 von 250; AC-6 belegt; dunkler Gang belegt AC-5. Offen: F005 (MEDIUM) heller Gang des Laufs 12:55 FAILED=1, Vorwaermung uncommittet und ohne sauberen Neulauf, AC-5 hell nicht bewiesen. F004 und F006 LOW. Nach committeter Vorwaermung und gruenem Neulauf (FAILED=0) sowie erneuertem strings-Nachweis wird daraus VERIFIED. Unit-Tests laufen separat (nicht Teil dieser Runde).
+VERDICT: VERIFIED
+Runde 5: F005 erledigt (Neulauf am committeten Stand 03e4361, beide Gänge OK, FAILED=0, Reihenfolge Hintergrund vor Auslöser, done, Protokollzeile woken vor dem Zurückholen). F006 erledigt (strings 0 im Release am Stand 6bdd3c4, App-Code unverändert). F004 bleibt LOW, nur DEBUG, vom Skript abgesichert. App-Code 249 von 250, Strukturtests 31 grün. Unit-Tests und Simulator liefen in dieser Runde nicht (gesperrt).
 
 ## Geprüfte Dateien
 
@@ -385,3 +407,46 @@ PO-Wort override 2026-12-08: F001 behoben und belegt; F002 Wortlaut je Sitzung i
 PO override 2026-12-08: F005 nur Neulauf nach Vorwärmung, F004/F006 bekannte Grenzen
 
 (workflow.py override-ambiguous, 2026-12-08T17:18:42)
+
+## Geprüfte Dateien
+
+- sha256:9cc40f7e7021736452c6796b5eeacd510df418915e60fef6fe6e09456401055c  RestockTests/PushWakeUpTests.swift
+- sha256:840855a577de17052bac0348dbcd0c6e16c7f4f6fdda7157e8749c97e24c56a3  SmartCart/AppDelegate.swift
+- sha256:87ad822bca3ed0de1b7c9151a6cca49d3c17e7bafc9e58a212312c73c2ce4032  SmartCart/Claude/AccountState.swift
+- sha256:be53532447a65be43ad90212b7fff7a084045ab99205a956f2efd00bc3875a3d  SmartCart/Claude/DeviceRegistration.swift
+- sha256:6d02b9f1f068a3f0667906d94fa7998c1469bc60bf1d0630ae2fd6d4a1a29e18  SmartCart/Claude/PushWakeUp.swift
+- sha256:cd686f5bf07d796d533e5b5953a29c99588ce64cb63efdf207dc7c51048fff73  SmartCart/Claude/ServiceClient.swift
+- sha256:daa3fcb591e8171f3e289c4a1a2913f5987bf4672bc1a68b94701b34eb2eaf19  SmartCart/Claude/TranscriptTrigger.swift
+- sha256:f4b06663c7c65ec9b859a7a001948b0a8a4652d8bda522a18608f395264df355  SmartCart/Generated-Info.plist
+- sha256:7bc671156742dd6116b811480b57e4096482d2fe1670f98ffaf2c7e85574423e  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- sha256:668500d4b50a9f13d92ba6dea591866e766b53c54a37b45f408a00f613f7186e  scripts/run-claude-weckruf-walkthrough.sh
+- sha256:ee8a8a957b47679381534df46470a7bea526f5883b867ff89f532a434b3b630a  server/src/auth.ts
+- sha256:586e3da273dd9907e8044c34627edb27e241e55bc45a46ca91edd558a2c1dc94  server/src/devices.ts
+
+## Prüfbasis
+
+- base: 5fedfa1011a43790609e3f6a5dcf7c196d0a0076
+- blob:5eb20b42c69caa0e7ee33fe31b549ac7c330d438  RestockTests/PushWakeUpTests.swift
+- blob:14140d8e06903a29d2cc03ca8cebea394ee7e3ea  SmartCart/AppDelegate.swift
+- blob:589bd8e4691534a59801544941a5c3463f05588a  SmartCart/Claude/AccountState.swift
+- blob:07c1447033061c9519436f3a17e1ab615d26bf01  SmartCart/Claude/DeviceRegistration.swift
+- blob:19c483c8802f786a5c3d678c801085d09f31ce23  SmartCart/Claude/PushWakeUp.swift
+- blob:df14549ac7aaeceaee92a5a0f84e6f9b424b1e34  SmartCart/Claude/ServiceClient.swift
+- blob:75f8799a712b6a37cfb9c90621c82289b040a688  SmartCart/Claude/TranscriptTrigger.swift
+- blob:b7cd55caf57d9a81d492a79078581c5f37524245  SmartCart/Generated-Info.plist
+- blob:fc2d6ab62d9b8b491be23481a3a24a709b54c485  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- blob:50feae4d4c7670774abbc3ea3e211415d69c7633  scripts/run-claude-weckruf-walkthrough.sh
+- blob:bbeba35198200ceb9b1f4f6d83f09b89826806f3  server/src/auth.ts
+- blob:4835fb434ce7ef26f100a634d182c47d433898a3  server/src/devices.ts
+- fp:764084dc1d6bccde36fc9a5b76734f775d7a3acc96ac7dd780a73adb0ffa90f7  RestockTests/PushWakeUpTests.swift
+- fp:2c877c485dc7554abf7253156d5d7174442a5d009ebc77c57746e9e2613c157f  SmartCart/AppDelegate.swift
+- fp:3c4e769953863777020258ef590c52f5d42e243b3272acbe7a39e484eb186eff  SmartCart/Claude/AccountState.swift
+- fp:3a1c2cbf53752d5692f9120c76902d1927326c298021732428703f76f6359338  SmartCart/Claude/DeviceRegistration.swift
+- fp:fdd877698bd5ff73593dfe4433880a39a501dfc93a5321829ddd5e51b495c19c  SmartCart/Claude/PushWakeUp.swift
+- fp:9587b38eb98b733f2f25f6c2c031a62007f8aa10481922a63f9dd1573b991ec4  SmartCart/Claude/ServiceClient.swift
+- fp:91d55926f044377e82dd9d433eef7ff740bfb547c1e4f572a61235faab9b2e77  SmartCart/Claude/TranscriptTrigger.swift
+- fp:4c6e1c1f3310d7dd9f800104bd2e35cee4cce6311ec39c26918f01c066c394fb  SmartCart/Generated-Info.plist
+- fp:16e57ac5ee3342d108ca25b91023a9e81278bd9eb6dd30c12cc55248aa8fcee1  docs/artifacts/feat-295-geraet-weckruf/release-debug-plist-strings.txt
+- fp:c6eaf9684f3b746ec3c63c4cdd3406498c803d08ef0e3de889b8057c5987601f  scripts/run-claude-weckruf-walkthrough.sh
+- fp:1d5f113d422bcbfa2c23cb2b39726d3d6c0713fd0b59f22f8e56d13a97d313dd  server/src/auth.ts
+- fp:50ba29d7bd9b4a7ae189d4b29db8209a56fca2bb683e2c4011d41de198f36b65  server/src/devices.ts

@@ -1,9 +1,11 @@
-# A8-T27/T28/T29 Nachweis am gebauten Stand bfe085b, 2026-12-08 08:29 CET
+# A8-T27/T28/T29 Nachweis am gebauten Stand 6bdd3c4, 2026-12-09 08:16 CET (Release erneuert nach Hintergrund-Frist)
 Release Info.plist UIBackgroundModes: ["fetch","remote-notification"]
 Release RSApsEnvironment: production
+Release strings 'claudeDebugWakeAfterSeconds': 0
+Release strings 'scheduleDebugWake': 0
+Release strings 'debug wake-up': 0
+Release strings 'beginBackgroundTask': 0
+--- vorheriger Debug-Nachweis (bfe085b) bleibt gültig, Debug-Teil unverändert:
 Debug Info.plist UIBackgroundModes: ["fetch","remote-notification"]
 Debug RSApsEnvironment: sandbox
-Release strings claudeDebugWakeAfterSeconds: 0
-Release strings scheduleDebugWake: 0
-Release strings 'debug wake-up': 0
 Debug strings claudeDebugWakeAfterSeconds (Restock.debug.dylib): 1
