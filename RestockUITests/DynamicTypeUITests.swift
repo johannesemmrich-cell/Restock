@@ -279,8 +279,9 @@ final class DynamicTypeUITests: XCTestCase {
         for raw in ["———", "---"] {
             XCTAssertFalse(legalText(app, "label CONTAINS %@", raw).exists, "Rohe Trennlinie „\(raw)“ sichtbar.")
         }
-        let address = legalText(app, "label BEGINSWITH %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
-                                "Johannes Emmrich", "Eichenaue 14", "2. Welche Daten")
+        // #298: Abschnitt 1 beginnt mit „Für die App:“ (freigegebener Wortlaut), danach die Adresse.
+        let address = legalText(app, "label BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
+                                "Für die App:", "Johannes Emmrich", "Eichenaue 14", "2. Welche Daten")
         XCTAssertTrue(address.waitForExistence(timeout: UITestWait.defaultTimeout), "Adress-Absatz fehlt.")
         assertInsideWindowHorizontally(app, heading, description: "Überschrift „1. Verantwortlicher“")
         assertInsideWindowHorizontally(app, address, description: "Adress-Absatz")  // AC-14

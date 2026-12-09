@@ -79,11 +79,12 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- Random per-installation ID of community prices -->
+			<!-- Random per-installation ID of community prices; installation ID and device token
+			     (wake-up) of the opt-in Claude connection, linked to the Claude account (#298) -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

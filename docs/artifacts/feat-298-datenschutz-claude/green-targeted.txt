@@ -1,0 +1,46 @@
+== xcodebuild test -only-testing:RestockTests/PrivacyManifestTests -only-testing:RestockUITests/DynamicTypeUITests/testLegalTextsRenderParagraphsAtLargestAccessibilitySize (Mi.  9 Dez. 2026 20:31:13 CET)
+device 6728F5AB-712F-46E0-A1D1-2047A9771C8E
+2026-12-09 20:30:09.668781+0100 Restock[46134:66768440] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x104f282a0> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-09 20:30:09.668849+0100 Restock[46134:66768440] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x104f282a0> - Failed to recover from error: NSCocoaErrorDomain:134400
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.PrivacyManifestTests testAllThreeDocumentsHaveNoRawMarkdownLeft]' passed (0.005 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testBlocksLoseNoCharacter]' passed (0.003 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testBoldSurvivesInlineParsing]' passed (0.014 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testBuildNumberIsConsistentAndAtLeast37InBothProjectFiles]' passed (0.007 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testBulletLinesBecomeBullets]' passed (0.001 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testCameraTextNamesReceiptsBarcodesAndRecipes]' passed (0.002 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testCollectedDataTypesEqualDocumentedList]' passed (0.004 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testDividerBecomesDividerBlock]' passed (0.000 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testEnglishPrivacyPageHasClaudeSectionAndDecemberDate]' passed (0.005 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testInfoPlistStringsExistInGermanAndEnglish]' passed (0.001 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testLegalTextMentionsPhotosAndNoLongerAddOn]' passed (0.004 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testLineBreakInsideParagraphIsKept]' passed (0.000 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testManifestIsPartOfBundle]' passed (0.003 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testNoBarcodeDataTypeDeclared]' passed (0.001 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testNoSavedRecipesHintContainsArrow]' passed (0.002 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testOpenPricesParagraphNamesApproximateLocation]' passed (0.002 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testParagraphsSplitOnBlankLines]' passed (0.000 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testPrivacyPolicyHasClaudeSectionBetweenOpenPricesAndPurchases]' passed (0.002 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testPrivacyPolicyNoLongerClaimsExclusivelyLocal]' passed (0.001 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testStringsFilesContainNoSwiftEscapes]' passed (0.105 seconds).
+Test Case '-[RestockTests.PrivacyManifestTests testTrackingFalseAndUserDefaultsReasonKept]' passed (0.001 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.163 (0.170) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.163 (0.170) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.163 (0.170) seconds
+Test Case '-[RestockUITests.DynamicTypeUITests testLegalTextsRenderParagraphsAtLargestAccessibilitySize]' passed (49.841 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.841 (49.844) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.841 (49.845) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.841 (49.846) seconds
+** TEST SUCCEEDED **
+EXIT 0
+
+== python3 scripts/test_asc_texts.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK
+
+== grep -c 'ausschließlich lokal'
+SmartCart/Views/Settings/LegalView.swift:0
+docs/appstore/datenschutz.md:0
