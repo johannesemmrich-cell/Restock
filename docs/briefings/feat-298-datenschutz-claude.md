@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/views/datenschutz-claude-verbindung.md
+spec_sha256: 60c91cbd0ef1aa59d4c1939d85503584c13e5c09145eb6c3052d9526da1d7ea2
+spec_frozen_sha256: 9c444c7e0796d341563e96e0e11a2d3ca8d4022249a9fcd650ce736071849e74
+---
+
 # PO-Briefing: feat-298-datenschutz-claude
 
 - **Spec:** docs/specs/views/datenschutz-claude-verbindung.md
@@ -6,24 +12,25 @@
 
 ## Was gebaut wird
 
-Datenschutzerklärung, Manifest und Store-Angaben nennen ehrlich, dass die freiwillige Claude-Verbindung Daten auf unserem Server in Deutschland speichert.
+Datenschutzerklärung, Privacy-Manifest und Store-Angaben beschreiben die Claude-Verbindung samt eigenem Dienst wahrheitsgemäß.
 
 ## Definition of Done
 
-Die Datenschutzerklärung in der App zeigt den neuen Claude-Abschnitt, ohne "ausschließlich lokal", und die Fragebogen-Liste sowie der Seitentext stehen am Issue.
+Die App zeigt den neuen Claude-Abschnitt mit Stand Dezember 2026 ohne „ausschließlich lokal“; Fragebogen-Liste und Seitentext liegen am Issue.
 
 ## Wie geprüft wird
 
-Automatische Tests prüfen Wortlaut, Manifest, Stand-Datum und Wortgleichheit mit der Datenschutzseite; ob der Text rechtlich stimmt, prüft kein Test.
+Tests prüfen Abschnitte, Fristen, Manifest und Gleichheit mit der Datenschutzseite; ob die Aussagen sachlich stimmen, zeigt nur manuelle Durchsicht.
 
 ## Kritische Anmerkungen
 
-- Offen: Wer ist Verantwortlicher (Johannes Emmrich oder HENEMM GmbH)? Hetzner-Vertrag deckt Restock nicht; Rechtsfrage, Wortlaut hängt davon ab.
-- Aufträge bleiben bis zur Kontolöschung gespeichert, nicht nur bis zum Trennen der Verbindung; Abweichung vom Hinweis, aber benannt.
+- Der Wortlaut als Rechtstext braucht Hennings eigene, datierte Freigabe; sie steht noch aus.
+- Die Liste-Abschrift geht schon nach der Anmeldung an den Dienst, auch ohne verbundenes Claude; der Text sagt das offen.
+- Sicherungsfrist „höchstens 30 Tage“ gilt nur im Normalbetrieb.
 
 ## Freigabe-Frage
 
-Wer soll in der Datenschutzerklärung als Verantwortlicher stehen: Johannes Emmrich, die HENEMM GmbH, oder vorerst offen lassen?
+Gibst du den Wortlaut der Datenschutzerklärung (Deutsch und Englisch) als Rechtstext ausdrücklich frei?
 
 ## Ampel
 
