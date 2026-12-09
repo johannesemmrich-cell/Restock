@@ -64,14 +64,14 @@ const patterns: Pattern[] = [
     hit: (text) => {
       for (const match of text.matchAll(/postgres(?:ql)?:\/\/[^:/\s@'"]+:([^@\s/'"]+)@([^\s/:?'"]+)/g)) {
         const host = match[2];
-        // Platzhalter wie <db-password> (Betriebsanleitung, #296) ist kein Geheimnis.
-        if (loopback.has(host) || host.startsWith("$") || /^<[^<>]+>$/.test(match[1])) continue;
+        // Platzhalter wie <db-password> oder geschwärzt *** (Belege aus #296, Issue #341) sind kein Geheimnis.
+        if (loopback.has(host) || host.startsWith("$") || /^(<[^<>]+>|\*+)$/.test(match[1])) continue;
         return true;
       }
       return false;
     },
     positive: "postgres" + "://admin:s3cret@db.example.com:5432/app",
-    negatives: ["postgres://postgres:postgres@127.0.0.1:5432/postgres", "postgres://postgres:postgres@localhost/x", "postgres://postgres:postgres@$db:5432/postgres", "postgres://postgres@127.0.0.1/x", "postgres://restock:<db-password>@db:5432/restock"],
+    negatives: ["postgres://postgres:postgres@127.0.0.1:5432/postgres", "postgres://postgres:postgres@localhost/x", "postgres://postgres:postgres@$db:5432/postgres", "postgres://postgres@127.0.0.1/x", "postgres://restock:<db-password>@db:5432/restock", "postgres://restock:***@db:5432/restock"],
   },
   {
     name: "langer Wert hinter SECRET/TOKEN/PASSWORD/KEY",
