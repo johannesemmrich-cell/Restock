@@ -20,6 +20,8 @@ import XCTest
     }
 
     static let kinds = ["check_off", "uncheck", "update_item", "move_item", "withdraw_item"]
+    /// Schlüssel des Ergebnis-Ledgers je Auftrag (#343), bewusst als Text: der Test prüft den Namen, nicht eine Konstante.
+    static let resultKey = "claudeOrderResultLedger"
     private static let id01 = OrderFixtures.exampleItemID
     private static let id02 = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000002")!
     private static let id05 = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000005")!
@@ -52,7 +54,7 @@ import XCTest
         let trace = Trace()
         self.trace = trace
         defaults.onSet = { key in
-            if [OrderLedger.ledgerKey, OrderLedger.addedKey].contains(key) { trace.events.append(key) }
+            if [OrderLedger.ledgerKey, OrderLedger.addedKey, Self.resultKey].contains(key) { trace.events.append(key) }
         }
         failSave = false
         pushed = []
@@ -229,7 +231,9 @@ import XCTest
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Store>()), storeCount, label, line: line)
         XCTAssertFalse(container.mainContext.hasChanges, "\(label): ungespeicherte Änderung", line: line)
         XCTAssertEqual(ledgerState(), state, "\(label): Ledger oder Kennungsliste verändert", line: line)
-        XCTAssertEqual(trace.events, [], "\(label): Speichern, Abgleich, Löschvermerk oder Ledger", line: line)
+        // Seit #343 merkt sich die App Ablehnungen aus der Zustandsprüfung im Ergebnis-Ledger; sonst wird nichts geschrieben.
+        let written = trace.events.filter { $0 != Self.resultKey }
+        XCTAssertEqual(written, [], "\(label): Speichern, Abgleich, Löschvermerk oder Ledger", line: line)
         XCTAssertEqual(pushed.flatMap { $0 }, [], "\(label): Abgleich angestoßen", line: line)
         XCTAssertEqual(trace.tombstones, [], "\(label): Löschvermerk gesetzt", line: line)
     }
@@ -765,13 +769,18 @@ import XCTest
     func testA7T18_RejectionsInASharedStoreChangeNothingAndSetNoTombstone() async throws {
         let scene = try makeScene(shared: true)
         let own = try seed("Eigener", id: UUID(), in: scene.market)
-        try await assertRejected(order("withdraw_item", own), "invalid", "Artikel des Nutzers", itemID: own.id)
+        let withdraw = order("withdraw_item", own)
+        try await assertRejected(withdraw, "invalid", "Artikel des Nutzers", itemID: own.id)
         let staleOrder = OrderFixtures.itemOrder(kind: "update_item", itemID: own.id, expected: "2000-01-01T00:00:00Z", fields: ["quantity": 4])
         try await assertRejected(staleOrder, "stale", "veralteter Stand", itemID: own.id)
         let move = OrderFixtures.itemOrder(kind: "move_item", itemID: own.id, expected: OrderFixtures.stamp(own.lastModified), storeID: UUID())
         try await assertRejected(move, "missing", "unbekannter Ziel-Laden", itemID: own.id)
-        try await assertRejected(order("move_item", own, storeID: scene.market.id), "invalid", "derselbe Laden", itemID: own.id)
+        let same = order("move_item", own, storeID: scene.market.id)
+        try await assertRejected(same, "invalid", "derselbe Laden", itemID: own.id)
         XCTAssertEqual(try items().count, 6, "ein Artikel wurde gelöscht")
+        // #343: das Ergebnis-Ledger enthält danach genau die vier abgelehnten Aufträge.
+        let rejected = try [withdraw, staleOrder, move, same].map { try XCTUnwrap(try dictionary($0)["id"] as? String) }
+        XCTAssertEqual(Set(resultLedger().keys), Set(rejected), "#343: die Ablehnungen sind nicht gemerkt")
     }
 
     // MARK: A7-T19 – geteilter Laden, withdraw_item
@@ -906,26 +915,25 @@ import XCTest
             XCTAssertEqual(pending, pendingBefore, "\(kind): der Löschvermerk steht noch")
             let sharedOut = ["move_item", "withdraw_item"].contains(kind)
             XCTAssertEqual(trace.events, sharedOut ? ["tombstone", "untombstone"] : [], kind)
+            let id = try XCTUnwrap(try dictionary(body)["id"] as? String)
+            XCTAssertNil(resultLedger()[id], "\(kind): #343 ein Speicherfehler wurde im Ergebnis-Ledger gemerkt")
 
             failSave = false
             let retry = try await run(body, service: service)
             XCTAssertEqual(retry.outcome, "done", "\(kind): Wiederholung")
+            XCTAssertNotNil(resultLedger()[id], "\(kind): #343 das done der Wiederholung ist nicht gemerkt")
         }
     }
 
-    // MARK: A7-T23 – Wiederholung nach done
+    // MARK: A7-T23 – Wiederholung nach done (seit #343: dasselbe Ergebnis aus dem Ergebnis-Ledger)
 
-    func testA7T23_RepeatingADoneOrderIsStaleOrMissingAndHasNoEffect() async throws {
+    func testA7T23_RepeatingADoneOrderReportsTheSameResultAndHasNoEffect() async throws {
         let scene = try makeScene()
         for kind in Self.kinds {
             let body = try XCTUnwrap(scene.orders[kind])
-            let item = try XCTUnwrap(scene.items[kind])
-            let id = item.id
-            let first = try await run(body)
-            XCTAssertEqual(first.outcome, "done", kind)
-            trace.events.removeAll()
-            pushed = []
-            try await assertRejected(body, kind == "withdraw_item" ? "missing" : "stale", "Wiederholung \(kind)", itemID: id)
+            let first = try await reported(body)
+            XCTAssertEqual(try OrderFixtures.result(first).outcome, "done", kind)
+            try await assertRepeatIsRemembered(body, first: first, "Wiederholung \(kind)")
         }
         XCTAssertEqual(try items().count, 4, "nur der zurückgezogene Artikel ist weg")
     }
@@ -940,11 +948,11 @@ import XCTest
             let result = try await run(try XCTUnwrap(scene.orders[kind]))
             XCTAssertEqual(result.outcome, "done", kind)
             if ["move_item", "withdraw_item"].contains(kind) {
-                XCTAssertEqual(trace.events, ["tombstone", "save", "push"], kind)
+                XCTAssertEqual(trace.events, ["tombstone", "save", "push", Self.resultKey], kind)
                 XCTAssertEqual(trace.changesAt["tombstone"], [false], "\(kind): Vermerk vor der Änderung")
                 XCTAssertEqual(trace.changesAt["save"], [true], "\(kind): Änderung vor dem Speichern")
             } else {
-                XCTAssertEqual(trace.events, ["save", "push"], kind)
+                XCTAssertEqual(trace.events, ["save", "push", Self.resultKey], kind)
             }
         }
         XCTAssertFalse(trace.events.contains(OrderLedger.ledgerKey) || trace.events.contains(OrderLedger.addedKey))
@@ -969,6 +977,7 @@ import XCTest
 
         XCTAssertEqual(ledgerState(), state, "Ledger oder Kennungsliste verändert")
         XCTAssertTrue(ledger.addedItems().contains(withdrawn), "die Kennung des zurückgezogenen Artikels bleibt in der Liste")
+        XCTAssertEqual(resultLedger().count, 6, "#343: das Ergebnis-Ledger wächst um die Ablehnung und die fünf done")
     }
 
     // MARK: A7-T26 / A7-T27 – kein .skip, Quelltext
@@ -1059,5 +1068,274 @@ import XCTest
         }
         XCTAssertTrue(assign.contains("remember"), "das Merken bleibt in der Ansicht")
         XCTAssertTrue(correct.contains("StoreAssignmentOverrideService.shared.remember"), "die gemerkte Korrektur bleibt in der Ansicht")
+    }
+}
+
+// MARK: - #343 Ergebnis-Ledger je Auftrag
+
+/// Issue #343 (Epic #279): Geht die Rückmeldung eines ausgeführten Auftrags verloren, gibt der Dienst ihn erneut aus; die App
+/// meldet dann Byte für Byte das gemerkte Ergebnis, ohne zu prüfen, zu speichern oder abzugleichen
+/// (`docs/specs/services/claude-auftraege-ergebnis-ledger.md`, Tests #343-T1 bis #343-T11, #343-T13, #343-T16).
+extension OrderExecutorItemsTests {
+    /// Das Ergebnis-Ledger, wie es in der Test-Suite liegt: Auftragskennung → gemerktes Ergebnis samt `at`.
+    func resultLedger() -> [String: [String: Any]] {
+        defaults.data(forKey: Self.resultKey).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: [String: Any]] } ?? [:]
+    }
+
+    /// Führt aus und liefert die gemeldeten Bytes.
+    func reported(_ body: Data, line: UInt = #line) async throws -> Data {
+        guard case .report(let data) = await executor().execute(body) else {
+            XCTFail("kein Ergebnis", line: line)
+            return Data()
+        }
+        return data
+    }
+
+    /// Die erneute Ausgabe liefert dieselben Bytes wie `first` und ändert nichts: Container, Zeilen-Ledger, Kennungsliste,
+    /// kein Speichern, kein Abgleich, kein Löschvermerk, kein Schreiben eines Ledgers.
+    func assertRepeatIsRemembered(_ body: Data, first: Data, _ label: String, line: UInt = #line) async throws {
+        let before = try snapshot(), state = ledgerState(), stored = OrderFixtures.raw(defaults, Self.resultKey)
+        trace.events.removeAll()
+        trace.tombstones = []
+        pushed = []
+        let again = try await reported(body, line: line)
+        XCTAssertEqual(
+            String(decoding: again, as: UTF8.self), String(decoding: first, as: UTF8.self), "\(label): anderes Ergebnis", line: line
+        )
+        XCTAssertEqual(try snapshot(), before, "\(label): Container verändert", line: line)
+        XCTAssertFalse(container.mainContext.hasChanges, "\(label): ungespeicherte Änderung", line: line)
+        XCTAssertEqual(ledgerState(), state, "\(label): Zeilen-Ledger oder Kennungsliste verändert", line: line)
+        XCTAssertEqual(OrderFixtures.raw(defaults, Self.resultKey), stored, "\(label): Ergebnis-Ledger neu geschrieben", line: line)
+        XCTAssertEqual(trace.events, [], "\(label): Speichern, Abgleich, Löschvermerk oder Ledger", line: line)
+        XCTAssertEqual(pushed.flatMap { $0 }, [], "\(label): Abgleich angestoßen", line: line)
+        XCTAssertEqual(trace.tombstones, [], "\(label): Löschvermerk gesetzt", line: line)
+    }
+
+    /// Erste Ausführung (Rückmeldung als verloren gedacht), Prüfung des gemerkten Eintrags, dann die erneute Ausgabe.
+    @discardableResult
+    func firstThenRepeat(_ body: Data, _ label: String, outcome: String = "done", line: UInt = #line) async throws -> Data {
+        let first = try await reported(body, line: line)
+        XCTAssertEqual(try OrderFixtures.result(first).outcome, outcome, "\(label): erste Ausführung", line: line)
+        let id = try XCTUnwrap(try dictionary(body)["id"] as? String)
+        let entry = resultLedger()[id]
+        XCTAssertNotNil(entry, "\(label): das Ergebnis steht nicht im Ergebnis-Ledger", line: line)
+        try await assertRepeatIsRemembered(body, first: first, label, line: line)
+        return first
+    }
+
+    // MARK: #343-T1 bis #343-T6 – Rückmeldung verloren, erneut ausgegeben, dasselbe Ergebnis
+
+    func test343T1_ARedeliveredCheckOffReportsTheSameDoneInsteadOfStale() async throws {
+        let item = try seed(in: try store("343-Markt"))
+        try await firstThenRepeat(try OrderFixtures.contract("valid/order-check_off.json"), "check_off")
+        XCTAssertTrue(item.isCompleted, "der Artikel ist nicht mehr abgehakt")
+    }
+
+    func test343T2_ARedeliveredUncheckReportsTheSameDone() async throws {
+        let item = try seed("Brot", id: Self.id06, stamp: "2026-12-05T17:40:00Z", in: try store("343-Markt"), completed: true)
+        try await firstThenRepeat(try OrderFixtures.contract("valid/order-uncheck.json"), "uncheck")
+        XCTAssertFalse(item.isCompleted, "der Artikel ist nicht mehr offen")
+    }
+
+    func test343T3_ARedeliveredUpdateItemReportsTheSameDoneAndKeepsTheFields() async throws {
+        let item = try seed(in: try store("343-Markt"))
+        let body = try OrderFixtures.contract("valid/order-update_item.json")
+        let first = try await reported(body)
+        XCTAssertEqual(try OrderFixtures.result(first).outcome, "done")
+        let (changed, modified) = (fields(item), item.lastModified)
+        nowValue = nowValue.addingTimeInterval(60)
+        try await assertRepeatIsRemembered(body, first: first, "update_item")
+        XCTAssertEqual(fields(item), changed, "die Felder der ersten Ausführung haben sich geändert")
+        XCTAssertEqual(item.lastModified, modified, "lastModified wurde ein zweites Mal gesetzt")
+    }
+
+    func test343T4_ARedeliveredMoveItemReportsTheSameDoneAndTheItemStaysInTheTarget() async throws {
+        let market = try store("343-Markt"), drugstore = try store("dm", categories: Category.drugstore, id: OrderFixtures.exampleStoreID)
+        let item = try seed("Zahnseide", id: Self.id05, stamp: "2026-12-06T07:45:00Z", in: market)
+        try await firstThenRepeat(try OrderFixtures.contract("valid/order-move_item.json"), "move_item")
+        XCTAssertEqual(item.store?.id, drugstore.id, "der Artikel steht nicht mehr im Ziel-Laden")
+    }
+
+    func test343T5_ARedeliveredWithdrawItemReportsTheSameDoneInsteadOfMissing() async throws {
+        let item = try seed("Käse", id: Self.id02, stamp: "2026-12-06T08:55:02Z", in: try store("343-Markt"))
+        markAddedByClaude([item])
+        try await firstThenRepeat(try OrderFixtures.contract("valid/order-withdraw_item.json"), "withdraw_item")
+        XCTAssertEqual(try items().count, 0)
+    }
+
+    func test343T6_ARedeliveredAddItemsReportsTheSameLinesFromTheResultLedger() async throws {
+        let market = try store("343-Markt")
+        let order = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
+        let first = try await firstThenRepeat(order.data, "add_items")
+        XCTAssertEqual(try OrderFixtures.result(first).lines.map(\.outcome), ["added", "added"])
+        XCTAssertEqual(try items().count, 2, "die Wiederholung hat einen zweiten Artikel angelegt")
+        let entry = try XCTUnwrap(resultLedger()[order.id.uuidString])
+        XCTAssertEqual((entry["lines"] as? [[String: Any]])?.count, 2, "die Zeilen gehören zum gemerkten Ergebnis")
+    }
+
+    // MARK: #343-T7 – Ablehnungen aus der Zustandsprüfung werden gemerkt
+
+    func test343T7_ARememberedRejectionStaysEvenIfTheOrderWouldNowBeDone() async throws {
+        let market = try store("343-Markt")
+        let old = "2000-01-01T00:00:00Z"
+
+        // stale: danach den Stand angleichen.
+        let staleItem = try seed("Alt", id: UUID(), in: market)
+        let stale = OrderFixtures.itemOrder(kind: "check_off", itemID: staleItem.id, expected: old)
+        let staleFirst = try await reported(stale)
+        XCTAssertEqual(try OrderFixtures.result(staleFirst).reason, "stale")
+        staleItem.lastModified = OrderFixtures.date(old)
+        try container.mainContext.save()
+        try await assertRepeatIsRemembered(stale, first: staleFirst, "stale")
+        XCTAssertFalse(staleItem.isCompleted)
+
+        // missing: danach den Artikel anlegen.
+        let unknown = UUID()
+        let missing = OrderFixtures.itemOrder(kind: "check_off", itemID: unknown)
+        let missingFirst = try await reported(missing)
+        XCTAssertEqual(try OrderFixtures.result(missingFirst).reason, "missing")
+        let late = try seed("Spät", id: unknown, in: market)
+        try await assertRepeatIsRemembered(missing, first: missingFirst, "missing")
+        XCTAssertFalse(late.isCompleted)
+
+        // invalid aus `fits`: danach den Zustand passend machen, Stand gleich.
+        let done = try seed("Fertig", id: UUID(), in: market, completed: true)
+        let wrongState = order("check_off", done)
+        let invalidFirst = try await reported(wrongState)
+        XCTAssertEqual(try OrderFixtures.result(invalidFirst).reason, "invalid")
+        let stamp = done.lastModified
+        done.isCompleted = false
+        done.lastModified = stamp
+        try container.mainContext.save()
+        try await assertRepeatIsRemembered(wrongState, first: invalidFirst, "invalid aus fits")
+        XCTAssertFalse(done.isCompleted)
+
+        // add_items auf einen unbekannten Laden: danach den Laden anlegen.
+        let storeID = UUID()
+        let add = OrderFixtures.order(["Milch"], storeID: storeID)
+        let addFirst = try await reported(add.data)
+        XCTAssertEqual(try OrderFixtures.result(addFirst).reason, "missing")
+        try store("343-Neu", id: storeID)
+        try await assertRepeatIsRemembered(add.data, first: addFirst, "add_items missing")
+        XCTAssertEqual(try items().filter { $0.name == "Milch" }.count, 0)
+    }
+
+    // MARK: #343-T8 – Form-invalid ist nie ein Treffer und wird nie gemerkt
+
+    func test343T8_AKnownOrderIDWithABrokenFormIsRejectedInvalidAndNeverRemembered() async throws {
+        let item = try seed(in: try store("343-Markt"))
+        let id = UUID()
+        _ = try await reported(OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: id))
+        let stored = OrderFixtures.raw(defaults, Self.resultKey)
+        XCTAssertNotNil(resultLedger()[id.uuidString], "Vorbedingung: das done ist gemerkt")
+
+        var withoutStamp = try dictionary(OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: id))
+        withoutStamp["expectedLastModified"] = nil
+        let broken: [(Data, String)] = [
+            (OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: id, extra: ["force": true]), "Zusatzschlüssel"),
+            (OrderFixtures.json(withoutStamp), "fehlender Pflichtschlüssel"),
+            (OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: id, extra: ["version": 2]), "version 2"),
+        ]
+        for (body, label) in broken {
+            try await assertRejected(body, "invalid", label, itemID: item.id)
+            XCTAssertEqual(OrderFixtures.raw(defaults, Self.resultKey), stored, "\(label): Ergebnis-Ledger verändert")
+        }
+        let fresh = UUID()
+        try await assertRejected(OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, id: fresh, extra: ["force": true]),
+                                 "invalid", "neue Kennung", itemID: item.id)
+        XCTAssertNil(resultLedger()[fresh.uuidString], "ein formverletzter Auftrag wurde gemerkt")
+    }
+
+    // MARK: #343-T9 – Speicherfehler wird nicht gemerkt
+
+    /// Ein Lesefehler endet im selben `nil`-Weg wie der Speicherfehler (`stopped(.executionFailed)`); eine Naht zum Erzwingen
+    /// eines Lesefehlers gibt es nicht, deshalb deckt der Speicherfehler den gemeinsamen Weg ab.
+    func test343T9_AFailingSaveIsNeverRememberedAndTheRetryIs() async throws {
+        let scene = try makeScene()
+        var bodies = Self.kinds.map { (scene.orders[$0]!, $0) }
+        bodies.append((OrderFixtures.order(["Milch"], storeID: scene.market.id).data, "add_items"))
+        for (body, kind) in bodies {
+            let id = try XCTUnwrap(try dictionary(body)["id"] as? String)
+            failSave = true
+            let execution = await executor().execute(body)
+            XCTAssertEqual(execution, .stopped(.executionFailed), kind)
+            XCTAssertNil(resultLedger()[id], "\(kind): ein Speicherfehler wurde gemerkt")
+            failSave = false
+            let retry = try await run(body)
+            XCTAssertEqual(retry.outcome, "done", "\(kind): Wiederholung")
+            XCTAssertNotNil(resultLedger()[id], "\(kind): das done der Wiederholung ist nicht gemerkt")
+        }
+    }
+
+    // MARK: #343-T10 – Frist 60 Tage
+
+    func test343T10_EntriesHoldSixtyDaysAndOlderOnesAreDroppedOnTheNextWrite() async throws {
+        let market = try store("343-Markt")
+        let a = try seed("A", id: UUID(), in: market), b = try seed("B", id: UUID(), in: market), c = try seed("C", id: UUID(), in: market)
+        markAddedByClaude([a])
+        let start = nowValue
+        let orderA = order("check_off", a), orderC = order("check_off", c)
+        _ = try await reported(orderA)
+        _ = try await reported(orderC)
+        nowValue = start.addingTimeInterval(2 * 86400)
+        let orderB = order("check_off", b)
+        let firstB = try await reported(orderB)
+
+        nowValue = start.addingTimeInterval(61 * 86400)
+        try await assertRepeatIsRemembered(orderB, first: firstB, "Eintrag von vor 59 Tagen")
+        let againA = try await run(orderA)
+        XCTAssertEqual(againA.reason, "stale", "ein Eintrag von vor 61 Tagen wurde noch geliefert")
+        let cID = try XCTUnwrap(try dictionary(orderC)["id"] as? String), bID = try XCTUnwrap(try dictionary(orderB)["id"] as? String)
+        XCTAssertNil(resultLedger()[cID], "der abgelaufene Eintrag wurde beim Schreiben nicht entfernt")
+        XCTAssertNotNil(resultLedger()[bID], "ein gültiger Eintrag wurde entfernt")
+        XCTAssertTrue(ledger.addedItems().contains(a.id), "die Kennungsliste hat Einträge verloren")
+    }
+
+    // MARK: #343-T11 – anderes Gerät (leeres Ergebnis-Ledger)
+
+    func test343T11_WithoutTheResultLedgerTheRepeatIsStaleOrMissingAsBefore() async throws {
+        let scene = try makeScene()
+        for kind in Self.kinds {
+            let body = try XCTUnwrap(scene.orders[kind]), id = try XCTUnwrap(scene.items[kind]).id
+            XCTAssertEqual(try await run(body).outcome, "done", kind)
+            defaults.removeObject(forKey: Self.resultKey)
+            trace.events.removeAll()
+            pushed = []
+            try await assertRejected(body, kind == "withdraw_item" ? "missing" : "stale", "anderes Gerät \(kind)", itemID: id)
+        }
+    }
+
+    // MARK: #343-T13 – Ort, Schreibzeit, Abmeldung, Inhalt
+
+    func test343T13_TheResultLedgerIsWrittenAfterSaveAndSyncHoldsNoIDsAndNobodyDeletesIt() async throws {
+        let scene = try makeScene(shared: true)
+        for kind in Self.kinds {
+            trace.events.removeAll()
+            let body = try XCTUnwrap(scene.orders[kind])
+            _ = try await reported(body)
+            XCTAssertEqual(trace.events.last, Self.resultKey, "\(kind): das Ergebnis-Ledger ist nicht der letzte Schritt vor dem Melden")
+            XCTAssertEqual(trace.events.filter { $0 == Self.resultKey }.count, 1, kind)
+            let id = try XCTUnwrap(try dictionary(body)["id"] as? String)
+            let entry = try XCTUnwrap(resultLedger()[id], kind)
+            XCTAssertTrue(Set(entry.keys).isSubset(of: ["outcome", "reason", "lines", "at"]), "\(kind): \(entry.keys.sorted())")
+            XCTAssertEqual(entry["at"] as? Double, nowValue.timeIntervalSince1970, kind)
+        }
+        let source = try OrderFixtures.source("OrderExecutor.swift")
+        XCTAssertTrue(source.contains("\"\(Self.resultKey)\""), "der Schlüssel heißt nicht claudeOrderResultLedger")
+        XCTAssertTrue(source.contains("UserDefaults(suiteName: SharedModelContainer.appGroupID)"), "die Ablage ist nicht die App-Gruppe")
+        // Abmeldung (und jeder andere Weg) löscht das Ergebnis-Ledger nicht: der Schlüssel kommt nur in OrderExecutor.swift vor.
+        for name in ["AccountState.swift", "AccountWiring.swift", "OrderPuller.swift", "TranscriptSender.swift", "TranscriptTrigger.swift"] {
+            XCTAssertFalse(try OrderFixtures.source(name).contains(Self.resultKey), name)
+        }
+    }
+
+    // MARK: #343-T16 – Quelltext
+
+    func test343T16_FirstLineNamesTheIssueAndTheSourceKeepsItsBoundaries() throws {
+        let source = try OrderFixtures.source("OrderExecutor.swift")
+        XCTAssertTrue(source.components(separatedBy: "\n").first?.contains("#343") == true, "Zeile 1 nennt #343 nicht")
+        for forbidden in ["developerMode", "CommandLine", "import SwiftUI"] {
+            XCTAssertFalse(source.contains(forbidden), forbidden)
+        }
     }
 }

@@ -606,6 +606,50 @@ actor OrderWire: HTTPTransport {
         XCTAssertEqual(Set(reported.lines.compactMap(\.itemID)), Set(try OrderFixtures.items(in: container).map(\.id.uuidString)))
     }
 
+    // MARK: #343-T15 – je Art: Meldung verloren, erneut ausgegeben, dasselbe Ergebnis
+
+    /// Artikel samt Zustand, Laden, Menge und Stand: für „der Container ändert sich kein zweites Mal“.
+    private func itemState() throws -> [String] {
+        try OrderFixtures.items(in: container).map {
+            "\($0.id)|\($0.isCompleted)|\($0.store?.id.uuidString ?? "")|\($0.quantity)|\($0.lastModified.timeIntervalSince1970)"
+        }
+    }
+
+    func test343T15_EveryKindReportsTheSameDoneAfterAFailedReport() async throws {
+        let market = try OrderFixtures.store("343-Markt", in: container)
+        let target = try OrderFixtures.store("343-Ziel", categories: Category.drugstore, in: container)
+        for kind in ["add_items", "check_off", "uncheck", "update_item", "move_item", "withdraw_item"] {
+            let body: Data
+            if kind == "add_items" {
+                body = OrderFixtures.order(["Milch 343"]).data
+            } else {
+                let item = try OrderFixtures.seed("Artikel-\(kind)", id: UUID(), in: market, completed: kind == "uncheck", container: container)
+                if kind == "withdraw_item" { ledger.record([], added: [item.id], now: Date()) }
+                body = OrderFixtures.itemOrder(
+                    kind: kind, itemID: item.id, storeID: kind == "move_item" ? target.id : nil,
+                    fields: kind == "update_item" ? ["quantity": 3] : nil
+                )
+            }
+            let wire = OrderWire(claim: [.body(body), .body(body)], result: [.offline])
+            let (puller, _, _) = make(wire)
+            let first = await puller.pull()
+            XCTAssertEqual(first, .stopped(.unavailable), kind)
+            let after = try itemState()
+
+            let second = await puller.pull()
+            XCTAssertEqual(second, .done, kind)
+            XCTAssertEqual(try itemState(), after, "\(kind): der Container hat sich ein zweites Mal verändert")
+            let sent = await wire.sent(OrderWire.result)
+            XCTAssertEqual(sent.count, 2, kind)
+            guard sent.count == 2 else { continue }
+            XCTAssertEqual(
+                String(decoding: sent[1].httpBody ?? Data(), as: UTF8.self), String(decoding: sent[0].httpBody ?? Data(), as: UTF8.self),
+                "\(kind): die Wiederholung meldet ein anderes Ergebnis"
+            )
+            XCTAssertEqual(try OrderFixtures.result(try XCTUnwrap(sent[1].httpBody)).outcome, "done", kind)
+        }
+    }
+
     // MARK: A6-T27 – sonstige Antworten
 
     func testA6T27_OtherAnswersStopAsServiceErrorWithoutAnotherRequest() async throws {

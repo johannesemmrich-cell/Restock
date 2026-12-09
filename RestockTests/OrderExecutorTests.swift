@@ -590,6 +590,7 @@ import XCTest
         let firstItems = try ["Milch", "Brot"].map { name in try XCTUnwrap(try items().first { $0.name == name }) }
         defaults.removeObject(forKey: OrderLedger.addedKey)
         defaults.removeObject(forKey: OrderLedger.ledgerKey)
+        defaults.removeObject(forKey: Self.resultKey) // #343: auch das Ergebnis-Ledger ist noch nicht geschrieben
         let firstAgain = try await run(first.data).lines
         XCTAssertEqual(firstAgain, duplicates(first, firstItems))
         XCTAssertEqual(try items().count, 2)
@@ -600,6 +601,7 @@ import XCTest
         _ = try await run(second.data)
         let secondItems = try ["Butter", "Käse"].map { name in try XCTUnwrap(try items().first { $0.name == name }) }
         defaults.removeObject(forKey: OrderLedger.ledgerKey)
+        defaults.removeObject(forKey: Self.resultKey) // #343: das Ergebnis-Ledger kommt nach dem Zeilen-Ledger
         let secondAgain = try await run(second.data).lines
         XCTAssertEqual(secondAgain, duplicates(second, secondItems))
         XCTAssertEqual(try items().count, 4)
@@ -612,6 +614,40 @@ import XCTest
         let thirdAgain = try await run(third.data)
         XCTAssertEqual(thirdAgain, reported)
         XCTAssertEqual(try items().count, 5)
+    }
+
+    // MARK: #343-T12 – add_items mit zwei Ledgern
+
+    /// Schlüssel des Ergebnis-Ledgers je Auftrag (#343), als Text: der Test prüft den Namen.
+    static let resultKey = "claudeOrderResultLedger"
+
+    private func resultEntry(_ id: UUID) -> [String: Any]? {
+        let stored = defaults.data(forKey: Self.resultKey).flatMap { try? JSONSerialization.jsonObject(with: $0) }
+        return (stored as? [String: [String: Any]])?[id.uuidString]
+    }
+
+    func test343T12_AddItemsAnswersFromTheResultLedgerAndStillKeepsTheLineLedger() async throws {
+        let market = try store("343-Markt")
+
+        // Leeres Zeilen-Ledger, gefülltes Ergebnis-Ledger: das gemerkte Ergebnis, nichts wird angelegt.
+        let first = OrderFixtures.order(["Milch", "Brot"], storeID: market.id)
+        let reported = await executor().execute(first.data)
+        XCTAssertNotNil(resultEntry(first.id), "das Ergebnis von add_items ist nicht gemerkt")
+        defaults.removeObject(forKey: OrderLedger.ledgerKey)
+        trace.events.removeAll()
+        let again = await executor().execute(first.data)
+        XCTAssertEqual(again, reported, "die Wiederholung liefert nicht das gemerkte Ergebnis")
+        XCTAssertEqual(try items().count, 2, "die Wiederholung hat etwas angelegt")
+        XCTAssertEqual(trace.events, [], "die Wiederholung hat gespeichert oder ein Ledger geschrieben")
+
+        // Gefülltes Zeilen-Ledger, leeres Ergebnis-Ledger: wie A6, danach steht der Auftrag im Ergebnis-Ledger.
+        let second = OrderFixtures.order(["Butter"], storeID: market.id)
+        let secondReported = await executor().execute(second.data)
+        defaults.removeObject(forKey: Self.resultKey)
+        let secondAgain = await executor().execute(second.data)
+        XCTAssertEqual(secondAgain, secondReported, "das Zeilen-Ledger liefert nicht dasselbe Ergebnis")
+        XCTAssertEqual(try items().count, 3)
+        XCTAssertNotNil(resultEntry(second.id), "nach der Wiederholung steht der Auftrag nicht im Ergebnis-Ledger")
     }
 
     // MARK: A6-T21 – addedByClaude in der Abschrift (AC-3)
