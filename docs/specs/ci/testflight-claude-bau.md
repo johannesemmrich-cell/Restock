@@ -119,9 +119,9 @@ Schalter `true` und Adresse; kein Upload (Export nur bei `!inputs.dry_run`).
 - **AC-8:** GIVEN die bestehenden Claude-Unit-Tests (`AccountWiringTests`, `ClaudeServiceTests` außer T13) WHEN sie laufen THEN sie bestehen unverändert (Fabrik-Fälle „aus“ bleiben abgedeckt).
 - **AC-9:** GIVEN `CLAUDE.md` WHEN die Zeile „In 1.0 abgeschaltet“ gelesen wird THEN die Claude-Verbindung steht dort nicht mehr; ein Satz nennt sie eingeschaltet (PO 2026-12-09, #344).
 - **AC-10:** GIVEN `docs/testflight-setup.md` und `docs/context/projektwissen.md` WHEN gelesen THEN sie beschreiben „Quelle an, Prüfung am Archiv in jedem Lauf“, ohne Eingabe `claude`.
-- **AC-11:** GIVEN die CI auf dem PR WHEN sie läuft THEN Unit-Job, Release-Build und UI-Teile A–E sind grün.
-- **AC-12:** GIVEN nach dem Merge ein `dry_run`-Lauf von `main` WHEN das Archiv heruntergeladen und mit `plutil` gelesen wird THEN Schalter `true` und Adresse, Lauf grün, kein Upload, nichts in App Store Connect.
-- **AC-13:** GIVEN Issue #297 WHEN gelesen THEN er nennt Anmeldung ohne Entwicklermodus und die Version mit Claude über TestFlight mit #344 als Voraussetzung (Text auf „ohne Schalter“ nachziehen).
+- **AC-11 (nachgelagert):** GIVEN die CI auf dem PR WHEN sie läuft THEN Unit-Job, Release-Build und UI-Teile A–E sind grün.
+- **AC-12 (nachgelagert):** GIVEN nach dem Merge ein `dry_run`-Lauf von `main` WHEN das Archiv heruntergeladen und mit `plutil` gelesen wird THEN Schalter `true` und Adresse, Lauf grün, kein Upload, nichts in App Store Connect.
+- **AC-13 (nachgelagert):** GIVEN Issue #297 WHEN gelesen THEN er nennt Anmeldung ohne Entwicklermodus und die Version mit Claude über TestFlight mit #344 als Voraussetzung (Text auf „ohne Schalter“ nachziehen).
 
 ## Architektur-Entscheidung (ADR)
 

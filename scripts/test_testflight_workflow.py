@@ -122,7 +122,7 @@ class ClaudeBuild(unittest.TestCase):
         info = plistlib.loads((R / "SmartCart/Generated-Info.plist").read_bytes())
         self.assertIs(info.get("RSClaudeEnabled"), True, "Generated-Info.plist: RSClaudeEnabled nicht Bool true")
         self.assertEqual(info.get("RSServiceURL"), SERVICE_URL)
-        props = load(R / "project.yml")["targets"]["SmartCart"]["info"]["properties"]
+        props = load(R / "project.yml")["targets"]["Restock"]["info"]["properties"]
         self.assertIs(props.get("RSClaudeEnabled"), True, "project.yml: RSClaudeEnabled nicht true")
         self.assertEqual(props.get("RSServiceURL"), SERVICE_URL)
 

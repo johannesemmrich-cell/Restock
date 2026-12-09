@@ -11,10 +11,6 @@ on:
         description: "Optionale Build-Nummer (CURRENT_PROJECT_VERSION)"
         type: string
         required: false
-      claude:
-        description: "Claude-Verbindung im Bau einschalten (nur für Tester, nie für den App Store)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -33,7 +29,6 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       BUILD_NUMBER: ${{ inputs.build_number }}
-      CLAUDE_BUILD: ${{ inputs.claude }}
     steps:
       - uses: actions/checkout@v4
       - name: Select latest available Xcode
@@ -53,14 +48,6 @@ jobs:
           if grep -q 'BEGIN PRIVATE KEY' <<< "$ASC_KEY_P8"; then printf '%s\n' "$ASC_KEY_P8"; else base64 -d <<< "$ASC_KEY_P8"; fi > "$RUNNER_TEMP/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
 
-      - name: Set Claude switch
-        if: inputs.claude
-        run: |
-          # Issue #344: nur im Runner-Arbeitsbaum, nichts wird committet; die Quelle bleibt aus.
-          # -insert bricht ab, falls RSServiceURL schon in der Quelle steht (gewollt).
-          plutil -replace RSClaudeEnabled -bool YES SmartCart/Generated-Info.plist
-          plutil -insert RSServiceURL -string https://restock.henemm.com SmartCart/Generated-Info.plist
-
       - name: Archive
         run: |
           xcodebuild archive -project Restock.xcodeproj -scheme Restock -configuration Release \
@@ -71,7 +58,8 @@ jobs:
 
       - name: Check Claude switch in archive
         run: |
-          # Issue #344: belegt in jedem Lauf (an und aus) den Claude-Zustand der App im fertigen Archiv.
+          # Issue #344: Die Quelle hat Claude an (RSClaudeEnabled true, RSServiceURL gesetzt). Jeder Lauf belegt
+          # am fertigen Archiv, dass die App "an mit Adresse" ist, sonst endet er vor dem Export rot.
           # Geprüft wird nur die Info.plist der App; Widget und Teilen-Erweiterung tragen die Schlüssel nie
           # und werden bewusst nicht geprüft.
           URL=https://restock.henemm.com
@@ -80,20 +68,15 @@ jobs:
           TYPE=$(plutil -type RSClaudeEnabled -o - "$INFO" 2>/dev/null || echo fehlt)
           VALUE=$(plutil -extract RSClaudeEnabled raw -o - "$INFO" 2>/dev/null || echo fehlt)
           ADDR=$(plutil -extract RSServiceURL raw -o - "$INFO" 2>/dev/null || echo fehlt)
-          case "$CLAUDE_BUILD" in
-            true) WANT_VALUE=true; WANT_ADDR="$URL" ;;
-            false) WANT_VALUE=false; WANT_ADDR=fehlt ;;
-            *) WANT_VALUE=ungueltig; WANT_ADDR=ungueltig ;;
-          esac
           RESULT=OK
-          if [ "$TYPE" != bool ] || [ "$VALUE" != "$WANT_VALUE" ] || [ "$ADDR" != "$WANT_ADDR" ]; then RESULT=ABWEICHUNG; fi
+          if [ "$TYPE" != bool ] || [ "$VALUE" != true ] || [ "$ADDR" != "$URL" ]; then RESULT=ABWEICHUNG; fi
           {
-            echo "| Eingabe claude | Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |"
-            echo "|---|---|---|---|"
-            echo "| $CLAUDE_BUILD | $VALUE ($TYPE) | $ADDR | $RESULT |"
+            echo "| Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |"
+            echo "|---|---|---|"
+            echo "| $VALUE ($TYPE) | $ADDR | $RESULT |"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$RESULT" != OK ]; then
-            echo "::error::Claude-Zustand im Archiv weicht ab: erwartet Schalter $WANT_VALUE (bool), Adresse $WANT_ADDR; gefunden Schalter $VALUE ($TYPE), Adresse $ADDR"
+            echo "::error::Claude-Zustand im Archiv weicht ab: erwartet Schalter true (bool), Adresse $URL; gefunden Schalter $VALUE ($TYPE), Adresse $ADDR"
             exit 1
           fi
 

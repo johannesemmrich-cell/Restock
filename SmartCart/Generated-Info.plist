@@ -36,7 +36,9 @@
 	<key>RSApsEnvironment</key>
 	<string>$(RS_APS_ENVIRONMENT)</string>
 	<key>RSClaudeEnabled</key>
-	<false/>
+	<true/>
+	<key>RSServiceURL</key>
+	<string>https://restock.henemm.com</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>ClashDisplay-Semibold.ttf</string>

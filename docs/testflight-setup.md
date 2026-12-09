@@ -25,12 +25,12 @@ Lokaler Weg und CI teilen den Zähler in App Store Connect. Vor jedem Upload die
 
 ## Claude-Bau
 
-Ein TestFlight-Bau mit eingeschalteter Claude-Verbindung (Issue #344, Spec `docs/specs/ci/testflight-claude-bau.md`).
+Jeder TestFlight-Bau trägt die Claude-Verbindung (Issue #344, PO 2026-12-09, Spec `docs/specs/ci/testflight-claude-bau.md`). Der Ablauf hat dafür keine Eingabe und keinen Schalter.
 
-- **Start:** `gh workflow run testflight.yml --ref <Zweig> -f claude=true`. `dry_run` ist Standard an (nur archivieren und prüfen, kein Upload); hochgeladen wird nur von `main` mit `-f dry_run=false`.
-- **Wirkung:** Der Schritt „Set Claude switch“ setzt nur im Runner zwei Schlüsselwerte in `SmartCart/Generated-Info.plist`: `RSClaudeEnabled` auf `true` (Bool) und `RSServiceURL` auf `https://restock.henemm.com`. Nichts wird committet; die Quelle bleibt aus (`RSClaudeEnabled` `false`, keine Adresse), das prüft T13 in `RestockTests/ClaudeServiceTests.swift`.
-- **Prüfung am Archiv:** Der Schritt „Check Claude switch in archive“ läuft in jedem Lauf, bei `claude=true` und bei `claude=false`. Er liest die Info.plist der App im fertigen Archiv und verlangt bei „an“ `RSClaudeEnabled` vom Typ `bool` mit Wert `true` und genau die Adresse oben, bei „aus“ `false` (Bool) und keine Adresse. Er schreibt eine Tabellenzeile (Eingabe, Schalter, Adresse, Ergebnis OK oder ABWEICHUNG) in die Zusammenfassung des Laufs; bei einer Abweichung wird er rot, bevor Export und Upload laufen. Widget und Teilen-Erweiterung tragen die Schlüssel nie und werden nicht geprüft.
-- **App Store:** Die Einreichung eines Baus in den App Store ist ein bewusster Schritt des PO. Der Ablauf kennt dafür keine Sperre; ein Claude-Bau ist für Tester gedacht.
+- **Quelle an:** `SmartCart/Generated-Info.plist` und `project.yml` setzen `RSClaudeEnabled` auf `true` (Bool) und `RSServiceURL` auf `https://restock.henemm.com`; das prüft T13 in `RestockTests/ClaudeServiceTests.swift`. Damit hat jeder Build (Simulator, UI-Tests, Archiv) den Abschnitt „Claude“ in den Einstellungen; ohne Anmeldung geht kein Verkehr an den Dienst.
+- **Start:** `gh workflow run testflight.yml --ref main`. `dry_run` ist Standard an (nur archivieren und prüfen, kein Upload); hochgeladen wird nur von `main` mit `-f dry_run=false`.
+- **Prüfung am Archiv in jedem Lauf:** Der Schritt „Check Claude switch in archive“ liest die Info.plist der App im fertigen Archiv und verlangt immer `RSClaudeEnabled` vom Typ `bool` mit Wert `true` und genau die Adresse oben. Er schreibt eine Tabellenzeile (Schalter, Adresse, Ergebnis OK oder ABWEICHUNG) in die Zusammenfassung des Laufs; bei einer Abweichung wird er rot, bevor Signaturprüfung, Artefakt-Upload und Export laufen. Widget und Teilen-Erweiterung tragen die Schlüssel nie und werden nicht geprüft.
+- **App Store:** Die Einreichung eines Baus in den App Store ist ein bewusster Schritt des PO. Der Ablauf kennt dafür keine Sperre.
 
 ## CloudKit-Schema veröffentlichen, wenn sich die Felder von `SharedStore` ändern
 

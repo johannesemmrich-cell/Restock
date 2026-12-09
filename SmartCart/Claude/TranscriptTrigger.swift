@@ -6,7 +6,8 @@ import UIKit
 /// Wann die Abschrift gesendet wird: beim Start und beim Wechsel in den Vordergrund sofort, nach dem Speichern und nach
 /// einem beendeten, erfolgreichen iCloud-Import entprellt. Nie zwei Sendungen zugleich. Kennt weder Netz noch Daten.
 @MainActor final class TranscriptTrigger {
-    private static var running: TranscriptTrigger?
+    /// Nur lesbar von außen: Tests stoppen damit die Instanz der Testhost-App (#344, Claude in der Quelle an).
+    private(set) static var running: TranscriptTrigger?
 
     private let send: () async -> Void
     private let pull: () async -> Void

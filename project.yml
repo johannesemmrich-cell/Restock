@@ -46,8 +46,9 @@ targets:
       properties:
         UIAppFonts:
         - ClashDisplay-Semibold.ttf
-        # Claude-Verbindung (Issue #288): aus, solange kein Dienst feststeht, Dienstadresse bewusst nicht gesetzt.
-        RSClaudeEnabled: false
+        # Claude-Verbindung: eingeschaltet (PO 2026-12-09, #344), Dienst seit #296; TestFlight prüft beides am Archiv.
+        RSClaudeEnabled: true
+        RSServiceURL: https://restock.henemm.com
         # Weckruf (Issue #295): echte Liste statt des ungültigen INFOPLIST_KEY-Eintrags; fetch für BGAppRefreshTask (ReplenishmentDigest).
         UIBackgroundModes:
         - fetch
