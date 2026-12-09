@@ -63,7 +63,7 @@ Nicht geändert, aber geprüft: `docs/appstore/{de,en}.md` (keine falsche Aussag
 
 ## Implementation Details
 
-**Ansatz (Variante A, gewählt):** Den geprüften Abschnitt aus Loose Ends übernehmen und an die Restock-Abweichungen anpassen. Verworfen: B (eigener Kurztext, ungeprüfte Fristen), C (nur Verweis auf die Webseite, die ein Dritter pflegt; Wortgleichheit App und Seite ist durch AC-9d der Haupt-Spec festgelegt). A kippt nur, wenn der PO einen anderen Verantwortlichen wählt (dann Abschnitt 1 neu).
+**Ansatz (Variante A, gewählt):** Den geprüften Abschnitt aus Loose Ends übernehmen und an die Restock-Abweichungen anpassen. Verworfen: B (eigener Kurztext, ungeprüfte Fristen), C (nur Verweis auf die Webseite, die ein Dritter pflegt; Wortgleichheit App und Seite ist durch AC-9d der Haupt-Spec festgelegt). Abschnitt 1 nennt nach PO-Entscheidung vom 2026-12-09 zwei Verantwortliche: Johannes Emmrich für die App, die HENEMM GmbH für den Dienst der Claude-Verbindung (wie in Loose Ends).
 
 **Form:** Nur Absätze im Muster `**Titel**\nText`, durch Leerzeilen getrennt, keine Zeile beginnt mit "- ". Dadurch bleibt die Zählung 18 Aufzählungspunkte (Datenschutz 6 plus 6, Nutzungsbedingungen 3 plus 3, vgl. `testAllThreeDocumentsHaveNoRawMarkdownLeft`) unverändert. Die Trennlinien `---` bleiben wie im Bestand zwischen den nummerierten Abschnitten.
 
@@ -77,9 +77,23 @@ Nicht geändert, aber geprüft: `docs/appstore/{de,en}.md` (keine falsche Aussag
 
 ### Entwurf des Wortlauts (Deutsch, maßgeblich)
 
-Änderungen an `LegalView.privacyPolicy` und `datenschutz.md` `## Deutsch`; alles nicht Genannte bleibt Wort für Wort wie heute (Abschnitt 1, 5, 7, Barcode-Scanner, Geteilte Listen, Fotos, Community-Preise, Open Prices, In-App-Käufe, Keine Analyse).
+Änderungen an `LegalView.privacyPolicy` und `datenschutz.md` `## Deutsch`; alles nicht Genannte bleibt Wort für Wort wie heute (Abschnitt 5, 7, Barcode-Scanner, Geteilte Listen, Fotos, Community-Preise, Open Prices, In-App-Käufe, Keine Analyse).
 
 **Kopfzeile** (Z. 152): `Stand: Dezember 2026`
+
+**Abschnitt "1. Verantwortlicher"** (ersetzt den bisherigen Inhalt; PO-Entscheidung 2026-12-09):
+
+> **1. Verantwortlicher**
+>
+> Für die App:
+> Johannes Emmrich
+> Eichenaue 14, 48157 Münster
+> E-Mail: support@emmrich-business.com
+>
+> Für den Dienst der freiwilligen Verbindung zu Claude (siehe „Verbindung zu Claude (freiwillig)“):
+> HENEMM GmbH, vertreten durch den Geschäftsführer Henning Emmrich
+> Eichenaue 14, 48157 Münster
+> E-Mail: henning@henemm.com
 
 **Absatz "Lokale Datenspeicherung"** (ersetzt den bisherigen, ohne "ausschließlich"):
 
@@ -143,6 +157,20 @@ Hinweis zur Umsetzung: In der Kontextdatei steht "Datenlöschung" als Abschnitt 
 Wortgetreu zum deutschen Entwurf, in `docs/appstore/datenschutz.md` `## English`. Die Zeile "This is a translation for convenience. In case of any discrepancy, the German version prevails." bleibt.
 
 **Kopfzeile:** `Last updated: December 2026`
+
+**Section "1. Controller":**
+
+> **1. Controller**
+>
+> For the app:
+> Johannes Emmrich
+> Eichenaue 14, 48157 Münster
+> Email: support@emmrich-business.com
+>
+> For the service of the optional connection to Claude (see "Connection to Claude (optional)"):
+> HENEMM GmbH, represented by its managing director Henning Emmrich
+> Eichenaue 14, 48157 Münster
+> Email: henning@henemm.com
 
 > **Local data storage**
 > Restock stores all shopping data (lists, items, stores, purchase history, prices) locally on your device using SwiftData. This data only leaves your device as part of the services described below. We run a service (server) of our own only for the voluntary connection to Claude, see "Connection to Claude (voluntary)"; without it there is no account with us and no traffic to our service.
@@ -215,15 +243,15 @@ Datenschutz: "Oktober 2026" zu "Dezember 2026" in `LegalView.swift` Z. 152, `dat
 
 Der Wortlaut oben ist ein Rechtstext. Er wird erst nach Hennings ausdrücklicher, datierter Freigabe eingebaut (Regel aus Loose Ends); die Freigabe dieser Spec allein reicht nicht. Reihenfolge: 1. Spec mit Entwurf, 2. Hennings Freigabe des Wortlauts mit Datum (hier unter Changelog eintragen) zusammen mit der Antwort auf die offene Frage zum Verantwortlichen, 3. RED, 4. Einbau, 5. GREEN und Durchlauf in der App (Einstellungen, Rechtliches, Datenschutzerklärung öffnen), 6. Issue-Kommentar mit den Lieferungen.
 
-### Offene Frage an den PO
+### Entscheidung des PO zum Verantwortlichen (2026-12-09)
 
-Verantwortlicher: Die Restock-Texte nennen Johannes Emmrich (Abschnitt 1, unverändert); der Dienst läuft auf `rennwienix` (Hetzner, Konto der HENEMM GmbH). Der Hetzner-AV-Vertrag vom 22.11.2026 nennt als Betroffene nur Nutzer der App Loose Ends. Zur Wahl stehen: Johannes Emmrich bleibt Verantwortlicher (Server bei HENEMM GmbH als Dienstleister), die HENEMM GmbH wird Verantwortliche, oder vorerst offen lassen. Ob der Hetzner-AV um Restock erweitert wird, ist eine Rechtsfrage und im Code nicht lösbar. Dieser Entwurf trifft dazu bewusst keine Aussage (keine Zeile zur Auftragsverarbeitung); entscheidet der PO anders, wird Abschnitt 1 samt Wortlaut vor dem Einbau neu freigegeben.
+Henning hat am 2026-12-09 gewählt: Die HENEMM GmbH ist Verantwortliche für den Dienst der Claude-Verbindung, Johannes Emmrich bleibt Verantwortlicher für die App (Abschnitt 1 oben). Der Dienst läuft auf `rennwienix` (Hetzner, Konto der HENEMM GmbH). Der Hetzner-AV-Vertrag vom 22.11.2026 nennt als Betroffene bisher nur Nutzer der App Loose Ends; ihn um Restock zu erweitern, ist ein Schritt der HENEMM GmbH außerhalb des Codes und wird im Issue vermerkt. Der Text trifft keine Aussage zur Auftragsverarbeitung.
 
 ## Test Plan
 
 ### Automated Tests (TDD RED)
 
-- [ ] Test 1 (`PrivacyManifestTests`, neu, Quelltext-Prüfung): GIVEN `LegalView.swift` WHEN die Datenschutzerklärung gelesen wird THEN enthält sie die Absatztitel "Verbindung zu Claude (freiwillig)", "Anmeldung", "Abschrift deiner Einkaufslisten", "Aufträge aus Claude", "Kennung dieser Installation", "Weckruf", "Wo", "Server-Protokolle", "Sicherungen", "Löschen", "Apple und Claude" in dieser Reihenfolge nach "Open Prices" und vor "In-App-Käufe" sowie die Kernaussagen "Hetzner Online GmbH in Deutschland", "nach 14 Tagen gelöscht", "höchstens 30 Tage", "7 Tage", "Art. 6 Abs. 1 lit. f DSGVO".
+- [ ] Test 1 (`PrivacyManifestTests`, neu, Quelltext-Prüfung): GIVEN `LegalView.swift` WHEN die Datenschutzerklärung gelesen wird THEN enthält sie die Absatztitel "Verbindung zu Claude (freiwillig)", "Anmeldung", "Abschrift deiner Einkaufslisten", "Aufträge aus Claude", "Kennung dieser Installation", "Weckruf", "Wo", "Server-Protokolle", "Sicherungen", "Löschen", "Apple und Claude" in dieser Reihenfolge nach "Open Prices" und vor "In-App-Käufe" sowie die Kernaussagen "Hetzner Online GmbH in Deutschland", "nach 14 Tagen gelöscht", "höchstens 30 Tage", "7 Tage", "Art. 6 Abs. 1 lit. f DSGVO" sowie in Abschnitt 1 "HENEMM GmbH".
 - [ ] Test 2 (`PrivacyManifestTests`, neu): GIVEN die Datenschutzerklärung WHEN auf "ausschließlich lokal" geprüft wird THEN kommt die Wendung nicht vor, und "Einen eigenen Dienst (Server) gibt es nur für die freiwillige Verbindung zu Claude" kommt vor; der Satz "Keine Analyse, kein Tracking" bleibt.
 - [ ] Test 3 (`PrivacyManifestTests`, angepasst): GIVEN `PrivacyInfo.xcprivacy` WHEN die erfassten Datentypen gelesen werden THEN ist `NSPrivacyCollectedDataTypeDeviceID` verknüpft (`Linked` true), kein Tracking, Zweck App-Funktionalität, und `documented` stimmt mit dem Manifest überein (alle anderen Typen unverändert).
 - [ ] Test 4 (`PrivacyManifestTests`, angepasst): GIVEN die Stand-Zeilen WHEN gelesen THEN trägt die Datenschutzerklärung "Stand: Dezember 2026" und die Nutzungsbedingungen weiter "Stand: Oktober 2026".
@@ -236,7 +264,7 @@ RED vor dem Einbau: Test 1, 2, 3, 4, 7, 8 schlagen fehl (Abschnitt fehlt, "aussc
 
 ## Acceptance Criteria
 
-- **AC-1:** Die Datenschutzerklärung in der App (`LegalView.privacyPolicy`) enthält einen eigenen Abschnitt "Verbindung zu Claude (freiwillig)", der Konto, Abschrift, Aufträge, Kennung der Installation, Weckruf mit Push-Token (Gerätetoken), Ort (Hetzner Online GmbH, Deutschland), Server-Protokolle (14 Tage, Art. 6 Abs. 1 lit. f DSGVO), Sicherungen (höchstens 30 Tage) und Löschen nennt. Nachweis: Unit-Test 1 und UI-Durchlauf (Einstellungen, Rechtliches, Datenschutzerklärung öffnen, neuen Abschnitt sehen, Aufnahme als Anhang).
+- **AC-1:** Die Datenschutzerklärung in der App (`LegalView.privacyPolicy`) enthält einen eigenen Abschnitt "Verbindung zu Claude (freiwillig)", der Konto, Abschrift, Aufträge, Kennung der Installation, Weckruf mit Push-Token (Gerätetoken), Ort (Hetzner Online GmbH, Deutschland), Verantwortlicher des Dienstes (HENEMM GmbH in Abschnitt 1), Server-Protokolle (14 Tage, Art. 6 Abs. 1 lit. f DSGVO), Sicherungen (höchstens 30 Tage) und Löschen nennt. Nachweis: Unit-Test 1 und UI-Durchlauf (Einstellungen, Rechtliches, Datenschutzerklärung öffnen, neuen Abschnitt sehen, Aufnahme als Anhang).
 - **AC-2:** Der Text behauptet nicht mehr, alle Daten blieben ausschließlich lokal; er sagt stattdessen, dass es einen eigenen Dienst nur für die freiwillige Verbindung zu Claude gibt. Nachweis: Unit-Test 2 und `grep -c "ausschließlich lokal" SmartCart/Views/Settings/LegalView.swift docs/appstore/datenschutz.md` liefert 0 je Datei; englisch Test 8.
 - **AC-3:** Das Privacy-Manifest und die Angaben für App Store Connect stimmen mit dem überein, was der Dienst speichert: DeviceID verknüpft, UserID, OtherUserContent, PurchaseHistory verknüpft, kein Tracking, Zweck App-Funktionalität; die Fragebogen-Liste liegt als Issue-Kommentar vor. Nachweis: Unit-Test 3 und der Issue-Kommentar (Lieferung 1).
 - **AC-4:** Die Datenschutzseite und der App-Text sind wortgleich und tragen den Stand Dezember 2026; der Text für die Datenschutzseite (de und en) ist als Issue-Kommentar geliefert. Nachweis: `python3 scripts/test_asc_texts.py` grün (Test 6), Unit-Test 4, Test 8 und Lieferung 2.
@@ -259,7 +287,7 @@ RED vor dem Einbau: Test 1, 2, 3, 4, 7, 8 schlagen fehl (Abschnitt fehlt, "aussc
 - `scripts/asc_check.py` (nur GET, nicht in CI) weicht ab, bis der Dritte die Datenschutzseite mit dem freigegebenen Wortlaut aktualisiert hat; das wird im Issue vermerkt.
 - Keine Obergrenze offener Aufträge je Konto (Hinweis aus D6); kein Thema des Datenschutztextes, Folge-Issue.
 - Die Sicherung am Heimserver läuft mit `forget --keep-within 28d`, gezählt ab dem jüngsten Restock-Snapshot: Fällt die Sicherung länger aus, bleiben ältere Stände stehen (backup.sh alarmiert). Die Aussage "höchstens 30 Tage" gilt im Normalbetrieb; Loose Ends nutzt dafür eine strengere Regel, Restock die Habits-Regel.
-- Der Hetzner-AV-Vertrag deckt nur Loose-Ends-Nutzer; das Verhältnis Verantwortlicher (Johannes Emmrich) zum Betreiber des Servers (HENEMM GmbH) ist ungeklärt (offene PO-Frage oben).
+- Der Hetzner-AV-Vertrag deckt bisher nur Loose-Ends-Nutzer; die Erweiterung um Restock ist Sache der HENEMM GmbH (Verantwortliche des Dienstes) und nicht im Code prüfbar.
 - Server-Protokolle (14 Tage) sind für den gleichen Server in Loose Ends belegt (`/etc/logrotate.d/nginx`), für Restock aus der Konfiguration in `henemm-infra` abgeleitet; keine eigene Messung am laufenden Server.
 - Die englische Übersetzung ist maßgeblich nur als Hilfe; im Zweifel gilt der deutsche Text. Nichts auf Hennings Geräten geprüft, nur Simulator.
 
@@ -271,3 +299,4 @@ RED vor dem Einbau: Test 1, 2, 3, 4, 7, 8 schlagen fehl (Abschnitt fehlt, "aussc
 ## Changelog
 
 - 2026-12-09: Initial spec created (Entwurf des Wortlauts de und en, Manifest, Lieferungen, offene PO-Frage zum Verantwortlichen). Wortlaut-Freigabe durch Henning steht aus (Datum hier eintragen).
+- 2026-12-09: PO-Entscheidung Verantwortlicher: HENEMM GmbH für den Dienst, Johannes Emmrich für die App; Abschnitt 1 (de und en) neu im Entwurf.
