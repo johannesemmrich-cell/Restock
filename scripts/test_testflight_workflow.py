@@ -92,34 +92,18 @@ def step(wf, name):
 
 
 class ClaudeBuild(unittest.TestCase):
-    """#344, Spec docs/specs/ci/testflight-claude-bau.md: Claude-Bau nur im TestFlight-Lauf mit Eingabe claude."""
+    """#344, Spec docs/specs/ci/testflight-claude-bau.md: Quelle an, kein Schalter im Ablauf, Prüfung am Archiv."""
 
     def setUp(self):
         self.wf = load(WF)
         self.on = self.wf.get("on", self.wf.get(True)) or {}
 
-    def test_input_and_env(self):  # AC-2
-        i = self.on["workflow_dispatch"]["inputs"].get("claude")
-        self.assertIsNotNone(i, "Eingabe claude fehlt")
-        self.assertEqual(i["type"], "boolean")
-        self.assertIn(i["default"], (False, "false"))
-        self.assertRegex(i.get("description", ""), r"[äöüÄÖÜß]|einschalten|Tester", "Beschreibung nicht deutsch")
-        envs = [j.get("env", {}) for j in self.wf["jobs"].values()]
-        self.assertTrue(any(str(e.get("CLAUDE_BUILD", "")).replace(" ", "") == "${{inputs.claude}}" for e in envs),
-                        "Job-Env CLAUDE_BUILD aus inputs.claude fehlt")
+    def test_no_input_no_env_no_set_step(self):  # AC-3
+        self.assertNotIn("claude", self.on["workflow_dispatch"]["inputs"], "Eingabe claude muss entfallen")
+        self.assertNotIn("CLAUDE_BUILD", WF.read_text(), "CLAUDE_BUILD muss entfallen")
+        self.assertIsNone(step(self.wf, SET_STEP), f"Schritt „{SET_STEP}“ muss entfallen")
 
-    def test_set_step(self):  # AC-3
-        s = step(self.wf, SET_STEP)
-        self.assertIsNotNone(s, f"Schritt „{SET_STEP}“ fehlt")
-        self.assertEqual(str(s.get("if", "")).strip(), "inputs.claude")
-        n = names(self.wf)
-        self.assertLess(n.index("Write API key"), n.index(SET_STEP))
-        self.assertLess(n.index(SET_STEP), n.index("Archive"))
-        run = s["run"]
-        self.assertIn("plutil -replace RSClaudeEnabled -bool YES SmartCart/Generated-Info.plist", run)
-        self.assertIn(f"plutil -insert RSServiceURL -string {SERVICE_URL} SmartCart/Generated-Info.plist", run)
-
-    def test_check_step_position_and_content(self):  # AC-4, AC-7
+    def test_check_step_position_and_content(self):  # AC-4
         s = step(self.wf, CHECK_STEP)
         self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
         self.assertNotIn("if", s, "Archivprüfung muss in jedem Lauf laufen")
@@ -130,27 +114,37 @@ class ClaudeBuild(unittest.TestCase):
         for later in ("Check signing (dry run)", up, ex):
             self.assertLess(n.index(CHECK_STEP), n.index(later), later)
         run = s["run"]
-        for w in ("bool", SERVICE_URL, "CLAUDE_BUILD", "GITHUB_STEP_SUMMARY", "Products/Applications"):
+        for w in ("bool", SERVICE_URL, "GITHUB_STEP_SUMMARY", "Products/Applications"):
             self.assertIn(w, run)
         self.assertRegex(run, r"#.*(Widget|Erweiterung)", "Kommentar zu nicht geprüften Erweiterungen fehlt")
 
-    def test_t13_unchanged_and_named(self):  # AC-9
+    def test_source_switch_on(self):  # AC-1
+        info = plistlib.loads((R / "SmartCart/Generated-Info.plist").read_bytes())
+        self.assertIs(info.get("RSClaudeEnabled"), True, "Generated-Info.plist: RSClaudeEnabled nicht Bool true")
+        self.assertEqual(info.get("RSServiceURL"), SERVICE_URL)
+        props = load(R / "project.yml")["targets"]["SmartCart"]["info"]["properties"]
+        self.assertIs(props.get("RSClaudeEnabled"), True, "project.yml: RSClaudeEnabled nicht true")
+        self.assertEqual(props.get("RSServiceURL"), SERVICE_URL)
+
+    def test_t13_requires_on(self):  # AC-2
         src = SWIFT_T13.read_text()
-        for f in ("testT13_", "RSClaudeEnabled", "CFBooleanGetTypeID", "XCTAssertFalse(value.boolValue)",
-                  'XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "RSServiceURL"))',
-                  "Generated-Info.plist", "project.yml"):
-            self.assertIn(f, src)
-        self.assertEqual(src.count("func testT13_"), 2)
         block = src[src.index("MARK: T13"):src.index("MARK: T14")]
-        self.assertRegex(block, r"Claude-Bau.*nur im TestFlight-Lauf.*Eingabe\W*claude",
-                         "T13 nennt den Claude-Bau im TestFlight-Lauf nicht")
+        for f in ("testT13_BundleHasSwitchOnAndServiceURL", "CFBooleanGetTypeID", "XCTAssertTrue(value.boolValue)",
+                  "XCTAssertNotNil(ClaudeService.client", SERVICE_URL, "Generated-Info.plist", "project.yml"):
+            self.assertIn(f, block)
+        self.assertNotIn("XCTAssertFalse(value.boolValue)", block)
+
+    def test_claude_md_rule(self):  # AC-9
+        line = next(l for l in (R / "CLAUDE.md").read_text().splitlines() if "In 1.0 abgeschaltet" in l)
+        self.assertNotIn("Claude-Verbindung", line, "CLAUDE.md führt Claude noch als abgeschaltet")
+        self.assertRegex((R / "CLAUDE.md").read_text(), r"Claude-Verbindung[^\n]*eingeschaltet[^\n]*#344")
 
 
 @unittest.skipUnless(shutil.which("plutil"), "plutil fehlt (nur macOS); Prüflogik nur strukturell geprüft")
 class ClaudeArchiveCheck(unittest.TestCase):
-    """AC-5, AC-6, AC-8: run-Text des Prüfschritts gegen nachgebaute Archive ausführen."""
+    """AC-5, AC-6: run-Text des Prüfschritts gegen nachgebaute Archive ausführen."""
 
-    def run_check(self, claude, info):
+    def run_check(self, info):
         s = step(load(WF), CHECK_STEP)
         self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
         with tempfile.TemporaryDirectory() as t:
@@ -159,33 +153,27 @@ class ClaudeArchiveCheck(unittest.TestCase):
             (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "x", **info}))
             (app / "PlugIns/W.appex/Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "w"}))
             summary = Path(t, "summary.md")
-            env = {**os.environ, "RUNNER_TEMP": t, "CLAUDE_BUILD": claude, "GITHUB_STEP_SUMMARY": str(summary)}
+            env = {k: v for k, v in os.environ.items() if k != "CLAUDE_BUILD"}
+            env.update(RUNNER_TEMP=t, GITHUB_STEP_SUMMARY=str(summary))
             p = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", s["run"]], env=env, capture_output=True, text=True)
             return p.returncode, summary.read_text() if summary.exists() else ""
 
     def test_valid_on(self):
-        rc, out = self.run_check("true", {"RSClaudeEnabled": True, "RSServiceURL": SERVICE_URL})
+        rc, out = self.run_check({"RSClaudeEnabled": True, "RSServiceURL": SERVICE_URL})
         self.assertEqual(rc, 0, out)
         self.assertRegex(out, r"\|.*true.*\|.*OK")
 
-    def test_valid_off(self):
-        rc, out = self.run_check("false", {"RSClaudeEnabled": False})
-        self.assertEqual(rc, 0, out)
-        self.assertRegex(out, r"\|.*false.*\|.*OK")
-
     def test_bad_cases(self):
         bad = {
-            "String statt Bool": ("true", {"RSClaudeEnabled": "true", "RSServiceURL": SERVICE_URL}),
-            "falsche Adresse": ("true", {"RSClaudeEnabled": True, "RSServiceURL": "https://example.com"}),
-            "Adresse fehlt bei an": ("true", {"RSClaudeEnabled": True}),
-            "Schalter aus bei an": ("true", {"RSClaudeEnabled": False, "RSServiceURL": SERVICE_URL}),
-            "Adresse bei aus": ("false", {"RSClaudeEnabled": False, "RSServiceURL": SERVICE_URL}),
-            "Schalter an bei aus": ("false", {"RSClaudeEnabled": True}),
-            "Schalter fehlt": ("false", {}),
+            "Schalter false": {"RSClaudeEnabled": False, "RSServiceURL": SERVICE_URL},
+            "String statt Bool": {"RSClaudeEnabled": "true", "RSServiceURL": SERVICE_URL},
+            "Adresse fehlt": {"RSClaudeEnabled": True},
+            "falsche Adresse": {"RSClaudeEnabled": True, "RSServiceURL": "https://example.com"},
+            "Schalter fehlt": {"RSServiceURL": SERVICE_URL},
         }
-        for label, (claude, info) in bad.items():
+        for label, info in bad.items():
             with self.subTest(label):
-                rc, out = self.run_check(claude, info)
+                rc, out = self.run_check(info)
                 self.assertNotEqual(rc, 0, label)
                 self.assertIn("ABWEICHUNG", out, label)
 

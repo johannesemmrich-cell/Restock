@@ -1,17 +1,10 @@
-test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... 
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [String statt Bool] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [falsche Adresse] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Adresse fehlt bei an] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter aus bei an] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Adresse bei aus] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter an bei aus] ... FAIL
-  test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter fehlt] ... FAIL
-test_valid_off (__main__.ClaudeArchiveCheck.test_valid_off) ... FAIL
+test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
 test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... FAIL
-test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... FAIL
-test_input_and_env (__main__.ClaudeBuild.test_input_and_env) ... FAIL
-test_set_step (__main__.ClaudeBuild.test_set_step) ... FAIL
-test_t13_unchanged_and_named (__main__.ClaudeBuild.test_t13_unchanged_and_named) ... FAIL
+test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
+test_claude_md_rule (__main__.ClaudeBuild.test_claude_md_rule) ... FAIL
+test_no_input_no_env_no_set_step (__main__.ClaudeBuild.test_no_input_no_env_no_set_step) ... FAIL
+test_source_switch_on (__main__.ClaudeBuild.test_source_switch_on) ... FAIL
+test_t13_requires_on (__main__.ClaudeBuild.test_t13_requires_on) ... ok
 test_plist (__main__.ExportOptions.test_plist) ... ok
 test_documentation (__main__.Repository.test_documentation) ... ok
 test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
@@ -24,153 +17,73 @@ test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
 test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
 
 ======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [String statt Bool]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [falsche Adresse]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Adresse fehlt bei an]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter aus bei an]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Adresse bei aus]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter an bei aus]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) [Schalter fehlt]
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 188, in test_bad_cases
-    rc, out = self.run_check(claude, info)
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
-FAIL: test_valid_off (__main__.ClaudeArchiveCheck.test_valid_off)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 172, in test_valid_off
-    rc, out = self.run_check("false", {"RSClaudeEnabled": False})
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
-
-======================================================================
 FAIL: test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 167, in test_valid_on
-    rc, out = self.run_check("true", {"RSClaudeEnabled": True, "RSServiceURL": SERVICE_URL})
-              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 155, in run_check
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
+  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 163, in test_valid_on
+    self.assertEqual(rc, 0, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 1 != 0 : | Eingabe claude | Schalter RSClaudeEnabled | Adresse RSServiceURL | Ergebnis |
+|---|---|---|---|
+|  | true (bool) | https://restock.henemm.com | ABWEICHUNG |
+
 
 ======================================================================
-FAIL: test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content)
+FAIL: test_claude_md_rule (__main__.ClaudeBuild.test_claude_md_rule)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 124, in test_check_step_position_and_content
-    self.assertIsNotNone(s, f"Schritt „{CHECK_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Check Claude switch in archive“ fehlt
+  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 139, in test_claude_md_rule
+    self.assertNotIn("Claude-Verbindung", line, "CLAUDE.md führt Claude noch als abgeschaltet")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Claude-Verbindung' unexpectedly found in '- In 1.0 abgeschaltet, nicht versehentlich einschalten: Open Prices beitragen (`OpenPricesContribution.isAvailable = false`, App Review 2.1), KI-Preisschätzung (bis zum Nachweis), Claude-Verbindung (`RSClaudeEnabled` Standard `false`).' : CLAUDE.md führt Claude noch als abgeschaltet
 
 ======================================================================
-FAIL: test_input_and_env (__main__.ClaudeBuild.test_input_and_env)
+FAIL: test_no_input_no_env_no_set_step (__main__.ClaudeBuild.test_no_input_no_env_no_set_step)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 103, in test_input_and_env
-    self.assertIsNotNone(i, "Eingabe claude fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Eingabe claude fehlt
+  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 102, in test_no_input_no_env_no_set_step
+    self.assertNotIn("claude", self.on["workflow_dispatch"]["inputs"], "Eingabe claude muss entfallen")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'claude' unexpectedly found in {'dry_run': {'description': 'Nur archivieren und Signatur prüfen, nicht hochladen', 'type': 'boolean', 'default': True}, 'build_number': {'description': 'Optionale Build-Nummer (CURRENT_PROJECT_VERSION)', 'type': 'string', 'required': False}, 'claude': {'description': 'Claude-Verbindung im Bau einschalten (nur für Tester, nie für den App Store)', 'type': 'boolean', 'default': False}} : Eingabe claude muss entfallen
 
 ======================================================================
-FAIL: test_set_step (__main__.ClaudeBuild.test_set_step)
+FAIL: test_source_switch_on (__main__.ClaudeBuild.test_source_switch_on)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 113, in test_set_step
-    self.assertIsNotNone(s, f"Schritt „{SET_STEP}“ fehlt")
-    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: unexpectedly None : Schritt „Set Claude switch“ fehlt
-
-======================================================================
-FAIL: test_t13_unchanged_and_named (__main__.ClaudeBuild.test_t13_unchanged_and_named)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 145, in test_t13_unchanged_and_named
-    self.assertRegex(block, r"Claude-Bau.*nur im TestFlight-Lauf.*Eingabe\W*claude",
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                     "T13 nennt den Claude-Bau im TestFlight-Lauf nicht")
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Regex didn't match: 'Claude-Bau.*nur im TestFlight-Lauf.*Eingabe\\W*claude' not found in 'MARK: T13 – Wert im Bündel\n\n    func testT13_BundleHasSwitchOffAndNoServiceURL() throws {\n        let value = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "RSClaudeEnabled") as? NSNumber,\n                                  "RSClaudeEnabled fehlt im Bündel")\n        XCTAssertEqual(CFGetTypeID(value), CFBooleanGetTypeID(), "RSClaudeEnabled muss ein Bool sein")\n        XCTAssertFalse(value.boolValue)\n        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "RSServiceURL"))\n        XCTAssertNil(ClaudeService.client(info: Bundle.main.infoDictionary ?? [:], transport: CountingTransport()))\n    }\n\n    func testT13_PlistAndProjectYmlMirrorTheSwitch() throws {\n        let plist = try String(contentsOf: Self.root.appending(path: "SmartCart/Generated-Info.plist"), encoding: .utf8)\n        XCTAssertTrue(plist.range(of: #"<key>RSClaudeEnabled</key>\\s*<false/>"#, options: .regularExpression) != nil)\n        XCTAssertFalse(plist.contains("RSServiceURL"))\n        let yml = try String(contentsOf: Self.root.appending(path: "project.yml"), encoding: .utf8)\n        XCTAssertTrue(yml.range(of: #"RSClaudeEnabled:\\s*false"#, options: .regularExpression) != nil, "project.yml spiegelt den Schalter nicht")\n        XCTAssertFalse(yml.contains("RSServiceURL"))\n    }\n\n    // ' : T13 nennt den Claude-Bau im TestFlight-Lauf nicht
+  File "/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/scripts/test_testflight_workflow.py", line 123, in test_source_switch_on
+    self.assertIs(info.get("RSClaudeEnabled"), True, "Generated-Info.plist: RSClaudeEnabled nicht Bool true")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not True : Generated-Info.plist: RSClaudeEnabled nicht Bool true
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.052s
+Ran 17 tests in 0.213s
 
-FAILED (failures=13)
-Executed 17 tests, with 13 failures
+FAILED (failures=4)
+Executed 17 tests, with 4 failures
+
+===== Swift (xcodebuild, Restock-Validate-iMac, 2026-12-09 18:08 CET, HEAD 8aa0b3e + RED-Änderungen) =====
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' passed (0.000 seconds).
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:87: error: -[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL] : XCTAssertTrue failed
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:88: error: -[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("https://restock.henemm.com")")
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:89: error: -[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL] : XCTAssertNotNil failed
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL]' failed (0.765 seconds).
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:94: error: -[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch] : XCTAssertTrue failed
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:95: error: -[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch] : XCTAssertTrue failed - Generated-Info.plist ohne Dienstadresse
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:98: error: -[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch] : XCTAssertTrue failed - project.yml spiegelt den Schalter nicht
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockTests/ClaudeServiceTests.swift:99: error: -[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch] : XCTAssertTrue failed - project.yml spiegelt die Adresse nicht
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' failed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' passed (0.006 seconds).
+	 Executed 9 tests, with 7 failures (0 unexpected) in 0.788 (0.791) seconds
+	 Executed 9 tests, with 7 failures (0 unexpected) in 0.788 (0.794) seconds
+	 Executed 9 tests, with 7 failures (0 unexpected) in 0.788 (0.794) seconds
+/Users/hem/Developer/Restock/.claude/worktrees/issue-344-claude-testflight/RestockUITests/ClaudeSettingsUITests.swift:195: error: -[RestockUITests.ClaudeSettingsUITests testClaudeSectionVisibleWithoutDebugArguments] : XCTAssertTrue failed - Apple-Knopf ohne Debug-Argumente (Entwicklermodus true) nicht antippbar, zuletzt: exists=false frame=(0.0, 0.0, 0.0, 0.0) hittable=false
+Test Case '-[RestockUITests.ClaudeSettingsUITests testClaudeSectionVisibleWithoutDebugArguments]' failed (69.311 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 69.311 (69.318) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 69.311 (69.321) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 69.311 (69.322) seconds
+** TEST FAILED **

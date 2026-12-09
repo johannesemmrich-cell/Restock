@@ -186,17 +186,17 @@ final class ClaudeSettingsUITests: XCTestCase {
                                  "„Claude“ (\(hint.frame)) liegt nicht oberhalb von „Entwickler“ (\(header.frame))")
     }
 
-    func testNoClaudeRowsWithoutAccountState() {
+    /// #344: Die Quelle trägt `RSClaudeEnabled` = true und die Dienstadresse. Ohne `-claudeDebug…`-Argumente zeigt
+    /// jeder Build den Abschnitt „Claude“ abgemeldet, mit Entwicklermodus an und aus.
+    func testClaudeSectionVisibleWithoutDebugArguments() {
         for developerMode in [true, false] {
             let app = launch(claude: false, developerMode: developerMode)
             openSettings(app)
-            let claudeIDs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "claude."))
-            let header = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Claude"))
-            for swipe in 0..<10 {
-                XCTAssertEqual(claudeIDs.count, 0, "Claude-Kennung sichtbar (Entwicklermodus \(developerMode), Wischen \(swipe))")
-                XCTAssertEqual(header.count, 0, "Kopf „Claude“ sichtbar (Entwicklermodus \(developerMode), Wischen \(swipe))")
-                app.swipeUp()
-            }
+            assertHittable(element("claude.appleButton", in: app),
+                           "Apple-Knopf ohne Debug-Argumente (Entwicklermodus \(developerMode))", in: app)
+            assertHint(Self.intro, in: app)
+            XCTAssertFalse(element("claude.signedInRow", in: app).exists,
+                           "Zeile „verbunden“ ohne Sitzung (Entwicklermodus \(developerMode))")
             app.terminate()
         }
     }
