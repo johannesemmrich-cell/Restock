@@ -300,3 +300,4 @@ RED vor dem Einbau: Test 1, 2, 3, 4, 7, 8 schlagen fehl (Abschnitt fehlt, "aussc
 
 - 2026-12-09: Initial spec created (Entwurf des Wortlauts de und en, Manifest, Lieferungen, offene PO-Frage zum Verantwortlichen). Wortlaut-Freigabe durch Henning steht aus (Datum hier eintragen).
 - 2026-12-09: PO-Entscheidung Verantwortlicher: HENEMM GmbH für den Dienst, Johannes Emmrich für die App; Abschnitt 1 (de und en) neu im Entwurf.
+- 2026-12-09: Freigabe durch Henning in Phase 4 auf die Briefing-Frage „Gibst du den Wortlaut der Datenschutzerklärung (Deutsch und Englisch) als Rechtstext ausdrücklich frei?“; gilt als datierte Freigabe des Wortlauts.
