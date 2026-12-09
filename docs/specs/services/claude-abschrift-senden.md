@@ -177,6 +177,9 @@ nie Inhalt, Token, Adresse oder Fehlertext; jede Protokollzeile nutzt feste Fall
 
 Der Merker (`lastContent: Data?`, Art Erfolg/Ablehnung, `lastGeneratedAt: Date?`) lebt nur im Prozess; je App-Start geht
 mindestens eine Sendung hinaus. `forgetRejection()` verwirft einen Ablehnungs-Merker, einen Erfolgs-Merker nicht.
+Seit #342 gilt der Merker nur für die Sitzung, mit der gesendet wurde (`lastEpoch` gegen `AccountState.sessionEpoch`): nach
+jeder neuen Anmeldung geht die Abschrift beim nächsten Auslöser erneut hinaus, auch unverändert (Spec
+`docs/specs/services/claude-abschrift-neue-sitzung.md`).
 
 ### Auslöser (`TranscriptTrigger.swift`)
 

@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?).
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch.
 import Foundation
 import Observation
 import OSLog
@@ -21,6 +21,8 @@ enum AccountError: Error, Equatable {
     private(set) var lastProblem: Problem?
     /// Zeitpunkt des letzten Abgleichs mit Claude (#290); nur `recordSync(at:)` setzt ihn (A5, #292).
     private(set) var lastSync: Date?
+    /// #342: zählt neue Sitzungen; Start mit gespeicherter Sitzung = 0.
+    private(set) var sessionEpoch = 0
     @ObservationIgnored private let client: ServiceClient
     @ObservationIgnored private let store: any SessionStoring
     @ObservationIgnored private let device: () throws -> UUID // `X-Device` beim Abmelden (#295), erst nach dem lokalen Abmelden gelesen
@@ -60,6 +62,7 @@ enum AccountError: Error, Equatable {
         }
         do {
             try store.save(token)
+            sessionEpoch += 1
             status = .signedIn
         } catch {
             Self.logger.error("sign-in not stored: \(String(describing: type(of: error)), privacy: .public)")

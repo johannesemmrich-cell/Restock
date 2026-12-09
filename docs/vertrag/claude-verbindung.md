@@ -219,7 +219,9 @@ Auslöser: der Start der App und jeder Wechsel in den Vordergrund (sofort), jede
 erfolgreiche iCloud-Import (2 Sekunden nach dem letzten dieser Auslöser). Es laufen nie zwei Sendungen zugleich; ein
 Auslöser während einer Sendung führt nach deren Ende zu genau einer weiteren. Eine Abschrift, deren Inhalt bis auf
 `generatedAt` dem zuletzt angenommenen gleicht, wird nicht erneut gesendet; der Merker dafür lebt nur im Prozess, je
-App-Start geht mindestens eine Sendung hinaus. Folgt eine Sendung in derselben Sekunde auf eine angenommene, liegt ihr
+App-Start geht mindestens eine Sendung hinaus. Der Merker gilt nur für die Sitzung, mit der gesendet wurde (#342): nach
+jeder neuen Anmeldung, auch nach Konto löschen oder einer abgelaufenen Sitzung, geht beim nächsten Auslöser die Abschrift
+hinaus, auch wenn sie unverändert ist. Folgt eine Sendung in derselben Sekunde auf eine angenommene, liegt ihr
 `generatedAt` mindestens eine Sekunde später.
 
 | Antwort | Was die App tut |
