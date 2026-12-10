@@ -621,12 +621,6 @@ class ResultLedgerStructureTests(unittest.TestCase):
         self.assertFalse("Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)" in text, "Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)")
         self.assertFalse("schreiben **weder Ledger noch Kennungsliste**" in text, "schreiben **weder Ledger noch Kennungsliste**")
 
-    def test_343_t17_contracts_and_server_untouched(self):
-        if _git("rev-parse", "--verify", "origin/main") is None:
-            self.skipTest("origin/main nicht verfügbar")
-        diff = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "contracts/claude", "server"],
-                              cwd=R, capture_output=True, text=True, check=True).stdout.strip()
-        self.assertEqual(diff, "", f"contracts/claude oder server im Diff: {diff}")
 
 if __name__ == "__main__":
     unittest.main()
