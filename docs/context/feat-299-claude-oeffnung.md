@@ -1,0 +1,49 @@
+# Kontext: Claude-Verbindung F2, Öffnung für alle (Issue #299, Epic #279)
+
+Stand `main` @ 0a12dc5, 2026-12-10.
+
+## Problem und Ziel
+Nur Henning kann Restock mit Claude verbinden: Der Dienst weist jedes andere Apple-Konto ab, die Connector-Adresse steht
+nirgends, und die Notizen für Apples Prüfer sagen noch, es gebe kein Konto. Danach: Jeder verbindet Restock kostenlos,
+höchstens 20 neue Konten je 24 Stunden, Bestandskonten nie betroffen; die Unterlagen für die App-Prüfung liegen bereit.
+
+## Schon erfüllt, nicht erneut bauen
+| Kriterium | Beleg |
+|---|---|
+| Abschnitt „Claude“ ohne Entwicklermodus sichtbar | `SettingsView.swift:309` hängt nur an `account`; `ClaudeSettingsUITests.testClaudeSectionVisibleWithoutDebugArguments` (#344) |
+| Keine Pro-Sperre | kein Bezug auf `PremiumService` im Abschnitt; PO 2026-12-10: kostenlos für alle |
+| UI-Tests samt größter Schrift und Englisch | `testLargestTextKeepsEverythingReachable`, `testEnglishTexts` (#290) |
+| Datenschutztext, Manifest, Angaben für den Fragebogen | #298 (Kommentare am Issue) |
+
+## Offen
+1. **Tür** (`server/src/accounts.ts`): `allowedSubsFromEnv` lehnt `*` ab, `admit` kennt nur die Liste.
+2. **Adresse in der App** (PO 2026-12-10, Kommentar am Issue), dazu der Satz bei einer Abweisung.
+3. **Review-Notizen** `docs/appstore/review-notes.md` (Stand 1.0, „no account registration“).
+4. **Store-Texte** `docs/appstore/{de,en}.md`: Block „MIT CLAUDE“, Werbetext, „Was ist neu“ (Vermerk aus #298).
+   `scripts/test_asc_texts.py` vergleicht wörtlich mit der gesperrten Spec `app-store-auftritt.md` und verbietet
+   „was ist neu“ in den Sprachdateien.
+5. **Bildschirmaufnahme**: nur auf einem echten iPhone, nur auf Hennings Wort; hier entsteht das Drehbuch.
+
+## Vorlage
+Loose Ends #625: S5a (`server/src/accounts.ts`, Commit bf1fccf: `Door`, `admitOpen`, `doorFromEnv`, `NEW_ACCOUNTS_PER_DAY`),
+S5d (`docs/reference/app-review-notizen.md`, `app-store-texte.md`). Unterschied: In Restock ist die Tür Pflicht, ein „erstes
+Konto“ gibt es nicht. Loose Ends nennt die Adresse nur auf der Produktseite.
+
+## Betrieb
+henemm-infra `scripts/deploy-restock.sh` baut einen festen Stand (`RS_COMMIT`, heute 04ca3a7). Der neue Stand bringt außer der
+Tür nur das Entfernen der Gerätezeile beim Abmelden mit (#295, `auth.ts`, `devices.ts`). Werte stehen in
+`restock/secrets/server.env`. Öffnen erst nach Merge und grünen Prüfläufen, vorher Meldung an den Leitstand.
+
+## Risiken und Nachbarn
+- Grenze erreicht heißt: auch Apples Prüfer wird abgewiesen. Der Wert ist Betriebssache und ohne Code änderbar.
+- Kein Kontingent je Konto für Abschrift und Aufträge, nur Körpergrenzen, nginx-Zonen und fail2ban (wie Loose Ends).
+- #310 (Tür und bestehende Sitzungen) ist bei offener Tür gegenstandslos, solange niemand ausgesperrt werden soll.
+- #311 (doppelte Kennungen, Abschrift über 256 KiB) trifft mit der Öffnung auch fremde Nutzer.
+
+## Analysis
+- **Typ:** Feature. **Risiko:** mittel (Zugang öffnet sich für alle), kleiner Code-Umfang nach erprobter Vorlage.
+- **Empfehlung:** `ALLOWED_APPLE_SUBS=*` öffnet, `NEW_ACCOUNTS_PER_DAY` (Vorgabe 20) begrenzt; Liste bleibt der zweite Modus.
+- **Alternative:** Einladungscode statt offener Tür. Verworfen: braucht Feld in der App und Serverprüfung, der Prüfer bräuchte
+  den Code, und es widerspricht „für alle“. Kippt keine ADR.
+- **Adresse:** kommt aus der Dienstadresse der App (`ServiceClient.baseURL` + `/mcp`), nicht als zweite Konstante.
+- **Reihenfolge:** Dienst, App, Texte; danach Ausrollen mit geschlossener Tür, dann Tür öffnen.
