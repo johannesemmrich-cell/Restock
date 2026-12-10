@@ -1,0 +1,43 @@
+== Durchlauf #290 2026-12-10 21:37:21 CET HEAD cecac973da4528e0eca220693c522cc530cd4dbb (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Validate-272 (6728F5AB-712F-46E0-A1D1-2047A9771C8E)
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- c-abmelden-hell (logout, light, xxxl=0, en=0) 21:37:49
+ping vor Test: 204
+App-Gruppe vorher: claudeAddedItemIDs=ca59ddd5f680 claudeOrderLineLedger=f48cafc58f6a claudeOrderResultLedger=875c397a2b8a claudeAddedItemsOwner=0eade1b9dc23 
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.056 (16.062) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.056 (16.063) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.056 (16.064) seconds
+2026-12-10 21:37:56.566 xcodebuild[48381:76090382] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+App-Gruppe nachher: claudeAddedItemIDs=ca59ddd5f680 claudeOrderLineLedger=f48cafc58f6a claudeOrderResultLedger=875c397a2b8a claudeAddedItemsOwner=0eade1b9dc23 
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- c-abmelden-dunkel (logout, dark, xxxl=0, en=0) 21:38:16
+ping vor Test: 204
+App-Gruppe vorher: claudeAddedItemIDs=3dc07ccdb4b4 claudeOrderLineLedger=ef79b1eca345 claudeOrderResultLedger=70977e938690 claudeAddedItemsOwner=0eade1b9dc23 
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.943 (13.947) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.943 (13.948) seconds
+2026-12-10 21:38:22.456 xcodebuild[49474:76096890] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+App-Gruppe nachher: claudeAddedItemIDs=3dc07ccdb4b4 claudeOrderLineLedger=ef79b1eca345 claudeOrderResultLedger=70977e938690 claudeAddedItemsOwner=0eade1b9dc23 
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- d-loeschen-hell (delete, light, xxxl=0, en=0) 21:38:40
+ping vor Test: 204
+App-Gruppe vorher: claudeAddedItemIDs=bdf473c9694f claudeOrderLineLedger=d0fdd889ad21 claudeOrderResultLedger=ada013bf5b53 claudeAddedItemsOwner=0eade1b9dc23 
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.521 (16.524) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.521 (16.525) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.521 (16.526) seconds
+2026-12-10 21:38:45.730 xcodebuild[50293:76101906] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+App-Gruppe nachher: leer 
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- d-loeschen-dunkel (delete, dark, xxxl=0, en=0) 21:39:05
+ping vor Test: 204
+App-Gruppe vorher: claudeAddedItemIDs=6d69dfc892b7 claudeOrderLineLedger=410d726b992d claudeOrderResultLedger=d4fb93859106 claudeAddedItemsOwner=0eade1b9dc23 
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.505 (16.508) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.505 (16.516) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.505 (16.517) seconds
+2026-12-10 21:39:11.101 xcodebuild[51022:76106840] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 401
+App-Gruppe nachher: leer 
+== Ende 2026-12-10 21:39:29 CET FAILED=0
