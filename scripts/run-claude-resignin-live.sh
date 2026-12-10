@@ -3,6 +3,7 @@
 # unveränderte Abschrift an den Dienst. Je Fall (delete, unauthorized) ein frischer server/scripts/dev-up.sh (Wegwerf-
 # Datenbank); vor dem Test legt das Skript ein zweites Konto mit Sitzung an (Ersatz für die Apple-Anmeldung, die im
 # Simulator nicht geht), danach prüft es per Datenbank, dass die Abschrift beim zweiten Konto liegt.
+# Seit #347 (F347-T14) prüft derselbe Test dabei die lokale Liste „von Claude angelegt“ im Ledger der App-Gruppe.
 # Nur auf committetem Stand; nimmt die Rechnersperren; eigener Wegwerf-Simulator, am Ende gelöscht.
 # Aufruf: scripts/run-claude-resignin-live.sh [Zielordner] [Simulator-Name]
 set -euo pipefail
@@ -95,7 +96,7 @@ for flow in delete unauthorized; do
   xcodebuild test-without-building -scheme Restock -project Restock.xcodeproj -destination "id=$UDID" \
     -derivedDataPath "$DD" \
     -only-testing:RestockTests/TranscriptResignInLiveTests 2>&1 \
-    | grep -E "Executed [0-9]+ test|skipped|error:|failed|TEST EXECUTE" | sort -u >> "$LOG"
+    | grep -E "F347-T14|Executed [0-9]+ test|skipped|error:|failed|TEST EXECUTE" | sort -u >> "$LOG"
   rc=${PIPESTATUS[0]}
   set -e
   after="$(counts)"

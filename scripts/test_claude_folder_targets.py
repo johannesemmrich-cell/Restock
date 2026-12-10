@@ -628,5 +628,21 @@ class ResultLedgerStructureTests(unittest.TestCase):
                               cwd=R, capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(diff, "", f"contracts/claude oder server im Diff: {diff}")
 
+
+class AccountOwnerStructureTests(unittest.TestCase):
+    """Issue #347, F347-T12: der Vertrag sagt unter „Absender“, zu welchem Konto die Liste gehört."""
+
+    ABSATZ = ("Die Liste gehört zu dem Konto, über das die Artikel kamen. Wird das Konto gelöscht, leert die App die Liste samt "
+              "Zeilen- und Ergebnis-Ledger. Abmelden und eine abgelaufene Sitzung ändern nichts. Meldet sich danach eine andere "
+              "Apple-ID an, leert die App die Liste, bevor die neue Sitzung gilt; die Artikel bleiben, gelten aber als Einträge "
+              "des Nutzers, und Claude kann sie nicht mehr zurückziehen. Ist das vorige Konto nicht bekannt, gilt es als ein "
+              "anderes.")
+
+    def test_f347_t12_contract_names_the_owner_of_the_list(self):
+        text = _flat(CONTRACT)
+        section = text[text.index("### Absender"):text.index("### Geteilte Läden")]
+        self.assertTrue(self.ABSATZ in section, "Absatz zum Konto der Liste fehlt unter „Absender“")
+
+
 if __name__ == "__main__":
     unittest.main()
