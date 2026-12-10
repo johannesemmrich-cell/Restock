@@ -56,13 +56,25 @@ test("T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 
 const base = { PUBLIC_URL: "https://claude.example.test" };
 
 test("AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen", () => {
-  const cases: Record<string, string>[] = [{}, { ALLOWED_APPLE_SUBS: "" }, { ALLOWED_APPLE_SUBS: "a,,b" }, { ALLOWED_APPLE_SUBS: "*" }];
+  const cases: Record<string, string>[] = [{}, { ALLOWED_APPLE_SUBS: "" }, { ALLOWED_APPLE_SUBS: "a,,b" }, { ALLOWED_APPLE_SUBS: "a,*" }];
   for (const extra of cases) {
     const child = runService({ ...base, ...extra });
     assert.equal(child.status, 1, JSON.stringify(extra));
     const output = child.stdout + child.stderr;
-    assert.match(output, /ALLOWED_APPLE_SUBS/);
-    for (const secret of ["geheim-nutzer", "geheim-passwort", "a,,b"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+    assert.match(output, /door invalid: ALLOWED_APPLE_SUBS$/m);
+    assert.doesNotMatch(output, /listening/);
+    for (const secret of ["geheim-nutzer", "geheim-passwort", "a,,b", "a,*"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
+  }
+});
+
+test("#299 T9/AC-5: eine ungültige Tagesgrenze beendet den Dienst mit Exit 1 und nennt nur den Namen", () => {
+  for (const extra of [{ ALLOWED_APPLE_SUBS: "*", NEW_ACCOUNTS_PER_DAY: "zwanzig-geheim" }, { ALLOWED_APPLE_SUBS: "sub.geheim", NEW_ACCOUNTS_PER_DAY: "4711" }]) {
+    const child = runService({ ...base, ...extra });
+    assert.equal(child.status, 1, JSON.stringify(extra));
+    const output = child.stdout + child.stderr;
+    assert.match(output, /door invalid: NEW_ACCOUNTS_PER_DAY$/m);
+    assert.doesNotMatch(output, /listening/);
+    for (const secret of ["zwanzig-geheim", "sub.geheim", "4711"]) assert.ok(!output.includes(secret), `Ausgabe nennt ${secret}`);
   }
 });
 

@@ -576,6 +576,30 @@ test("rueckweg: fremde sub auf der liste kommt bis zum ticket mit konto und web-
   assert.equal(await countOf(running.pool, "apple_tokens", `account_id = '${second}' AND client_id = '${WEB}'`), 1);
 });
 
+// Issue #299 (T8, AC-2, AC-3): die offene Tür mit Grenze 1 auf dem Weg über claude.ai.
+test("rueckweg: offene tuer, an der grenze access_denied ohne konto und ohne token", async (t) => {
+  const apple = fakeApple();
+  const running = await withApple(t, apple, { auth: { config: withWeb, fetch: apple.fetch, allowedSubs: { open: true, perDay: 1 } } });
+  apple.sub = "apple-sub-2";
+  const first = await through(running, apple);
+  const firstRow = await ticketRow(running.pool, ticketOf(first.answer, first.at, "erste sub"));
+  const firstId = await accountOf(running.pool, "apple-sub-2");
+  note(firstId);
+  assert.equal(firstRow.account_id, firstId, "Ticket ohne Konto-ID");
+  assert.equal(await countOf(running.pool, "apple_tokens", `account_id = '${firstId}' AND client_id = '${WEB}'`), 1, "Web-Token nicht abgelegt");
+
+  apple.sub = "apple-sub-1";
+  const from = lines.length;
+  const { at, answer } = await through(running, apple);
+  const row = await ticketRow(running.pool, ticketOf(answer, at, "an der grenze"));
+  assert.deepEqual(row.payload, { uid: at.uid, error: "access_denied" });
+  assert.equal(row.account_id, null);
+  assert.equal(await countOf(running.pool, "accounts"), 1, "zweites Konto");
+  assert.deepEqual((await tokensOf(running.pool)).map((r) => r.account_id), [firstId], "Web-Token der abgewiesenen sub abgelegt");
+  assert.deepEqual(lines.slice(from).map((line) => line.slice(25)), ["account refused"]);
+  assertQuiet();
+});
+
 test("rueckweg: konto beim ablegen geloescht ergibt access_denied ohne konto-id", async (t) => {
   const apple = fakeApple();
   const logged: string[] = [];

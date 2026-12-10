@@ -19,7 +19,7 @@ const sources = readdirSync(srcDir).filter((name) => name.endsWith(".ts")).map((
 const allowedNames = [
   "DATABASE_URL", "PORT", "HOST", "PUBLIC_URL", "NODE_ENV",
   // D2 (#282): Tür und Apple-Anmeldung, bewusst ergänzt.
-  "ALLOWED_APPLE_SUBS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
+  "ALLOWED_APPLE_SUBS", "NEW_ACCOUNTS_PER_DAY", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID",
   // D4 (#284, E4): die zwei Namen des Ausstellers, bewusst ergänzt; gelesen nur als Literal in oauth-provider.ts.
   "OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK",
   // D7 (#287): Weckruf (APNs), bewusst ergänzt.
@@ -46,7 +46,7 @@ test("T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch", () =
     if (name !== "apple.ts" && name !== "main.ts" && name !== "apns.ts") assert.ok(!/\b(?:process\.env|env)\s*\[/.test(text), `${name}: dynamischer Zugriff auf die Umgebung`);
     assert.ok(!/Object\.(?:keys|entries|values|assign)\(\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird aufgezählt`);
     assert.ok(!/\.\.\.\s*(?:process\.env|env)\b/.test(text), `${name}: Umgebung wird verteilt`);
-    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|allowedSubsFromEnv|appleConfigFromEnv|oauthKeysFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
+    assert.ok(!/\bprocess\.env\s*(?:[,)]|$)/m.test(text.replace(/(?:publicUrlFromEnv|doorFromEnv|appleConfigFromEnv|oauthKeysFromEnv|apnsConfigFromEnv)\(process\.env\)/g, "")), `${name}: Umgebung wird weitergereicht`);
   }
 });
 

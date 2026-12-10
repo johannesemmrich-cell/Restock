@@ -14,11 +14,17 @@ import XCTest
 ///
 /// Issue #333 (U1, U2): „Letzter Abgleich“ zeigt nach einer angenommenen Abschrift „Heute“ und die Uhrzeit. U1 nimmt
 /// die Abschrift mit einem Stummel im Testprozess an (`TranscriptStub`), U2 prüft dasselbe im Fall `connected` von T16.
+///
+/// Issue #299 (Spec `docs/specs/services/claude-oeffnung.md`, T12–T14b): der Block mit der Connector-Adresse und der
+/// Satz bei einer Abweisung. Die Adresse ist die Dienstadresse des Starts mit `/mcp`.
 final class ClaudeSettingsUITests: XCTestCase {
 
     private static let deadService = "http://127.0.0.1:9"
     private static let intro = "Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann."
     private static let signedInHint = "Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone."
+    private static let notAllowed = "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen."
+    private static let connectTitle = "Restock in Claude hinzufügen"
+    private static let connectText = "diese Adresse einfügen und noch einmal mit Apple anmelden."
     private static let retryLater = "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
 
     override func setUpWithError() throws {
@@ -154,6 +160,21 @@ final class ClaudeSettingsUITests: XCTestCase {
                        "„Letzter Abgleich“ steht noch auf „noch keiner“", file: file, line: line)
     }
 
+    private func signOut(_ app: XCUIApplication) {
+        let signOut = element("claude.signOut", in: app)
+        scrollUntilHittable(signOut, in: app)
+        tapWhenHittable(signOut, "„Abmelden“")
+        assertHittable(element("claude.appleButton", in: app), "Apple-Knopf nach Abmelden", in: app)
+    }
+
+    private func assertAddress(_ expected: String, in app: XCUIApplication,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let address = element("claude.address", in: app)
+        assertHittable(address, "Adresse", in: app, file: file, line: line)
+        XCTAssertTrue([address.label, address.value as? String ?? ""].contains(expected),
+                      "Adresse „\(address.label)“ statt „\(expected)“", file: file, line: line)
+    }
+
     private func openDeleteDialog(_ app: XCUIApplication) {
         let delete = element("claude.delete", in: app)
         scrollUntilHittable(delete, in: app)
@@ -197,8 +218,93 @@ final class ClaudeSettingsUITests: XCTestCase {
             assertHint(Self.intro, in: app)
             XCTAssertFalse(element("claude.signedInRow", in: app).exists,
                            "Zeile „verbunden“ ohne Sitzung (Entwicklermodus \(developerMode))")
+            assertNoPurchaseHint(in: app)
             app.terminate()
         }
+    }
+
+    /// #299 T14b (AC-1): zwischen Apple-Knopf und Ende des Hinweises steht nichts von Pro, Kauf oder Abo.
+    private func assertNoPurchaseHint(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let button = element("claude.appleButton", in: app), hint = element("claude.hint", in: app)
+        XCTAssertTrue(button.isEnabled, "Apple-Knopf gesperrt", file: file, line: line)
+        let section = button.frame.union(hint.frame)
+        let purchase = NSPredicate(format: "label CONTAINS[c] 'Restock Pro' OR label CONTAINS[c] 'freischalten' OR label CONTAINS[c] 'kaufen' OR label MATCHES[c] '.*\\\\babo\\\\b.*'")
+        for type in [XCUIElement.ElementType.staticText, .button] {
+            for found in app.descendants(matching: type).matching(purchase).allElementsBoundByIndex {
+                XCTAssertFalse(section.contains(CGPoint(x: found.frame.midX, y: found.frame.midY)),
+                               "Kaufhinweis im Abschnitt „Claude“: \(found.label)", file: file, line: line)
+            }
+        }
+    }
+
+    // MARK: - #299 T12/T13 Connector-Adresse (AC-6)
+
+    func testConnectorAddressStandsBetweenLastSyncAndSignOut() {
+        let app = launch(claude: true)
+        openSettings(app)
+        assertHittable(text(Self.connectTitle, in: app), "„\(Self.connectTitle)“", in: app)
+        assertHittable(text(Self.connectText, in: app), "Satz zum Connector", in: app)
+        assertAddress(Self.deadService + "/mcp", in: app)
+        let copy = element("claude.copyAddress", in: app)
+        assertHittable(copy, "„Kopieren“", in: app)
+        XCTAssertEqual(copy.label, "Kopieren")
+        let lastSync = element("claude.lastSyncRow", in: app), signOutRow = element("claude.signOut", in: app)
+        let title = text(Self.connectTitle, in: app), address = element("claude.address", in: app)
+        XCTAssertLessThanOrEqual(lastSync.frame.maxY, title.frame.minY, "Block nicht unter „Letzter Abgleich“")
+        XCTAssertLessThan(title.frame.minY, address.frame.minY, "Adresse nicht unter dem Titel")
+        XCTAssertLessThanOrEqual(max(address.frame.maxY, copy.frame.maxY), signOutRow.frame.minY, "Block nicht über „Abmelden“")
+
+        signOut(app)
+        XCTAssertFalse(element("claude.address", in: app).exists, "Adresse ohne Anmeldung")
+        XCTAssertFalse(element("claude.copyAddress", in: app).exists, "„Kopieren“ ohne Anmeldung")
+        XCTAssertFalse(text(Self.connectTitle, in: app).exists, "Titel ohne Anmeldung")
+    }
+
+    /// Die Zwischenablage prüft der Test auf dem Weg des Nutzers: einsetzen ins Eingabefeld der Startseite. So liest
+    /// die App ihren eigenen Inhalt, und iOS fragt nicht nach Erlaubnis. „Kopiert“ steht im Test 10 statt 2 Sekunden da:
+    /// eine Abfrage dauert in der CI bis zu 14 Sekunden und verpasste sonst das Fenster.
+    func testCopyConfirmsAndPutsExactlyTheAddressOnThePasteboard() {
+        let app = launch(claude: true, extra: ["-claudeCopiedSecondsForUITests", "10"])
+        openSettings(app)
+        let copy = element("claude.copyAddress", in: app)
+        assertHittable(copy, "„Kopieren“", in: app)
+        copy.tap()
+        let copied = copy.waitForLabel(contains: "Kopiert")
+        XCTAssertTrue(copied.matched, "keine Bestätigung „Kopiert“, zuletzt: \(copied.lastLabel)")
+        let back = copy.waitForLabel(contains: "Kopieren")
+        XCTAssertTrue(back.matched, "Knopf kehrt nicht zu „Kopieren“ zurück, zuletzt: \(back.lastLabel)")
+
+        tapWhenHittable(app.buttons["Fertig"], "„Fertig“")
+        let field = app.textFields["Schnell hinzufügen…"].firstMatch
+        tapWhenHittable(field, "Eingabefeld der Startseite")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: UITestWait.defaultTimeout), "keine Tastatur")
+        let paste = app.menuItems["Einsetzen"]
+        for _ in 0..<3 where !paste.exists {
+            field.press(forDuration: 1.2)
+            _ = paste.waitForExistence(timeout: 5)
+        }
+        tapWhenHittable(paste, "„Einsetzen“")
+        let expected = Self.deadService + "/mcp"
+        let pasted = UITestWait.poll(timeout: UITestWait.defaultTimeout, read: { field.value as? String ?? "" },
+                                     done: { $0 == expected })
+        XCTAssertTrue(pasted.matched, "Zwischenablage trägt „\(pasted.last)“ statt „\(expected)“")
+    }
+
+    // MARK: - #299 T14a Abweisung (AC-3)
+
+    func testRefusedSignInShowsTryAgainTomorrow() throws {
+        let stub = TranscriptStub(statuses: ["POST /auth/apple ": "401 Unauthorized"])
+        defer { stub.stop() }
+        let port = try XCTUnwrap(stub.start(), "Stummel lauscht nicht")
+        let app = launch(claude: true, service: "http://127.0.0.1:\(port)", token: "UITEST-299-\(UUID().uuidString)")
+        openSettings(app)
+        signOut(app)
+        let apple = element("claude.appleButton", in: app)
+        tapWhenHittable(apple, "Apple-Knopf (Ersatz)")
+        assertHint(Self.notAllowed, in: app)
+        assertHittable(apple, "Apple-Knopf nach Abweisung", in: app)
+        XCTAssertTrue(apple.isEnabled, "Apple-Knopf nach Abweisung gesperrt")
+        XCTAssertTrue(stub.requestHeads.contains { $0.hasPrefix("POST /auth/apple ") }, "keine Anmeldung beim Stummel")
     }
 
     // MARK: - T10 verbunden (AC-2)
@@ -265,6 +371,12 @@ final class ClaudeSettingsUITests: XCTestCase {
         // verbunden
         assertHittable(element("claude.signedInRow", in: app), "Zeile „verbunden“", in: app)
         assertHittable(element("claude.lastSyncRow", in: app), "Zeile „Letzter Abgleich“", in: app)
+        // #299 T14 (AC-7): Adresse und Knopf erreichbar, der Knopf steht unter der Adresse
+        assertAddress(Self.deadService + "/mcp", in: app)
+        let copy = element("claude.copyAddress", in: app)
+        assertHittable(copy, "„Kopieren“", in: app)
+        XCTAssertGreaterThanOrEqual(copy.frame.minY, element("claude.address", in: app).frame.maxY,
+                                    "„Kopieren“ steht in größter Schrift nicht unter der Adresse")
         assertHittable(element("claude.signOut", in: app), "„Abmelden“", in: app)
         assertHittable(element("claude.delete", in: app), "„Konto löschen …“", in: app)
         assertHintReachable(app)
@@ -292,7 +404,8 @@ final class ClaudeSettingsUITests: XCTestCase {
     func testEnglishTexts() {
         let app = launch(claude: true, extra: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
         openSettings(app, done: "Done")
-        for value in ["Signed in with Apple", "This iPhone", "Last sync", "none yet", "Sign out", "Delete account …"] {
+        for value in ["Signed in with Apple", "This iPhone", "Last sync", "none yet", "Add Restock to Claude",
+                      "paste this address and sign in with Apple once more.", "Copy", "Sign out", "Delete account …"] {
             assertHittable(text(value, in: app), "„\(value)“", in: app)
         }
         assertHint("Claude sees your open lists.", in: app)
@@ -376,12 +489,17 @@ final class ClaudeSettingsUITests: XCTestCase {
 }
 
 /// #333 U1: ein HTTP-Stummel nur auf 127.0.0.1 (freier Port) im Testprozess. Er nimmt `POST /app/transcript` mit 204
-/// an, jede andere Anfrage mit 404, und merkt sich Anfragezeile und Kopf jeder vollständig gelesenen Anfrage.
+/// an, Anfragen aus `statuses` (Beginn der Anfragezeile) mit deren Antwort, jede andere mit 404, und merkt sich Anfragezeile und Kopf jeder vollständig gelesenen Anfrage.
 private final class TranscriptStub: @unchecked Sendable {
     private let queue = DispatchQueue(label: "restock.uitest.transcript-stub")
     private let lock = NSLock()
     private var heads: [String] = []
     private var listener: NWListener?
+    private let statuses: [String: String]
+
+    init(statuses: [String: String] = [:]) {
+        self.statuses = ["POST /app/transcript ": "204 No Content"].merging(statuses) { _, new in new }
+    }
 
     var requestHeads: [String] {
         lock.lock()
@@ -424,7 +542,7 @@ private final class TranscriptStub: @unchecked Sendable {
                 self.lock.lock()
                 self.heads.append(head)
                 self.lock.unlock()
-                let status = head.hasPrefix("POST /app/transcript ") ? "204 No Content" : "404 Not Found"
+                let status = self.statuses.first { head.hasPrefix($0.key) }?.value ?? "404 Not Found"
                 let reply = "HTTP/1.1 \(status)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 connection.send(content: Data(reply.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 return
