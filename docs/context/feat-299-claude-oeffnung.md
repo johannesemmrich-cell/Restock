@@ -47,3 +47,14 @@ Tür nur das Entfernen der Gerätezeile beim Abmelden mit (#295, `auth.ts`, `dev
   den Code, und es widerspricht „für alle“. Kippt keine ADR.
 - **Adresse:** kommt aus der Dienstadresse der App (`ServiceClient.baseURL` + `/mcp`), nicht als zweite Konstante.
 - **Reihenfolge:** Dienst, App, Texte; danach Ausrollen mit geschlossener Tür, dann Tür öffnen.
+
+## Übergabe an die Umsetzung (2026-12-10)
+- **Tests committet, RED belegt** (`docs/artifacts/feat-299-claude-oeffnung/red-*.txt`). Testdateien nicht neu schreiben.
+- **Dienst:** Vorlage `git -C ~/Developer/loose-ends show bf1fccf -- server/src` (`Door`, `admitOpen`, `doorFromEnv`). Feldname `allowedSubs`
+  bleibt, nur der Typ wird `Door`; `ACCOUNT_LOCK_ID` verschieden von `MIGRATE_LOCK_ID`. `start()` wirft `allowedSubs` auch bei
+  `{ open: true }` ohne gültige Grenze. `allowedSubsFromEnv` entfällt. Meldung `door invalid: <VARIABLE>`.
+- **App:** `AccountState.connectorAddress: String` aus `client.baseURL`. Kennungen `claude.address`, `claude.copyAddress`. DEBUG-Argument
+  `-claudeCopiedSecondsForUITests 10` verlängert „Kopiert“ (Vorgabe 2 s), nie im Release.
+- **Texte:** `docs/appstore/neu-in-1.1.md` mit `## de` und `## en`; `review-notes.md` behält den Abschnitt `## notes`.
+- **Lokaler Testlauf:** Gerät `Restock-Validate-272`, `-derivedDataPath build/dd-qa`, beide Sperren nehmen.
+- henemm-infra: `deploy-restock.sh` und Runbook fehlen im lokalen Stand von `~/Developer/henemm-infra`, erst dort aktualisieren.
