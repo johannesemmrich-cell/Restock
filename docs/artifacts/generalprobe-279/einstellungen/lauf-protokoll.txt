@@ -1,0 +1,38 @@
+== Durchlauf #290 2026-12-10 07:49:20 CET HEAD 0bf969fdcdab208ec795145a7df5ea28fb3cc8c6 (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Validate-272 (6728F5AB-712F-46E0-A1D1-2047A9771C8E)
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- a-fehler-hell (error, light, xxxl=0, en=0) 07:49:52
+POST /auth/apple: 503
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.657 (16.669) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.657 (16.670) seconds
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-hell (connected, light, xxxl=0, en=0) 07:50:22
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.185 (15.187) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.185 (15.188) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.185 (15.189) seconds
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-dunkel (connected, dark, xxxl=0, en=0) 07:50:42
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.100 (15.102) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.100 (15.103) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.100 (15.104) seconds
+ping nach Test: 204
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- c-abmelden-hell (logout, light, xxxl=0, en=0) 07:51:03
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.108 (15.110) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.108 (15.111) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.108 (15.112) seconds
+ping nach Test: 401
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- d-loeschen-hell (delete, light, xxxl=0, en=0) 07:51:23
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.240 (18.241) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.240 (18.242) seconds
+ping nach Test: 401
+== Ende 2026-12-10 07:51:45 CET FAILED=0

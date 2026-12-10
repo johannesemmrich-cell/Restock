@@ -1,0 +1,51 @@
+# Vorschaltdienst: reicht alles durch; Modusdatei: before = naechste Rueckmeldung 503 ohne Weitergabe; after = weitergegeben, App sieht 503
+import http.server, urllib.request, urllib.error, sys, json, time, os
+T, P, L, M = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+
+def log(s):
+    with open(L, 'a') as f:
+        f.write(time.strftime('%H:%M:%S ') + s + '\n')
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a):
+        pass
+    def handle_any(self):
+        b = self.rfile.read(int(self.headers.get('content-length') or 0))
+        note = ''
+        mode = open(M).read().strip() if os.path.exists(M) else ''
+        hit = self.path == '/app/orders/result' and mode in ('before', 'after')
+        if self.path == '/app/orders/result':
+            note = ' ' + b.decode()[:600]
+        if hit:
+            os.remove(M)
+        if hit and mode == 'before':
+            log(f'{self.command} {self.path} -> 503 (nicht weitergereicht){note}')
+            return self.out(503, [], b'')
+        h = {k: v for k, v in self.headers.items() if k.lower() not in ('host', 'connection', 'content-length', 'accept-encoding')}
+        r = urllib.request.Request(T + self.path, data=b if self.command != 'GET' else None, headers=h, method=self.command)
+        try:
+            x = urllib.request.urlopen(r)
+            c = x.status
+        except urllib.error.HTTPError as e:
+            x = e
+            c = e.code
+        d = x.read()
+        if self.path == '/app/orders/claim' and c == 200:
+            note = ' ' + json.dumps(json.loads(d), ensure_ascii=False)[:700]
+        if hit:
+            log(f'{self.command} {self.path} -> {c}, der App als 503 gemeldet{note}')
+            return self.out(503, [], b'')
+        log(f'{self.command} {self.path} -> {c}{note}')
+        self.out(c, [(k, v) for k, v in x.headers.items() if k.lower() not in ('transfer-encoding', 'connection', 'content-length', 'date')], d)
+    def out(self, c, h, d):
+        self.send_response(c)
+        for k, v in h:
+            self.send_header(k, v)
+        if c != 204:
+            self.send_header('content-length', str(len(d)))
+        self.end_headers()
+        self.wfile.write(d)
+    do_GET = do_POST = do_DELETE = do_PUT = handle_any
+
+http.server.ThreadingHTTPServer(('127.0.0.1', P), H).serve_forever()
