@@ -552,12 +552,16 @@
 "settings.claude.header" = "Claude";
 "settings.claude.hint.intro" = "Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.";
 "settings.claude.hint.signedIn" = "Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.";
-"settings.claude.hint.notAllowed" = "Diese Apple-ID ist für Claude noch nicht freigeschaltet.";
+"settings.claude.hint.notAllowed" = "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.";
 "settings.claude.hint.retryLater" = "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.";
 "settings.claude.row.signedIn" = "Mit Apple angemeldet";
 "settings.claude.row.place" = "Dieses iPhone";
 "settings.claude.row.lastSync" = "Letzter Abgleich";
 "settings.claude.lastSync.none" = "noch keiner";
+"settings.claude.connect.title" = "Restock in Claude hinzufügen";
+"settings.claude.connect.text" = "In Claude unter „Connectors“ einen eigenen Connector anlegen, diese Adresse einfügen und noch einmal mit Apple anmelden.";
+"settings.claude.connect.copy" = "Kopieren";
+"settings.claude.connect.copied" = "Kopiert";
 "settings.claude.signOut" = "Abmelden";
 "settings.claude.delete" = "Konto löschen …";
 "settings.claude.progress.signingIn" = "Anmeldung läuft …";

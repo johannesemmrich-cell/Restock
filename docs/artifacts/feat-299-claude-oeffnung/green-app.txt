@@ -1,0 +1,39 @@
+xcodebuild test, Simulator Restock-Validate-272, -only-testing RestockTests/ClaudeAccountSectionTests und RestockUITests/ClaudeSettingsUITests, 2026-12-10, gekürzt auf Testzeilen und Zusammenfassung
+Test Case '-[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testBeginSignInClearsOldLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testConnectorAddressIsServiceURLPlusMCP]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountSucceededClearsLastSync]' passed (0.007 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountUnauthorizedClearsLastSync]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFailedDeleteKeepsLastSync]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFreshStateHasNoLastSyncAndSendsNothing]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextTodayIsRelativeWithTime]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextWithoutDateSaysNoneYet]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextYesterdayIsNotToday]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLayoutFollowsStateTable]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testNoActiveAppleButtonWhileARequestRuns]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testRecordSyncSetsLastSync]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutClearsLastSync]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutWithoutReadableTokenClearsLastSync]' passed (0.000 seconds).
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.037 (0.042) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.037 (0.042) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.037 (0.042) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testClaudeSectionVisibleWithoutDebugArguments]' passed (29.488 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConfirmedDeleteWithUnreachableServiceStaysSignedIn]' passed (17.377 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConnectorAddressStandsBetweenLastSyncAndSignOut]' passed (19.287 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testCopyConfirmsAndPutsExactlyTheAddressOnThePasteboard]' passed (30.469 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteDialogCancelChangesNothing]' passed (22.465 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testEnglishTexts]' passed (24.330 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLargestTextKeepsEverythingReachable]' passed (51.703 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLastSyncShowsTodayAfterAcceptedTranscript]' passed (12.097 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testRefusedSignInShowsTryAgainTomorrow]' passed (17.032 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionAboveDeveloperSection]' passed (13.124 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' passed (16.443 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' passed (20.857 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThenFailedSignInShowsPlainError]' passed (18.955 seconds).
+RestockUITests/ClaudeSettingsUITests.swift:441: -[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService] : Test skipped - Durchlauf nur mit TEST_RUNNER_RESTOCK_CLAUDE_UI_SERVICE/_TOKEN/_CASE (AC-13)
+Test Case '-[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService]' skipped (0.065 seconds).
+	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 293.691 (293.702) seconds
+	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 293.691 (293.703) seconds
+	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 293.691 (293.704) seconds
+** TEST SUCCEEDED **

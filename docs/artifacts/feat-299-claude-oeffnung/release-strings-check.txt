@@ -1,0 +1,11 @@
+Release-Prüfung #299, 2026-12-10: DEBUG-Argument claudeCopiedSecondsForUITests
+Stand: Index-Baum 4a1326be5a7413c0b22be771120fa7e9c88514b3 (git checkout-index, unverändert gebaut)
+Release: xcodebuild build -configuration Release, generic/platform=iOS Simulator, eigener derivedDataPath: ** BUILD SUCCEEDED **
+Debug (Gegenprobe): Restock.app aus dem grünen Testlauf (build/dd-qa)
+Suche: strings -a über jede Datei im Bundle samt Erweiterungen; Treffer = Zeilen
+claudeCopiedSecondsForUITests | Release | Dateien 28 | Treffer 0 |
+claudeCopiedSecondsForUITests | Debug | Dateien 36 | Treffer 1 | Restock.debug.dylib(1)
+claude.copyAddress | Release | Dateien 28 | Treffer 2 | Restock(2)
+claude.copyAddress | Debug | Dateien 36 | Treffer 1 | Restock.debug.dylib(1)
+.debug.dylib im Release-Bundle: 0
+Ergebnis: Argument nicht im Release; die Suche greift (Debug-Treffer, und claude.copyAddress in beiden).
