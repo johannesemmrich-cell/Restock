@@ -10,10 +10,10 @@ Für Henning. Eine Aufnahme am Stück auf dem iPhone, rund drei Minuten, ohne To
 ## Vorher (5 Minuten)
 
 1. **Wichtig:** Am Ende löschst du das Konto für die Verbindung. Deine Listen in der App bleiben, wie sie sind. Danach meldest du dich
-   einfach neu an. Das zählt als eines der 20 neuen Konten eines Tages.
+   einfach neu an. Das zählt als eines der 20 neuen Konten eines Tages; Claude prüft vorher, dass noch genug Plätze frei sind.
 2. In den Einstellungen unter „Claude“ abmelden, falls du angemeldet bist. Es muss „Mit Apple anmelden“ dastehen.
 3. In Claude im Browser (claude.ai in Safari) anmelden. Gibt es dort unter „Connectors“ schon Restock, entfernen. Im kostenlosen
-   Claude ist nur ein eigener Connector möglich.
+   Claude ist laut Anthropics Hilfe nur ein eigener Connector möglich (Stand Dezember 2026).
 4. In Claude einen neuen, leeren Chat öffnen und die Seitenleiste mit alten Chats schließen.
 5. Mitteilungen stumm schalten: Kontrollzentrum › Fokus › „Nicht stören“.
 6. Sieh deine Listen durch: Was dort steht, sieht der Prüfer. Namen von Bekannten oder private Notizen vorher herausnehmen.

@@ -17,7 +17,7 @@ Restock is a shopping list for households that shop at several stores. You type 
 The app is fully usable without an account.
 - First launch: choose a country; Restock suggests stores.
 - Type an item at the top of the home screen and tap Add. Open a store tile to see its list; tap a row to check it off.
-- Receipt: check off an item, then the store's ··· menu > scan receipt, or share a receipt image from Photos.
+- Receipt: check off an item, then the store's ··· menu > "Kassenbon scannen" (scan receipt), or share a receipt image from Photos.
 - Barcode: tap + (top right), then the barcode icon.
 - Shared store: the share button in a list shows a code; others enter it via Settings > Join Shared List.
 - Restock Pro: the Recipe Plan and Spending Analysis icons on the home screen open the paywall (monthly and yearly subscription, Lifetime purchase, Restore Purchases).
@@ -27,10 +27,10 @@ The app is fully usable without an account.
 - The same section then shows the address https://restock.henemm.com/mcp with a "Copy" button.
 - In Claude (claude.ai, needs a Claude account) open Connectors, add a custom connector, paste the address, sign in with Apple once more and choose "Zulassen" (Allow).
 - Ask Claude, for example, "Put milk on my shopping list". The app makes the change on the iPhone; opening Restock picks it up.
-- Account deletion (Guideline 5.1.1(v)): Settings > Claude > "Delete account ..." removes the account and everything our service keeps for it. The lists in the app stay.
+- Account deletion (Guideline 5.1.1(v)): Settings > Claude > "Delete account ..." removes the account and everything our service keeps for it (backups expire within 30 days). The lists in the app stay.
 
 5. EXTERNAL SERVICES
-- Our own service on a server in Germany, used only after Sign in with Apple. It keeps a copy of the lists (stores, items with note, quantity and category, items completed in the last 7 days, items due again), the changes requested through Claude and a push token. Never prices, receipts, photos or purchase history.
+- Our own service on a server in Germany, used only after Sign in with Apple. It keeps the account (Apple's account identifier, hashed sessions, Apple's token encrypted), a copy of the lists (stores, items with note, quantity and category, items completed in the last 7 days, items due again), the changes requested through Claude and a push token. Never prices, receipts, photos or purchase history.
 - Claude by Anthropic: reads that copy and requests changes, only if the user adds the connector.
 - Apple Push Notification service: silent notification so the app picks up a change.
 - iCloud / CloudKit: sync, shared store lists, anonymous community prices. StoreKit: Restock Pro.
