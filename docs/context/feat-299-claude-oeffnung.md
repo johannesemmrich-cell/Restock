@@ -58,3 +58,15 @@ Tür nur das Entfernen der Gerätezeile beim Abmelden mit (#295, `auth.ts`, `dev
 - **Texte:** `docs/appstore/neu-in-1.1.md` mit `## de` und `## en`; `review-notes.md` behält den Abschnitt `## notes`.
 - **Lokaler Testlauf:** Gerät `Restock-Validate-272`, `-derivedDataPath build/dd-qa`, beide Sperren nehmen.
 - henemm-infra: `deploy-restock.sh` und Runbook fehlen im lokalen Stand von `~/Developer/henemm-infra`, erst dort aktualisieren.
+
+## Übergabe an die Validierung (2026-12-10)
+- **Fertig und committet:** Dienst, App, Texte, Doku; Prüfung VERIFIED, 1170 Unit-Tests, 453 Dienst-Tests, `ClaudeSettingsUITests` grün.
+- **Offen vor dem Merge:** Durchlauf gegen den lokalen Dienst auf committetem Stand (DoD):
+  `scripts/run-claude-settings-walkthrough.sh docs/artifacts/feat-299-claude-oeffnung/durchlauf/dienst` (eigener Unterordner, das Skript
+  löscht PNGs im Ziel). Wartet auf beide Sperren; Healthy Habits belegt sie oft.
+- **Nach dem Merge:** henemm-infra liegt lokal nicht als Repo vor (`~/Developer/henemm-infra` enthält nur `.claude`), also frisch klonen oder
+  auf dem Server arbeiten. `RS_COMMIT` auf den Merge-Stand; Runbook: Tabelle `ALLOWED_APPLE_SUBS` (Liste oder `*`), neue Zeile
+  `NEW_ACCOUNTS_PER_DAY` (optional, nur mit `*`), Abschnitt Öffnen, Schließen, Zurückrollen; prüfen, ob `check_env_names` im Deploy-Skript
+  den neuen Namen zulässt. Ausrollen mit alter Tür, Leitstand (`leitstand-279`, Arbeitsbereich w2A) melden, dann öffnen. Nie Werte ausgeben.
+- **Issue #299 bleibt offen** bis zur Bildschirmaufnahme (Drehbuch `docs/appstore/bildschirmaufnahme.md`).
+- `scripts/test_promo_removed.py` ist lokal rot (zählt Textschlüssel, war schon vor #299 rot, läuft nicht in der CI).
