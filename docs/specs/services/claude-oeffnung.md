@@ -171,11 +171,18 @@ App:
 - [ ] T13: „Kopieren“ zeigt „Kopiert“ und danach wieder „Kopieren“; die Zwischenablage trägt genau die Adresse (UI).
 - [ ] T14: in größter Schrift sind Adresse und Knopf erreichbar; englisch die englischen Texte (UI).
 
+- [ ] T14a (AC-3): GIVEN abgemeldet und ein lokaler Stummel, der die Anmeldung mit 401 beantwortet WHEN der Nutzer sich anmeldet THEN erscheint der Satz „Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.“ und der Anmelde-Knopf bleibt bedienbar (UI).
+- [ ] T14b (AC-1): GIVEN ein Start ohne Debug-Argumente, ohne Entwicklermodus und ohne Restock Pro WHEN die Einstellungen offen sind THEN ist der Anmelde-Knopf antippbar und im Abschnitt steht kein Kaufhinweis (UI, erweitert `testClaudeSectionVisibleWithoutDebugArguments`; Wächter, schon vorher grün).
+
 Texte (`scripts/test_asc_texts.py`):
 
 - [ ] T15: Block, Werbetext und „Was ist neu“ gleichen dieser Spec; Grenzen 170 und 4000 Zeichen; „Claude“ nicht in den Schlüsselwörtern.
 - [ ] T16: Review-Notizen höchstens 4000 Byte, nennen „Sign in with Apple“, die Adresse und „Delete account“, behaupten kein fehlendes Konto mehr.
 - [ ] T17: Die Adresse in Store-Texten und Notizen gleicht `RSServiceURL` aus `project.yml` plus `/mcp`.
+
+### Zuordnung und Nachweise ohne Automatik
+
+AC-1: T14b · AC-2: T1, T3, T7, T8 · AC-3: T1, T5, T7, T8, T10, T14a · AC-4: T2, T4 · AC-5: T6, T9 · AC-6: T10–T13 · AC-7: T14 · AC-8: T15, T17 · AC-9: T16 und Gegenlesen. AC-10 belegt die fertige Anleitung am Issue, AC-11 das Protokoll vom Ausrollen und Öffnen.
 
 ## Acceptance Criteria
 
