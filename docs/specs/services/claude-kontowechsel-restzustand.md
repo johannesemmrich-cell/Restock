@@ -110,10 +110,6 @@ vorige Konto nicht bekannt, gilt es als ein anderes.“
 - **Altbestand:** Wer schon verbunden ist, behält die Liste bis zur nächsten Anmeldung. Da das bisherige Konto unbekannt ist, wird sie dann
   einmal geleert, auch bei derselben Apple-ID. Folge: Claude kann diese älteren Einträge nicht mehr zurückziehen, nur der Nutzer selbst.
 - Der Artikelbestand ändert sich in keinem Fall.
-- **Zeilengrenze:** `MAX_A2_LINES` (`Nonce`, `AccountState`, `AccountWiring` zusammen) steigt von 265 auf 274: 263 Zeilen Bestand, 8 für das
-  einsetzbare Ledger und seine zwei Aufrufe, 3 für #299 (PR #360). Die Logik selbst liegt in `OrderLedger`.
-- `test_a6_diff_scope` und `test_a7_diff_scope` verbieten `AccountWiring.swift` im Diff nicht mehr: Das war die Umfangsregel von #293/#294,
-  hier wird dort das Ledger eingesetzt.
 
 ## Test Plan
 

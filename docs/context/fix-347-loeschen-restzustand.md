@@ -87,3 +87,10 @@ Berechtigung, kein Schema. Neuer Schlüssel in der App-Gruppe: `claudeAddedItems
 - Durchläufe auf committetem Stand: `scripts/run-claude-resignin-live.sh <Ordner> Restock-Resignin-347` (T14, etwa 2 min) und
   `scripts/run-claude-settings-walkthrough.sh <Ordner> Restock-Validate-272 '^(c|d)-.*-hell'` (T13, etwa 1 min). Beide nehmen die Sperren selbst.
 - Verweise ergänzen: `claude-auftraege-ergebnis-ledger.md` Zeile 78, `claude-auftraege-abholen.md` ab Zeile 193, `claude-kontozustand.md`.
+
+### Abweichungen in den Strukturtests (Umsetzung, 2026-12-10)
+Steht hier statt in der Spec, weil die freigegebene Fassung unverändert bleibt.
+- **Zeilengrenze:** `MAX_A2_LINES` (`Nonce`, `AccountState`, `AccountWiring` zusammen) steigt von 265 auf 274: 263 Zeilen Bestand, 8 für das
+  einsetzbare Ledger und seine zwei Aufrufe, 3 für #299 (PR #360). Die Logik selbst liegt in `OrderLedger`.
+- `test_a6_diff_scope` und `test_a7_diff_scope` verbieten `AccountWiring.swift` im Diff nicht mehr: Das war die Umfangsregel von #293/#294,
+  hier wird dort das Ledger eingesetzt.
