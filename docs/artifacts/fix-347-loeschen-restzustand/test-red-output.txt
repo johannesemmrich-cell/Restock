@@ -1,0 +1,83 @@
+RED #347, Wegwerf-Kopie: App-Code wie main 0a12dc5, nur die neuen Parameter angenommen und ignoriert.
+== Unit
+AccountStateTests.swift:838: error: -[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner] : XCTAssertNil failed: "{length = 179, bytes = 0x7b224435 44453536 41442d37 4542452d ... 34363335 39397d7d }" - claudeOrderLineLedger
+AccountStateTests.swift:838: error: -[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner] : XCTAssertNil failed: "{length = 82, bytes = 0x7b224339 39363832 41462d35 3041302d ... 22646f6e 65227d7d }" - claudeOrderResultLedge
+AccountStateTests.swift:838: error: -[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner] : XCTAssertNil failed: "(
+AccountStateTests.swift:838: error: -[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - claudeAddedItemsOwner überlebt das Lösche
+AccountStateTests.swift:839: error: -[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner] : XCTAssertEqual failed: ("[88F959D2-A81B-419B-9922-62B16150798A]") is not equal to ("[]")
+Test Case '-[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner]' failed (0.593 seconds).
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - status(503): der geglückte zweite Versuch leert nicht
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - status(500): der geglückte zweite Versuch leert nicht
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - status(429): der geglückte zweite Versuch leert nicht
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - offline: der geglückte zweite Versuch leert nicht
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - invalid: der geglückte zweite Versuch leert nicht
+AccountStateTests.swift:852: error: -[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything] : XCTAssertEqual failed: ("4") is not equal to ("0") - cancel: der geglückte zweite Versuch leert nicht
+Test Case '-[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything]' failed (0.105 seconds).
+AccountStateTests.swift:862: error: -[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401] : XCTAssertEqual failed: ("3") is not equal to ("4") - nach der Anmeldung fehlt das Kontomerkmal
+AccountStateTests.swift:862: error: -[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401] : XCTAssertEqual failed: ("3") is not equal to ("4") - nach der Anmeldung fehlt das Kontomerkmal
+Test Case '-[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401]' failed (0.017 seconds).
+AccountStateTests.swift:887: error: -[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers] : XCTAssertEqual failed: ("[30D85E9B-6A45-4DE2-BED0-66663ED18823]") is not equal to ("[]") - Konto B erbt die Liste von Konto A
+AccountStateTests.swift:890: error: -[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("ea341500adb35b7ef1a66651f6361263b16147d2ef486b2c254f1fa22b77d6fd")")
+Test Case '-[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers]' failed (0.010 seconds).
+AccountStateTests.swift:898: error: -[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce] : XCTAssertEqual failed: ("[725E9C29-F1C9-473E-9B5B-911AE7BB8C38]") is not equal to ("[]") - Altbestand ohne Merkmal bleibt
+AccountStateTests.swift:899: error: -[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f")")
+AccountStateTests.swift:903: error: -[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce] : XCTAssertEqual failed: ("[725E9C29-F1C9-473E-9B5B-911AE7BB8C38, 0AAD9CC5-47D2-49E7-8FC2-04771858547C]") is not equal to ("[0AAD9CC5-47D2-49E7-8FC2-
+Test Case '-[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce]' failed (0.010 seconds).
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[C86F3490-E667-4047-96F7-3CD43DDD2139]") is not equal to ("[]") - leer
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - leer
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[12C971EE-9171-4894-93A0-C5A3CBE9634B]") is not equal to ("[]") - kein JWT
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - kein JWT
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[005F3063-DBFE-44E6-89EB-4B7E84BC4B46]") is not equal to ("[]") - zwei Teile
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - zwei Teile
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[E9AFEF23-B2F3-4C5D-9B35-CB2EBE3840D8]") is not equal to ("[]") - kein Base64
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - kein Base64
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[74191F6F-0ED9-4013-BED5-B471CA16E103]") is not equal to ("[]") - kein JSON
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - kein JSON
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[61D580D2-C382-4C82-BCA3-BA5DD541027C]") is not equal to ("[]") - kein Objekt
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - kein Objekt
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[D112BE52-BD47-4309-9B40-DB2AAFF03763]") is not equal to ("[]") - sub fehlt
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - sub fehlt
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[DFB31F9E-1464-4397-80F3-AF3CD56108E6]") is not equal to ("[]") - sub leer
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - sub leer
+AccountStateTests.swift:920: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertEqual failed: ("[07ADD3C3-77DC-4839-B8CA-28B50C3F4F76]") is not equal to ("[]") - sub keine Zeichenkette
+AccountStateTests.swift:921: error: -[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner] : XCTAssertNil failed: "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f" - sub keine Zeichenkette
+Test Case '-[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner]' failed (0.066 seconds).
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[CC0EEF5A-4D9F-4047-8579-35E069EB279F]") is not equal to ("[]") - status(401): die geglückte Anmeldung danach leert nicht
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[2861F738-50B8-4004-9AF1-2FD8B4A5C542]") is not equal to ("[]") - status(503): die geglückte Anmeldung danach leert nicht
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[41515BAD-B0A6-4A83-AF75-80B51A7DACD6]") is not equal to ("[]") - offline: die geglückte Anmeldung danach leert nicht
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[CF78236E-087E-4981-939A-8916C9D97178]") is not equal to ("[]") - cancel: die geglückte Anmeldung danach leert nicht
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[85588E87-18EA-4200-A4FB-1F6D7DD5E242]") is not equal to ("[]") - status(400): die geglückte Anmeldung danach leert nicht
+AccountStateTests.swift:936: error: -[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything] : XCTAssertEqual failed: ("[9F4B9E38-7A66-4981-AB40-FDB1AA7D7AE4]") is not equal to ("[]") - token(""): die geglückte Anmeldung danach leert nicht
+Test Case '-[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything]' failed (0.037 seconds).
+AccountStateTests.swift:950: error: -[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored] : XCTAssertEqual failed: ("[Set([F2512993-89B1-478A-BF14-CB836D3DE9E5])]") is not equal to ("[Set([])]") - beim Speichern der Sitzung steht 
+AccountStateTests.swift:957: error: -[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored] : XCTAssertEqual failed: ("[702AC025-C7F1-484E-9C8B-AD9A6C932CEF]") is not equal to ("[]")
+Test Case '-[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored]' failed (0.023 seconds).
+AccountStateTests.swift:965: error: -[RestockTests.AccountStateTests testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f")") -
+Test Case '-[RestockTests.AccountStateTests testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier]' failed (0.006 seconds).
+	 Executed 44 tests, with 45 failures (0 unexpected) in 0.979 (0.993) seconds
+AccountWiringTests.swift:153: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("3") is not equal to ("0") - debug true: Löschen wirkt nicht auf das Ledger
+AccountWiringTests.swift:158: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("[87868A1B-5845-4ECA-9133-4D21522A0B78, 09A8EC10-6AC2-41FB-9294-C2551252C426]") is not equal to ("[]") - debug 
+AccountWiringTests.swift:159: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("ea341500adb35b7ef1a66651f6361263b16147d2ef486b2c254f1fa22b77d6fd")") - debug
+AccountWiringTests.swift:153: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("3") is not equal to ("0") - debug false: Löschen wirkt nicht auf das Ledger
+AccountWiringTests.swift:158: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("[E2D575F8-2DB4-4A83-AAF3-A75C03B9CF3A, 6D5772F6-4EB2-4CF7-94DE-9F3A501D111A]") is not equal to ("[]") - debug 
+AccountWiringTests.swift:159: error: -[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("ea341500adb35b7ef1a66651f6361263b16147d2ef486b2c254f1fa22b77d6fd")") - debug
+Test Case '-[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger]' failed (0.021 seconds).
+	 Executed 8 tests, with 6 failures (0 unexpected) in 0.029 (0.031) seconds
+OrderExecutorItemsTests.swift:616: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertEqual failed: ("done") is not equal to ("rejected") - anderes Konto
+OrderExecutorItemsTests.swift:616: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("invalid")") - anderes Konto
+OrderExecutorItemsTests.swift:616: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertEqual failed: ("["records 0"]") is not equal to ("["D3D10462-8613-4295-BC59-F4F85FD36E23|[(key: \"amount\", val
+OrderExecutorItemsTests.swift:616: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertEqual failed: ("["save", "push"]") is not equal to ("[]") - anderes Konto: Speichern, Abgleich, Löschvermerk od
+OrderExecutorItemsTests.swift:616: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertEqual failed: ("[00DA3268-9181-4302-BFBD-C67C39F74F66]") is not equal to ("[]") - anderes Konto: Abgleich anges
+OrderExecutorItemsTests.swift:617: error: -[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt] : XCTAssertTrue failed - Konto B hat den Artikel von Konto A gelöscht
+Test Case '-[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt]' failed (0.032 seconds).
+	 Executed 54 tests, with 6 failures (0 unexpected) in 2.545 (2.558) seconds
+	 Executed 106 tests, with 57 failures (0 unexpected) in 3.553 (3.584) seconds
+	 Executed 106 tests, with 57 failures (0 unexpected) in 3.553 (3.584) seconds
+** TEST FAILED **
+== Vertrag (F347-T12)
+AssertionError: False is not true : Absatz zum Konto der Liste fehlt unter „Absender“
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.249s
+
+FAILED (failures=1)

@@ -30,7 +30,12 @@ SVC_LOG=""
 BUNDLE=com.johannesemmrich.Restock
 GROUP=group.com.johannesemmrich.SmartCart
 CLAUDE_KEYS=(claudeAddedItemIDs claudeOrderLineLedger claudeOrderResultLedger claudeAddedItemsOwner)
-prefs_path() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" "$GROUP")/Library/Preferences/$GROUP.plist"; }
+# Pfad der App-Gruppen-Ablage ohne „.plist“, wie `defaults` ihn verlangt; scheitert, wenn die App nicht installiert ist.
+prefs_path() {
+  local dir
+  dir="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" groups | awk -F'\t' -v g="$GROUP" '$1 == g { print $2 }')"
+  [ -n "$dir" ] && echo "$dir/Library/Preferences/$GROUP"
+}
 clear_claude_state() {
   local key path
   path="$(prefs_path 2>/dev/null)" || return 0
@@ -38,15 +43,14 @@ clear_claude_state() {
 }
 # Füllt die vier Schlüssel, wie die App sie schreibt (Liste aus Text, Ledger als JSON-Daten, Merkmal als Hash).
 fill_claude_state() {
-  local path item
+  local path item lines results
   path="$(prefs_path)"
   item="$(uuidgen)"
-  hex() { printf '%s' "$1" | xxd -p | tr -d '\n'; }
+  lines="$(printf '{"%s":{"outcome":"added","itemID":"%s","at":%s}}' "$(uuidgen)" "$item" "$(date +%s)" | xxd -p | tr -d '\n')"
+  results="$(printf '{"%s":{"outcome":"done","at":%s}}' "$(uuidgen)" "$(date +%s)" | xxd -p | tr -d '\n')"
   xcrun simctl spawn "$UDID" defaults write "$path" claudeAddedItemIDs -array "$item"
-  xcrun simctl spawn "$UDID" defaults write "$path" claudeOrderLineLedger -data \
-    "$(hex "{\"$(uuidgen)\":{\"outcome\":\"added\",\"itemID\":\"$item\",\"at\":$(date +%s)}}")"
-  xcrun simctl spawn "$UDID" defaults write "$path" claudeOrderResultLedger -data \
-    "$(hex "{\"$(uuidgen)\":{\"outcome\":\"done\",\"at\":$(date +%s)}}")"
+  xcrun simctl spawn "$UDID" defaults write "$path" claudeOrderLineLedger -data "$lines"
+  xcrun simctl spawn "$UDID" defaults write "$path" claudeOrderResultLedger -data "$results"
   xcrun simctl spawn "$UDID" defaults write "$path" claudeAddedItemsOwner -string "$(printf durchlauf | shasum -a 256 | cut -d' ' -f1)"
 }
 # Je vorhandenem Schlüssel eine Zeile mit Prüfsumme seines Werts.
