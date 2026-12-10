@@ -1,0 +1,64 @@
+07:52:42 POST /app/device -> 204
+07:52:42 POST /app/transcript -> 204
+07:52:42 POST /app/orders/claim -> 204
+07:52:42 POST /app/orders/claim -> 204
+07:53:00 POST /app/device -> 204
+07:53:00 POST /app/transcript -> 204
+07:53:00 POST /app/orders/claim -> 204
+07:53:00 POST /app/orders/claim -> 204
+07:53:47 POST /app/orders/claim -> 200 {"id": "2E95F40B-3D62-4992-B658-E4B2277C14B6", "kind": "add_items", "lines": [{"id": "3FA6F9EE-0573-45D3-8B92-A62D78D2DABE", "text": "500 g Probe Claude Hackfleisch"}, {"id": "14ABF4F9-E31F-4FAD-BFA6-5F6597C62A4F", "text": "2 Probe Claude Zwiebeln"}, {"id": "9FD917C1-9413-4EEB-ACFE-CD480B159B48", "text": "Probe Claude Milch"}, {"id": "DC1B4170-3E1C-4BAC-90FA-FDB5E656145D", "text": "1 l Probe Claude Brühe"}, {"id": "A7800BDB-35D7-451E-9D83-811684B35D80", "text": "Probe Claude Nudeln"}], "storeID": "00000156-0000-4000-8000-000000000001", "version": 1}
+07:53:47 POST /app/orders/result -> 204 {"lines":[{"itemID":"6F9CF272-9A76-4E3F-99BF-E65D219EBF57","lineID":"3FA6F9EE-0573-45D3-8B92-A62D78D2DABE","outcome":"added","storeID":"00000156-0000-4000-8000-000000000001"},{"itemID":"E889E4C5-AFCB-4AA1-8DF8-D4435E160726","lineID":"14ABF4F9-E31F-4FAD-BFA6-5F6597C62A4F","outcome":"added","storeID":"00000156-0000-4000-8000-000000000001"},{"itemID":"A59D3A9E-69C0-4973-A3AE-D3AB73194C7C","lineID":"9FD917C1-9413-4EEB-ACFE-CD480B159B48","outcome":"added","storeID":"00000156-0000-4000-8000-000000000001"},{"itemID":"B593F696-6FAB-473C-BB91-5B04D00C6439","lineID":"DC1B4170-3E1C-4BAC-90FA-FDB5E656145D
+07:53:47 POST /app/orders/claim -> 204
+07:53:47 POST /app/transcript -> 204
+07:54:27 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "id": "1D48AEB5-E61C-497E-B256-52728E0AA32E", "itemID": "A59D3A9E-69C0-4973-A3AE-D3AB73194C7C", "kind": "check_off", "version": 1}
+07:54:27 POST /app/orders/result -> 204 {"itemID":"A59D3A9E-69C0-4973-A3AE-D3AB73194C7C","orderID":"1D48AEB5-E61C-497E-B256-52728E0AA32E","outcome":"done"}
+07:54:27 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "fields": {"note": "mager", "quantity": 300, "unit": "g", "urgent": true}, "id": "78023DAA-2427-48AD-9973-D033EA266C65", "itemID": "6F9CF272-9A76-4E3F-99BF-E65D219EBF57", "kind": "update_item", "version": 1}
+07:54:27 POST /app/orders/result -> 204 {"itemID":"6F9CF272-9A76-4E3F-99BF-E65D219EBF57","orderID":"78023DAA-2427-48AD-9973-D033EA266C65","outcome":"done"}
+07:54:27 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "id": "7F07E036-7AE2-47D7-B737-54736A31FA22", "itemID": "C34BA991-881C-4037-9A74-DE9C0D8CAD73", "kind": "move_item", "storeID": "99413540-09F9-4CEB-8566-F1D0BBBB1C13", "version": 1}
+07:54:27 POST /app/orders/result -> 204 {"itemID":"C34BA991-881C-4037-9A74-DE9C0D8CAD73","orderID":"7F07E036-7AE2-47D7-B737-54736A31FA22","outcome":"done"}
+07:54:27 POST /app/orders/claim -> 204
+07:54:27 POST /app/transcript -> 204
+07:54:47 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:54:27Z", "id": "EC30D922-081D-4475-AE96-CAADE08F40FA", "itemID": "A59D3A9E-69C0-4973-A3AE-D3AB73194C7C", "kind": "uncheck", "version": 1}
+07:54:47 POST /app/orders/result -> 204 {"itemID":"A59D3A9E-69C0-4973-A3AE-D3AB73194C7C","orderID":"EC30D922-081D-4475-AE96-CAADE08F40FA","outcome":"done"}
+07:54:47 POST /app/orders/claim -> 200 {"id": "147F368A-E3DA-4726-801B-E9C27B9B5D97", "kind": "add_items", "lines": [{"id": "7799E1E6-7A2B-48AF-A39C-D75B527A7F6B", "text": "Probe Claude Brühe"}], "storeID": "00000156-0000-4000-8000-000000000001", "version": 1}
+07:54:47 POST /app/orders/result -> 204 {"lines":[{"itemID":"B593F696-6FAB-473C-BB91-5B04D00C6439","lineID":"7799E1E6-7A2B-48AF-A39C-D75B527A7F6B","outcome":"duplicate","storeID":"00000156-0000-4000-8000-000000000001"}],"orderID":"147F368A-E3DA-4726-801B-E9C27B9B5D97","outcome":"done"}
+07:54:47 POST /app/orders/claim -> 204
+07:54:47 POST /app/transcript -> 204
+07:55:04 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "id": "51759AC8-CBC5-467C-9E96-48843487AC32", "itemID": "E889E4C5-AFCB-4AA1-8DF8-D4435E160726", "kind": "check_off", "version": 1}
+07:55:04 POST /app/orders/result -> 503 (nicht weitergereicht) {"itemID":"E889E4C5-AFCB-4AA1-8DF8-D4435E160726","orderID":"51759AC8-CBC5-467C-9E96-48843487AC32","outcome":"done"}
+07:55:04 POST /app/transcript -> 204
+07:55:17 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "id": "51759AC8-CBC5-467C-9E96-48843487AC32", "itemID": "E889E4C5-AFCB-4AA1-8DF8-D4435E160726", "kind": "check_off", "version": 1}
+07:55:17 POST /app/orders/result -> 204 {"itemID":"E889E4C5-AFCB-4AA1-8DF8-D4435E160726","orderID":"51759AC8-CBC5-467C-9E96-48843487AC32","outcome":"done"}
+07:55:17 POST /app/orders/claim -> 204
+07:55:37 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:54:27Z", "id": "E61F5495-5A6F-4075-BEEC-24A6D6181308", "itemID": "C34BA991-881C-4037-9A74-DE9C0D8CAD73", "kind": "move_item", "storeID": "9E06103F-5F6C-417B-AD61-32B8AC0490F9", "version": 1}
+07:55:37 POST /app/orders/result -> 204, der App als 503 gemeldet {"itemID":"C34BA991-881C-4037-9A74-DE9C0D8CAD73","orderID":"E61F5495-5A6F-4075-BEEC-24A6D6181308","outcome":"done"}
+07:55:37 POST /app/transcript -> 204
+07:55:45 POST /app/orders/claim -> 204
+07:56:18 POST /app/orders/claim -> 200 {"id": "08E2D723-3420-43A4-8C0A-6020347C9F74", "kind": "add_items", "lines": [{"id": "5C2A67BE-9247-4F56-A682-E56359ADECEE", "text": "Zahnpasta"}, {"id": "B5A8D159-22B7-4341-8558-9774C69B5F92", "text": "2 Packungen Spaghetti"}], "version": 1}
+07:56:18 POST /app/orders/result -> 204 {"lines":[{"itemID":"35762BDB-0EDB-472A-893D-9E5E48E8BF59","lineID":"5C2A67BE-9247-4F56-A682-E56359ADECEE","outcome":"added","storeID":"9E06103F-5F6C-417B-AD61-32B8AC0490F9"},{"itemID":"E58DB2D6-F5F8-4568-91C7-B1A3CB27AE00","lineID":"B5A8D159-22B7-4341-8558-9774C69B5F92","outcome":"added","storeID":"00000156-0000-4000-8000-000000000001"}],"orderID":"08E2D723-3420-43A4-8C0A-6020347C9F74","outcome":"done"}
+07:56:18 POST /app/orders/claim -> 204
+07:56:18 POST /app/transcript -> 204
+07:56:28 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:00:00Z", "id": "B69F11A1-70E9-4A7D-BF8E-D0EE298D53DD", "itemID": "6F9CF272-9A76-4E3F-99BF-E65D219EBF57", "kind": "check_off", "version": 1}
+07:56:28 POST /app/orders/result -> 204 {"itemID":"6F9CF272-9A76-4E3F-99BF-E65D219EBF57","orderID":"B69F11A1-70E9-4A7D-BF8E-D0EE298D53DD","outcome":"rejected","reason":"stale"}
+07:56:28 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:52:24Z", "id": "A2C6578B-87E3-4358-A5EF-EE6CBC8C14B4", "itemID": "A49D4FBB-569F-4EAF-9C20-86938392C1C9", "kind": "withdraw_item", "version": 1}
+07:56:28 POST /app/orders/result -> 204 {"itemID":"A49D4FBB-569F-4EAF-9C20-86938392C1C9","orderID":"A2C6578B-87E3-4358-A5EF-EE6CBC8C14B4","outcome":"rejected","reason":"invalid"}
+07:56:28 POST /app/orders/claim -> 204
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:53:47Z", "id": "1B0D23C6-F5FC-4319-9A43-DB8EE04AF4E4", "itemID": "B593F696-6FAB-473C-BB91-5B04D00C6439", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"B593F696-6FAB-473C-BB91-5B04D00C6439","orderID":"1B0D23C6-F5FC-4319-9A43-DB8EE04AF4E4","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:54:27Z", "id": "96F15AFD-E540-44FD-A5DF-23BD9CE159E7", "itemID": "6F9CF272-9A76-4E3F-99BF-E65D219EBF57", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"6F9CF272-9A76-4E3F-99BF-E65D219EBF57","orderID":"96F15AFD-E540-44FD-A5DF-23BD9CE159E7","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:54:47Z", "id": "1984D1A5-1A27-419E-90A3-645A658F5C80", "itemID": "A59D3A9E-69C0-4973-A3AE-D3AB73194C7C", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"A59D3A9E-69C0-4973-A3AE-D3AB73194C7C","orderID":"1984D1A5-1A27-419E-90A3-645A658F5C80","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:56:18Z", "id": "7519F638-F818-4769-A7CB-6A1757AAED8B", "itemID": "E58DB2D6-F5F8-4568-91C7-B1A3CB27AE00", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"E58DB2D6-F5F8-4568-91C7-B1A3CB27AE00","orderID":"7519F638-F818-4769-A7CB-6A1757AAED8B","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:55:37Z", "id": "08400703-7B7F-4670-B5EE-281D39DD8B7E", "itemID": "C34BA991-881C-4037-9A74-DE9C0D8CAD73", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"C34BA991-881C-4037-9A74-DE9C0D8CAD73","orderID":"08400703-7B7F-4670-B5EE-281D39DD8B7E","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 200 {"expectedLastModified": "2026-12-10T06:56:18Z", "id": "774F0722-22A3-4B81-BD7A-961D4B2B0787", "itemID": "35762BDB-0EDB-472A-893D-9E5E48E8BF59", "kind": "withdraw_item", "version": 1}
+07:56:48 POST /app/orders/result -> 204 {"itemID":"35762BDB-0EDB-472A-893D-9E5E48E8BF59","orderID":"774F0722-22A3-4B81-BD7A-961D4B2B0787","outcome":"done"}
+07:56:48 POST /app/orders/claim -> 204
+07:56:48 POST /app/transcript -> 204
+07:56:56 POST /app/device -> 204
+07:56:56 POST /app/transcript -> 204
+07:56:56 POST /app/orders/claim -> 204
+07:56:56 POST /app/orders/claim -> 204
+07:57:08 POST /app/orders/claim -> 401
