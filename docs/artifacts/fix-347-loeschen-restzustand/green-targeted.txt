@@ -1,0 +1,26 @@
+GRÜN #347, gezielte Tests, Start Do. 10 Dez. 2026 21:28:07 CET, Simulator Restock-Validate-272, Stand 03aef3b + Umsetzung (noch nicht committet)
+== Unit (AccountStateTests, AccountWiringTests, OrderExecutorItemsTests)
+Test Case '-[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner]' passed (0.018 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything]' passed (0.071 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401]' passed (0.018 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers]' passed (0.011 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce]' passed (0.011 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner]' passed (0.068 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything]' passed (0.044 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored]' passed (0.017 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier]' passed (0.015 seconds).
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.380 (0.391) seconds
+Test Case '-[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger]' passed (0.022 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.031 (0.033) seconds
+Test Case '-[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt]' passed (0.023 seconds).
+	 Executed 54 tests, with 0 failures (0 unexpected) in 2.607 (2.621) seconds
+	 Executed 106 tests, with 0 failures (0 unexpected) in 3.018 (3.045) seconds
+	 Executed 106 tests, with 0 failures (0 unexpected) in 3.018 (3.046) seconds
+** TEST SUCCEEDED **
+== scripts/test_claude_folder_targets.py
+test_f347_t12_contract_names_the_owner_of_the_list (__main__.AccountOwnerStructureTests.test_f347_t12_contract_names_the_owner_of_the_list) ... ok
+Ran 35 tests in 0.190s
+OK
+== scripts/test_claude_contract.py
+Ran 8 tests in 0.010s
+OK

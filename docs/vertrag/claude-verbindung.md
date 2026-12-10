@@ -352,6 +352,11 @@ SwiftData und nicht in CloudKit; daraus entsteht `addedByClaude`. Folge: Auf ein
 `addedByClaude` falsch, und dort kann Claude einen eigenen Eintrag nicht zurückziehen. Restock ist iPhone-only; das ist
 in Version 1 hingenommen.
 
+Die Liste gehört zu dem Konto, über das die Artikel kamen. Wird das Konto gelöscht, leert die App die Liste samt Zeilen- und
+Ergebnis-Ledger. Abmelden und eine abgelaufene Sitzung ändern nichts. Meldet sich danach eine andere Apple-ID an, leert die App die Liste,
+bevor die neue Sitzung gilt; die Artikel bleiben, gelten aber als Einträge des Nutzers, und Claude kann sie nicht mehr zurückziehen. Ist das
+vorige Konto nicht bekannt, gilt es als ein anderes.
+
 ### Geteilte Läden
 
 Ein Auftrag läuft auf dem Gerät wie eine Änderung des Nutzers und reist danach über den bestehenden Abgleich geteilter

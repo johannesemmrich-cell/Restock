@@ -39,7 +39,8 @@ TEST_FILES = {
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 # 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260), #342: sessionEpoch (+3).
-MAX_A2_LINES = 265
+# #347: einsetzbares Ledger mit zwei Aufrufen (+8, Stand 271), dazu 3 Zeilen für #299 (PR #360).
+MAX_A2_LINES = 274
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
 KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"
@@ -331,7 +332,8 @@ class ClaudeOrderPullingStructureTests(unittest.TestCase):
         base = _base()
         if base is None:
             self.skipTest("git oder main nicht verfügbar")
-        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        # AccountWiring.swift ist seit #347 erlaubt: dort wird das Ledger in den Kontozustand eingesetzt.
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Models/") or "").split()
         self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
         numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
         total = 0
@@ -398,7 +400,8 @@ class ClaudeItemOrdersStructureTests(unittest.TestCase):
         base = _base()
         if base is None:
             self.skipTest("git oder main nicht verfügbar")
-        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        # AccountWiring.swift ist seit #347 erlaubt: dort wird das Ledger in den Kontozustand eingesetzt.
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Models/") or "").split()
         self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
         numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
         total = 0

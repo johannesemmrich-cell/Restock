@@ -73,3 +73,17 @@ Berechtigung, kein Schema. Neuer Schlüssel in der App-Gruppe: `claudeAddedItems
 - Testtoken in den Bestandstests („id“) sind keine JWT: ohne lesbare Kennung zählt das Konto als unbekannt.
 - Reihenfolge in `completeSignIn`: Konto übernehmen VOR `store.save`, damit ein Abbruch dazwischen nie eine fremde Liste hinterlässt.
 - Arbeitsbereich ist w47 (MacBook Pro); Leitstand w2A:p1, je Issue zwei Sätze per `herdr agent prompt`.
+
+### Stand nach RED (2026-12-10, 21:30 MEZ) für die Umsetzung
+- Tests erwarten diese Signaturen: `AccountState.init(client:store:ledger: OrderLedger? = nil, device:)` und
+  `ClaudeService.account(info:arguments:transport:ledger: OrderLedger = OrderLedger(), persistentStore:)`. Namen der neuen Funktionen in
+  `OrderLedger` sind frei (Vorschlag `adopt(identityToken:)`, `clear()`, `ownerKey`). Beim Übernehmen zuerst die Liste leeren, dann das Merkmal setzen.
+- JWT-Nutzlast ist base64url ohne Füllzeichen; nur genau drei Teile gelten als lesbar. Hash geht über CryptoKit (vgl. `Nonce.hashed`).
+- Strukturtests in `scripts/test_claude_folder_targets.py`, die mit der Umsetzung anschlagen: `MAX_A2_LINES` (Stand 263 von 265, PR #360 bringt 3
+  dazu) und `test_a6_diff_scope`/`test_a7_diff_scope`, die `AccountWiring.swift` im Diff gegen main verbieten (Umfangsregel der alten Issues
+  #293/#294; für #347 mit Begründung herausnehmen, sonst nichts lockern).
+- RED lief in einer Wegwerf-Kopie (App-Code wie main, neue Parameter ignoriert): 11 Swift-Tests und T12 rot, Belege `red-*.txt` und
+  `test-red-output.txt` unter `docs/artifacts/fix-347-loeschen-restzustand/`. Im Worktree übersetzen die Tests erst mit der Umsetzung.
+- Durchläufe auf committetem Stand: `scripts/run-claude-resignin-live.sh <Ordner> Restock-Resignin-347` (T14, etwa 2 min) und
+  `scripts/run-claude-settings-walkthrough.sh <Ordner> Restock-Validate-272 '^(c|d)-.*-hell'` (T13, etwa 1 min). Beide nehmen die Sperren selbst.
+- Verweise ergänzen: `claude-auftraege-ergebnis-ledger.md` Zeile 78, `claude-auftraege-abholen.md` ab Zeile 193, `claude-kontozustand.md`.

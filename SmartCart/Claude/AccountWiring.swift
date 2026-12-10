@@ -29,15 +29,16 @@ extension ClaudeService {
 
     /// Der eine Kontozustand der App, oder `nil` ohne Schalter und gültige Adresse. Der Debug-Weg gilt auch ohne
     /// Schalter und hält die Sitzung nur im Speicher; `persistentStore` wird dann nie angefordert. Erzeugen sendet nichts.
+    /// Beide Wege wirken auf `ledger` (#347), in der App auf das der App-Gruppe.
     @MainActor static func account(
         info: [String: Any], arguments: [String], transport: any HTTPTransport = URLSessionTransport(),
-        persistentStore: @autoclosure () -> any SessionStoring = KeychainSessionStore()
+        ledger: OrderLedger = OrderLedger(), persistentStore: @autoclosure () -> any SessionStoring = KeychainSessionStore()
     ) -> AccountState? {
         if let debug = debugService(arguments: arguments) {
             let client = ServiceClient(baseURL: debug.url, transport: transport)
-            return AccountState(client: client, store: InMemorySessionStore(token: debug.token))
+            return AccountState(client: client, store: InMemorySessionStore(token: debug.token), ledger: ledger)
         }
         guard let client = client(info: info, transport: transport) else { return nil }
-        return AccountState(client: client, store: persistentStore())
+        return AccountState(client: client, store: persistentStore(), ledger: ledger)
     }
 }

@@ -75,7 +75,8 @@ Gewählt ist Variante A der Analyse: ein Auftrags-Ledger je `orderID` für alle 
   ohne `orderID` und `itemID` plus `at` (Sekunden seit 1970). Bei `add_items` gehört `lines` zum gemerkten Ergebnis.
 - **Frist:** 60 Tage über denselben Filter `keepDays` wie das Zeilen-Ledger (Vertrag: mindestens 30); beim Schreiben werden ältere Einträge
   verworfen. Kein Fingerabdruck des Auftragsinhalts: die Kennung ist Primärschlüssel, der Inhalt ist laut Vertrag unveränderlich.
-- **Abmeldung** löscht keines der Ledger und nicht die Kennungsliste (wie heute).
+- **Abmeldung** löscht keines der Ledger und nicht die Kennungsliste (wie heute). Das bestätigte Löschen des Kontos leert alles; die
+  Anmeldung eines anderen Kontos leert nur die Kennungsliste (#347, Spec `claude-kontowechsel-restzustand.md`).
 - **Zwei kleine Funktionen:** Lesen (gültiger Eintrag für eine `orderID` oder `nil`) und Merken (Eintrag schreiben, alte entfernen).
 
 ### Lookup und Schreibpunkt (`execute`)
