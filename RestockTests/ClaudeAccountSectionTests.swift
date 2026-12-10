@@ -224,6 +224,18 @@ import XCTest
         }
     }
 
+    // MARK: #299 T11 – die Connector-Adresse ist die Dienstadresse mit /mcp (AC-6)
+
+    func testConnectorAddressIsServiceURLPlusMCP() throws {
+        for (base, expected) in [("https://example.test", "https://example.test/mcp"),
+                                 ("https://example.test/", "https://example.test/mcp"),
+                                 ("http://127.0.0.1:9", "http://127.0.0.1:9/mcp")] {
+            let client = ServiceClient(baseURL: try XCTUnwrap(URL(string: base)), transport: AccountWire([]))
+            let state = AccountState(client: client, store: InMemorySessionStore(token: nil))
+            XCTAssertEqual(state.connectorAddress, expected, base)
+        }
+    }
+
     // MARK: T6 – alle Schlüssel in de und en, wörtlich (AC-7)
 
     func testAllClaudeKeysExistInBothLanguagesVerbatim() throws {
