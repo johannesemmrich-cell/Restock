@@ -56,7 +56,23 @@ Kein Sprachprofil konfiguriert (`precondition_origins.default_lang`), deshalb be
 
 ## Verdict
 
-VERIFIED
+**VERIFIED**
+
+## Geprüfte Dateien
+
+- sha256:fbd2bdb80e785995150dacb381b8216d5054daed008219ecc2633d8f5142e7b6  SmartCart/Claude/AccountState.swift
+- sha256:0d2ea246b7ef2c73d54bc718ae255ca9c01c5a4aa839d6efd3a8d2ad7812f0e0  SmartCart/Claude/AccountWiring.swift
+- sha256:ccd478490c0aede2db709cf98cde235f122787e4a82e09d99b2d9820d59cd038  SmartCart/Claude/OrderExecutor.swift
+
+## Prüfbasis
+
+- base: 0a12dc53e8b1957e18a50d0fe7a6691c6866d609
+- blob:8caf1d6f0d634dcc554940ad942999960b1f113d  SmartCart/Claude/AccountState.swift
+- blob:e643e80ad8bc11b00da5b7811f769d6c2fe63d8a  SmartCart/Claude/AccountWiring.swift
+- blob:f86afcf9e05d511759d5a5296409fef600a97c8b  SmartCart/Claude/OrderExecutor.swift
+- fp:f9dd35d049903ab7df295fa4a76c917ac5444eeb86856e0d3899deab46a8508e  SmartCart/Claude/AccountState.swift
+- fp:2a63785e472df3d847c48a8daf409f23cebc09ff0cac91538adb93da774d7e1c  SmartCart/Claude/AccountWiring.swift
+- fp:ca307abc94f79b65d017f686046833d41eb82c3fed656f5970d8d25270fb041c  SmartCart/Claude/OrderExecutor.swift
 
 ## Geprüfte Dateien
 
