@@ -1,37 +1,45 @@
-# App Review Notes – Restock 1.0
+# App Review Notes – nächste Version mit Claude-Verbindung (Issue #299)
 
-Antwort auf Guideline 2.1 „Information Needed“ (Submission 660fc9f9-fa7f-4f98-a85b-c24fd4a51d19, eingereicht 2026-10-31).
-Der Block unter `## notes` geht wortgleich ins Feld „Notes“ der App Review Information (Grenze 4000 Zeichen)
-und als Antwort ins Resolution Center, zusammen mit der Bildschirmaufnahme vom iPhone.
+Der Block unter `## notes` geht wortgleich ins Feld „Notes“ der App Review Information (höchstens 4000 Byte), zusammen mit der
+Bildschirmaufnahme nach `bildschirmaufnahme.md`. Eingetragen wird nur auf Hennings ausdrückliches Wort, und erst, wenn die Aufnahme
+vorliegt (Punkt 1 verweist auf sie). Vorher prüfen: Tür des Dienstes offen und Tagesgrenze nicht erreicht, sonst wird auch der
+Prüfer abgewiesen. Vorgänger: Notizen zu 1.0 (Antwort auf Guideline 2.1, 2026-10-31), im Verlauf dieser Datei.
 
 ## notes
 
 1. SCREEN RECORDING
-Attached to our reply: recorded on a physical iPhone (TestFlight build 1.0 (38)), starting with launching Restock from TestFlight. The one-time setup (country, stores) was already done on this device, so it opens on the home screen. It shows: quick-add with automatic store assignment ("Hackfleisch" to Lidl, "Zahnpasta" to dm); sharing a digital receipt from the Lidl Plus app to Restock, reviewing and saving it; a list with checked-off items; sharing a store (code, members); the Restock Pro paywall with prices, terms, Privacy/EULA links and "Restore Purchases" (the Apple Account prompt was cancelled, so the app shows its "restore not completed" notice). No purchase is completed; products are listed in section 3. Restock has no account registration or login, so there is no sign-up or account deletion flow.
+Attached: recorded on a physical iPhone with the TestFlight build. It shows quick-add with automatic store assignment, then the optional connection to Claude: Sign in with Apple under Settings > Claude, copying the connector address, adding Restock in Claude, Claude adding an item, the item appearing in the app, and "Delete account".
 
 2. PURPOSE AND AUDIENCE
-Restock is a shopping list for households that shop at several stores. You type what you need ("500 g minced meat", "toothpaste") and Restock puts each item on the list of the store where you usually buy it. It learns the order in which you check items off and sorts the list along your route. Scanned receipts teach Restock real prices, so you see what a trip will roughly cost. Target audience: adults and families organizing their weekly shopping.
+Restock is a shopping list for households that shop at several stores. You type what you need ("500 g minced meat") and Restock puts it on the list of the store where you usually buy it, sorted along your route. Scanned receipts teach it real prices.
 
-3. HOW TO USE / NO LOGIN
-No login or demo account is needed.
-- On first launch choose a country; Restock suggests matching stores (e.g. Lidl, Rewe, dm).
-- Type an item into the field at the top of the home screen and tap Add; the card below shows the target store and why.
-- Open a store tile to see its list; tap a row to check an item off.
-- Receipt: after checking off at least one item, open the store's ··· menu and choose "Kassenbon scannen" (scan receipt), then photograph any supermarket receipt; or share a receipt image from Photos to Restock. You review the recognized lines and save.
-- Barcode: tap + (top right), then the barcode icon next to the name field, and scan any food product.
-- Restock Pro: the fork icon (Recipe Plan) and the chart icon (Spending Analysis) at the top of the home screen open the paywall. Products: monthly and yearly auto-renewable subscriptions and a non-consumable Lifetime purchase, group "Restock Pro". "Restore Purchases" is on the paywall.
-- Shared store: in a store list tap the share button; Restock shows a code. The other person enters it via Settings > Join Shared List. Only people with the code see that list; there is no public content.
+3. HOW TO USE
+The app is fully usable without an account.
+- First launch: choose a country; Restock suggests stores.
+- Type an item at the top of the home screen and tap Add. Open a store tile to see its list; tap a row to check it off.
+- Receipt: check off an item, then the store's ··· menu > scan receipt, or share a receipt image from Photos.
+- Barcode: tap + (top right), then the barcode icon.
+- Shared store: the share button in a list shows a code; others enter it via Settings > Join Shared List.
+- Restock Pro: the Recipe Plan and Spending Analysis icons on the home screen open the paywall (monthly and yearly subscription, Lifetime purchase, Restore Purchases).
 
-4. EXTERNAL SERVICES
-- Apple iCloud / CloudKit: syncing the user's own data across their devices (private database); shared store lists and anonymous community prices (public database).
-- Apple StoreKit: In-App Purchases for Restock Pro.
-- Apple Vision (on device): text recognition on receipts and recipe photos.
-- Apple Intelligence / Foundation Models (on device, only if available): helps read abbreviated receipt names and ingredients from recipe photos. All features work without it.
-- Open Food Facts (world.openfoodfacts.org): product name lookup for a scanned barcode; only the barcode number is sent.
-No ads, no analytics, no tracking, no third-party SDKs.
+4. CONNECTING TO CLAUDE (optional, free, no Restock Pro needed)
+- In Settings > Claude tap "Sign in with Apple". Please use your own Apple Account; there are no demo credentials.
+- The same section then shows the address https://restock.henemm.com/mcp with a "Copy" button.
+- In Claude (claude.ai, needs a Claude account) open Connectors, add a custom connector, paste the address, sign in with Apple once more and choose "Zulassen" (Allow).
+- Ask Claude, for example, "Put milk on my shopping list". The app makes the change on the iPhone; opening Restock picks it up.
+- Account deletion (Guideline 5.1.1(v)): Settings > Claude > "Delete account ..." removes the account and everything our service keeps for it. The lists in the app stay.
 
-5. REGIONAL DIFFERENCES
-The app works the same in all regions. Differences: onboarding store suggestions are prepared for DE, AT, CH, BE, NL, FR, IT, ES, GB and US (custom stores work anywhere); the UI is German and English; Apple Intelligence features appear only where Apple offers them, with a fallback everywhere.
+5. EXTERNAL SERVICES
+- Our own service on a server in Germany, used only after Sign in with Apple. It keeps a copy of the lists (stores, items with note, quantity and category, items completed in the last 7 days, items due again), the changes requested through Claude and a push token. Never prices, receipts, photos or purchase history.
+- Claude by Anthropic: reads that copy and requests changes, only if the user adds the connector.
+- Apple Push Notification service: silent notification so the app picks up a change.
+- iCloud / CloudKit: sync, shared store lists, anonymous community prices. StoreKit: Restock Pro.
+- Apple Vision and, if available, Apple Intelligence, both on device: reading receipts and recipe photos.
+- Open Food Facts: product name for a scanned barcode; only the number is sent.
+No ads, analytics, tracking or third-party SDKs.
 
-6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-Not applicable; Restock is not in a regulated industry. Store names are only editable list labels; no retailer logos or trademarks are used. Price data comes from the user's own receipts, a hand-made catalog, and Open Food Facts data under the Open Database License.
+6. REGIONS
+Same in all regions. Store suggestions are prepared for ten countries; the UI is German and English.
+
+7. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. Store names are editable labels; no retailer logos are used. Open Food Facts data is under the Open Database License.
