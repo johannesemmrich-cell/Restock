@@ -153,6 +153,10 @@ Zweig angegeben, der es berührt; wo nichts steht, bleibt es unberührt.
 | `deleteAccount` | 5xx, Transportfehler, 429, 409, sonstige 4xx, `invalidResponse` | `signedIn`, Token bleibt, `lastProblem = .retryLater` |
 | `deleteAccount` | Abbruch (`CancellationError`) | `signedIn`, `lastProblem == nil` |
 
+Seit #347 gehört die Liste „von Claude angelegt“ zu einem Konto: `completeSignIn` übernimmt das Konto nach der Zusage des Dienstes und vor
+dem Speichern der Sitzung, `deleteAccount` leert nach 204 Liste und Ledger; Abmelden, 401, Abbruch und Fehler ändern daran nichts. Dafür
+nehmen `AccountState` und `account(…)` zusätzlich ein `ledger`. Regeln: `claude-kontowechsel-restzustand.md`.
+
 ### Verdrahtung (`AccountWiring.swift`)
 
 `extension ClaudeService` (A1-Typ, kein neuer Typ):

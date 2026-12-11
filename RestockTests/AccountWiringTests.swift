@@ -134,6 +134,32 @@ import XCTest
         XCTAssertEqual(dataAfter, dataBefore)
     }
 
+    // MARK: F347-T11 (Issue #347) – beide Wege wirken auf das eingesetzte Ledger
+
+    func testF347T11_DebugAndNormalPathUseTheInjectedLedger() async throws {
+        typealias Owner = AccountOwnerFixtures
+        for debug in [true, false] {
+            let name = "test.347.\(UUID().uuidString)"
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+            defer { defaults.removePersistentDomain(forName: name) }
+            let ledger = OrderLedger(defaults: defaults), wire = AccountWire([.status(204), .token("B1")])
+            let account = try XCTUnwrap(ClaudeService.account(
+                info: debug ? [:] : Self.on, arguments: debug ? arguments("http://127.0.0.1:8080", "TESTTOKEN") : [],
+                transport: wire, ledger: ledger, persistentStore: InMemorySessionStore(token: "T1")
+            ))
+            Owner.fill(ledger)
+            await account.deleteAccount()
+            XCTAssertEqual(account.status, .signedOut, "debug \(debug)")
+            XCTAssertEqual(Owner.state(defaults).count, 0, "debug \(debug): Löschen wirkt nicht auf das Ledger")
+            Owner.fill(ledger)
+            _ = try account.beginSignIn()
+            await account.completeSignIn(identityToken: Owner.token(Owner.subB), code: "c")
+            XCTAssertEqual(account.status, .signedIn, "debug \(debug)")
+            XCTAssertEqual(ledger.addedItems(), [], "debug \(debug): Anmelden wirkt nicht auf das Ledger")
+            XCTAssertEqual(defaults.string(forKey: Owner.ownerKey), Owner.hash(Owner.subB), "debug \(debug)")
+        }
+    }
+
     // MARK: T19 – Argumentnamen nur unter DEBUG, ein Besitzer
 
     func testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner() throws {

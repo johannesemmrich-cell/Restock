@@ -590,6 +590,35 @@ import XCTest
         XCTAssertEqual(try items().count, 3, "ein Artikel wurde gelöscht")
     }
 
+    // MARK: F347-T10 (Issue #347) – nur das Konto, über das der Artikel kam, zieht ihn zurück
+
+    func testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt() async throws {
+        typealias Owner = AccountOwnerFixtures
+        let market = try store("F347-Markt")
+        for (next, allowed) in [(Owner.subB, false), (Owner.subA, true)] {
+            let wire = AccountWire([.token("A1"), .status(204), .token("N1")])
+            let account = AccountState(
+                client: ServiceClient(baseURL: OrderFixtures.base, transport: wire), store: InMemorySessionStore(), ledger: ledger
+            )
+            _ = try account.beginSignIn()
+            await account.completeSignIn(identityToken: Owner.token(Owner.subA), code: "c")
+            let item = try seed("Käse \(allowed)", id: UUID(), in: market), id = item.id
+            markAddedByClaude([item])
+            await account.signOut()
+            _ = try account.beginSignIn()
+            await account.completeSignIn(identityToken: Owner.token(next), code: "c")
+            XCTAssertEqual(account.status, .signedIn)
+            trace.events.removeAll()
+            if allowed {
+                assertDone(try await run(order("withdraw_item", item)), id, "dasselbe Konto")
+                XCTAssertFalse(try items().contains { $0.id == id }, "der Artikel wurde nicht zurückgezogen")
+            } else {
+                try await assertRejected(order("withdraw_item", item), "invalid", "anderes Konto", itemID: id)
+                XCTAssertTrue(try items().contains { $0.id == id }, "Konto B hat den Artikel von Konto A gelöscht")
+            }
+        }
+    }
+
     // MARK: A7-T11 / A7-T12 – Formprüfung
 
     func testA7T11_InvalidExamplesOfTheFiveKindsAreRejectedInvalidAndChangeNothing() async throws {

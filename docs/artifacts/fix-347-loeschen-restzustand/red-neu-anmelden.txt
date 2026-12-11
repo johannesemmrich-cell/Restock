@@ -1,0 +1,35 @@
+== Durchlauf #342 2026-12-10 21:18:53 CET HEAD ce4bbfb92b79dd5ee498698dc0f092ff5113ec1c (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Resignin-347 (303F9511-73AA-4983-9A0F-76D635AE325D), Wegwerf
+** TEST BUILD SUCCEEDED **
+--- Fall delete 21:19:46
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.502 (0.504) seconds
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.502 (0.505) seconds
+** TEST EXECUTE FAILED **
+TranscriptResignInLiveTests.swift:105: error: -[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService] : XCTAssertEqual failed: ("{
+TranscriptResignInLiveTests.swift:113: error: -[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService] : XCTAssertEqual failed: ("[3804C927-8D3F-4F32-9678-1795FBE50C14]") is not equal to ("[]") - das zweite Konto erbt die Liste des ersten
+TranscriptResignInLiveTests.swift:114: error: -[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService] : XCTAssertEqual failed: ("Optional("39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f")") is not equal to ("Optional("ea341500adb35b7ef1a66651f6361263b16147d2ef486b2c254f1fa22b77d6fd")")
+F347-T14 delete nach neuer Anmeldung: Liste 1
+F347-T14 delete vor neuer Anmeldung: 4 von 4 Schlüsseln, Liste 1
+Test Case '-[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService]' failed (0.502 seconds).
+Test Suite 'RestockTests.xctest' failed at 2026-12-10 21:19:56.132.
+Test Suite 'Selected tests' failed at 2026-12-10 21:19:56.132.
+Test Suite 'TranscriptResignInLiveTests' failed at 2026-12-10 21:19:56.132.
+nachher: dev.fixture.simulator=0/0/0 dev.resignin.second=1/1/2 
+FEHLSCHLAG delete (xcodebuild 65, erwartet erstes Konto 0/0/0, zweites 1/1/2)
+--- Fall unauthorized 21:20:09
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.141 (0.143) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.141 (0.144) seconds
+** TEST EXECUTE FAILED **
+TranscriptResignInLiveTests.swift:113: error: -[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService] : XCTAssertEqual failed: ("[86D78F24-CC95-4209-AF21-94506FD31BB2]") is not equal to ("[]") - das zweite Konto erbt die Liste des ersten
+TranscriptResignInLiveTests.swift:114: error: -[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService] : XCTAssertEqual failed: ("Optional("39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f")") is not equal to ("Optional("ea341500adb35b7ef1a66651f6361263b16147d2ef486b2c254f1fa22b77d6fd")")
+F347-T14 unauthorized nach neuer Anmeldung: Liste 1
+F347-T14 unauthorized vor neuer Anmeldung: 4 von 4 Schlüsseln, Liste 1
+Test Case '-[RestockTests.TranscriptResignInLiveTests testF342T6_NewSignInSendsTheUnchangedTranscriptToTheLocalService]' failed (0.141 seconds).
+Test Suite 'RestockTests.xctest' failed at 2026-12-10 21:20:13.992.
+Test Suite 'Selected tests' failed at 2026-12-10 21:20:13.992.
+Test Suite 'TranscriptResignInLiveTests' failed at 2026-12-10 21:20:13.992.
+nachher: dev.fixture.simulator=1/1/2 dev.resignin.second=1/1/2 
+FEHLSCHLAG unauthorized (xcodebuild 65, erwartet erstes Konto 1/1/2, zweites 1/1/2)
+== Ende 2026-12-10 21:20:24 CET FAILED=1

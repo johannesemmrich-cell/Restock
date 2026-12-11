@@ -1,4 +1,5 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293, mit #294 und #343: alle sechs Arten, async wegen des Löschvermerks): add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger, Ergebnis-Ledger je Auftrag und Kennungsliste in der App-Gruppe.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/OrderExecutor.swift), angepasst für Restock (Issue #293, mit #294 und #343: alle sechs Arten, async wegen des Löschvermerks): add_items wie die Schnell-Eingabe; Formprüfung mit JSONSerialization; Doppelte-Regel je Laden; Zeilen-Ledger, Ergebnis-Ledger je Auftrag und Kennungsliste in der App-Gruppe. Issue #347: Kennungsliste gehört zu einem Konto.
+import CryptoKit
 import Foundation
 import SwiftData
 
@@ -6,10 +7,10 @@ import SwiftData
 enum OrderExecution: Equatable { case report(Data), stopped(OrderPuller.Reason) }
 
 /// Zeilen-Ledger (Zeilenkennung → Ergebnis und Datum), Ergebnis-Ledger (Auftragskennung → gemeldetes Ergebnis und Datum, #343),
-/// beide gelten 60 Tage, und Liste der von Claude angelegten Artikel.
+/// beide gelten 60 Tage, und Liste der von Claude angelegten Artikel samt Merkmal des Kontos, dem sie gehört (#347).
 struct OrderLedger {
     static let ledgerKey = "claudeOrderLineLedger", addedKey = "claudeAddedItemIDs", keepDays = 60
-    static let resultKey = "claudeOrderResultLedger"
+    static let resultKey = "claudeOrderResultLedger", ownerKey = "claudeAddedItemsOwner"
     let defaults: UserDefaults
 
     init(defaults: UserDefaults = UserDefaults(suiteName: SharedModelContainer.appGroupID) ?? .standard) { self.defaults = defaults }
@@ -42,6 +43,33 @@ struct OrderLedger {
         var lines = self.lines(now: now)
         for result in results { lines[result["lineID"] as? String ?? ""] = result }
         defaults.set(try? JSONSerialization.data(withJSONObject: lines), forKey: Self.ledgerKey)
+    }
+
+    /// Das Konto einer neuen Anmeldung übernehmen (#347): Nur bei demselben Konto bleibt die Kennungsliste. Ein anderes, bisher
+    /// unbekanntes oder unlesbares Konto leert sie, erst die Liste, dann das Merkmal. Die Ledger bleiben (höchstens einmal wirksam).
+    func adopt(identityToken: String) {
+        let owner = Self.owner(of: identityToken)
+        if let owner, owner == defaults.string(forKey: Self.ownerKey) { return }
+        defaults.removeObject(forKey: Self.addedKey)
+        defaults.set(owner, forKey: Self.ownerKey)
+    }
+
+    /// Nach dem bestätigten Löschen des Kontos (#347): Kennungsliste, beide Ledger und Merkmal sind weg.
+    func clear() {
+        for key in [Self.addedKey, Self.ledgerKey, Self.resultKey, Self.ownerKey] { defaults.removeObject(forKey: key) }
+    }
+
+    /// SHA-256 (Kleinbuchstaben-Hex) von `sub` aus der Nutzlast des Identitätstokens (JWT, base64url ohne Füllzeichen); `nil`, wenn
+    /// unlesbar. Die Unterschrift prüft der Dienst. Weder `sub` noch Merkmal gehören je in ein Protokoll.
+    private static func owner(of identityToken: String) -> String? {
+        let parts = identityToken.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3 else { return nil }
+        var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        guard let data = Data(base64Encoded: payload),
+              let claims = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let sub = claims["sub"] as? String, !sub.isEmpty else { return nil }
+        return SHA256.hash(data: Data(sub.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
 

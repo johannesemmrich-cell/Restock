@@ -55,7 +55,11 @@ import XCTest
         XCTAssertEqual(fresh.status, .retryLater)
         // (c) Abmelden bzw. Konto löschen über die Verdrahtung des Debug-Wegs.
         let arguments = ["-claudeDebugServiceForUITests", live.url.absoluteString, "-claudeDebugSessionForUITests", live.token]
-        let account = try XCTUnwrap(ClaudeService.account(info: [:], arguments: arguments))
+        // Eigene Suite (#347): sonst leert der Löschfall die Liste „von Claude angelegt“ in der echten App-Gruppe.
+        let name = "test.347.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let account = try XCTUnwrap(ClaudeService.account(info: [:], arguments: arguments, ledger: OrderLedger(defaults: defaults)))
         XCTAssertEqual(account.status, .signedIn)
         if live.flow == "logout" { await account.signOut() } else { await account.deleteAccount() }
         XCTAssertEqual(account.status, .signedOut)
