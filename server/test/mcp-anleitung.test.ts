@@ -55,3 +55,9 @@ test("D6 AC-15: die Anleitung beschreibt das Eintragen: erwarteter Stand, stale,
   assert.match(anleitung, /done/);
   assert.match(anleitung, /undo/);
 });
+
+test("#311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchstens 2048 Bytes", () => {
+  const line = anleitung.split("\n").find((text) => text.includes("openCount")) ?? "";
+  for (const word of ["truncated", "openCount", "total", "unvollständig", "nie als vollständig"]) assert.ok(line.includes(word), `${word} fehlt: ${line}`);
+  assert.ok(Buffer.byteLength(anleitung, "utf8") <= 2048, `${Buffer.byteLength(anleitung, "utf8")} Bytes`);
+});

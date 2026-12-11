@@ -541,6 +541,55 @@ import XCTest
         assertDone(try await run(order("check_off", loose)), loose.id, "Artikel ohne Laden gilt als vorhanden")
     }
 
+    // MARK: Issue #311 – der Ausführer trifft dieselbe Kopie wie die Abschrift
+
+    /// Der Stand, den die Abschrift für `id` nennt, so wie Claude ihn als `expectedLastModified` mitgibt.
+    private func transcriptStamp(_ id: UUID) throws -> String {
+        let made = ClaudeTranscript.make(
+            stores: try container.mainContext.fetch(FetchDescriptor<Store>()), items: try items(), records: [], now: nowValue, banner: .init()
+        )
+        return OrderFixtures.stamp(try XCTUnwrap(made.items.first { $0.id == id.uuidString }, "nicht in der Abschrift").lastModified)
+    }
+
+    /// #311-T8 / AC-9: zwei Kopien einer Kennung; die in der Abschrift wird abgehakt, gleich welche zuerst angelegt wurde.
+    func test311T8_CheckOffHitsTheSameCopyAsTheTranscript() async throws {
+        for twinActive in [false, true] {
+            for twinFirst in [true, false] {
+                let market = try store("Markt \(twinActive) \(twinFirst)"), other = try store("Kopie", active: twinActive)
+                let id = UUID()
+                // In einem aktiven Laden ist die andere Kopie älter, in einem deaktivierten neuer und zählt trotzdem nicht.
+                let twinStamp = twinActive ? "2026-12-04T08:00:00Z" : "2026-12-06T08:00:00Z"
+                var twin: ShoppingItem?
+                if twinFirst { twin = try seed("Kopie", id: id, stamp: twinStamp, in: other) }
+                let chosen = try seed("Milch", id: id, in: market)
+                if !twinFirst { twin = try seed("Kopie", id: id, stamp: twinStamp, in: other) }
+                let label = "aktiv \(twinActive), Kopie zuerst \(twinFirst)"
+                let result = try await run(OrderFixtures.itemOrder(kind: "check_off", itemID: id, expected: try transcriptStamp(id)))
+                assertDone(result, id, label)
+                XCTAssertTrue(chosen.isCompleted, label)
+                XCTAssertEqual(twin?.isCompleted, false, label)
+            }
+        }
+    }
+
+    /// #311-T8 / AC-9: Ein Artikel mit `.distantPast` (geteilter Record ohne Stand) ist mit dem Stand der Abschrift änderbar.
+    func test311T8b_AnItemWithDistantPastCanBeCheckedOff() async throws {
+        let item = try seed("Milch", id: UUID(), in: try store("Markt"))
+        item.lastModified = .distantPast
+        try container.mainContext.save()
+        let stamp = try transcriptStamp(item.id)
+        XCTAssertEqual(stamp, "1970-01-01T00:00:00Z")
+        assertDone(try await run(OrderFixtures.itemOrder(kind: "check_off", itemID: item.id, expected: stamp)), item.id, "distantPast")
+        XCTAssertTrue(item.isCompleted)
+    }
+
+    /// #311-T8: Liegt keine Kopie in einem aktiven oder in keinem Laden, meldet der Ausführer `missing`.
+    func test311T8c_OnlyCopiesInInactiveStoresAreMissing() async throws {
+        let id = UUID()
+        for name in ["Alt A", "Alt B"] { try seed("Milch", id: id, in: try store(name, active: false)) }
+        try await assertRejected(OrderFixtures.itemOrder(kind: "check_off", itemID: id), "missing", "nur deaktivierte Läden", itemID: id)
+    }
+
     func testA7T6_UpdateWithoutAnyRealChangeIsRejectedInvalid() async throws {
         let market = try store("A7-Markt")
         let item = try seed(in: market)

@@ -1,0 +1,76 @@
+== Swift, alter Code (f572835 plus Tests), 2026-12-11; T3 rot nur wegen fehlender Vergleichsdatei, die aus diesem Lauf stammt
+RestockTests/ClaudeTranscriptTests.swift:722: error: -[RestockTests.ClaudeTranscriptTests test311T13_ATrimmedTranscriptHasNoNewKeys] : XCTAssertEqual failed: ("Optional(2000)") is not equal to ("Optional(3000)")
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T13_ATrimmedTranscriptHasNoNewKeys]' failed (5.868 seconds).
+RestockTests/ClaudeTranscriptTests.swift:551: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("11") is not equal to ("6") - doppelte Kennung
+RestockTests/ClaudeTranscriptTests.swift:552: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("["alt vorn", "ganz alt offen", "gleich hinten", "gleich offen", "gleich vorn", "neu hinten", "offen alt", "offen neu"]") is not equal to ("["gleich offen", "gleich vorn", "neu hinten", "offen neu"]")
+RestockTests/ClaudeTranscriptTests.swift:553: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("["erledigt neu", "erledigt alt", "gleich erledigt"]") is not equal to ("["erledigt neu"]")
+RestockTests/ClaudeTranscriptTests.swift:554: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("[4, 4]") is not equal to ("[1, 3]") - openCount zählt eindeutige Artikel
+RestockTests/ClaudeTranscriptTests.swift:551: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("11") is not equal to ("6") - doppelte Kennung
+RestockTests/ClaudeTranscriptTests.swift:552: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("["alt vorn", "ganz alt offen", "gleich hinten", "gleich offen", "gleich vorn", "neu hinten", "offen alt", "offen neu"]") is not equal to ("["gleich offen", "gleich vorn", "neu hinten", "offen neu"]")
+RestockTests/ClaudeTranscriptTests.swift:553: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("["erledigt neu", "erledigt alt", "gleich erledigt"]") is not equal to ("["erledigt neu"]")
+RestockTests/ClaudeTranscriptTests.swift:554: error: -[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins] : XCTAssertEqual failed: ("[4, 4]") is not equal to ("[1, 3]") - openCount zählt eindeutige Artikel
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins]' failed (0.062 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T1b_ACopyInAnInactiveStoreNeverWins]' passed (0.006 seconds).
+RestockTests/ClaudeTranscriptTests.swift:577: error: -[RestockTests.ClaudeTranscriptTests test311T2_EveryStoreIDAppearsOnce] : XCTAssertEqual failed: ("["Vorn", "Zwilling", "dm"]") is not equal to ("["Vorn", "dm"]")
+RestockTests/ClaudeTranscriptTests.swift:577: error: -[RestockTests.ClaudeTranscriptTests test311T2_EveryStoreIDAppearsOnce] : XCTAssertEqual failed: ("["Vorn", "Zwilling", "dm"]") is not equal to ("["Vorn", "dm"]")
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T2_EveryStoreIDAppearsOnce]' failed (0.004 seconds).
+RestockTests/ClaudeTranscriptTests.swift:591: error: -[RestockTests.ClaudeTranscriptTests test311T3_AnOrdinaryTranscriptIsByteForByteUnchanged] : XCTAssertEqual failed: ("{"dueSoon":[{"dueSince":"2026-12-05T00:00:00Z","name":"Kaffee","storeID":"5A0C0000-0000-4000-8000-000000000001"}],"generatedAt":"2026-12-06T09:00:00Z","items":[{"addedByClaude":false,"category":"Sonstiges","id":"1E7E0000-0000-400
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T3_AnOrdinaryTranscriptIsByteForByteUnchanged]' failed (0.018 seconds).
+RestockTests/ClaudeTranscriptTests.swift:608: error: -[RestockTests.ClaudeTranscriptTests test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema] : XCTAssertLessThanOrEqual failed: ("470214") is greater than ("262144")
+RestockTests/ClaudeTranscriptTests.swift:608: error: -[RestockTests.ClaudeTranscriptTests test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema] : XCTAssertLessThanOrEqual failed: ("4360212") is greater than ("262144")
+RestockTests/ClaudeTranscriptTests.swift:608: error: -[RestockTests.ClaudeTranscriptTests test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema] : XCTAssertLessThanOrEqual failed: ("470316") is greater than ("262144")
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema]' failed (9.836 seconds).
+RestockTests/ClaudeTranscriptTests.swift:624: error: -[RestockTests.ClaudeTranscriptTests test311T5_OrdinaryItemsOfTheLastStoresGoFirst] : XCTAssertEqual failed: ("0") is not equal to ("100")
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T5_OrdinaryItemsOfTheLastStoresGoFirst]' failed (4.677 seconds).
+RestockTests/ClaudeTranscriptTests.swift:652: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertTrue failed - 500 Haken
+RestockTests/ClaudeTranscriptTests.swift:654: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertEqual failed: ("[Restock.ClaudeTranscript.ItemEntry(id: "BA5AD039-4FEC-4DE7-A134-5FCEF5FD7D31", storeID: Optional("2717693E-0A39-453C-8C2A-3A233AF3C896"), name: "Dringend 0000", quantity: 1.0, unit: "", category: "Snacks", urgent: true, not
+RestockTests/ClaudeTranscriptTests.swift:659: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertTrue failed - 610 lose Artikel
+RestockTests/ClaudeTranscriptTests.swift:660: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertTrue failed
+RestockTests/ClaudeTranscriptTests.swift:661: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertEqual failed: ("[Restock.ClaudeTranscript.DueEntry(name: "Kaffee", storeID: Optional("2717693E-0A39-453C-8C2A-3A233AF3C896"), dueSince: 2026-12-05 00:00:00 +0000)]") is not equal to ("[]")
+RestockTests/ClaudeTranscriptTests.swift:662: error: -[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows] : XCTAssertEqual failed: ("[Restock.ClaudeTranscript.CompletedEntry(id: "5ACB3D4C-AF78-4DAB-B976-D0B6F3E1E228", storeID: Optional("2717693E-0A39-453C-8C2A-3A233AF3C896"), name: "0 🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖🥖
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows]' failed (0.697 seconds).
+RestockTests/ClaudeTranscriptTests.swift:672: error: -[RestockTests.ClaudeTranscriptTests test311T6_OpenCountNamesTheTrueNumberEvenWhenItemsAreLeftOut] : XCTAssertEqual failed: ("[1601, 399]") is not equal to ("[1600, 900]")
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T6_OpenCountNamesTheTrueNumberEvenWhenItemsAreLeftOut]' failed (2.954 seconds).
+RestockTests/ClaudeTranscriptTests.swift:694: error: -[RestockTests.ClaudeTranscriptTests test311T7_DatesAreClampedAndNullCharactersRemoved] : XCTAssertEqual failed: ("["$.items[1].lastModified: passt nicht auf ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"]") is not equal to ("[]")
+RestockTests/ClaudeTranscriptTests.swift:695: error: -[RestockTests.ClaudeTranscriptTests test311T7_DatesAreClampedAndNullCharactersRemoved] : XCTAssertFalse failed
+RestockTests/ClaudeTranscriptTests.swift:696: error: -[RestockTests.ClaudeTranscriptTests test311T7_DatesAreClampedAndNullCharactersRemoved] : XCTUnwrap failed: expected non-nil value of type "ItemEntry"
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T7_DatesAreClampedAndNullCharactersRemoved]' failed (0.014 seconds).
+	 Executed 32 tests, with 26 failures (0 unexpected) in 24.758 (24.766) seconds
+RestockTests/OrderExecutorItemsTests.swift:568: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertEqual failed: ("rejected") is not equal to ("done") - aktiv false, Kopie zuerst true
+RestockTests/OrderExecutorItemsTests.swift:568: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertNil failed: "missing" - aktiv false, Kopie zuerst true
+RestockTests/OrderExecutorItemsTests.swift:569: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertTrue failed - aktiv false, Kopie zuerst true
+RestockTests/OrderExecutorItemsTests.swift:569: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertTrue failed - aktiv true, Kopie zuerst true
+RestockTests/OrderExecutorItemsTests.swift:570: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)") - aktiv true, Kopie zuerst true
+RestockTests/OrderExecutorItemsTests.swift:568: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertEqual failed: ("rejected") is not equal to ("done") - aktiv true, Kopie zuerst false
+RestockTests/OrderExecutorItemsTests.swift:568: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertNil failed: "stale" - aktiv true, Kopie zuerst false
+RestockTests/OrderExecutorItemsTests.swift:569: error: -[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript] : XCTAssertTrue failed - aktiv true, Kopie zuerst false
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript]' failed (0.145 seconds).
+RestockTests/OrderExecutorItemsTests.swift:581: error: -[RestockTests.OrderExecutorItemsTests test311T8b_AnItemWithDistantPastCanBeCheckedOff] : XCTAssertEqual failed: ("0001-01-01T00:00:00Z") is not equal to ("1970-01-01T00:00:00Z")
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8b_AnItemWithDistantPastCanBeCheckedOff]' failed (0.012 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8c_OnlyCopiesInInactiveStoresAreMissing]' passed (0.013 seconds).
+	 Executed 60 tests, with 9 failures (0 unexpected) in 2.447 (2.458) seconds
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 93 tests, with 1 test skipped and 35 failures (0 unexpected) in 27.209 (27.229) seconds
+	 Executed 93 tests, with 1 test skipped and 35 failures (0 unexpected) in 27.209 (27.229) seconds
+** TEST FAILED **
+
+== Dienst, alter Code
+✖ #311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchstens 2048 Bytes (0.362916ms)
+✖ AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift ist etwas anderes (118.579167ms)
+✖ #311-T9: fehlt etwas, nennen overview, list_items und due_soon truncated und die wahre Gesamtzahl (171.384ms)
+✖ #311-T10: ohne Laden und bei der Suche ist die fehlende Zahl unbekannt: total bleibt, truncated ist wahr (157.077458ms)
+✖ #311-T11, T13: nennt openCount die Zahl in items (auch die alte App), bleibt alles wie bisher (162.869042ms)
+ℹ tests 457
+ℹ pass 452
+ℹ fail 5
+✖ failing tests:
+✖ #311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchstens 2048 Bytes (0.362916ms)
+  AssertionError [ERR_ASSERTION]: truncated fehlt: 
+✖ AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift ist etwas anderes (118.579167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ #311-T9: fehlt etwas, nennen overview, list_items und due_soon truncated und die wahre Gesamtzahl (171.384ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ #311-T10: ohne Laden und bei der Suche ist die fehlende Zahl unbekannt: total bleibt, truncated ist wahr (157.077458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ #311-T11, T13: nennt openCount die Zahl in items (auch die alte App), bleibt alles wie bisher (162.869042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
