@@ -1,0 +1,19 @@
+== Durchlauf #345 2026-12-11 03:41:23 CET HEAD 1d063fcfb33792a4acbaf77ea6a14dc173b71471 (App-, Test-, Dienst-Code sauber committet)
+Wegwerf-Simulator Restock-Einheit-10892 (A6C2C5E0-8183-40A9-94BF-1963C3A7734A), com.apple.CoreSimulator.SimRuntime.iOS-27-2
+** BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+OK   add_items 3 EL Olivenöl: done
+OK   Schnell-Eingabe behält EL: EL|3
+OK   update_item {"unit":"el"} an Artikel 11E32A33-AF26-4869-AA54-89BDB1A39D62|EL|3|2026-12-11T02:42:38Z: rejected/invalid
+OK   Einheit und Menge danach in der Abschrift: EL|3
+OK   lastModified unverändert: 2026-12-11T02:42:38Z
+OK   update_item {"unit":"EL"} an Artikel 11E32A33-AF26-4869-AA54-89BDB1A39D62|EL|3|2026-12-11T02:42:38Z: rejected/invalid
+OK   Einheit und Menge danach in der Abschrift: EL|3
+OK   lastModified unverändert: 2026-12-11T02:42:38Z
+OK   update_item {"unit":"el","quantity":5} an Artikel 11E32A33-AF26-4869-AA54-89BDB1A39D62|EL|3|2026-12-11T02:42:38Z: done
+OK   Einheit und Menge danach in der Abschrift: EL|5
+OK   update_item {"unit":"Dosen"} an Artikel 11E32A33-AF26-4869-AA54-89BDB1A39D62|EL|5|2026-12-11T02:42:45Z: done
+OK   Einheit und Menge danach in der Abschrift: Dosen|5
+OK   update_item {"unit":"KG"} an Artikel 11E32A33-AF26-4869-AA54-89BDB1A39D62|Dosen|5|2026-12-11T02:42:48Z: done
+OK   Einheit und Menge danach in der Abschrift: kg|5
+== Ende 03:42:54 CET FAILED=0
