@@ -539,9 +539,11 @@ import XCTest
                 records: try context.fetch(FetchDescriptor<PurchaseRecord>()),
                 now: nowValue, banner: .init(), calendar: utc
             )
-            XCTAssertEqual(transcript.items.count, 1000)
+            // Seit #311 kürzt die App auf 256 KiB; `openCount` zählt trotzdem alle Artikel.
+            XCTAssertEqual(transcript.stores.map(\.openCount).reduce(0, +), 1000)
             bytes = try ClaudeTranscript.encode(transcript).count
         }
+        XCTAssertLessThanOrEqual(bytes, 262_144)
         let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
         print("A5-T18 Messwert \(ISO8601DateFormatter().string(from: Date())): 1000 Artikel, "
             + "\(bytes) Byte, laden+make+encode \(String(format: "%.3f", seconds)) s")
