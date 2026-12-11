@@ -52,10 +52,16 @@ extension OrderExecutor {
     /// Quelle „user“, Preis bei Einheitwechsel über `applyPriceEdit`, `lastModified`).
     @discardableResult
     private static func update(_ item: ShoppingItem, _ fields: [String: Any], at now: Date? = nil) -> Bool {
-        // Einheit in der Schreibweise der Schnell-Eingabe (Liste kleingeschrieben); die Zeile vergleicht exakt („g“).
-        let amount = fields["quantity"] as? Double, unit = (fields["unit"] as? String)?.lowercased()
+        // Einheit wie genannt („EL“, wie die Schnell-Eingabe), Maßkürzel klein: die Zeile vergleicht exakt („g“).
+        // Dieselbe Einheit in anderer Groß-/Kleinschreibung ist keine Änderung (Issue #345).
+        let measures: Set<String> = ["kg", "g", "mg", "l", "ml", "cl", "dl"]
+        let unit = (fields["unit"] as? String).flatMap { named -> String? in
+            let lower = named.lowercased()
+            return lower == item.unit.lowercased() ? nil : measures.contains(lower) ? lower : named
+        }
+        let amount = fields["quantity"] as? Double
         let note = fields["note"] as? String, urgent = fields["urgent"] as? Bool
-        let changes = (amount.map { $0 != item.quantityAmount } ?? false) || (unit.map { $0 != item.unit } ?? false)
+        let changes = (amount.map { $0 != item.quantityAmount } ?? false) || unit != nil
             || (note.map { $0 != item.note } ?? false) || (urgent.map { $0 != item.isUrgent } ?? false)
         guard changes, let now else { return changes }
         let oldUnit = item.unit

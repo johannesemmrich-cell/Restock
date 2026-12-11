@@ -2,7 +2,7 @@
 entity_id: claude-auftraege-ausfuehren
 type: feature
 created: 2026-12-08
-updated: 2026-12-09
+updated: 2026-12-11
 status: draft
 workflow: feat-294-auftragsarten
 tags: [feature, claude-verbindung, auftraege, check_off, uncheck, update_item, move_item, withdraw_item, lastModified, issue-294, epic-279]
@@ -145,7 +145,8 @@ Alle auf dem Hauptkontext (`container.mainContext`), nach den Prüfungen in eine
   bzw. `markPending` selbst; der Kaufdatensatz und der Widget-Reload entstehen dort wie beim Tipp auf die Zeile. Speichern, Abgleich
   des Ladens.
 - **`update_item`:** `quantity` → `quantityAmount`; die Anzeige `quantity` ist die Zahl als Text, ganzzahlig ohne „.0“ (`3`, sonst `1,5`
-  in der Schreibweise der Schnell-Eingabe); `quantitySource = "user"`. `unit`: gesetzt oder (leer) entfernt; ändert sich die Einheit und
+  in der Schreibweise der Schnell-Eingabe); `quantitySource = "user"`. `unit`: gesetzt oder (leer) entfernt
+  (Schreibweise wie genannt, Maßkürzel klein; nur andere Groß-/Kleinschreibung ist keine Änderung, Issue #345); ändert sich die Einheit und
   ist der Preis automatisch hergeleitet, rechnet `EditItemView.applyPriceEdit` im Zweig „Einheit geändert, Preis automatisch“. `note`:
   gesetzt, leer entfernt (`""`, das Feld ist nicht optional). `urgent` → `isUrgent`. `lastModified = now()`. Nicht genannte Felder bleiben; Name, Kategorie,
   Laden, Preis ändern sich nie (Preis nur über `applyPriceEdit`).
@@ -404,3 +405,4 @@ Ohne ein Sprachmodell geht es, weil der Vertrag feste Regeln verlangt.
 - 2026-12-09: Korrektur nach Issue #343 (Spec `claude-auftraege-ergebnis-ledger.md`): Die fünf Arten schreiben das Ergebnis-Ledger je Auftrag
   (`claudeOrderResultLedger`); die Wiederholung nach `done` liefert das gemerkte Ergebnis statt `stale` bzw. `missing`. Zeilen-Ledger und Kennungsliste
   bleiben unberührt; angepasst: Dependencies, Prüfreihenfolge Schritt 5, „Ledger und Kennungsliste“, Test Plan (A7-T18, T22 bis T25), AC-11, AC-14, „Nicht in diesem Schritt“.
+- 2026-12-11: Korrektur nach Issue #345 (Spec `docs/specs/fast/fix-345-einheit-schreibweise.md`): Einheit in der genannten Schreibweise gespeichert, nur Maßkürzel klein; dieselbe Einheit in anderer Groß-/Kleinschreibung ist keine Änderung.
