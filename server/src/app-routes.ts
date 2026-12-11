@@ -1,7 +1,7 @@
 // Aus dem Healthy-Habits-Dienst (server/src/app-routes.ts @ d3888a1): bare Antworten mit no-store, strenges UTF-8; angepasst: nur
 // POST /app/transcript, Sitzung vor Methode, 503 mit no-store, Inhaltstyp mit Parameterprüfung, Größe am gelesenen Körper (Issue #283).
 import type pg from "pg";
-import { resolveSession } from "./accounts.ts";
+import { isBlocked, resolveSession } from "./accounts.ts";
 import { bearerToken } from "./auth.ts";
 import type { Route } from "./main.ts";
 import { putTranscript } from "./transcripts.ts";
@@ -22,13 +22,14 @@ function isJson(request: Request): boolean {
   return type === "application/json" && parameters.length <= 1 && parameters.every((parameter) => parameter === "charset=utf-8");
 }
 
-// The first violation is the answer: 503, session 401, method 405, content type 415, size 413, content 400, else 204.
+// The first violation is the answer: 503, session 401, blocked account 403, method 405, content type 415, size 413, content 400, else 204.
 // An older or equally old transcript is no error: the service already holds a newer one, a retry would change nothing.
 async function transcript(deps: AppDeps, request: Request): Promise<Response> {
   if (!deps.isReady()) return status(503);
   const token = bearerToken(request);
   const account = token === null ? null : await resolveSession(deps.pool, token);
   if (account === null) return unauthorized();
+  if (await isBlocked(deps.pool, account)) return status(403);
   if (request.method !== "POST") return status(405, { allow: "POST" });
   if (!isJson(request)) return status(415);
   const raw = await request.arrayBuffer();

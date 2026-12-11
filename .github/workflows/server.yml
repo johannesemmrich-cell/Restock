@@ -90,6 +90,7 @@ jobs:
             test -f /app/server/migrations/001_accounts.sql
             test -f /app/server/migrations/003_transcripts.sql
             test -f /app/server/migrations/006_orders.sql
+            test -f /app/server/migrations/007_account_block.sql
             test -f /app/contracts/claude/schema/transcript-v1.schema.json
             test -f /app/contracts/claude/schema/order-v1.schema.json
             test -f /app/contracts/claude/schema/result-v1.schema.json

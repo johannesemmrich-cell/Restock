@@ -28,7 +28,7 @@ Offenlegung für die Freigabe:
    falschen Artikel treffen, und eine einzige Abschrift mit falscher Geräteuhr sperrte alle späteren.
 4. **Keine neue Abhängigkeit:** Die Form prüft ein kleiner eigener Prüfer, der die Schema-Datei des Vertrags liest.
    *Alternative (verworfen):* die Bibliothek Ajv wie in der Vorlage Healthy Habits (fünf Pakete mehr im laufenden Dienst).
-5. **Offene Grenze aus D2 bleibt, als eigenes Issue #310 (vor D5):** Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS`
+5. **Offene Grenze aus D2, seit #310 über die Kontosperre lösbar** (`claude-dienst-kontosperre.md`). Stand von D3: Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS`
    gestrichen, bleiben ihre laufenden Sitzungen bis zu 90 Tage gültig und können weiter eine Abschrift ablegen.
    *Alternative (verworfen):* in diesem Schritt mitlösen; es ändert das Verhalten von D2 und berührt Dateien, an denen
    #284 parallel arbeitet.
@@ -100,7 +100,7 @@ Reihenfolge, die erste Verletzung ist die Antwort:
    bauen lässt (kaputter `Host`, unbrauchbare Anfragezeile, etwa in absoluter Form) → 400.
 2. Vor der Migration 503 (`gated`).
 3. Sitzung (`resolveSession`): ohne gültige Sitzung 401 mit `WWW-Authenticate: Bearer`, bei jeder Methode (wie
-   `/app/ping`).
+   `/app/ping`). Seit #310: gesperrtes Konto → 403, ebenfalls bei jeder Methode.
 4. Methode: nicht `POST` → 405 mit `Allow: POST`.
 5. Inhaltstyp: genau `application/json`, als Parameter höchstens `charset=utf-8` → sonst 415.
 6. Größe: mehr als 262144 Byte (256 KiB) → 413; genau 262144 Byte sind erlaubt.
@@ -222,8 +222,8 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
   (`claude-abschrift-grenzen.md`); nur eine ältere App erhält noch 413.
 - Der Dienst weist doppelte Artikelkennungen ab; seit #311 liefert die App auch bei doppelten geteilten Läden jede Kennung
   nur einmal.
-- Sitzungen einer aus `ALLOWED_APPLE_SUBS` gestrichenen Kennung können bis zum Ablauf weiter eine Abschrift ablegen
-  (Issue #310, vor D5).
+- Sitzungen einer aus `ALLOWED_APPLE_SUBS` gestrichenen Kennung können weiter eine Abschrift ablegen, bis der Betreiber
+  das Konto sperrt (seit #310: 403, `claude-dienst-kontosperre.md`).
 - Eine Geräteuhr, die mehr als 15 Minuten vorgeht, führt zu 400, bis sie stimmt.
 - Die Schlüssellisten stehen in Schema und Migration; eine Version 2 braucht eine neue Migration (der Test AC-13 schlägt an).
 - Kein Verlauf, kein Lese-Weg über HTTP, keine Mengenbegrenzung je Zeit (Anfragen je Minute); echte App erst mit A5.

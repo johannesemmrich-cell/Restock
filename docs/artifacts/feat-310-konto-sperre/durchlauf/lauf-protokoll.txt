@@ -1,0 +1,28 @@
+== Durchlauf #310-T9 2026-12-11 18:43:13 CET HEAD 6c0fcf3ef3d0886e7f0ff5b994f88f1d651e7a9d
+Vor dem Commit (ALLOW_DIRTY=1), geänderte Dateien mit Blob-Kennung:
+  4625770d4216bdd60b5fa24a0c08291cc90ad871 RestockTests/AccountLiveServiceTests.swift
+  3600bd4fc180018ed633f901cc1ed2479a618d1c scripts/run-claude-blocked-live.sh
+  142177fa1684c427905dc18608d8778bca806b4d server/migrations/007_account_block.sql
+  6eb5d0516aed7753d558a4bb2a7d5e051862a58f server/src/accounts.ts
+  3ad04d14f6c31f94bf761cff0ecdd961b99b6c9e server/src/app-device.ts
+  15d02275d6aed851dbfc04cab3ff58e51cf91424 server/src/app-orders.ts
+  e854ac7ccc73492d6e6630bef05026218db77815 server/src/app-routes.ts
+  6646d4c4beb2dee77e42551b2dc1e63081b5a90d server/src/main.ts
+  19506458de155a34134cb13b34384e1f2d42abb5 server/src/oauth-provider.ts
+Simulator Restock-Blocked-310 (51B6A75D-BEA6-4A41-9766-4A14478C8F28), Wegwerf
+** TEST BUILD SUCCEEDED **
+vorher (Konten/gesperrt/Sitzungen): 1/1/1
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.063 (0.065) seconds
+** TEST EXECUTE SUCCEEDED **
+2026-12-11 18:44:14.697951+0100 Restock[52555:88259026] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1086a8380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-11 18:44:14.698014+0100 Restock[52555:88259026] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1086a8380> - Failed to recover from error: NSCocoaErrorDomain:134400
+2026-12-11 18:44:14.700864+0100 Restock[52555:88259026] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+2026-12-11 18:44:14.969404+0100 Restock[52555:88258429] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-11 18:44:15.237240+0100 Restock[52555:88258429] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.AccountLiveServiceTests testIssue310T9_BlockedAccountStaysSignedInAndCanBeDeleted]' passed (0.063 seconds).
+Test Case '-[RestockTests.AccountLiveServiceTests testIssue310T9_BlockedAccountStaysSignedInAndCanBeDeleted]' started.
+nachher (Konten/gesperrt/Sitzungen): 0/0/0
+OK: 403 für die App, Konto blieb angemeldet, „Konto löschen“ gelang, Datenbank ohne Konto
+== Ende 2026-12-11 18:44:16 CET FAILED=0

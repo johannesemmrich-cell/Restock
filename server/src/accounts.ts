@@ -37,6 +37,12 @@ export async function resolveSession(pool: pg.Pool, token: string): Promise<stri
   return result.rows[0]?.account_id ?? null;
 }
 
+// #310: the operator's block on one account (blocked_at, set only in the database). resolveSession ignores it on purpose:
+// signing out and deleting the account stay possible; every other way asks here after the session or token is known.
+export async function isBlocked(pool: pg.Pool, accountId: string): Promise<boolean> {
+  return (await pool.query("SELECT 1 FROM accounts WHERE id = $1 AND blocked_at IS NOT NULL", [accountId])).rowCount === 1;
+}
+
 // Advisory lock for new accounts at the open door (#299); distinct from MIGRATE_LOCK_ID.
 export const ACCOUNT_LOCK_ID = 7_281_001_002;
 
@@ -53,10 +59,11 @@ export function isDoor(door: unknown): door is Door {
 
 // With a list only its subs get in (an existing account whose sub left the list does not); open: existing accounts always, new
 // ones up to perDay in 24 hours. The same sub gives the same account, also when two calls meet. null = refused, nothing written.
+// A blocked account (#310) is refused at either door.
 export async function admit(pool: pg.Pool, appleSub: string, door: Door): Promise<string | null> {
-  if ("open" in door) return admitOpen(pool, appleSub, door.perDay);
-  if (!door.has(appleSub)) return null;
-  return findOrCreate(pool, appleSub);
+  if (!("open" in door) && !door.has(appleSub)) return null;
+  const account = "open" in door ? await admitOpen(pool, appleSub, door.perDay) : await findOrCreate(pool, appleSub);
+  return account !== null && (await isBlocked(pool, account)) ? null : account;
 }
 
 // One transaction under ACCOUNT_LOCK_ID: an existing sub gets its account, also over the cap; a new one only while fewer

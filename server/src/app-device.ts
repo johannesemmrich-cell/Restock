@@ -1,7 +1,7 @@
 // Aus Loose Ends (Route /app/device in server/src/app-routes.ts @ df675ef); angepasst: eigene Prüfreihenfolge nach der Spec (Methode,
 // Sitzung, X-Device, Content-Type, Größe, Form), eigene Formprüfung aus devices.ts, keine Abhängigkeit von transcripts.ts (D3).
 import type pg from "pg";
-import { resolveSession } from "./accounts.ts";
+import { isBlocked, resolveSession } from "./accounts.ts";
 import { isDeviceId, parseDevice, putDevice } from "./devices.ts";
 import type { Route } from "./main.ts";
 
@@ -49,6 +49,7 @@ export function deviceRoute(pool: pg.Pool): Route {
     const token = bearer(request);
     const account = token === null ? null : await resolveSession(pool, token);
     if (account === null) return status(401, { "www-authenticate": "Bearer" });
+    if (await isBlocked(pool, account)) return status(403);
     const device = request.headers.get("x-device");
     if (!isDeviceId(device)) return status(400);
     if (!isJson(request)) return status(415);

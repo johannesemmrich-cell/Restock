@@ -95,6 +95,8 @@ Jede Ablehnung ist ein nackter Status ohne Körper und ohne Hinweis, welche Prü
 
 **Überholt seit #299:** `doorFromEnv` ersetzt `allowedSubsFromEnv`, und genau `*` öffnet die Tür mit Tagesgrenze
 (`docs/specs/services/claude-oeffnung.md`). Der Absatz beschreibt den Stand von D2.
+**Ergänzt seit #310:** Die Tür regelt nur das Anmelden; bestehende Sitzungen einer gestrichenen Kennung bleiben. Ein einzelnes Konto
+sperrt der Betreiber über `accounts.blocked_at` (`docs/specs/services/claude-dienst-kontosperre.md`); `admit` weist es dann immer ab.
 
 `allowedSubsFromEnv(env)`: `ALLOWED_APPLE_SUBS` fehlt oder ist leer → Fehler (Prozess endet mit Exit 1, Meldung nennt nur den Namen);
 sonst kommagetrennte Liste, getrimmt, kein leerer Eintrag, kein `*`. `admit` legt nur für Kennungen auf der Liste ein Konto an oder gibt das

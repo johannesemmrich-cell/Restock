@@ -642,3 +642,21 @@ test("oauth-provider: abhaengigkeit exakt gepinnt", () => {
     for (const [name, version] of Object.entries(manifest[kind] ?? {})) assert.match(String(version), /^\d+\.\d+\.\d+$/, `${name}: ${version} nicht exakt`);
   }
 });
+
+// Issue #310 (T3). Spec: docs/specs/services/claude-dienst-kontosperre.md, AC-2, AC-6.
+test("#310-T3: gesperrtes konto: /mcp 401 und erneuern invalid_grant, nach der freigabe gilt beides wieder", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  const account = running.flow.state.account!;
+  const refresh = () => tokenCall(running.url, { grant_type: "refresh_token", refresh_token: token.body.refresh_token, client_id: CID });
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200);
+  await running.pool.query("UPDATE accounts SET blocked_at = now() WHERE id = $1", [account]);
+  assertChallenge(await mcpPost(running.url, token.body.access_token), "gesperrt");
+  const refused = await refresh();
+  assert.deepEqual([refused.status, refused.body.error], [400, "invalid_grant"]);
+  await running.pool.query("UPDATE accounts SET blocked_at = NULL WHERE id = $1", [account]);
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Zugang nach der Freigabe");
+  const renewed = await refresh();
+  assert.equal(renewed.status, 200, JSON.stringify(renewed.body));
+  assert.equal((await mcpPost(running.url, renewed.body.access_token)).status, 200, "erneuerter Zugang");
+});
