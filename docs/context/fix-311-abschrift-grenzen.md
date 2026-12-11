@@ -46,6 +46,11 @@ Bug (bekannte Grenze, Pflicht vor der Öffnung)
    die Zahl seiner Artikel in `items`, ist die Abschrift gekürzt. Der Dienst macht daraus `truncated: true` und richtige
    Gesamtzahlen; die Anleitung sagt Claude, was das heißt. Kein neues Feld, kein Schema-Schritt, keine Migration.
 4. Zeitpunkte auf 1970 bis 9999 geklemmt, U+0000 entfernt.
+5. **Aufträge passen zur Abschrift** (Befund beim Gegenlesen, 2026-12-11): `OrderExecutor.change` nimmt heute den ersten
+   Artikel mit der Kennung (`items.first`). Bei zwei Kopien kann das eine andere sein als die der Abschrift; Folge wäre
+   `stale` oder, wenn die Kopie in einem deaktivierten Laden liegt, dauerhaft `missing`. Er wählt deshalb dieselbe Kopie
+   nach derselben Regel. Ebenso vergleicht er den erwarteten Stand mit dem geklemmten Zeitpunkt, sonst wäre ein Artikel mit
+   `.distantPast` für Claude nie änderbar.
 
 Reihenfolge der Auslieferung ist frei: Alte App + neuer Dienst: `openCount` = Zahl in `items`, also nie `truncated`.
 Neue App + alter Dienst: angenommen, Claude sieht die höhere Zahl schon in der Ladenzeile.
@@ -58,9 +63,12 @@ Neue App + alter Dienst: angenommen, Claude sieht die höhere Zahl schon in der 
 - **Kürzen erst nach einer 413:** zwei Sendungen statt einer, gleiches Ergebnis; verworfen.
 
 ### Scope
-Dateien: 3 Code (1 App, 2 Dienst), dazu Tests und Doku. App- und Dienst-Code rund +75 Zeilen. Risiko niedrig.
+Dateien: 4 Code (2 App: `ClaudeTranscript.swift`, `OrderExecutor+Items.swift`; 2 Dienst: `read-tools.ts`, `anleitung.ts`),
+dazu Tests und Doku. App- und Dienst-Code rund +85 Zeilen. Risiko niedrig.
 
 ### Risks
+- Offene Grenze: Über rund 1000 offene Artikel *ohne Laden* werden gekürzt, ohne dass ein Laden es anzeigen kann.
+- Die Anleitung an Claude hat höchstens 2048 Byte, heute rund 1750; der neue Satz muss hineinpassen.
 - Rechenzeit nur im Kürzungsfall (Einträge einzeln kodieren); im Normalfall genau ein zusätzliches Kodieren.
 - Ausrollen des Dienstes erst nach Rückmeldung des Leitstands.
 
@@ -78,9 +86,11 @@ Keine.
   neu `truncated`; `list_items`: `total` plus fehlend im gewählten Umfang, `truncated`; `completedTruncated` ebenfalls wahr, wenn
   irgendwo etwas fehlt; `search_items`: `truncated`/`completedTruncated` wahr, wenn irgendwo etwas fehlt (Gesamtzahl unbekannt);
   `due_soon`: `truncated`. Anleitung: ein Satz, heute 1748 von 2048 Byte. Exakte `deepEqual` in `mcp-read.test.ts` AC-6 anpassen.
-- Offene Grenzen: Gibt es ausschließlich Artikel ohne Laden (über rund 1000), fehlt das Kennzeichen. Der Auftrags-Ausführer nimmt bei
-  doppelter Kennung die erste Kopie (`items.first`); weichen die Kopien ab, antwortet er `stale` (harmlos). Geklemmter Zeitpunkt
-  vor 1970 führt bei Aufträgen ebenfalls zu `stale`. Geräteuhr mehr als 15 min vor bleibt 400.
+- Offene Grenze: Gibt es ausschließlich Artikel ohne Laden (über rund 1000), fehlt das Kennzeichen. Geräteuhr mehr als 15 min vor
+  bleibt 400. (Der Auftrags-Ausführer wählt seit Punkt 5 dieselbe Kopie wie die Abschrift und vergleicht den geklemmten Zeitpunkt.)
+- Dieselbe Auswahlregel für Abschrift und Ausführer als eine gemeinsame Funktion: unter den Kopien in aktivem oder ohne Laden die mit
+  dem neuesten `lastModified`, bei Gleichstand die offene, dann die im vordersten Laden. Sonst `missing`.
+- `list_items` mit `withoutStore: true` und `search_items`: Anzahl des Fehlenden unbekannt, also nur `truncated` wahr, `total` bleibt.
 - Vertragsstellen: `openCount` (Zeile 49), „Höchstens 256 KiB“ (45), „Die Mengengrenze von 2000 …“ (210), Tabelle „nichts wird gekürzt“
   (231), Lesewerkzeuge (521 bis 533). Specs: `claude-abschrift.md`, Known Limitations in `claude-abschrift-senden.md`,
   `claude-dienst-abschrift.md`, `claude-oeffnung.md` (216), `claude-dienst-mcp-lesen.md`; `docs/context/projektwissen.md`.
