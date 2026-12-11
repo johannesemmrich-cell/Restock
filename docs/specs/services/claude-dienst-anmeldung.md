@@ -71,7 +71,8 @@ Konto; wer nicht auf der Tür-Liste steht, bekommt kein Token. Hinter `/mcp` lie
 - Echte Gegenstellen (Apple-Portal mit Services-ID, claude.ai-Verbindung, nginx, Firewall, Zertifikate, Deploy): B2 (#296).
 - Aktualisierung des Ausstellers (`oidc-provider` 9.16.0, CIMD Draft -03, `offline_access`-Regel, MCP-Revision 2026-07-28 zustandslos,
   `iss` nach RFC 9207): ein Folge-Issue für beide Dienste.
-- Tür je Anfrage (gestrichene Kennung sperrt bestehende Token sofort): Issue #310.
+- Tür je Anfrage (gestrichene Kennung sperrt bestehende Token sofort): in #310 verworfen, dort stattdessen die Sperre eines einzelnen
+  Kontos (`claude-dienst-kontosperre.md`).
 - Offene Tür mit Tagesgrenze (Öffnung, F1), Claude Code mit Loopback-Rücksprung (bekannt nicht unterstützt, Prüfliste Nr. 13).
 - Swift-Code, App-Oberfläche, Eintrag echter Schlüssel.
 
@@ -343,8 +344,8 @@ Jeder Schritt ist lauffähig; die Tests des Schritts sind vorher rot.
 - **Nichts gegen echtes Apple oder claude.ai geprüft.** Offen bis B2 (#296): die genaue CIMD-Adresse, die claude.ai heute sendet
   (Vorlage nennt `https://claude.ai/oauth/mcp-oauth-client-metadata`; `allowFetch` prüft ohnehin nur https und Host), ob ein Rücksprung
   unter `claude.com` kommt, ob claude.ai schon MCP 2026-07-28 spricht.
-- **Gestrichene Kennung behält Token bis zum Ablauf** (Zugriff 1 h, Refresh 30 Tage); nur Löschen des Kontos sperrt wirksam. Tür je
-  Anfrage: Issue #310. Wie in D2.
+- **Gestrichene Kennung behält Token bis zum Ablauf** (Zugriff 1 h, Refresh 30 Tage, rotierend). Seit #310 beendet
+  die Kontosperre beides sofort: `/mcp` 401, Erneuern `invalid_grant` (`claude-dienst-kontosperre.md`). Wie in D2.
 - **Version des Ausstellers veraltet:** 9.13.3 gegen neueste 9.16.0 (CIMD Draft -03, `offline_access`-Regel); bewusst (E2), Folge-Issue.
 - **Größere Image-Abhängigkeiten:** der Dienst hatte nur `pg`; `oidc-provider` und das MCP-SDK vergrößern das Image und die Angriffsfläche
   der Lieferkette (Versionen exakt gepinnt, Lock-Datei eingecheckt).

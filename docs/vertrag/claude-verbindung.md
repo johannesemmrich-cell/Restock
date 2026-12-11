@@ -202,6 +202,7 @@ Reihenfolge ist die Antwort:
 | 400 | kaputter `Host` oder unbrauchbare Anfragezeile (ebenso) |
 | 503 | der Dienst ist noch nicht bereit |
 | 401 mit `WWW-Authenticate: Bearer` | keine, eine unbekannte oder eine abgelaufene Sitzung, bei jeder Methode |
+| 403 | das Konto ist gesperrt (#310, siehe „Anmeldung von Claude“, Regel „Gesperrtes Konto“), bei jeder Methode |
 | 405 mit `Allow: POST` | andere Methode als `POST` |
 | 415 | Inhaltstyp fehlt oder ist ein anderer |
 | 413 | Körper über 262144 Byte |
@@ -478,6 +479,7 @@ ist die Antwort:
 | 503 | Dienst noch nicht bereit | ebenso |
 | 405 mit `Allow: POST` | andere Methode | ebenso |
 | 401 mit `WWW-Authenticate: Bearer` | keine oder ungültige Sitzung | ebenso |
+| 403 | das Konto ist gesperrt (#310); kein Auftrag wird ausgegeben | ebenso; kein Ergebnis wird gespeichert |
 | 400 | `X-Device` fehlt oder ist keine UUID | ebenso |
 | 415 | – (ein Körper wird nicht gelesen) | Inhaltstyp nicht `application/json` |
 | 413 | – | Körper über 65536 Byte |
@@ -699,6 +701,13 @@ Regeln, auf die sich App und Dienst verlassen:
   `device_tokens`, danach endet die Sitzung. Ein fehlendes, ungültiges oder fremdes `X-Device` (kein Gerät dieses Kontos), eine
   unbekannte Sitzung und ein Claude-Token bewirken nichts außer dem unveränderten 204; die Antwort verrät nie, ob etwas
   gelöscht wurde. Gelöscht wird immer nur mit dem Konto der Sitzung, nie mit einem Wert aus der Anfrage.
+- **Gesperrtes Konto** (#310): Der Betreiber kann ein einzelnes Konto in der Datenbank sperren (`accounts.blocked_at`); kein
+  HTTP-Weg setzt oder zeigt das. Ab der nächsten Anfrage antworten alle `/app/*` mit 403 ohne Körper und lesen und schreiben keine
+  Nutzdaten, `/mcp` antwortet 401 `invalid_token`, das Erneuern des Zugangs ergibt `invalid_grant`, und eine neue Anmeldung (App
+  oder Claude) wird abgewiesen wie an der Tür. Abmelden (`/auth/logout`) und Konto löschen (`/auth/delete`) gehen weiter; deshalb 403
+  und nicht 401: Die App behält ihre Sitzung. Nach der Freigabe gelten Sitzung und Claude-Zugang wieder, soweit nicht abgelaufen
+  oder von Claude verworfen. Die Tür selbst regelt nur das Anmelden: Wer von der Liste fällt, behält seine Sitzung, bis das Konto
+  gesperrt wird. Einzelheiten: `docs/specs/services/claude-dienst-kontosperre.md`.
 - **Widerruf:** `POST /oauth/token/revocation` beendet ein Zugriffs-Token (danach `/mcp` 401) oder ein Refresh-Token (danach
   `invalid_grant`); ein unbekanntes Token ergibt 200 ohne Wirkung. Pushed Authorization Requests (`/oauth/request`) sind
   abgeschaltet (404).
@@ -723,7 +732,7 @@ der Dienst sagt nichts zu.
 beliebige Schreibung, gespeichert klein) und JSON-Körper `{"environment": "sandbox" | "production", "token": "<hex>"}`;
 `token` ist das APNs-Gerätetoken als Hex, gerade Länge, 64 bis 200 Zeichen. Keine weiteren Schlüssel nötig, unbekannte
 werden nicht gelesen. Prüfreihenfolge, erste Verletzung antwortet: andere Methode 405 (`allow: POST`), keine oder
-ungültige Sitzung 401, `X-Device` fehlt oder keine UUID 400, Content-Type nicht `application/json` 415, Körper über
+ungültige Sitzung 401, gesperrtes Konto 403 (#310), `X-Device` fehlt oder keine UUID 400, Content-Type nicht `application/json` 415, Körper über
 16 KiB 413, kein JSON, kein Objekt oder falsche Form 400. Erfolg 204. Jede Antwort ohne Körper und mit
 `cache-control: no-store`; eine Ablehnung nennt nie die gescheiterte Prüfung und speichert nichts.
 

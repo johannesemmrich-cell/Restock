@@ -163,6 +163,7 @@ dieser Reihenfolge ist die Antwort:
 | 503 | Dienst noch nicht bereit | ebenso |
 | 405 mit `Allow: POST` | andere Methode | ebenso |
 | 401 mit `WWW-Authenticate: Bearer` | keine oder ungültige Sitzung | ebenso |
+| 403 (seit #310) | gesperrtes Konto | ebenso |
 | 400 | `X-Device` fehlt oder ist keine UUID | ebenso |
 | 415 | – (ein Körper wird nicht gelesen) | Inhaltstyp nicht `application/json` |
 | 413 | – | Körper über 65536 Byte |
