@@ -473,6 +473,36 @@ import XCTest
         try await assertRejected(order("update_item", item, fields: ["unit": "Kg"]), "invalid", "gleiche Einheit, andere Schreibung", itemID: item.id)
     }
 
+    /// Issue #345, AC-1 und AC-3: dieselbe Einheit in anderer Schreibweise ist keine Änderung; mit neuer Menge bleibt sie, wie sie ist.
+    func testA7E345_TheSameUnitInAnotherSpellingIsNoChange() async throws {
+        let item = try seed(in: try store("A7-Markt"))
+        item.unit = QuickAddParser.parse("3 EL Olivenöl").unit
+        XCTAssertEqual(item.unit, "EL")
+        try container.mainContext.save()
+        for spelling in ["EL", "el", "El"] {
+            try await assertRejected(order("update_item", item, fields: ["unit": spelling]), "invalid", spelling, itemID: item.id)
+            XCTAssertEqual(item.unit, "EL", spelling)
+        }
+        let changed = try await update(item, ["unit": "el", "quantity": 7])
+        XCTAssertTrue(changed.isSuperset(of: ["quantity", "amount"]), "\(changed)")
+        XCTAssertFalse(changed.contains("unit"), "\(changed)")
+        XCTAssertEqual(item.unit, "EL")
+    }
+
+    /// Issue #345, AC-2 und AC-4: eine andere Einheit steht am Artikel wie nach der Schnell-Eingabe, nur Maßkürzel immer klein.
+    func testA7E345_ANewUnitKeepsTheQuickAddSpelling() async throws {
+        let item = try seed(in: try store("A7-Markt"))
+        for (text, unit) in [("3 EL Olivenöl", "EL"), ("2 Dosen Tomaten", "Dosen"), ("500 Gramm Mehl", "Gramm")] {
+            XCTAssertEqual(QuickAddParser.parse(text).unit, unit, text)
+            _ = try await update(item, ["unit": unit])
+            XCTAssertEqual(item.unit, unit)
+        }
+        for (sent, stored) in [("G", "g"), ("KG", "kg"), ("Mg", "mg"), ("L", "l"), ("ML", "ml"), ("cL", "cl"), ("DL", "dl")] {
+            _ = try await update(item, ["unit": sent])
+            XCTAssertEqual(item.unit, stored, sent)
+        }
+    }
+
     func testA7F003_APriceRecomputeInACustomCategoryUsesTheAutomaticOneLikeTheEditView() async throws {
         let market = try store("A7-Markt")
         let custom = try XCTUnwrap(market.addCustomCategory("A7-Theke", emoji: "🥩"))
@@ -729,7 +759,7 @@ import XCTest
             XCTAssertFalse(changed.isEmpty, "\(changes) hat nichts geändert")
         }
         XCTAssertEqual(item.quantityAmount, 9999)
-        XCTAssertEqual(item.unit, "dose", "Schreibweise der Schnell-Eingabe (Adversary F002)")
+        XCTAssertEqual(item.unit, "Dose", "Schreibweise der Schnell-Eingabe (Issue #345)")
     }
 
     // MARK: A7-T13 – Prüfreihenfolge
