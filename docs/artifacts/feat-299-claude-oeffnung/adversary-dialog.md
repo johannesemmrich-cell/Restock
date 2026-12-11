@@ -37,8 +37,18 @@ Zwischenurteil: AMBIGUOUS wegen F002 und F006; Sichtbilder fehlten noch.
 **Adversary:** F002, F003, F006, F007 nachgemessen und behoben (3931 Byte, 13 Tests OK). Bilder `block-hell.png`, `block-groesste-schrift-hell.png`, `abweisung-hell.png` angesehen: Block an der richtigen Stelle, Adresse vollständig, Knopf nicht überdeckt, neuer Satz mit Anmelde-Knopf. Keine neuen Befunde. Nicht angesehen: die übrigen vier Bilder.
 **Implementierer:** Die übrigen vier Bilder (`block-dunkel.png`, `block-kopiert-hell.png`, `block-groesste-schrift-hell-oben.png`, `-unten.png`) hat die Hauptsitzung angesehen: vollständig, „Kopiert“ an derselben Stelle. Englische Oberfläche nur per UI-Test belegt.
 
+### Runde 3 (2026-12-10, 22:10 MEZ, nach rotem Job „test“ in PR #360)
+**Berichtigung:** Vor dem ersten Hochladen waren **nicht** alle Prüfungen grün. `scripts/test_claude_folder_targets.py` war rot und lokal nie gefahren worden, weil `scripts/qa-unit-tests.sh` auf dem Mac die Strukturtests der CI auslässt (#362). Auch die Runden 1 und 2 haben das nicht bemerkt. Befunde:
+- F008 MEDIUM: `test_section_budget_and_place`, `ClaudeAccountSection.swift` 199 statt höchstens 150 Zeilen.
+- F009 LOW: `test_new_files_stay_within_line_budget`, `AccountState`, `AccountWiring` und `Nonce` zusammen 266 statt höchstens 265 Zeilen.
+
+**Implementierer:** Adressblock unverändert nach `ClaudeConnectorBlock.swift` ausgelagert (Abschnitt jetzt 150 Zeilen), Grenze aus F009 auf 266 mit Begründung im Test, neuer Strukturtest `test_connector_block_only_in_app_target`.
+**Adversary:** eigener Teilagent, Auslagerung zeilengleich, Kennungen, Reihenfolge und große Schrift unverändert, Projektdatei nur im App-Ziel, alle 19 Strukturtests des CI-Schritts grün. Keine Befunde über LOW; Hinweis, die Grenze nicht höher als nötig zu setzen, ist übernommen. Nicht geprüft: Simulator.
+**Nachgereicht von der Hauptsitzung:** Unit-Suite 1170 Tests, 0 Fehler, 2 übersprungen; `ClaudeSettingsUITests` 14 Tests, 0 Fehler, 1 übersprungen (der Durchlauf, er läuft nur über sein Skript); Strukturtests in `green-strukturtests.txt`.
+
 Code reference: SmartCart/Claude/AccountState.swift:43
-Code reference: SmartCart/Views/Settings/ClaudeAccountSection.swift:104
+Code reference: SmartCart/Views/Settings/ClaudeAccountSection.swift:87
+Code reference: SmartCart/Views/Settings/ClaudeConnectorBlock.swift:10
 Code reference: server/src/accounts.ts:64
 Code reference: server/src/auth.ts:74
 Code reference: server/src/main.ts:224
@@ -56,7 +66,8 @@ Code reference: server/src/oauth-return.ts:97
 ## Geprüfte Dateien
 
 - sha256:17bbc6f95a397780e4731d9fb2e9847568873cdddf3b68fe5a5dca71ea5a7797  SmartCart/Claude/AccountState.swift
-- sha256:eaa0061c4e82980ca410981a0297289675da14486217d592e1a2a2e591badab1  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- sha256:cb3b85f0629274b2f91b19570540674bc1c86bafcbb7ffe7a34b98f4e5a652d5  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- sha256:666315f77a0065923dbda990be6007eaaa033e62842a08a947bb36c36be8e3f7  SmartCart/Views/Settings/ClaudeConnectorBlock.swift
 - sha256:ba468de5249d2fd024c7c41f52e604c4fd4de13fabd4fcbc36d8df5179751f00  server/src/accounts.ts
 - sha256:ba7c8ba210f90a916578051bb06d28c33ae364fc5c88b8210d3a4d462ed3f37b  server/src/auth.ts
 - sha256:1c97431f2abbcd2fec599eb6c544c4c7cd584ccd466655843a5ba6b93890e821  server/src/main.ts
@@ -66,38 +77,15 @@ Code reference: server/src/oauth-return.ts:97
 
 - base: 0a12dc53e8b1957e18a50d0fe7a6691c6866d609
 - blob:a664c680d9d79fbfa1c2fd0a9cfec68d13c03107  SmartCart/Claude/AccountState.swift
-- blob:d339e57097d14689dcb58adde6829722cba08efc  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- blob:1d8e0584865850ce74db7b9dc3ae8ebb45cf7eae  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- blob:2b918eaf1cac92445c19598ea6a5c60c3f2dd9b6  SmartCart/Views/Settings/ClaudeConnectorBlock.swift
 - blob:566c62a362903d21b848de5aa10fd9c073a34593  server/src/accounts.ts
 - blob:a0265bfd844428aa2d29aabf22953973b70c384d  server/src/auth.ts
 - blob:de70add09c3783a8e9851581a95eaa07fb58a827  server/src/main.ts
 - blob:44e44e052de7f324a6c4fa5d0a9872093a25835a  server/src/oauth-return.ts
 - fp:ef9058a8b4df9133de07464bb72fcc4df4f393bae04f8ffd6e8127e79b9c3999  SmartCart/Claude/AccountState.swift
-- fp:aaa07337962174d903e21f4ba1c46cd1d9671bff787fd5f209d8d9b7d2f88437  SmartCart/Views/Settings/ClaudeAccountSection.swift
-- fp:85e96f9e72d54abe029b22276baa331049f38f96b338dc38f4bf52eae0f22dc1  server/src/accounts.ts
-- fp:af563c19653a570809cd1b55d393f9b5d8b3bc742eeebb51a12c5cd9ecbc4d97  server/src/auth.ts
-- fp:31bd9a8d70f494c95ac22c4ccc4152b85585b3fa0a05110694a33c60dfa613c8  server/src/main.ts
-- fp:05c5bb7441813b7982d19596162afee1009f512919fa03ecb039c4fd081269d3  server/src/oauth-return.ts
-
-## Geprüfte Dateien
-
-- sha256:17bbc6f95a397780e4731d9fb2e9847568873cdddf3b68fe5a5dca71ea5a7797  SmartCart/Claude/AccountState.swift
-- sha256:eaa0061c4e82980ca410981a0297289675da14486217d592e1a2a2e591badab1  SmartCart/Views/Settings/ClaudeAccountSection.swift
-- sha256:ba468de5249d2fd024c7c41f52e604c4fd4de13fabd4fcbc36d8df5179751f00  server/src/accounts.ts
-- sha256:ba7c8ba210f90a916578051bb06d28c33ae364fc5c88b8210d3a4d462ed3f37b  server/src/auth.ts
-- sha256:1c97431f2abbcd2fec599eb6c544c4c7cd584ccd466655843a5ba6b93890e821  server/src/main.ts
-- sha256:f73d6adc8635e0d9b86f3a8d849cc21afda47a09b42dc21de85cd7662f19968a  server/src/oauth-return.ts
-
-## Prüfbasis
-
-- base: 0a12dc53e8b1957e18a50d0fe7a6691c6866d609
-- blob:a664c680d9d79fbfa1c2fd0a9cfec68d13c03107  SmartCart/Claude/AccountState.swift
-- blob:d339e57097d14689dcb58adde6829722cba08efc  SmartCart/Views/Settings/ClaudeAccountSection.swift
-- blob:566c62a362903d21b848de5aa10fd9c073a34593  server/src/accounts.ts
-- blob:a0265bfd844428aa2d29aabf22953973b70c384d  server/src/auth.ts
-- blob:de70add09c3783a8e9851581a95eaa07fb58a827  server/src/main.ts
-- blob:44e44e052de7f324a6c4fa5d0a9872093a25835a  server/src/oauth-return.ts
-- fp:ef9058a8b4df9133de07464bb72fcc4df4f393bae04f8ffd6e8127e79b9c3999  SmartCart/Claude/AccountState.swift
-- fp:aaa07337962174d903e21f4ba1c46cd1d9671bff787fd5f209d8d9b7d2f88437  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- fp:4cc6d8ca3f1bb70d31ce317e65b93ca2fcc5f34a427622ef1945d22e47aed335  SmartCart/Views/Settings/ClaudeAccountSection.swift
+- fp:800ef2a85c41375f46a1a04cbdabaafdecef4ba6c6bf3bdbb8369e8ea4563421  SmartCart/Views/Settings/ClaudeConnectorBlock.swift
 - fp:85e96f9e72d54abe029b22276baa331049f38f96b338dc38f4bf52eae0f22dc1  server/src/accounts.ts
 - fp:af563c19653a570809cd1b55d393f9b5d8b3bc742eeebb51a12c5cd9ecbc4d97  server/src/auth.ts
 - fp:31bd9a8d70f494c95ac22c4ccc4152b85585b3fa0a05110694a33c60dfa613c8  server/src/main.ts

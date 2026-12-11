@@ -1,0 +1,60 @@
+Strukturtests des CI-Schritts, 2026-12-11 08:20 CET, auf main 26ce6a9 zusammengeführt
+OK — PriceCatalogEntries.swift entspricht catalog.json
+== scripts/test_ci_path_filter.py
+Ran 21 tests in 0.194s
+OK
+== scripts/test_ci_release_build.py
+Ran 5 tests in 0.031s
+OK
+== scripts/test_ci_share_extension.py
+Ran 7 tests in 0.029s
+OK
+== scripts/test_ci_ui_retry.py
+Ran 8 tests in 0.074s
+OK
+== scripts/test_price_catalog_build.py
+Ran 7 tests in 0.007s
+OK
+== scripts/test_open_prices_medians.py
+Ran 5 tests in 0.002s
+OK
+== scripts/test_ui_tests_discard_community_prices.py
+Ran 5 tests in 0.003s
+OK
+== scripts/test_inmemory_containers_no_cloudkit.py
+Ran 3 tests in 0.004s
+OK
+== scripts/test_asc_texts.py
+Ran 13 tests in 0.004s
+OK
+== scripts/test_asc_scripts.py
+Ran 30 tests in 1.555s
+OK
+== scripts/test_asc_check.py
+Ran 71 tests in 0.080s
+OK
+== scripts/test_asc_crashes.py
+Ran 16 tests in 0.274s
+OK
+== scripts/test_asc_crashes_workflow.py
+Ran 7 tests in 0.007s
+OK
+== scripts/test_asc_offer_codes.py
+Ran 18 tests in 0.014s
+OK
+== scripts/test_claude_folder_targets.py
+Ran 35 tests in 0.409s
+OK
+== scripts/test_header_image.py
+Ran 6 tests in 0.003s
+OK
+== scripts/test_claude_contract.py
+Ran 8 tests in 0.010s
+OK
+== scripts/test_keine_schluessel_im_repo.py
+Ran 6 tests in 0.819s
+OK
+== scripts/test_testflight_workflow.py
+Ran 17 tests in 0.133s
+OK
+gesamt exit 0
