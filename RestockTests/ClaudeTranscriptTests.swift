@@ -389,6 +389,24 @@ final class ClaudeTranscriptTests: XCTestCase {
         XCTAssertEqual(made.stores.first?.openCount, 0)
     }
 
+    /// #346 / AC-2, AC-3: Ohne eigenes Datum (per Abgleich abgehakt) zählt `lastModified`; ein eigenes Datum hat Vorrang.
+    func testRecentlyCompletedWithoutDateUsesLastModified() throws {
+        let lidl = store("Lidl")
+        func done(_ name: String, completed: Double?, modified: Double) -> ShoppingItem {
+            let made = item(name, in: lidl)
+            made.isCompleted = true
+            made.completedDate = completed.map { now.addingTimeInterval(-$0 * 3600) }
+            made.lastModified = now.addingTimeInterval(-modified * 3600)
+            return made
+        }
+        let made = make(stores: [lidl], items: [
+            done("Fremd alt", completed: nil, modified: 7 * 24 + 1), done("Fremd", completed: nil, modified: 2),
+            done("Eigen", completed: 5, modified: 1), done("Eigen alt", completed: 8 * 24, modified: 1),
+        ])
+        XCTAssertEqual(made.recentlyCompleted.map(\.name), ["Fremd", "Eigen"])
+        XCTAssertEqual(made.recentlyCompleted.map(\.completedAt), [now.addingTimeInterval(-2 * 3600), now.addingTimeInterval(-5 * 3600)])
+    }
+
     /// F001 (Gegenprüfung): Der fällige Tag ist der Kalendertag der App, geschrieben als 00:00 UTC.
     func testDueSinceIsLocalDayAsUTCMidnight() throws {
         let lidl = store("Lidl")

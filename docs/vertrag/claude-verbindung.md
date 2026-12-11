@@ -55,7 +55,8 @@ alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB.
   `add_items` auf diesem Gerät, siehe „Absender“).
 - `recentlyCompleted`: Artikel, die in den letzten 7 Tagen vor `generatedAt` abgehakt wurden, jüngste zuerst. Je Eintrag
   `id`, `storeID` (optional), `name`, `completedAt`, `lastModified`. Sie sind nötig, damit Claude ein Abhaken
-  zurücknehmen kann (`uncheck`).
+  zurücknehmen kann (`uncheck`). Hat ein anderes Mitglied eines geteilten Ladens abgehakt, ist `completedAt` der
+  Änderungszeitpunkt des Artikels (`lastModified`), weil der Abgleich kein eigenes Abhakdatum trägt.
 - `dueSoon`: fällige Nachkäufe, genau die des Banners „Bald nachkaufen“ (dieselben Filter: ausgeblendet, „Hab noch“,
   schon auf der Liste). Je Eintrag `name`, `storeID` (der Laden, den die App für diesen Artikel wählen würde; fehlt, wenn
   sie keinen wählt) und `dueSince` (der Tag, ab dem der Nachkauf fällig ist; liegt bei „bald fällig“ bis zum Ende des

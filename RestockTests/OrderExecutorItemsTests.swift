@@ -307,6 +307,33 @@ import XCTest
         XCTAssertEqual(pushedStores, [[market.id]])
     }
 
+    // MARK: #346 – uncheck eines per Abgleich abgehakten Artikels
+
+    /// #346 / AC-6, ganze Kette: fremdes Abhaken per Abgleich → Abschrift → Claudes Auftrag mit Kennung und Stand aus der Abschrift.
+    func testClaudeReopensRemoteCheckOff() async throws {
+        let market = try store("A7-Markt")
+        let item = try seed("Milch", in: market)
+        SyncCoordinator.shared.modelContext = container.mainContext
+        await SyncCoordinator.shared.apply(
+            items: [SharedItemData(
+                id: item.id, name: "Milch", category: "", categoryManuallySet: false, quantity: "1", quantityAmount: 1, unit: "",
+                isCompleted: true, isUrgent: false, note: "", assignedTo: "", addedBy: "", completedBy: "Ben",
+                lastModified: nowValue.addingTimeInterval(-3600), hasPhoto: false
+            )],
+            members: [], modifiedAt: nil, to: market
+        )
+        XCTAssertTrue(item.isCompleted)
+        let made = ClaudeTranscript.make(stores: [market], items: try items(), records: [], now: nowValue, banner: .init())
+        let entry = try XCTUnwrap(made.recentlyCompleted.first, "fremd abgehakter Artikel fehlt in der Abschrift")
+
+        let result = try await run(OrderFixtures.itemOrder(
+            kind: "uncheck", itemID: try XCTUnwrap(UUID(uuidString: entry.id)), expected: OrderFixtures.stamp(entry.lastModified)
+        ))
+
+        assertDone(result, item.id, "uncheck")
+        XCTAssertFalse(item.isCompleted)
+    }
+
     // MARK: A7-T4 / A7-T5 / A7-T6 – update_item
 
     func testA7T4_UpdateItemExampleChangesQuantityUnitNoteAndUrgent() async throws {
