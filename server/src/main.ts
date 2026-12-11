@@ -17,7 +17,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import type { AuthInfo, McpHttpHandler, OAuthTokenVerifier } from "@modelcontextprotocol/server";
-import { allowedSubsFromEnv, resolveSession } from "./accounts.ts";
+import { type Door, doorFromEnv, isDoor, resolveSession } from "./accounts.ts";
 import { transcriptRoute } from "./app-routes.ts";
 import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
 import { deviceRoute } from "./app-device.ts";
@@ -40,8 +40,8 @@ export type Route = (request: Request) => Promise<Response>;
 export type StartOptions = {
   databaseUrl: string; port: number; host?: string; migrationsDir: string; retryMs?: number; maxAttempts?: number;
   now?: () => number; applicationName?: string; extraRoutes?: Record<string, Route>;
-  // The door is mandatory: the list of Apple subs that may get an account. config: Apple's settings, without them /auth/apple answers 503.
-  auth: { allowedSubs: ReadonlySet<string>; config?: AppleConfig; fetch?: typeof fetch };
+  // The door is mandatory: a list of Apple subs, or open with a cap on new accounts (#299). config: Apple's settings, without them /auth/apple answers 503.
+  auth: { allowedSubs: Door; config?: AppleConfig; fetch?: typeof fetch };
   // The issuer and the door /mcp. publicUrl: the service's public origin (issuer, resource); keys: without them the issuer answers
   // 503 and no token is valid. verifier, interaction and appleReturn replace the product's own (tests).
   oauth?: { publicUrl?: string; keys?: OAuthKeys; fetch?: typeof fetch; verifier?: OAuthTokenVerifier; interaction?: Interaction;
@@ -221,7 +221,7 @@ export const ROUTES: Record<string, (deps: RouteDeps) => Route> = {
 export async function start(options: StartOptions): Promise<Running> {
   const { databaseUrl, port, host = "127.0.0.1", migrationsDir, retryMs = 2000, maxAttempts = 60 } = options;
   // The door is mandatory: refused before pool and port, the message names no value.
-  if (!(options.auth?.allowedSubs instanceof Set)) throw new Error("allowedSubs");
+  if (!isDoor(options.auth?.allowedSubs)) throw new Error("allowedSubs");
   // OAuth keys without a public address would make the issuer guess its own origin: refused before pool and port.
   if (options.oauth?.keys !== undefined && options.oauth.publicUrl === undefined) throw new Error("PUBLIC_URL");
   const pool = createPool(databaseUrl, options.applicationName);
@@ -293,7 +293,7 @@ function interactionFor(options: StartOptions, pool: pg.Pool, now: () => Date, k
   return appleInteraction({ pool, config, publicUrl, now, fallback: productInteraction, keys, log: logError, consent: { publicUrl, log: logError } });
 }
 
-// Apple's way back, under exactly the conditions of appleInteraction; a handed-in one wins (tests). The door is the same list
+// Apple's way back, under exactly the conditions of appleInteraction; a handed-in one wins (tests). The door is the same
 // as for the app's sign-in.
 function returnFor(options: StartOptions, pool: pg.Pool, now: () => Date, keys: KeyLookup | undefined): ReturnHandler | undefined {
   const { publicUrl = "", interaction, appleReturn: handedIn } = options.oauth ?? {};
@@ -327,19 +327,19 @@ function mountIssuer(options: StartOptions, pool: pg.Pool, isReady: () => boolea
   return { handle, provider };
 }
 
-// The door's list and Apple's settings, read before pool and port. An invalid or missing value ends the process with exit 1 and the
+// The door and Apple's settings, read before pool and port. An invalid or missing value ends the process with exit 1 and the
 // message names only the variable. No Apple settings at all is allowed (then /auth/apple answers 503), half of them is not.
 const APPLE_VARS = ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_IDS", "APPLE_PRIVATE_KEY", "APPLE_TOKEN_KEY", "APPLE_WEB_CLIENT_ID"];
 export function appleConfigFromEnv(env: NodeJS.ProcessEnv): AppleConfig | undefined {
   if (APPLE_VARS.every((name) => !env[name]?.trim())) return undefined;
   return loadAppleConfig(env);
 }
-function authFromEnvOrExit(): { allowedSubs: ReadonlySet<string>; config?: AppleConfig } {
-  let allowedSubs: ReadonlySet<string>;
+function authFromEnvOrExit(): { allowedSubs: Door; config?: AppleConfig } {
+  let allowedSubs: Door;
   try {
-    allowedSubs = allowedSubsFromEnv(process.env);
-  } catch {
-    logError("allowed subs missing or invalid: ALLOWED_APPLE_SUBS");
+    allowedSubs = doorFromEnv(process.env);
+  } catch (error) {
+    logError(`door invalid: ${(error as Error).message}`);
     process.exit(1);
   }
   try {

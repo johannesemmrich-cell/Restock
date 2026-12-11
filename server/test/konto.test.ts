@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import type pg from "pg";
-import { admit, allowedSubsFromEnv, createSession, deleteAccount, endSession, findOrCreate, resolveSession } from "../src/accounts.ts";
+import * as accounts from "../src/accounts.ts";
+import { admit, createSession, deleteAccount, endSession, findOrCreate, resolveSession } from "../src/accounts.ts";
 import { encryptToken, storeRefreshToken } from "../src/apple-vault.ts";
 import { migrate } from "../src/migrate.ts";
 import { start } from "../src/main.ts";
@@ -44,19 +45,113 @@ test("AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehende
   assert.equal(await admit(pool, "sub-a", new Set(["sub-b"])), null, "bestehendes Konto, Kennung nicht mehr auf der Liste");
 });
 
-test("AC-5: allowedSubsFromEnv verlangt eine Liste und nennt nie einen Wert", () => {
-  for (const env of [{}, { ALLOWED_APPLE_SUBS: "" }, { ALLOWED_APPLE_SUBS: "   " }]) {
-    assert.throws(() => allowedSubsFromEnv(env), (error: Error) => error.message === "ALLOWED_APPLE_SUBS" && !String(error.stack).includes("   "), JSON.stringify(env));
+// Issue #299: die offene Tür mit Tagesgrenze neuer Konten; Muster aus henemm/loose-ends (server/test/accounts.test.ts @ bf1fccf).
+const open = (perDay: number) => ({ open: true as const, perDay });
+const age = (pool: pg.Pool, hours: number, where = "true") =>
+  pool.query(`UPDATE accounts SET created_at = now() - make_interval(hours => $1) WHERE ${where}`, [hours]);
+
+test("#299 T1/AC-2, AC-3: offene Tür lässt jede Kennung ein, bis die Grenze erreicht ist; danach null und nichts geschrieben", async (t) => {
+  const pool = await migrated(t);
+  const ids = [];
+  for (const sub of ["sub-1", "sub-2", "sub-3"]) ids.push(await accounts.admit(pool, sub, open(3)));
+  for (const id of ids) assert.equal(typeof id, "string");
+  assert.equal(new Set(ids).size, 3);
+  const before = (await pool.query("SELECT * FROM accounts ORDER BY id")).rows;
+  assert.equal(await accounts.admit(pool, "sub-4", open(3)), null);
+  assert.deepEqual((await pool.query("SELECT * FROM accounts ORDER BY id")).rows, before, "Abweisung hat geschrieben");
+});
+
+test("#299 T2/AC-4: ein Bestandskonto kommt auch über der Grenze hinein", async (t) => {
+  const pool = await migrated(t);
+  const first = await accounts.admit(pool, "sub-1", open(2));
+  await accounts.admit(pool, "sub-2", open(2));
+  assert.equal(await accounts.admit(pool, "sub-3", open(2)), null);
+  assert.equal(await accounts.admit(pool, "sub-1", open(2)), first);
+  assert.equal(await accounts.admit(pool, "sub-1", open(1)), first, "auch weit über der Grenze");
+  assert.equal(await count(pool, "accounts"), 2);
+});
+
+test("#299 T3/AC-2: gezählt wird gleitend über 24 Stunden, gelöschte Konten zählen nicht", async (t) => {
+  const pool = await migrated(t);
+  await findOrCreate(pool, "sub-alt-1");
+  const gone = await findOrCreate(pool, "sub-alt-2");
+  await age(pool, 23);
+  assert.equal(await accounts.admit(pool, "sub-neu-1", open(2)), null, "23 Stunden alte Konten zählen");
+  await age(pool, 25);
+  assert.equal(typeof (await accounts.admit(pool, "sub-neu-1", open(2))), "string", "25 Stunden alte Konten zählen nicht");
+  await age(pool, 23, "apple_sub LIKE 'sub-alt-%'");
+  assert.equal(await accounts.admit(pool, "sub-neu-2", open(3)), null);
+  assert.equal((await deleteAccount(pool, gone)).deleted, true);
+  assert.equal(typeof (await accounts.admit(pool, "sub-neu-2", open(3))), "string", "ein gelöschtes Konto macht seinen Platz frei");
+});
+
+test("#299 T4/AC-4: gleichzeitig entstehen genau so viele Konten wie erlaubt, dieselbe Kennung ergibt ein Konto", async (t) => {
+  const pool = await migrated(t);
+  (pool as unknown as { options: { max: number } }).options.max = 16;
+  const results = await Promise.all(Array.from({ length: 12 }, (_, i) => accounts.admit(pool, `sub-${i}`, open(5))));
+  assert.equal(results.filter((id) => typeof id === "string").length, 5, JSON.stringify(results));
+  assert.equal(results.filter((id) => id === null).length, 7);
+  assert.equal(await count(pool, "accounts"), 5);
+
+  const fresh = await migrated(t);
+  (fresh as unknown as { options: { max: number } }).options.max = 16;
+  const same = await Promise.all(Array.from({ length: 8 }, () => accounts.admit(fresh, "sub-gleich", open(5))));
+  assert.equal(new Set(same).size, 1);
+  assert.equal(typeof same[0], "string");
+  assert.equal(await count(fresh, "accounts"), 1);
+});
+
+test("#299 T5/AC-3: nach Ablehnungen ist keine Verbindung und keine Transaktion offen", async (t) => {
+  const pool = await migrated(t);
+  assert.equal(typeof (await accounts.admit(pool, "sub-1", open(1))), "string");
+  for (let i = 0; i < 3; i++) assert.equal(await accounts.admit(pool, `sub-neu-${i}`, open(1)), null);
+  assert.equal(pool.waitingCount, 0);
+  assert.equal(pool.idleCount, pool.totalCount, "jede Verbindung zurück im Pool");
+  // Je Verbindung: außerhalb einer Transaktion ist now() der Beginn genau dieser Anweisung.
+  const clients = await Promise.all(Array.from({ length: pool.totalCount }, () => pool.connect()));
+  try {
+    for (const client of clients) {
+      assert.equal((await client.query("SELECT now() = statement_timestamp() AS outside")).rows[0].outside, true, "offene Transaktion");
+    }
+  } finally {
+    for (const client of clients) client.release();
   }
-  for (const value of ["a,,b", "a,", ",a", "*", "a,*", " , "]) {
-    assert.throws(() => allowedSubsFromEnv({ ALLOWED_APPLE_SUBS: value }), (error: Error) => {
-      assert.equal(error.message, "ALLOWED_APPLE_SUBS");
-      assert.ok(!String(error.stack).includes("a,"), "Wert im Stack");
+});
+
+test("#299 T6/AC-5: doorFromEnv verlangt eine Liste oder „*“ und nennt nie einen Wert", () => {
+  const read = (subs?: string, perDay?: string) => accounts.doorFromEnv({
+    ...(subs === undefined ? {} : { ALLOWED_APPLE_SUBS: subs }), ...(perDay === undefined ? {} : { NEW_ACCOUNTS_PER_DAY: perDay }),
+  });
+  const refuses = (variable: string, subs?: string, perDay?: string) => {
+    const label = `${subs} / ${perDay}`;
+    assert.throws(() => read(subs, perDay), (error: Error) => {
+      assert.equal(error.message, variable, label);
+      // Der Stack trägt keine Rahmen: also auch kein Bruchstück eines Werts.
+      assert.equal(error.stack, `Error: ${variable}`, label);
       return true;
-    }, value);
+    }, label);
+  };
+  assert.deepEqual(read("a, b ,c"), new Set(["a", "b", "c"]));
+  assert.deepEqual(read("nur-eine"), new Set(["nur-eine"]));
+  assert.deepEqual(read("nur-eine", " "), new Set(["nur-eine"]));
+  assert.deepEqual(read("*"), open(20));
+  assert.deepEqual(read(" * "), open(20));
+  assert.deepEqual(read("*", ""), open(20));
+  assert.deepEqual(read("*", "1"), open(1));
+  assert.deepEqual(read("*", "10000"), open(10000));
+  for (const subs of [undefined, "", "   ", "a,,b", "a,", ",a", "*,a", "a,*", "**,", " , "]) refuses("ALLOWED_APPLE_SUBS", subs);
+  for (const perDay of ["0", "-1", "1.5", "zwanzig", "10001", "1e2", "0x10", " 5x"]) refuses("NEW_ACCOUNTS_PER_DAY", "*", perDay);
+  refuses("NEW_ACCOUNTS_PER_DAY", "sub-a", "5");
+  refuses("ALLOWED_APPLE_SUBS", undefined, "5");
+});
+
+test("#299 T9/AC-5: start() nimmt nur eine Liste oder eine offene Tür mit gültiger Grenze, sonst wirft es vor Pool und Port", async () => {
+  for (const allowedSubs of [undefined, null, "*", {}, { open: true }, { open: true, perDay: 0 }, { open: false, perDay: 5 }]) {
+    await assert.rejects(
+      start({ databaseUrl: "postgres://x@127.0.0.1:1/x", port: 0, migrationsDir: migrations, auth: { allowedSubs } } as never),
+      (error: Error) => error.message === "allowedSubs", JSON.stringify(allowedSubs),
+    );
   }
-  assert.deepEqual(allowedSubsFromEnv({ ALLOWED_APPLE_SUBS: "a, b ,c" }), new Set(["a", "b", "c"]));
-  assert.deepEqual(allowedSubsFromEnv({ ALLOWED_APPLE_SUBS: "nur-eine" }), new Set(["nur-eine"]));
 });
 
 test("AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird", async () => {

@@ -39,7 +39,7 @@ TEST_FILES = {
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 # 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260), #342: sessionEpoch (+3).
-# #347: einsetzbares Ledger mit zwei Aufrufen (+8, Stand 271), dazu 3 Zeilen für #299 (PR #360).
+# #347: einsetzbares Ledger mit zwei Aufrufen (+8, Stand 271), dazu 3 Zeilen für #299 (PR #360): `connectorAddress`, gehört hierher, weil nur AccountState den Client mit der Dienstadresse hält.
 MAX_A2_LINES = 274
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
@@ -218,6 +218,11 @@ class ClaudeSettingsSectionTests(unittest.TestCase):
                     self.assertTrue(inside, f"{name} fehlt in {target}")
                 else:
                     self.assertFalse(inside, f"{target} kompiliert {name}")
+
+    # #299: der Adressblock liegt in einer eigenen Ansicht, nur im App-Ziel.
+    def test_connector_block_only_in_app_target(self):
+        owners = [t for t in TARGETS if "ClaudeConnectorBlock.swift" in self.sources.get(t, set())]
+        self.assertEqual(owners, ["Restock"])
 
     # T18 (AC-10, AC-12)
     def test_authentication_services_only_in_section(self):
@@ -624,12 +629,6 @@ class ResultLedgerStructureTests(unittest.TestCase):
         self.assertFalse("Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)" in text, "Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)")
         self.assertFalse("schreiben **weder Ledger noch Kennungsliste**" in text, "schreiben **weder Ledger noch Kennungsliste**")
 
-    def test_343_t17_contracts_and_server_untouched(self):
-        if _git("rev-parse", "--verify", "origin/main") is None:
-            self.skipTest("origin/main nicht verfügbar")
-        diff = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "contracts/claude", "server"],
-                              cwd=R, capture_output=True, text=True, check=True).stdout.strip()
-        self.assertEqual(diff, "", f"contracts/claude oder server im Diff: {diff}")
 
 
 class AccountOwnerStructureTests(unittest.TestCase):

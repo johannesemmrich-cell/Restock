@@ -44,6 +44,9 @@ enum AccountError: Error, Equatable {
         status = Self.storedToken(in: store) == nil ? .signedOut : .signedIn
     }
 
+    /// Die Adresse für den Connector in Claude (#299), aus derselben Dienstadresse wie alle Dienstwege.
+    var connectorAddress: String { client.baseURL.appending(path: "mcp").absoluteString }
+
     /// Beginnt eine Anmeldung und liefert die gehashte Nonce für Apple. Nur aus `signedOut`, `notAllowed`, `retryLater`.
     func beginSignIn() throws -> String {
         guard [.signedOut, .notAllowed, .retryLater].contains(status) else { throw AccountError.notPossibleNow }

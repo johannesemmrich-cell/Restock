@@ -1,6 +1,6 @@
 // Aus dem Healthy-Habits-Dienst (server/src/auth.ts @ d3888a1, dort aus loose-ends @ 24a6da6); angepasst: allowedSubs ist Pflicht (kein „erstes Konto“); #295: logout löscht mit X-Device die Gerätezeile
 import type pg from "pg";
-import { admit, createSession, type Deletion, deleteAccount, endSession, resolveSession } from "./accounts.ts";
+import { admit, createSession, type Deletion, deleteAccount, type Door, endSession, resolveSession } from "./accounts.ts";
 import { type AppleConfig, type KeyLookup, verifyIdentityToken } from "./apple.ts";
 import { redeemCode, revokeToken } from "./apple-client.ts";
 import { decryptToken, encryptToken, storeRefreshToken } from "./apple-vault.ts";
@@ -8,10 +8,10 @@ import { dropDevice, isDeviceId } from "./devices.ts";
 import type { Route } from "./main.ts";
 
 // log gets only the fixed events "account refused", "apple revoke skipped" and "apple revoke failed"; silent without it.
-// allowedSubs: the door's list (admit), mandatory: only these Apple subs get an account.
+// allowedSubs: the door (admit), mandatory: a list of Apple subs, or open with a cap on new accounts per day.
 export type AuthDeps = {
   pool: pg.Pool; config?: AppleConfig; keys?: KeyLookup; fetch: typeof fetch; now: () => number; log?: (event: string) => void;
-  allowedSubs: ReadonlySet<string>;
+  allowedSubs: Door;
 };
 type Login = { identityToken: string; nonce: string; code: string };
 

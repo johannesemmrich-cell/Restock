@@ -647,8 +647,10 @@ unterscheidbar (Genauigkeit der Abschrift).
 
 Der Dienst ist OAuth-2.1-Aussteller und zugleich die geschützte Ressource `<PUBLIC_URL>/mcp`. claude.ai meldet sich mit einem
 Client ID Metadata Document an (kein Client-Geheimnis, PKCE mit S256 ist Pflicht), der Nutzer meldet sich im Browser mit Apple an und
-sieht die Zustimmungsseite. Die Apple-Kennung ist dieselbe wie bei der App-Anmeldung, also dasselbe Konto; eine Kennung, die nicht auf
-`ALLOWED_APPLE_SUBS` steht, bekommt kein Token. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
+sieht die Zustimmungsseite. Die Apple-Kennung ist dieselbe wie bei der App-Anmeldung, also dasselbe Konto; eine Kennung, die die Tür
+abweist, bekommt kein Token. Die Tür (#299) ist `ALLOWED_APPLE_SUBS`: entweder eine Liste von Apple-Kennungen oder `*` für jedes
+Apple-Konto, dann mit höchstens `NEW_ACCOUNTS_PER_DAY` neuen Konten in 24 Stunden (Vorgabe 20); Bestandskonten kommen dabei auch
+über der Grenze hinein. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
 Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 
 | Weg | Wer ruft | Kurz |

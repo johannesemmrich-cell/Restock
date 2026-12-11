@@ -12,7 +12,7 @@ Einkaufszettel,Kassenbon,Preise,Supermarkt,Läden,Menüplan,Barcode,Ausgaben,Hau
 
 ## promotional_text
 
-Schreib auf, was fehlt. Restock sortiert es in den passenden Laden und lernt deinen Weg durch den Markt.
+Schreib auf, was fehlt. Restock sortiert es in den passenden Laden und lernt deinen Weg durch den Markt. Neu: Fülle deine Listen mit Claude.
 
 ## description
 
@@ -38,6 +38,9 @@ Teile einen Laden mit Familie oder Mitbewohnern; alle sehen dieselbe Liste.
 
 IMMER ZUR HAND
 Per Siri hinzufügen, vom Widget aus abhaken, die Live Activity zeigt dir im Laden den Fortschritt. Der iCloud-Abgleich hält deine eigenen Geräte auf demselben Stand.
+
+MIT CLAUDE, WENN DU WILLST
+Melde dich in den Einstellungen mit Apple an und füge Restock in Claude als Connector hinzu (Adresse: https://restock.henemm.com/mcp). Dann kann Claude die Zutaten eines Rezepts auf deine Listen setzen, abhaken, Mengen ändern und dir sagen, was noch fehlt. Jede Änderung führt die App auf deinem iPhone aus. Dafür brauchst du kein Restock Pro. Nur wenn du dich dafür anmeldest, liegt eine Abschrift deiner Listen auf unserem Server in Deutschland; „Konto löschen“ in der App entfernt sie.
 
 RESTOCK PRO
 Rezeptplan und Ausgaben-Analyse gibt es mit Restock Pro: monatlich, jährlich oder einmalig als Lifetime-Kauf. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ablauf in den Apple-ID-Einstellungen gekündigt werden. Käufe lassen sich dort verwalten und wiederherstellen.

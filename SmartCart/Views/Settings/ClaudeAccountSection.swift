@@ -84,6 +84,7 @@ struct ClaudeAccountSection: View {
         LabeledContent(String(localized: "settings.claude.row.lastSync"), value: Self.lastSyncText(account.lastSync))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("claude.lastSyncRow")
+        ClaudeConnectorBlock(address: account.connectorAddress)
         textButton("settings.claude.signOut") { Task { await account.signOut() } }
         textButton("settings.claude.delete") { confirmsDelete = true }
             .alert(String(localized: "settings.claude.dialog.title"), isPresented: $confirmsDelete) {

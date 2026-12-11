@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adresse für Claude in Restock</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mut:light-dark(#5d5d5d,#a8a8a8);--rule:light-dark(#e4e4e4,#2c2c2c);--mark:light-dark(#666f38,#a7ae6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:40px 0 6px}
+p.lead{max-width:68ch;color:var(--mut);margin:0}
+p.note{max-width:68ch;color:var(--mut);margin:4px 0 18px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mark);margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0;width:330px;max-width:100%}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+img.shot{width:100%;border-radius:28px;border:1px solid var(--rule);display:block}
+.ph{border-radius:28px;padding:18px 14px 20px;border:1px solid var(--rule);font-size:15px;line-height:1.35;background:var(--cv);color:var(--tx)}
+.light{--cv:#f5f2e9;--sf:#fdfbf4;--ac:#666f38;--tx:#201d16;--se:#6f6a5b;--sep:#e6e1d2;--btn:#000;--btx:#fff}
+.dark{--cv:#141310;--sf:#1d1c16;--ac:#a7ae6b;--tx:#ebe7da;--se:#a29b8a;--sep:#2e2c24;--btn:#fff;--btx:#000}
+.hd{font-size:13px;font-weight:600;color:var(--se);letter-spacing:.04em;margin:6px 14px 6px}
+.grp{background:var(--sf);border-radius:18px;overflow:hidden}
+.it{padding:12px 14px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.it:first-child,.blk:first-child,.step:first-child{border-top:0}
+.it .v,.chev{color:var(--se);text-align:right}
+.lnk{color:var(--ac)}
+.ft{font-size:13px;color:var(--se);margin:8px 14px 0}
+.apple{background:var(--btn);color:var(--btx);border-radius:9px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;margin:10px 14px}
+.blk{padding:13px 14px;border-top:1px solid var(--sep)}
+.blk .s{font-size:13px;color:var(--se);margin:3px 0 10px}
+.adr{display:flex;align-items:center;gap:10px}
+.adr code{font:13px ui-monospace,Menlo,monospace;flex:1;overflow-wrap:anywhere;color:var(--tx)}
+.cp{color:var(--ac);font-weight:600;font-size:15px;white-space:nowrap}
+.step{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--sep)}
+.step .w{flex:1}.step .adr{margin-top:9px}
+.num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:var(--sf);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{text-align:center;font-weight:600;padding:2px 0 12px}
+.big,.big .it{font-size:23px}.big .blk .s{font-size:20px}.big .adr{display:block}.big .adr code{font-size:20px;display:block;margin-bottom:10px}.big .cp{font-size:23px}
+table{border-collapse:collapse;width:100%;max-width:1000px;font-size:15px}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+@media(max-width:600px){figure{width:100%}}
+</style>
+</head>
+<body>
+<div class="band">
+<span class="tag">Issue #299 · Entwurf vor der Spec</span>
+<h1>Die Adresse für Claude in der App</h1>
+<p class="lead">Wer angemeldet ist, muss Restock noch in Claude als Connector anlegen und dafür eine Adresse eintragen. Heute steht sie nirgends. Beide Entwürfe zeigen sie dort, wo sie gebraucht wird: nach der Anmeldung in Einstellungen › Claude.</p>
+
+<h2>Heute</h2>
+<div class="row">
+<figure><img class="shot" src="heute-hell.png" alt="Abschnitt Claude heute, hell"><figcaption>Angemeldet, hell. Wie es in Claude weitergeht, steht nicht da.</figcaption></figure>
+<figure><img class="shot" src="heute-dunkel.png" alt="Abschnitt Claude heute, dunkel"><figcaption>Angemeldet, dunkel</figcaption></figure>
+</div>
+
+<h2>Entwurf A (Empfehlung): direkt im Abschnitt</h2>
+<p class="note">Ein zusätzlicher Block zwischen „Letzter Abgleich“ und „Abmelden“: was zu tun ist, die Adresse, „Kopieren“. Kein weiterer Tipp, keine neue Seite. Nach dem Kopieren steht kurz „Kopiert“ da.</p>
+<div class="row" id="a"></div>
+
+<h2>Entwurf B: eigene Seite mit drei Schritten</h2>
+<p class="note">Im Abschnitt steht nur eine Zeile „Restock in Claude hinzufügen“. Ein Tipp öffnet eine Seite mit nummerierten Schritten. Der Abschnitt bleibt kürzer, dafür ein Tipp mehr.</p>
+<div class="row" id="b"></div>
+
+<h2>In beiden Entwürfen: der Satz bei einer Abweisung</h2>
+<p class="note">Heute steht dort „Diese Apple-ID ist für Claude noch nicht freigeschaltet.“ Künftig darf jeder hinein. Abgewiesen wird in der Regel nur noch, wenn binnen 24 Stunden schon 20 neue Konten entstanden sind. Dann wäre der alte Satz falsch.</p>
+<div class="row" id="c"></div>
+
+<h2>Texte</h2>
+<table>
+<tr><th>Wo</th><th>Deutsch</th><th>Englisch</th></tr>
+<tr><td>Titel (A und B)</td><td>Restock in Claude hinzufügen</td><td>Add Restock to Claude</td></tr>
+<tr><td>Satz (A)</td><td>In Claude unter „Connectors“ einen eigenen Connector anlegen, diese Adresse einfügen und noch einmal mit Apple anmelden.</td><td>In Claude, add a custom connector under “Connectors”, paste this address and sign in with Apple once more.</td></tr>
+<tr><td>Knopf</td><td>Kopieren / Kopiert</td><td>Copy / Copied</td></tr>
+<tr><td>Schritte (nur B)</td><td>1. Öffne Claude im Browser und gehe zu „Connectors“. 2. Lege einen eigenen Connector an und füge diese Adresse ein. 3. Melde dich noch einmal mit Apple an und tippe auf „Zulassen“.</td><td>1. Open Claude in your browser and go to “Connectors”. 2. Add a custom connector and paste this address. 3. Sign in with Apple once more and choose “Allow”.</td></tr>
+<tr><td>Abweisung (neu)</td><td>Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.</td><td>Signing in isn’t possible right now. Please try again tomorrow.</td></tr>
+</table>
+</div>
+<script>
+{
+const on='Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.';
+const adr=w=>'<div class="adr"><code>https://restock.henemm.com/mcp</code><span class="cp">'+w+'</span></div>';
+const it=(a,b)=>'<div class="it">'+a+'<span class="v">'+b+'</span></div>';
+const top=it('Mit Apple angemeldet','Dieses iPhone')+it('Letzter Abgleich','Heute, 07:50');
+const end='<div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div>';
+const blk=w=>'<div class="blk"><div>Restock in Claude hinzufügen</div><div class="s">In Claude unter „Connectors“ einen eigenen Connector anlegen, diese Adresse einfügen und noch einmal mit Apple anmelden.</div>'+adr(w)+'</div>';
+const hd='<div class="hd">CLAUDE</div>';
+const sec=b=>hd+'<div class="grp">'+b+'</div><div class="ft">'+on+'</div>';
+const ph=(t,b,c)=>'<figure><div class="ph '+t+'">'+b+'</div><figcaption>'+c+'</figcaption></figure>';
+const st=(n,t)=>'<div class="step"><span class="num">'+n+'</span><div class="w">'+t+'</div></div>';
+const page='<div class="nav">Restock in Claude hinzufügen</div><div class="grp">'+st(1,'Öffne Claude im Browser und gehe zu „Connectors“.')+st(2,'Lege einen eigenen Connector an und füge diese Adresse ein.'+adr('Kopieren'))+st(3,'Melde dich noch einmal mit Apple an und tippe auf „Zulassen“.')+'</div>';
+const rowB='<div class="it">Restock in Claude hinzufügen<span class="chev">›</span></div>';
+const no='<div class="grp"><div class="apple">Mit Apple anmelden</div></div><div class="ft">Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.</div>';
+const T={light:'hell',dark:'dunkel'};let a='',b='',c='';
+for(const t of ['light','dark']){
+ a+=ph(t,sec(top+blk('Kopieren')+end),'Angemeldet, '+T[t]);
+ b+=ph(t,sec(top+rowB+end),'Abschnitt, '+T[t])+ph(t,page,'Seite, '+T[t]);
+ c+=ph(t,hd+no,'Abgewiesen, '+T[t]);
+}
+a+=ph('light',sec(top+blk('Kopiert')+end),'Direkt nach dem Kopieren');
+a+=ph('light big',hd+'<div class="grp">'+blk('Kopieren')+'</div>','Größte Schrift: Knopf unter der Adresse');
+for(const [k,v] of [['a',a],['b',b],['c',c]])document.getElementById(k).innerHTML=v;
+}
+</script>
+</body>
+</html>

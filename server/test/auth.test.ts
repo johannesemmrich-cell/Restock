@@ -152,6 +152,21 @@ test("auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token", 
   assert.deepEqual(lines, ["account refused"]);
 });
 
+test("#299 T7/AC-2, AC-3: offene Tür mit Grenze 1: erste Kennung 200, zweite 401 ohne Körper, nichts gespeichert, Log nur „account refused“", async (t) => {
+  const pool = await migrated(t);
+  const lines: string[] = [];
+  const over = { log: (event: string) => void lines.push(event), allowedSubs: { open: true, perDay: 1 } } as unknown as Partial<AuthDeps>;
+  const visit = (sub: string) => rig(pool, appleOk(sub), over).routes["/auth/apple"](login({ identityToken: jwt({ sub }) }));
+  assert.equal((await visit("sub-beliebig")).status, 200);
+  const res = await visit("sub-zu-viel");
+  assert.equal(res.status, 401);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  assert.equal(await res.text(), "");
+  for (const table of ["accounts", "sessions", "apple_tokens"]) assert.equal(await count(pool, table), 1, table);
+  assert.deepEqual(lines, ["account refused"]);
+  assert.equal((await visit("sub-beliebig")).status, 200, "Bestandskonto über der Grenze");
+});
+
 const BIG ="x".repeat(16 * 1024 + 1);
 const JSON_H = { "content-type": "application/json" };
 const INPUT: [string, () => Request, number][] = [

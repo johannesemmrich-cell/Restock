@@ -10,7 +10,7 @@ import XCTest
     typealias Hint = ClaudeAccountSection.Hint
     typealias Reply = AccountWire.Reply
 
-    /// Die 18 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec.
+    /// Die 22 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec.
     static let texts: [(key: String, de: String, en: String)] = [
         ("header", "Claude", "Claude"),
         ("hint.intro",
@@ -19,8 +19,8 @@ import XCTest
         ("hint.signedIn",
          "Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.",
          "Claude sees your open lists. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for Claude."),
-        ("hint.notAllowed", "Diese Apple-ID ist für Claude noch nicht freigeschaltet.",
-         "This Apple ID is not yet cleared for Claude."),
+        ("hint.notAllowed", "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.",
+         "Signing in isn’t possible right now. Please try again tomorrow."),
         ("hint.retryLater", "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
          "The service can't be reached right now. Please try again later."),
         ("row.signedIn", "Mit Apple angemeldet", "Signed in with Apple"),
@@ -37,6 +37,13 @@ import XCTest
         ("dialog.confirm", "Konto löschen", "Delete account"),
         ("dialog.cancel", "Abbrechen", "Cancel"),
         ("signInButton", "Mit Apple anmelden", "Sign in with Apple"),
+        // Issue #299 (T10), Spec docs/specs/services/claude-oeffnung.md
+        ("connect.title", "Restock in Claude hinzufügen", "Add Restock to Claude"),
+        ("connect.text",
+         "In Claude unter „Connectors“ einen eigenen Connector anlegen, diese Adresse einfügen und noch einmal mit Apple anmelden.",
+         "In Claude, add a custom connector under “Connectors”, paste this address and sign in with Apple once more."),
+        ("connect.copy", "Kopieren", "Copy"),
+        ("connect.copied", "Kopiert", "Copied"),
     ]
 
     private static let missing = "\u{0}MISSING"
@@ -217,11 +224,23 @@ import XCTest
         }
     }
 
+    // MARK: #299 T11 – die Connector-Adresse ist die Dienstadresse mit /mcp (AC-6)
+
+    func testConnectorAddressIsServiceURLPlusMCP() throws {
+        for (base, expected) in [("https://example.test", "https://example.test/mcp"),
+                                 ("https://example.test/", "https://example.test/mcp"),
+                                 ("http://127.0.0.1:9", "http://127.0.0.1:9/mcp")] {
+            let client = ServiceClient(baseURL: try XCTUnwrap(URL(string: base)), transport: AccountWire([]))
+            let state = AccountState(client: client, store: InMemorySessionStore(token: nil))
+            XCTAssertEqual(state.connectorAddress, expected, base)
+        }
+    }
+
     // MARK: T6 – alle Schlüssel in de und en, wörtlich (AC-7)
 
     func testAllClaudeKeysExistInBothLanguagesVerbatim() throws {
-        XCTAssertEqual(Self.texts.count, 18)
-        XCTAssertEqual(Set(Self.texts.map(\.key)).count, 18, "Schlüssel doppelt")
+        XCTAssertEqual(Self.texts.count, 22)
+        XCTAssertEqual(Set(Self.texts.map(\.key)).count, 22, "Schlüssel doppelt")
         for entry in Self.texts {
             let key = "settings.claude.\(entry.key)"
             XCTAssertEqual(try text(key, "de"), entry.de, "de \(key)")

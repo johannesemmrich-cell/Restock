@@ -20,7 +20,11 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401", async (t) => {
+// #299 (T9, AC-5): mit der offenen Tür „*“ startet der Prozess genauso, und ohne Anmeldung bleibt jede Tür zu.
+test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401", (t) => doors(t, "sub.henning"));
+test("#299 T9/AC-5: mit der offenen Tür läuft der Prozess an der Türprüfung vorbei, jeder Weg bleibt ohne Anmeldung 401", (t) => doors(t, "*"));
+
+async function doors(t: { after: (fn: () => unknown) => void }, allowed: string): Promise<void> {
   const schema = `t_${randomUUID().replaceAll("-", "")}`;
   const admin = new pg.Pool({ connectionString: databaseUrl });
   await admin.query(`CREATE SCHEMA ${schema}`);
@@ -30,8 +34,8 @@ test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/pin
   const port = await freePort();
   const root = `http://127.0.0.1:${port}`;
   // Ohne den Kontext des Testläufers und ohne Apple-, OAuth- oder APNs-Variablen dieser Shell; PUBLIC_URL und die Tür sind in Restock Pflicht.
-  const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_") && !k.startsWith("APNS_"));
-  const settings = { ...Object.fromEntries(inherited), HOST: "127.0.0.1", DATABASE_URL: url.toString(), PORT: String(port), PUBLIC_URL: root, ALLOWED_APPLE_SUBS: "sub.henning" };
+  const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_") && !k.startsWith("APNS_") && k !== "NEW_ACCOUNTS_PER_DAY");
+  const settings = { ...Object.fromEntries(inherited), HOST: "127.0.0.1", DATABASE_URL: url.toString(), PORT: String(port), PUBLIC_URL: root, ALLOWED_APPLE_SUBS: allowed };
   const proc = spawn(process.execPath, [MAIN], { env: settings, stdio: ["ignore", "pipe", "pipe"] });
   let output = "";
   proc.stdout.on("data", (c) => { output += c; });
@@ -55,4 +59,4 @@ test("Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/pin
   assert.equal((await fetch(`${root}/mcp`, { headers: { Accept: "text/event-stream" } })).status, 401, "GET /mcp");
   assert.equal((await fetch(`${root}/app/ping`)).status, 401, "GET /app/ping");
   assert.equal((await fetch(`${root}${META}`)).status, 200, "Metadaten der Ressource");
-});
+}

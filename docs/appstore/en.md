@@ -12,7 +12,7 @@ grocery,receipt,scanner,prices,supermarket,meal plan,barcode,spending,household,
 
 ## promotional_text
 
-Jot down what's missing. Restock files it under the right store and learns your path through the supermarket.
+Jot down what's missing. Restock files it under the right store and learns your path through the supermarket. New: fill your lists with Claude.
 
 ## description
 
@@ -38,6 +38,9 @@ Share a store with family or flatmates; everyone sees the same list.
 
 ALWAYS AT HAND
 Add by Siri, tick off from the widget, follow your progress in the store with the Live Activity. iCloud keeps your own devices in sync.
+
+WITH CLAUDE, IF YOU LIKE
+Sign in with Apple in Settings and add Restock to Claude as a connector (address: https://restock.henemm.com/mcp). Claude can then put a recipe's ingredients on your lists, tick items off, change quantities and tell you what is still missing. The app makes every change on your iPhone. You don't need Restock Pro for this. Only if you sign in for it is a copy of your lists kept on our server in Germany; "Delete account" in the app removes it.
 
 RESTOCK PRO
 Meal plan and spending analysis come with Restock Pro: monthly, yearly or as a one-time lifetime purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period in your Apple ID settings. You can manage and restore purchases there.

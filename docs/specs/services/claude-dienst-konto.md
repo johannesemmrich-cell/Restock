@@ -93,6 +93,9 @@ Jede Ablehnung ist ein nackter Status ohne Körper und ohne Hinweis, welche Prü
 
 ### Tür
 
+**Überholt seit #299:** `doorFromEnv` ersetzt `allowedSubsFromEnv`, und genau `*` öffnet die Tür mit Tagesgrenze
+(`docs/specs/services/claude-oeffnung.md`). Der Absatz beschreibt den Stand von D2.
+
 `allowedSubsFromEnv(env)`: `ALLOWED_APPLE_SUBS` fehlt oder ist leer → Fehler (Prozess endet mit Exit 1, Meldung nennt nur den Namen);
 sonst kommagetrennte Liste, getrimmt, kein leerer Eintrag, kein `*`. `admit` legt nur für Kennungen auf der Liste ein Konto an oder gibt das
 bestehende zurück; alles andere ist `null` und nichts wird geschrieben. `start()` verlangt die Liste und wirft ohne sie.
