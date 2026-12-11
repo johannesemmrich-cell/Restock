@@ -1,6 +1,6 @@
 // Aus Loose Ends (Routen /app/orders/claim und /app/orders/result in server/src/app-routes.ts @ df675ef); angepasst (#286, D6): Prüfreihenfolge
 // nach der Spec (503, Methode, Sitzung, X-Device, Inhaltstyp, Größe, Form), 503 und 500 mit no-store, die Uhr als Argument, Dokument ohne Umschlag.
-import { resolveSession } from "./accounts.ts";
+import { isBlocked, resolveSession } from "./accounts.ts";
 import type { AppDeps } from "./app-routes.ts";
 import { bearerToken } from "./auth.ts";
 import { isDeviceId } from "./devices.ts";
@@ -26,13 +26,14 @@ function sorted(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([key, inner]) => [key, sorted(inner)]));
 }
 
-// The checks both ways share, the first violation is the answer: 503, method 405, session 401, X-Device 400.
+// The checks both ways share, the first violation is the answer: 503, method 405, session 401, blocked account 403, X-Device 400.
 async function caller(deps: AppDeps, request: Request): Promise<Response | { account: string; device: string }> {
   if (!deps.isReady()) return status(503);
   if (request.method !== "POST") return status(405, { allow: "POST" });
   const token = bearerToken(request);
   const account = token === null ? null : await resolveSession(deps.pool, token);
   if (account === null) return status(401, { "www-authenticate": "Bearer" });
+  if (await isBlocked(deps.pool, account)) return status(403);
   const device = request.headers.get("x-device");
   return isDeviceId(device) ? { account, device } : status(400);
 }

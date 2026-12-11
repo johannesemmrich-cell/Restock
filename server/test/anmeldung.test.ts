@@ -8,6 +8,7 @@ import http from "node:http";
 import { join } from "node:path";
 import pg from "pg";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import type { Door } from "../src/accounts.ts";
 import { loadAppleConfig } from "../src/apple.ts";
 import { start } from "../src/main.ts";
 import { oauthKeysFromEnv } from "../src/oauth-provider.ts";
@@ -81,7 +82,7 @@ function fakeWorld() {
 type World = ReturnType<typeof fakeWorld>;
 
 // Restock: die Tür ist Pflicht (D2), jeder Dienst bekommt seine Liste.
-async function service(t: T, world: World, allowedSubs: ReadonlySet<string>) {
+async function service(t: T, world: World, allowedSubs: Door) {
   const admin = new pg.Pool({ connectionString: databaseUrl });
   const schema = `t_${randomUUID().replaceAll("-", "")}`;
   await admin.query(`CREATE SCHEMA ${schema}`);
@@ -236,6 +237,32 @@ test("tuer web: fremdes konto wird abgewiesen, nichts gespeichert", async (t) =>
   const { token } = await claudeToken(running, world, HENNING);
   assert.ok(token.access_token, "das erlaubte Konto kommt hinein");
   assert.equal(await count(running.pool, "accounts"), 1);
+});
+
+// Issue #310 (AC-3): gesperrtes Bestandskonto bei offener Tür. Vorher gelingen beide Wege (Gegenprobe), danach keiner, und nichts kommt dazu.
+test("#310-T4b: gesperrtes konto meldet sich ueber claude und app neu an: access_denied bzw. 401, nichts kommt dazu", async (t) => {
+  const world = fakeWorld();
+  const running = await service(t, world, { open: true, perDay: 5 });
+  assert.equal((await appSignIn(running, world, HENNING)).status, 200, "App-Anmeldung vor der Sperre");
+  await claudeToken(running, world, HENNING);
+  await running.pool.query("UPDATE accounts SET blocked_at = now() WHERE apple_sub = $1", [HENNING]);
+  const state = async () => ({
+    accounts: (await running.pool.query("SELECT id, apple_sub, blocked_at FROM accounts")).rows,
+    sessions: (await running.pool.query("SELECT token_hash FROM sessions ORDER BY token_hash")).rows,
+    appleTokens: (await running.pool.query("SELECT client_id, refresh_token_enc FROM apple_tokens ORDER BY client_id")).rows,
+    grants: (await running.pool.query("SELECT model, id_hash FROM oauth_records WHERE model = ANY($1) ORDER BY model, id_hash", [GRANTS])).rows,
+  });
+  const before = await state();
+  assert.deepEqual([before.accounts.length, before.sessions.length, before.appleTokens.length], [1, 1, 2]);
+  assert.notEqual(before.accounts[0].blocked_at, null);
+  assert.ok(before.grants.some((row) => row.model === "Grant"), "kein Grant vor der Sperre");
+  const web = await webSignIn(running, world, HENNING);
+  assert.equal(web.callback.searchParams.get("error"), "access_denied");
+  assert.equal(web.callback.searchParams.get("code"), null);
+  assert.equal(web.consent, undefined, "Zustimmungsseite trotz Sperre");
+  assert.deepEqual(await state(), before, "Claude-Weg");
+  assert.deepEqual(await appSignIn(running, world, HENNING), { status: 401, sessionToken: undefined });
+  assert.deepEqual(await state(), before, "App-Weg");
 });
 
 // Entfallen (E6): „tuer ohne liste: erstes konto, danach nur noch dieses, ueber beide wege“. Die Tür ist in Restock Pflicht; ohne

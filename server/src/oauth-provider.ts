@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { type AuthInfo, OAuthError, OAuthErrorCode, type OAuthTokenVerifier } from "@modelcontextprotocol/server";
 import Provider, { type Configuration, errors, type JWK, type KoaContextWithOIDC } from "oidc-provider";
 import type pg from "pg";
+import { isBlocked } from "./accounts.ts";
 import { PgAdapter } from "./oauth-adapter.ts";
 import { resourceFor } from "./oauth-resource.ts";
 import type { ReturnHandler } from "./oauth-return.ts";
@@ -62,10 +63,10 @@ function resourceIndicators(publicUrl: string) {
   };
 }
 
-// The account model: an account exists while its row in accounts exists.
+// The account model: an account exists while its row in accounts exists and is not blocked (#310).
 function findAccount(pool: pg.Pool) {
   return async (_ctx: KoaContextWithOIDC, sub: string) => {
-    const found = await pool.query("SELECT 1 FROM accounts WHERE id = $1", [sub]);
+    const found = await pool.query("SELECT 1 FROM accounts WHERE id = $1 AND blocked_at IS NULL", [sub]);
     return found.rowCount === 1 ? { accountId: sub, claims: async () => ({ sub }) } : undefined;
   };
 }
@@ -133,14 +134,14 @@ export function createProvider(options: ProviderOptions): Provider {
   return provider;
 }
 
-// A token counts only if the store knows it, it is unexpired, issued for <publicUrl>/mcp and carries an account.
-export function providerVerifier(provider: Provider, publicUrl: string): OAuthTokenVerifier {
+// A token counts only if the store knows it, it is unexpired, issued for <publicUrl>/mcp and carries an account that is not blocked (#310).
+export function providerVerifier(provider: Provider, publicUrl: string, pool: pg.Pool): OAuthTokenVerifier {
   const resource = resourceFor(publicUrl);
   return {
     verifyAccessToken: async (token: string): Promise<AuthInfo> => {
       const found = await provider.AccessToken.find(token);
       const { accountId: account, clientId } = found ?? {};
-      if (found === undefined || found.isExpired || found.aud !== resource.href || !account || !clientId) {
+      if (found === undefined || found.isExpired || found.aud !== resource.href || !account || !clientId || (await isBlocked(pool, account))) {
         throw new OAuthError(OAuthErrorCode.InvalidToken, "invalid token");
       }
       return { token, clientId, scopes: [...found.scopes], expiresAt: found.exp, resource, extra: { account } };

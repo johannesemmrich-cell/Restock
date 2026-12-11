@@ -17,7 +17,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import pg from "pg";
 import type { AuthInfo, McpHttpHandler, OAuthTokenVerifier } from "@modelcontextprotocol/server";
-import { type Door, doorFromEnv, isDoor, resolveSession } from "./accounts.ts";
+import { type Door, doorFromEnv, isBlocked, isDoor, resolveSession } from "./accounts.ts";
 import { transcriptRoute } from "./app-routes.ts";
 import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
 import { deviceRoute } from "./app-device.ts";
@@ -160,7 +160,7 @@ export function bearerToken(request: Request): string | null {
   return match ? match[1] : null;
 }
 
-// The probe: the session first, then the method. Without a valid app session always 401 (any method); with one, 204 for GET
+// The probe: the session first, then the method. Without a valid app session always 401 (any method), a blocked account 403; else 204 for GET
 // and 405 for anything else. No business logic, it creates nothing.
 export function pingRoute(pool: pg.Pool): Route {
   return async (request) => {
@@ -169,6 +169,7 @@ export function pingRoute(pool: pg.Pool): Route {
     if (account === null) {
       return new Response(null, { status: 401, headers: { "www-authenticate": "Bearer", "cache-control": "no-store" } });
     }
+    if (await isBlocked(pool, account)) return new Response(null, { status: 403, headers: { "cache-control": "no-store" } });
     if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
     return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   };
@@ -237,7 +238,7 @@ export async function start(options: StartOptions): Promise<Running> {
   const auth: AuthDeps = { pool, config, keys, fetch: options.auth.fetch ?? globalThis.fetch, now, log: logError, allowedSubs };
   const { publicUrl } = options.oauth ?? {};
   const issuer = mountIssuer(options, pool, isReady, window, keys);
-  const verifier = options.oauth?.verifier ?? (issuer.provider && publicUrl ? providerVerifier(issuer.provider, publicUrl) : rejectVerifier);
+  const verifier = options.oauth?.verifier ?? (issuer.provider && publicUrl ? providerVerifier(issuer.provider, publicUrl, pool) : rejectVerifier);
   const authenticate = publicUrl === undefined ? rejectAll : bearerGate(publicUrl, verifier);
   const deps: RouteDeps = { pool, isReady, window, auth, publicUrl, authenticate, mcp, waker };
   const table: Record<string, Route> = Object.fromEntries(Object.entries(ROUTES).map(([path, make]) => [path, make(deps)]));
