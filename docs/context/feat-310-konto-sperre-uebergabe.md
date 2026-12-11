@@ -1,5 +1,10 @@
 # Übergabe #310 an die Nachfolgerin (2026-12-11, 18:40 MEZ)
 
+**Nachtrag w5M nach dem roten Lauf:** Typprüfung grün, 465 Dienst-Tests, genau T1 bis T8 rot (Spalte `blocked_at` bzw. Migration 007 fehlt),
+457 grün. Beleg `docs/artifacts/feat-310-konto-sperre/test-red-output.txt`, committet. Umsetzung noch nicht begonnen: weiter mit
+`/50-implement #310`. Die Absätze „Stand“ und „Nächster Schritt“ hier drunter sind damit erledigt, Umsetzungsplan und Auflagen gelten.
+w5K ist geschlossen; Vorgängerin ist jetzt w5M.
+
 **Stand:** Spec automatisch freigegeben (Ampel grün, nicht von Henning getippt). Die Tests T1 bis T8 sind geschrieben, aber **noch nie gelaufen**:
 `server/test/kontosperre.test.ts` (T1, T2, T4 bis T8) und am Ende von `server/test/oauth-provider.test.ts` (T3). `server/node_modules` ist installiert.
 
