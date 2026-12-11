@@ -308,6 +308,9 @@ final class SyncCoordinator {
                 guard remote.lastModified >= local.lastModified else { continue }
                 local.name = remote.name
                 local.isCompleted = remote.isCompleted
+                // Wie markPending: sonst trüge ein später fremd abgehakter Artikel das alte eigene Datum (#346).
+                // Beim fremden Abhaken bewusst nicht gesetzt, die sichtbaren Zähler hängen daran (#364).
+                if !remote.isCompleted { local.completedDate = nil }
                 local.isUrgent = remote.isUrgent
                 local.quantity = remote.quantity
                 local.quantityAmount = remote.quantityAmount

@@ -58,8 +58,9 @@ UUIDs als `uuidString` (Großbuchstaben). `encode`: `JSONEncoder` mit `.sortedKe
 3. `category` (wie die Listenzeile): Laden mit Gängen → Gang-Name über `AssignmentService.displayCategory`, ohne Gang
    der Text `station.other` („Sonstiges“); Laden ohne Gänge → `Store.displayCategory(of:)`, eigene Kategorie unverändert,
    feste über `AssignmentService.displayCategory`; ohne Laden ebenso ohne Eigen-Prüfung.
-4. `recentlyCompleted`: abgehakt (`isCompleted`, `completedDate` gesetzt), `completedDate` in
-   `[now − 7 Tage, now]`, Laden aktiv oder kein Laden; jüngste zuerst (Gleichstand: Kennung).
+4. `recentlyCompleted`: abgehakt (`isCompleted`), Zeitpunkt in `[now − 7 Tage, now]`, Laden aktiv oder kein Laden; jüngste
+   zuerst (Gleichstand: Kennung). Zeitpunkt = `completedDate`, ohne diesen Wert (von einem anderen Mitglied eines geteilten
+   Ladens abgehakt) `lastModified` (Issue #346, `docs/specs/fast/fix-346-abgleich-erledigt.md`).
 5. `dueSoon`: `HabitService.patterns(allRecords:)` → `dueSoonItems(from:now:snoozes:blocked:)` →
    `bannerItems(from:pendingKeys:dismissed:)` mit den Schlüsseln (`ReplenishmentItemIdentity.current.key`) der offenen
    Artikel aus Schritt 2 — dieselbe Kette wie `HomeView.refreshDueSoon()`. Je Eintrag `name` = `itemName`,
