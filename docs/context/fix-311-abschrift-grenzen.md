@@ -106,3 +106,7 @@ Hochladen alle Strukturtests aus „Strukturtests (Python)“ lokal. Erst mergen
 sind; abgebrochen ohne Schritte = neu anstoßen, rot = erst Log lesen. Freigaben tippt Henning selbst; technische Fragen entscheidet
 die Sitzung. Jedes Ergebnis oder Hindernis in zwei Sätzen an den Leitstand: `herdr agent prompt w2A:p1 "…"`. Nach dem letzten Issue
 Worktree wegräumen und den eigenen Arbeitsbereich mit `herdr workspace close` schließen. Jede Nachfolgesitzung schließt die Vorgängerin.
+
+**Nachtrag für jede Übergabe (2026-12-11):** Beides (#311, #310) muss vor dem Einreichen von 1.1 fertig sein. Die Nachfolgerin liest zuerst
+diesen Abschnitt, schließt ihre Vorgängerin mit `herdr workspace close`, sobald diese ruht, und gibt den Nachtrag weiter. Die Spec ist am
+2026-12-11 automatisch freigegeben (Ampel grün), nicht von Henning getippt.

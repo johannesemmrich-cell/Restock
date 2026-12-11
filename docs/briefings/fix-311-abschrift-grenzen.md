@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/services/claude-abschrift-grenzen.md
+spec_sha256: 392f5788fbf9dc7e88bc3f76589c5ba5024b2a760a43d70c9c3cdf3903500d3e
+spec_frozen_sha256: d631af20a7197ef85214fb584ce839d557d146111e240a94c16e1aaeaee45efe
+---
+
 # PO-Briefing: fix-311-abschrift-grenzen
 
 - **Spec:** docs/specs/services/claude-abschrift-grenzen.md
