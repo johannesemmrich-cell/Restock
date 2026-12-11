@@ -168,7 +168,7 @@ nie Inhalt, Token, Adresse oder Fehlertext; jede Protokollzeile nutzt feste Fall
 | Lesefehler der Ablage (z. B. -34018) | `stopped(.sessionUnreadable)` | keiner | Status bleibt `signedIn`, nächster Auslöser versucht erneut |
 | Lesefehler des Datenspeichers (`fetch` wirft) | `stopped(.storeUnreadable)` | keiner | nichts gesendet, nächster Auslöser versucht erneut |
 | 204 | `done` | Erfolgs-Merker | unveränderte Abschrift wird nicht erneut gesendet; `account.recordSync(at: generatedAt)`, wenn der Status dann noch `signedIn` ist („Letzter Abgleich“, #333). Alle anderen Ausgänge, auch `unchanged`, lassen `lastSync` unberührt |
-| 400 (Inhalt oder Uhr), 413 (ab rund 1000 bis 1400 Artikeln, je nach Textlänge), 415, jede andere 4xx außer 401, 409 und 429 | `rejected(Code)` | Ablehnungs-Merker | nicht erneut; erst nach Inhaltsänderung oder nach dem nächsten Wechsel in den Vordergrund (dann ein Versuch); nichts wird gekürzt (gehört zu #311) |
+| 400 (Inhalt oder Uhr), 413 (ab rund 1000 bis 1400 Artikeln, je nach Textlänge), 415, jede andere 4xx außer 401, 409 und 429 | `rejected(Code)` | Ablehnungs-Merker | nicht erneut; erst nach Inhaltsänderung oder nach dem nächsten Wechsel in den Vordergrund (dann ein Versuch); nach einer Ablehnung wird nichts gekürzt; seit #311 kürzt die App vor dem Senden |
 | 401 | `stopped(.unauthorized)` | keiner | Sitzung wird beendet (`signedOut`); weitere Auslöser enden als `notSignedIn` ohne Verkehr, bis eine neue Anmeldung erfolgt; nichts wird nachgeholt |
 | 5xx (500, 503 …) | `stopped(.serverError)` | keiner | nächster Auslöser |
 | Netzfehler, Zeitüberschreitung | `stopped(.unavailable)` | keiner | nächster Auslöser |
@@ -413,7 +413,7 @@ Stand, die Fähigkeit „Mit Apple anmelden“ (B2, #296).
   Auslöser geht eine weitere Sendung hinaus (nur Mehrverkehr, kein Fehler).
 - Änderungen aus Widget und Siri sowie am Banner-Zustand (UserDefaults) lösen im App-Prozess kein `didSave` aus und reisen erst beim nächsten Auslöser.
 - Beim App-Start feuern Start und `didBecomeActive`; es entsteht ein zweiter Versuch, der bei unverändertem Inhalt als `unchanged` endet, nach einer Ablehnung dagegen ein zusätzlicher Versuch ist (der Vordergrundwechsel verwirft den Ablehnungs-Merker).
-- Bestände über rund 1000 bis 1400 Artikel, je nach Textlänge (413), oder mit doppelten geteilten Läden (400) legen nichts ab, nur das Protokoll zeigt es; #311 ist Pflicht vor der Öffnung (F2). Je Vordergrundwechsel folgt höchstens ein erneuter Versuch.
+- Erledigt mit #311 (`claude-abschrift-grenzen.md`): Bestände über rund 1000 bis 1400 Artikel (früher 413) kürzt die App vor dem Senden, doppelte Kennungen aus doppelten geteilten Läden (früher 400) macht sie eindeutig.
 - Die App kann eine Uhr-400 (Geräteuhr mehr als 15 min vor der Dienstuhr) nicht von einer Inhalts-400 unterscheiden; der Ablehnungs-Merker fällt deshalb beim nächsten Wechsel in den Vordergrund, eine korrigierte Uhr heilt ohne Neustart. Fällt der Vordergrundwechsel in eine laufende Sendung, die dann abgelehnt wird, bleibt der Ablehnungs-Merker bis zum nächsten Wechsel.
 - Rechnen und Laden auf dem Hauptthread nach jedem Speichern (entprellt); die Dauer misst A5-T18 mit rund 1000 Artikeln, optimiert wird nicht. Ein Lesefehler der Ablage wird erst nach dem Rechnen sichtbar (das Tor vor dem Laden prüft nur den Status).
 - `ModelContext.didSave` ist nur durch A5-T24 im Zielsystem belegt (Apple-Foren widersprüchlich); Rückfall sind Start, Vordergrund und Import.

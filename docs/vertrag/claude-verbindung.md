@@ -42,12 +42,13 @@ als Beispieldatei; weicht einer ab, schlägt der Strukturtest fehl.
 
 Die App rechnet die Abschrift auf dem Gerät, mit denselben Regeln wie ihre Ansichten; der Dienst rechnet nichts nach und
 leitet nichts ab. Eine Abschrift je Konto; der Dienst ersetzt sie nur durch eine mit neuerem `generatedAt`, eine gleich
-alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB.
+alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB (262144 Byte); einen größeren Bestand kürzt die App selbst, siehe
+„Eindeutig und gekürzt“.
 
 - `version`, `generatedAt` (Zeitpunkt der Berechnung).
 - `stores`: alle aktiven Läden in der Reihenfolge der Startseite. Je Laden `id`, `name`, `emoji` (darf leer sein),
-  `shared` (ist ein geteilter Laden) und `openCount` (Zahl seiner offenen Artikel in `items`). Deaktivierte Läden fehlen
-  ganz, samt ihren Artikeln.
+  `shared` (ist ein geteilter Laden) und `openCount` (wahre Zahl seiner offenen Artikel, auch der bei einer Kürzung
+  weggelassenen). Deaktivierte Läden fehlen ganz, samt ihren Artikeln.
 - `items`: alle offenen Artikel. Je Artikel `id`, `storeID` (fehlt = Artikel ohne Laden, wie die Karte „Ohne Laden“ der
   Startseite), `name`, `quantity` (Zahl, wie `quantityAmount`), `unit` (darf leer sein), `category` (in einem Laden mit
   Gängen der Name des Gangs oder „Sonstiges“, sonst die angezeigte Kategorie), `urgent`, `note` (fehlt, wenn leer),
@@ -61,6 +62,21 @@ alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB.
   schon auf der Liste). Je Eintrag `name`, `storeID` (der Laden, den die App für diesen Artikel wählen würde; fehlt, wenn
   sie keinen wählt) und `dueSince` (der Tag, ab dem der Nachkauf fällig ist; liegt bei „bald fällig“ bis zum Ende des
   Fälligkeitsfensters in der Zukunft).
+
+**Eindeutig und gekürzt (#311).** Damit der Dienst eine Abschrift nicht wegen des Bestands abweist, gilt in der App:
+
+- Jede Ladenkennung steht höchstens einmal in `stores`, jede Artikelkennung höchstens einmal über `items` und
+  `recentlyCompleted` zusammen. Gibt es mehrere Kopien (zwei Kopien eines geteilten Ladens), zählt unter denen in einem
+  aktiven oder in keinem Laden die mit dem neuesten `lastModified`, bei Gleichstand die offene, dann die im vordersten
+  Laden. Ein Auftrag trifft genau diese Kopie.
+- Alle Zeitpunkte liegen zwischen 1970 und 9999 (Werte außerhalb werden auf die Grenze gesetzt; ein Auftrag vergleicht
+  `expectedLastModified` mit demselben Wert), U+0000 wird aus Texten entfernt.
+- Passt die Abschrift nicht in 262144 Byte, füllt die App in dieser Rangfolge auf: Artikel ohne Laden, fällige Nachkäufe,
+  kürzlich Erledigtes (jüngste zuerst), dringende Artikel, übrige Artikel in Listenreihenfolge. Beim ersten Eintrag, der
+  nicht passt, endet alles Weitere. Die Reihenfolge in den Listen bleibt.
+- Kennzeichen einer gekürzten Abschrift: Das `openCount` eines Ladens ist größer als die Zahl seiner Artikel in `items`.
+  Ein eigenes Feld gibt es nicht. Grenze: Hat kein Laden offene Artikel und reichen allein die Artikel ohne Laden über die
+  Größe (ab rund 1000), zeigt nichts die Kürzung an.
 
 **Nie in der Abschrift, nie beim Dienst:** Fotos, Mitgliedernamen geteilter Läden (auch nicht „hinzugefügt von“,
 „abgehakt von“, „zugewiesen an“), Preise jeder Art (geschätzt, gelernt, aus Bons, Community), Bons und ihr Text, die
@@ -208,7 +224,8 @@ letzte. Über die Form hinaus weist er ab:
 
 Er rechnet weiterhin nichts nach: `openCount`, das 7-Tage-Fenster von `recentlyCompleted`, `lastModified` gegen
 `generatedAt` und Reihenfolgen prüft er nicht. Die Mengengrenze von 2000 Artikeln ist über diesen Weg nicht erreichbar:
-ein Artikel braucht mindestens rund 185 Byte, ab rund 1000 bis 1400 Artikeln, je nach Textlänge, ist die Antwort 413.
+ein Artikel braucht mindestens rund 185 Byte, rund 1000 bis 1400 Artikel füllen je nach Textlänge die 262144 Byte. Mehr
+sendet die App nicht (seit #311 kürzt sie vorher); eine ältere App erhält 413.
 
 #### Verhalten der App beim Senden der Abschrift
 
@@ -228,7 +245,7 @@ hinaus, auch wenn sie unverändert ist. Folgt eine Sendung in derselben Sekunde 
 | Antwort | Was die App tut |
 |---|---|
 | 204 | merkt sich den Inhalt als angenommen |
-| 400, 413, 415 und jede andere 4xx außer 401, 409 und 429 | merkt sich den Inhalt als abgelehnt und sendet ihn nicht erneut, bis er sich ändert; nichts wird gekürzt |
+| 400, 413, 415 und jede andere 4xx außer 401, 409 und 429 | merkt sich den Inhalt als abgelehnt und sendet ihn nicht erneut, bis er sich ändert; nach der Ablehnung wird nichts gekürzt (das geschieht vor dem Senden) |
 | 401 | beendet die Sitzung (Ablage leeren, Kontozustand `signedOut`); weitere Auslöser senden nichts, bis neu angemeldet ist |
 | 5xx, Netzfehler, Zeitüberschreitung | kein Merker, der nächste Auslöser versucht es erneut |
 | 409, 429, 2xx außer 204, 3xx, unlesbare Antwort | kein Merker, der nächste Auslöser versucht es erneut |
@@ -519,7 +536,11 @@ geprüften Token steht; kein Werkzeug nimmt ein Konto als Argument.
 - **Ohne Abschrift** antwortet jedes Lesewerkzeug mit `{"transcript": "missing", "message": …}` und dem Hinweis, dass Restock
   einmal auf dem iPhone geöffnet werden muss. Das ist keine Ablehnung.
 - **Listen** stehen in der Reihenfolge der Abschrift und enden nach 200 Zeilen; `total` nennt die Gesamtzahl, `truncated`
-  sagt, ob gekürzt wurde.
+  sagt, ob etwas fehlt: weil die Antwort nach 200 Zeilen endet oder weil schon die App gekürzt hat (#311).
+- **Gekürzte Abschrift:** Je Laden fehlen `openCount` minus seine Artikel in `items`, nie unter 0. `overview` und
+  `list_items` (ein Laden oder alle) zählen die Fehlenden in `openTotal` und `total` mit. Bei `withoutStore: true` und in
+  `search_items` ist die Zahl unbekannt: `total` bleibt die gefundene Zahl, `truncated` ist wahr, sobald irgendwo etwas
+  fehlt. Ebenso `completedTruncated` in `list_items` und `search_items`, weil auch Erledigtes fehlen kann.
 - **Ablehnungen** des Dienstes sind feste Sätze mit `isError`; sie enthalten nie einen Wert aus der Abschrift und nie den
   Text eines inneren Fehlers. Artikelnamen, Notizen und Ladennamen gehen nur als Daten an Claude. Die Eingabeprüfung der
   MCP-Bibliothek nennt bei einem Formfehler den Namen des unbekannten Arguments oder Werkzeugs, den der Aufrufer selbst
@@ -527,10 +548,10 @@ geprüften Token steht; kein Werkzeug nimmt ein Konto als Argument.
 
 | Werkzeug | Argumente | Antwort (nach dem Kopf) |
 |---|---|---|
-| `overview` | keine | `stores`, `openTotal`, `withoutStore`, `urgent` mit `urgentTotal`, `dueSoon`, `recentlyCompletedTotal` |
+| `overview` | keine | `stores`, `openTotal`, `truncated`, `withoutStore`, `urgent` mit `urgentTotal`, `dueSoon`, `recentlyCompletedTotal` |
 | `list_items` | höchstens eines von `store` (Name), `storeID`, `withoutStore: true`; dazu `includeCompleted` | `scope` (`all`, `store`, `withoutStore`), bei `store` die Ladenzeile, `items`, `total`, `truncated`; auf Wunsch `completed`, `completedTotal`, `completedTruncated` |
 | `search_items` | `query` (1 bis 100 Zeichen; jedes Wort muss im Namen vorkommen, ohne Groß-/Kleinschreibung und Akzente) | `items`, `total`, `truncated`, `completed`, `completedTotal`, `completedTruncated` |
-| `due_soon` | keine | `dueSoon`, `total` |
+| `due_soon` | keine | `dueSoon`, `total`, `truncated` |
 
 Ein Ladenname wird ohne Groß-/Kleinschreibung und Akzente verglichen; tragen mehrere Läden den Namen, verlangt der Dienst die
 `storeID`. Ein unbekannter Laden ergibt immer denselben Satz, gleich ob es die Kennung nirgends oder in einem anderen Konto

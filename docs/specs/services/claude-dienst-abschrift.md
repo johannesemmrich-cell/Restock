@@ -218,9 +218,10 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
 ## Known Limitations
 
 - 2000 Artikel passen nicht in 256 KiB (ein Artikel braucht mindestens rund 185 Byte): Ab etwa 1400 Artikeln antwortet der
-  Dienst 413. Die Mengengrenze 2000 ist deshalb nur am Prüfer testbar; A5 (#292) muss den Fall behandeln.
-- Die App (A4) kann bei doppelten geteilten Läden doppelte Artikelkennungen liefern; der Dienst weist eine solche Abschrift
-  ab. Folge-Issue für die App, vor A5.
+  Dienst 413. Die Mengengrenze 2000 ist deshalb nur am Prüfer testbar. Seit #311 kürzt die App vor dem Senden
+  (`claude-abschrift-grenzen.md`); nur eine ältere App erhält noch 413.
+- Der Dienst weist doppelte Artikelkennungen ab; seit #311 liefert die App auch bei doppelten geteilten Läden jede Kennung
+  nur einmal.
 - Sitzungen einer aus `ALLOWED_APPLE_SUBS` gestrichenen Kennung können bis zum Ablauf weiter eine Abschrift ablegen
   (Issue #310, vor D5).
 - Eine Geräteuhr, die mehr als 15 Minuten vorgeht, führt zu 400, bis sie stimmt.

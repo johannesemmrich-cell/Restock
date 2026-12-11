@@ -213,7 +213,7 @@ AC-1: T14b · AC-2: T1, T3, T7, T8 · AC-3: T1, T5, T7, T8, T10, T14a · AC-4: T
 - Der Satz bei einer Abweisung erscheint auch, wenn Apples Anmeldung aus anderem Grund ungültig ist; der Dienst verrät den Grund nicht.
 - Im Claude-Weg (Browser) zeigt Claude bei einer Abweisung seine eigene Fehlermeldung.
 - Dass sich eine fremde Apple-ID am echten Dienst anmelden kann, ist erst mit einer zweiten Apple-ID oder mit Apples Prüfer belegt; vorher nur durch Tests.
-- #311: Sehr große Listen oder doppelte Kennungen nimmt der Dienst nicht an; mit der Öffnung kann das fremde Nutzer treffen.
+- Erledigt mit #311 (`claude-abschrift-grenzen.md`): Sehr große Listen oder doppelte Kennungen nahm der Dienst nicht an. Betroffen bleiben App-Versionen vor dieser Änderung.
 
 ## Changelog
 
