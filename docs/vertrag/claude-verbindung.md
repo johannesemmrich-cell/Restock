@@ -649,7 +649,8 @@ Der Dienst ist OAuth-2.1-Aussteller und zugleich die geschützte Ressource `<PUB
 Client ID Metadata Document an (kein Client-Geheimnis, PKCE mit S256 ist Pflicht), der Nutzer meldet sich im Browser mit Apple an und
 sieht die Zustimmungsseite. Die Apple-Kennung ist dieselbe wie bei der App-Anmeldung, also dasselbe Konto; eine Kennung, die die Tür
 abweist, bekommt kein Token. Die Tür (#299) ist `ALLOWED_APPLE_SUBS`: entweder eine Liste von Apple-Kennungen oder `*` für jedes
-Apple-Konto, dann mit höchstens `NEW_ACCOUNTS_PER_DAY` neuen Konten in 24 Stunden (Vorgabe 20); Bestandskonten kommen immer hinein. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
+Apple-Konto, dann mit höchstens `NEW_ACCOUNTS_PER_DAY` neuen Konten in 24 Stunden (Vorgabe 20); Bestandskonten kommen dabei auch
+über der Grenze hinein. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
 Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 
 | Weg | Wer ruft | Kurz |
