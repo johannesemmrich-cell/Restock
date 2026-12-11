@@ -119,3 +119,11 @@ diesen Abschnitt, schließt ihre Vorgängerin mit `herdr workspace close`, sobal
   `docs/artifacts/fix-311-abschrift-grenzen/durchlauf-vorher/` kopieren (erwartet: 400 bzw. 413, FAILED=1; T3 grün) und die Kopie mit
   `git worktree remove --force /private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/alt` entfernen.
 - Einzelne Swift-Tests mit Sperren: `/private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/run311.sh <Logdatei> -only-testing:RestockTests/…` (als Hintergrundlauf).
+
+### Stand nach der Umsetzung (2026-12-11, 17:05 MEZ, für `/60-validate`)
+- Umsetzung, Doku (Vertrag, Specs, `CLAUDE.md`) und Belege sind committet. Zieltests, Dienst-Tests (457), volle Unit-Suite (1202, 0 Fehlschläge),
+  Strukturtests grün; Gegenprüfung VERIFIED mit zwei Hinweisen LOW (gekürzt ohne offenen Laden-Artikel bleibt ohne Kennzeichen, steht im
+  Vertrag; Kopie in einem Laden jenseits Platz 100). Durchlauf vorher/nachher: `docs/artifacts/fix-311-abschrift-grenzen/durchlauf-vorher/` und `durchlauf/`.
+- Das Qualitätstor war zweimal rot (Wartezeit auf die Sperren; veraltete Erwartung in A5-T18), Henning hat `override` geschrieben.
+- Wegen der belegten Sperren das Qualitätstor mit `--timeout 14400` starten. Einzelne Swift-Tests: `run311.sh` (Pfad siehe oben).
+- Offen: Abschlusskommentare mit Durchlauf-Beleg an #311 und #279, Meldung an den Leitstand (w2A:p1), Ausrollen des Dienstes erst nach dessen Rückmeldung.
