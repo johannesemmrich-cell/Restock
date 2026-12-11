@@ -319,7 +319,8 @@ Zusätzlich zur Form prüft die App die Bedeutung, in dieser Reihenfolge, und sc
    `withdraw_item` nur an Artikeln mit `addedByClaude`; `update_item` ohne jede tatsächliche Änderung.
 
 `update_item`: `quantity` größer 0 bis 9999 (die App schreibt `quantityAmount` und die Anzeige `quantity`, die Mengenquelle
-wird „vom Nutzer“), `unit` eine Einheit der Schnell-Eingabe oder leer (eine unbekannte ist `invalid`), `note` bis 500 Zeichen
+wird „vom Nutzer“), `unit` eine Einheit der Schnell-Eingabe oder leer (eine unbekannte ist `invalid`;
+Schreibweise wie genannt, Maßkürzel klein; nur andere Groß-/Kleinschreibung ist keine Änderung), `note` bis 500 Zeichen
 (leer entfernt die Notiz), `urgent`. Namen, Kategorie, Laden und Preis ändert `update_item` nicht.
 
 `move_item`: wie „Laden ändern“ in der App, ohne die Wahl als Korrektur für künftige Zuordnungen zu merken (die Korrektur

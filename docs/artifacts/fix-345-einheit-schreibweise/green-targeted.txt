@@ -1,0 +1,7 @@
+exit 0
+	 Executed 57 tests, with 0 failures (0 unexpected) in 2.629 (2.644) seconds
+	 Executed 57 tests, with 0 failures (0 unexpected) in 2.629 (2.645) seconds
+** TEST SUCCEEDED **
+2026-12-11 03:18:30.951633+0100 Restock[84474:79303770] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1052e4380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-11 03:18:30.951691+0100 Restock[84474:79303770] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1052e4380> - Failed to recover from error: NSCocoaErrorDomain:134400
+Recovery encountered the following error: (null):0
