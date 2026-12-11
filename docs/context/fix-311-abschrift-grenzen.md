@@ -1,0 +1,98 @@
+# Context: fix-311-abschrift-grenzen (Issue #311)
+
+## Request Summary
+Die Abschrift der App wird vom Dienst immer angenommen: keine doppelten Kennungen (400), nie über 256 KiB (413). Wird
+gekürzt, darf Claude die Liste nicht für vollständig halten.
+
+## Stand im heutigen Code (a61102f)
+| Fall | Stand |
+|---|---|
+| Doppelte Artikelkennung | offen: `ClaudeTranscript.make` filtert nur nach sichtbar, zwei lokale Kopien eines geteilten Ladens tragen dieselben Artikelkennungen (`SyncCoordinator.apply` übernimmt `remote.id`) |
+| Doppelte Ladenkennung | offen, nur theoretisch (`rank` fängt sie ab, `stores` nicht) |
+| Größe | offen: nur die Mengengrenzen 2000/500/200/100 des Schemas, ein Artikel braucht rund 185 Byte |
+| Dauerschleife | erledigt mit A5: Ablehnungs-Merker, je Vordergrundwechsel ein Versuch |
+| **Neu gefunden:** Zeitpunkt vor 1970 | offen: `SharedStoreService` setzt bei fehlendem `lastModified` im geteilten Record `.distantPast`; die App übernimmt es, der Dienst weist Jahr 1 mit 400 ab |
+| **Neu gefunden:** U+0000 in einem Text | offen, theoretisch; der Dienst weist ihn mit 400 ab |
+| 400 wegen mehr als 15 min vorgehender Geräteuhr | bewusst bestehen geblieben (Grenze aus D3), erneuter Versuch bei jedem Vordergrundwechsel |
+
+## Was Vertrag und Werkzeuge hergeben
+- `truncated` gibt es in den Antworten von `list_items` und `search_items`, meint aber nur die 200-Zeilen-Grenze.
+- Die Abschrift selbst hat kein Kennzeichen. Jeder Laden trägt aber `openCount` (heute: Zahl der Artikel *in `items`*), der
+  Dienst rechnet es nicht nach und reicht es in `overview` und `list_items` durch.
+- Schema verbietet unbekannte Schlüssel, Migration 003 prüft die Schlüssel ein zweites Mal.
+
+## Related Files
+| File | Relevance |
+|------|-----------|
+| SmartCart/Claude/ClaudeTranscript.swift | Berechnung, hier wird eindeutig gemacht und gekürzt |
+| server/src/read-tools.ts, server/src/anleitung.ts | Antworten an Claude |
+| docs/vertrag/claude-verbindung.md | Bedeutung von `openCount`, Kürzungsregel |
+| RestockTests/ClaudeTranscriptTests.swift, server/test/mcp-read.test.ts | Tests |
+
+Loose Ends und Healthy Habits kürzen ihre Abschrift nicht (keine Fundstelle); es gibt keine Vorlage.
+
+## Analysis
+
+### Type
+Bug (bekannte Grenze, Pflicht vor der Öffnung)
+
+### Technical Approach (Empfehlung)
+1. **Eindeutig:** Je Kennung zählt die Kopie mit dem neuesten `lastModified` (wie der Abgleich selbst, „neueste Änderung
+   gewinnt“), bei Gleichstand die offene. Läden ebenso eindeutig.
+2. **Größe:** Passt die kodierte Abschrift nicht in 262144 Byte, wird in fester Rangfolge aufgefüllt: Artikel ohne Laden,
+   fällige Nachkäufe, kürzlich Erledigtes (jüngste zuerst), dringende Artikel, übrige Artikel in Listenreihenfolge. Sobald
+   etwas nicht passt, endet das Auffüllen. Es fehlen also immer zuerst gewöhnliche Artikel der hintersten Läden.
+3. **Kennzeichen:** `openCount` nennt die wahre Zahl offener Artikel des Ladens, auch der weggelassenen. Ist sie größer als
+   die Zahl seiner Artikel in `items`, ist die Abschrift gekürzt. Der Dienst macht daraus `truncated: true` und richtige
+   Gesamtzahlen; die Anleitung sagt Claude, was das heißt. Kein neues Feld, kein Schema-Schritt, keine Migration.
+4. Zeitpunkte auf 1970 bis 9999 geklemmt, U+0000 entfernt.
+
+Reihenfolge der Auslieferung ist frei: Alte App + neuer Dienst: `openCount` = Zahl in `items`, also nie `truncated`.
+Neue App + alter Dienst: angenommen, Claude sieht die höhere Zahl schon in der Ladenzeile.
+
+### Alternativen
+- **Neues Feld `truncated` in der Abschrift:** deckt auch den Fall ohne einen einzigen Laden-Artikel ab, braucht aber Schema,
+  Migration 007 und zwingend zuerst den Dienst. Würde die Vertragsentscheidung „Version 1, feste Schlüssel“ (#280) öffnen.
+  Erst sinnvoll, wenn es je über rund 1000 Artikel *ohne Laden* gäbe.
+- **Grenze im Dienst anheben:** löst doppelte Kennungen nicht und verschiebt die Grenze nur.
+- **Kürzen erst nach einer 413:** zwei Sendungen statt einer, gleiches Ergebnis; verworfen.
+
+### Scope
+Dateien: 3 Code (1 App, 2 Dienst), dazu Tests und Doku. App- und Dienst-Code rund +75 Zeilen. Risiko niedrig.
+
+### Risks
+- Rechenzeit nur im Kürzungsfall (Einträge einzeln kodieren); im Normalfall genau ein zusätzliches Kodieren.
+- Ausrollen des Dienstes erst nach Rückmeldung des Leitstands.
+
+### Open Questions
+Keine.
+
+### Umsetzungshinweise (aus der Analyse, für Spec und Umsetzung)
+- `make` baut alle Einträge ungekürzt und ruft am Ende `fitted(to:)` auf dem fertigen Wert: zuerst einmal ganz kodieren, passt es,
+  unverändert zurück. Sonst Grundgröße (ohne `items`, `recentlyCompleted`, `dueSoon`) und je Eintrag kodierte Größe + 1 vom
+  Budget abziehen; beim ersten Eintrag, der nicht passt, Budget auf 0 (auch alle späteren Ränge entfallen, damit `openCount`
+  es immer verrät). Reihenfolge in `items` bleibt die Listenreihenfolge. Die Mengengrenze 2000 ist durch die Größe immer eingehalten
+  (2000 × 185 Byte > 262144), `prefix(2000)` (kürzt heute Artikel ohne Laden zuerst und still) entfällt.
+- Der `TranscriptSender` ersetzt `generatedAt`; die Länge ist konstant (20 Zeichen), die Größe bleibt gleich.
+- Dienst: fehlend = Summe über Läden von max(0, `openCount` − Artikel des Ladens in `items`). `overview`: `openTotal` plus fehlend,
+  neu `truncated`; `list_items`: `total` plus fehlend im gewählten Umfang, `truncated`; `completedTruncated` ebenfalls wahr, wenn
+  irgendwo etwas fehlt; `search_items`: `truncated`/`completedTruncated` wahr, wenn irgendwo etwas fehlt (Gesamtzahl unbekannt);
+  `due_soon`: `truncated`. Anleitung: ein Satz, heute 1748 von 2048 Byte. Exakte `deepEqual` in `mcp-read.test.ts` AC-6 anpassen.
+- Offene Grenzen: Gibt es ausschließlich Artikel ohne Laden (über rund 1000), fehlt das Kennzeichen. Der Auftrags-Ausführer nimmt bei
+  doppelter Kennung die erste Kopie (`items.first`); weichen die Kopien ab, antwortet er `stale` (harmlos). Geklemmter Zeitpunkt
+  vor 1970 führt bei Aufträgen ebenfalls zu `stale`. Geräteuhr mehr als 15 min vor bleibt 400.
+- Vertragsstellen: `openCount` (Zeile 49), „Höchstens 256 KiB“ (45), „Die Mengengrenze von 2000 …“ (210), Tabelle „nichts wird gekürzt“
+  (231), Lesewerkzeuge (521 bis 533). Specs: `claude-abschrift.md`, Known Limitations in `claude-abschrift-senden.md`,
+  `claude-dienst-abschrift.md`, `claude-oeffnung.md` (216), `claude-dienst-mcp-lesen.md`; `docs/context/projektwissen.md`.
+
+### Auftrag des Leitstands (gilt für #311 und danach #310)
+#310 erst nach Auslieferung von #311, eigener Worktree ab dem aktuellen Hauptstand. #310: Die Tür steht heute auf offen. Klären, wie ein
+einzelnes Konto gesperrt wird (App-Sitzung und Claude-Token) und was mit bestehenden Sitzungen passiert, wenn die Tür wieder auf eine
+Liste gestellt wird; zuerst nachsehen, wie Loose Ends und Healthy Habits es lösen; ist die ehrliche Antwort kleiner als das Issue, das
+Kleinere umsetzen und am Issue begründen. Nichts auf Hennings Geräten, kein Upload, nichts in App Store Connect, keine sichtbaren
+App-Änderungen. Ausrollen des Dienstes (#310 und der Dienst-Teil von #311) erst nach Rückmeldung des Leitstands; die Tür bleibt, wie
+sie ist. Schwere Läufe nur mit /tmp/heavy-build.lock und /tmp/loose-ends-testlauf.lock (per mkdir, fremde nie anfassen). Vor dem
+Hochladen alle Strukturtests aus „Strukturtests (Python)“ lokal. Erst mergen, wenn alle Jobs am aktuellen Commit sichtbar und grün
+sind; abgebrochen ohne Schritte = neu anstoßen, rot = erst Log lesen. Freigaben tippt Henning selbst; technische Fragen entscheidet
+die Sitzung. Jedes Ergebnis oder Hindernis in zwei Sätzen an den Leitstand: `herdr agent prompt w2A:p1 "…"`. Nach dem letzten Issue
+Worktree wegräumen und den eigenen Arbeitsbereich mit `herdr workspace close` schließen. Jede Nachfolgesitzung schließt die Vorgängerin.
