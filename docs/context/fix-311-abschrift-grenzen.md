@@ -110,3 +110,12 @@ Worktree wegräumen und den eigenen Arbeitsbereich mit `herdr workspace close` s
 **Nachtrag für jede Übergabe (2026-12-11):** Beides (#311, #310) muss vor dem Einreichen von 1.1 fertig sein. Die Nachfolgerin liest zuerst
 diesen Abschnitt, schließt ihre Vorgängerin mit `herdr workspace close`, sobald diese ruht, und gibt den Nachtrag weiter. Die Spec ist am
 2026-12-11 automatisch freigegeben (Ampel grün), nicht von Henning getippt.
+
+### Stand nach den roten Tests (2026-12-11, für die Umsetzung)
+- Tests, Live-Test, `scripts/run-claude-limits-live.sh` und die Vergleichsdatei `RestockTests/Fixtures/abschrift-vor-311.json` (aus dem
+  alten Code, nie nachziehen) sind committet; roter Beleg `docs/artifacts/fix-311-abschrift-grenzen/test-red-output.txt`.
+- Der Vorher-Beleg zu #311-T15 und der Wächter T3 laufen abgekoppelt auf einer Kopie des alten Codes und warten auf die Sperren:
+  Ausgabe `/private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/alt-ausgabe.txt`. Danach Protokoll aus `/private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/live-red/lauf-protokoll.txt` nach
+  `docs/artifacts/fix-311-abschrift-grenzen/durchlauf-vorher/` kopieren (erwartet: 400 bzw. 413, FAILED=1; T3 grün) und die Kopie mit
+  `git worktree remove --force /private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/alt` entfernen.
+- Einzelne Swift-Tests mit Sperren: `/private/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/run311.sh <Logdatei> -only-testing:RestockTests/…` (als Hintergrundlauf).
