@@ -35,15 +35,25 @@ function cut(entries: Entry[], row: (entry: Entry) => Entry): { rows: Entry[]; t
   return { rows: entries.slice(0, MAX_ROWS).map(row), total: entries.length, truncated: entries.length > MAX_ROWS };
 }
 
+// What the app left out to stay within the size limit (#311): a store's openCount counts all its open items, sent or not.
+// An openCount below the items sent never subtracts.
+function missing(transcript: Transcript): { of: (store: Entry) => number; total: number } {
+  const sent = new Map<unknown, number>();
+  for (const item of transcript.items) sent.set(item.storeID, (sent.get(item.storeID) ?? 0) + 1);
+  const of = (store: Entry): number => Math.max(0, Number(store.openCount) - (sent.get(store.id) ?? 0));
+  return { of, total: transcript.stores.reduce((sum, store) => sum + of(store), 0) };
+}
+
 export function overviewDoc(transcript: Transcript | undefined, nowMs: number): Doc | string {
   if (transcript === undefined) return MISSING;
   const row = rower(transcript);
+  const left = missing(transcript).total;
   const urgent = cut(transcript.items.filter((item) => item.urgent === true), row);
   return {
-    ...head(transcript, nowMs), stores: transcript.stores, openTotal: transcript.items.length,
+    ...head(transcript, nowMs), stores: transcript.stores, openTotal: transcript.items.length + left,
     withoutStore: transcript.items.filter((item) => item.storeID === undefined).length,
     urgent: urgent.rows, urgentTotal: urgent.total, dueSoon: cut(transcript.dueSoon, row).rows,
-    recentlyCompletedTotal: transcript.recentlyCompleted.length,
+    recentlyCompletedTotal: transcript.recentlyCompleted.length, truncated: left > 0,
   };
 }
 
@@ -67,11 +77,15 @@ export function listItemsDoc(transcript: Transcript | undefined, args: ListArgs,
   const chosen = (entry: Entry): boolean => (store !== undefined ? entry.storeID === store.id : !without || entry.storeID === undefined);
   const row = rower(transcript);
   const items = cut(transcript.items.filter(chosen), row);
+  // Without a store the missing number is unknown: total stays, and truncated says incomplete as soon as anything is missing.
+  const left = missing(transcript);
+  const open = store !== undefined ? left.of(store) : left.total;
   const completed = cut(transcript.recentlyCompleted.filter(chosen), row);
   return {
     ...head(transcript, nowMs), scope: store !== undefined ? "store" : without ? "withoutStore" : "all",
-    ...(store === undefined ? {} : { store }), items: items.rows, total: items.total, truncated: items.truncated,
-    ...(args.includeCompleted === true ? { completed: completed.rows, completedTotal: completed.total, completedTruncated: completed.truncated } : {}),
+    ...(store === undefined ? {} : { store }), items: items.rows,
+    total: items.total + (without ? 0 : open), truncated: items.truncated || open > 0,
+    ...(args.includeCompleted === true ? { completed: completed.rows, completedTotal: completed.total, completedTruncated: completed.truncated || left.total > 0 } : {}),
   };
 }
 
@@ -83,10 +97,11 @@ export function searchItemsDoc(transcript: Transcript | undefined, query: string
   const hit = (entry: Entry): boolean => { const name = plain(String(entry.name)); return words.every((word) => name.includes(word)); };
   const row = rower(transcript);
   const items = cut(transcript.items.filter(hit), row);
+  const incomplete = missing(transcript).total > 0;
   const completed = cut(transcript.recentlyCompleted.filter(hit), row);
   return {
-    ...head(transcript, nowMs), items: items.rows, total: items.total, truncated: items.truncated,
-    completed: completed.rows, completedTotal: completed.total, completedTruncated: completed.truncated,
+    ...head(transcript, nowMs), items: items.rows, total: items.total, truncated: items.truncated || incomplete,
+    completed: completed.rows, completedTotal: completed.total, completedTruncated: completed.truncated || incomplete,
   };
 }
 
@@ -94,5 +109,5 @@ export function searchItemsDoc(transcript: Transcript | undefined, query: string
 export function dueSoonDoc(transcript: Transcript | undefined, nowMs: number): Doc | string {
   if (transcript === undefined) return MISSING;
   const dueSoon = cut(transcript.dueSoon, rower(transcript));
-  return { ...head(transcript, nowMs), dueSoon: dueSoon.rows, total: dueSoon.total };
+  return { ...head(transcript, nowMs), dueSoon: dueSoon.rows, total: dueSoon.total, truncated: missing(transcript).total > 0 };
 }

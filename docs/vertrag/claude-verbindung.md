@@ -75,8 +75,8 @@ alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB (262144 Byte); einen g
   kürzlich Erledigtes (jüngste zuerst), dringende Artikel, übrige Artikel in Listenreihenfolge. Beim ersten Eintrag, der
   nicht passt, endet alles Weitere. Die Reihenfolge in den Listen bleibt.
 - Kennzeichen einer gekürzten Abschrift: Das `openCount` eines Ladens ist größer als die Zahl seiner Artikel in `items`.
-  Ein eigenes Feld gibt es nicht. Grenze: Hat kein Laden offene Artikel und reichen allein die Artikel ohne Laden über die
-  Größe (ab rund 1000), zeigt nichts die Kürzung an.
+  Ein eigenes Feld gibt es nicht. Grenze: Hat kein Laden einen offenen Artikel, zeigt nichts die Kürzung an;
+  dazu braucht es allein an Artikeln ohne Laden, Nachkäufen und Erledigtem mehr als 262144 Byte (rund 1000 Artikel).
 
 **Nie in der Abschrift, nie beim Dienst:** Fotos, Mitgliedernamen geteilter Läden (auch nicht „hinzugefügt von“,
 „abgehakt von“, „zugewiesen an“), Preise jeder Art (geschätzt, gelernt, aus Bons, Community), Bons und ihr Text, die
