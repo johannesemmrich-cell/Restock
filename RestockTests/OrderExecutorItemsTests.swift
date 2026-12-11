@@ -307,6 +307,33 @@ import XCTest
         XCTAssertEqual(pushedStores, [[market.id]])
     }
 
+    // MARK: #346 – uncheck eines per Abgleich abgehakten Artikels
+
+    /// #346 / AC-6, ganze Kette: fremdes Abhaken per Abgleich → Abschrift → Claudes Auftrag mit Kennung und Stand aus der Abschrift.
+    func testClaudeReopensRemoteCheckOff() async throws {
+        let market = try store("A7-Markt")
+        let item = try seed("Milch", in: market)
+        SyncCoordinator.shared.modelContext = container.mainContext
+        await SyncCoordinator.shared.apply(
+            items: [SharedItemData(
+                id: item.id, name: "Milch", category: "", categoryManuallySet: false, quantity: "1", quantityAmount: 1, unit: "",
+                isCompleted: true, isUrgent: false, note: "", assignedTo: "", addedBy: "", completedBy: "Ben",
+                lastModified: nowValue.addingTimeInterval(-3600), hasPhoto: false
+            )],
+            members: [], modifiedAt: nil, to: market
+        )
+        XCTAssertTrue(item.isCompleted)
+        let made = ClaudeTranscript.make(stores: [market], items: try items(), records: [], now: nowValue, banner: .init())
+        let entry = try XCTUnwrap(made.recentlyCompleted.first, "fremd abgehakter Artikel fehlt in der Abschrift")
+
+        let result = try await run(OrderFixtures.itemOrder(
+            kind: "uncheck", itemID: try XCTUnwrap(UUID(uuidString: entry.id)), expected: OrderFixtures.stamp(entry.lastModified)
+        ))
+
+        assertDone(result, item.id, "uncheck")
+        XCTAssertFalse(item.isCompleted)
+    }
+
     // MARK: A7-T4 / A7-T5 / A7-T6 – update_item
 
     func testA7T4_UpdateItemExampleChangesQuantityUnitNoteAndUrgent() async throws {
@@ -444,6 +471,36 @@ import XCTest
         trace.events.removeAll()
         pushed.removeAll()
         try await assertRejected(order("update_item", item, fields: ["unit": "Kg"]), "invalid", "gleiche Einheit, andere Schreibung", itemID: item.id)
+    }
+
+    /// Issue #345, AC-1 und AC-3: dieselbe Einheit in anderer Schreibweise ist keine Änderung; mit neuer Menge bleibt sie, wie sie ist.
+    func testA7E345_TheSameUnitInAnotherSpellingIsNoChange() async throws {
+        let item = try seed(in: try store("A7-Markt"))
+        item.unit = QuickAddParser.parse("3 EL Olivenöl").unit
+        XCTAssertEqual(item.unit, "EL")
+        try container.mainContext.save()
+        for spelling in ["EL", "el", "El"] {
+            try await assertRejected(order("update_item", item, fields: ["unit": spelling]), "invalid", spelling, itemID: item.id)
+            XCTAssertEqual(item.unit, "EL", spelling)
+        }
+        let changed = try await update(item, ["unit": "el", "quantity": 7])
+        XCTAssertTrue(changed.isSuperset(of: ["quantity", "amount"]), "\(changed)")
+        XCTAssertFalse(changed.contains("unit"), "\(changed)")
+        XCTAssertEqual(item.unit, "EL")
+    }
+
+    /// Issue #345, AC-2 und AC-4: eine andere Einheit steht am Artikel wie nach der Schnell-Eingabe, nur Maßkürzel immer klein.
+    func testA7E345_ANewUnitKeepsTheQuickAddSpelling() async throws {
+        let item = try seed(in: try store("A7-Markt"))
+        for (text, unit) in [("3 EL Olivenöl", "EL"), ("2 Dosen Tomaten", "Dosen"), ("500 Gramm Mehl", "Gramm")] {
+            XCTAssertEqual(QuickAddParser.parse(text).unit, unit, text)
+            _ = try await update(item, ["unit": unit])
+            XCTAssertEqual(item.unit, unit)
+        }
+        for (sent, stored) in [("G", "g"), ("KG", "kg"), ("Mg", "mg"), ("L", "l"), ("ML", "ml"), ("cL", "cl"), ("DL", "dl")] {
+            _ = try await update(item, ["unit": sent])
+            XCTAssertEqual(item.unit, stored, sent)
+        }
     }
 
     func testA7F003_APriceRecomputeInACustomCategoryUsesTheAutomaticOneLikeTheEditView() async throws {
@@ -590,6 +647,35 @@ import XCTest
         XCTAssertEqual(try items().count, 3, "ein Artikel wurde gelöscht")
     }
 
+    // MARK: F347-T10 (Issue #347) – nur das Konto, über das der Artikel kam, zieht ihn zurück
+
+    func testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt() async throws {
+        typealias Owner = AccountOwnerFixtures
+        let market = try store("F347-Markt")
+        for (next, allowed) in [(Owner.subB, false), (Owner.subA, true)] {
+            let wire = AccountWire([.token("A1"), .status(204), .token("N1")])
+            let account = AccountState(
+                client: ServiceClient(baseURL: OrderFixtures.base, transport: wire), store: InMemorySessionStore(), ledger: ledger
+            )
+            _ = try account.beginSignIn()
+            await account.completeSignIn(identityToken: Owner.token(Owner.subA), code: "c")
+            let item = try seed("Käse \(allowed)", id: UUID(), in: market), id = item.id
+            markAddedByClaude([item])
+            await account.signOut()
+            _ = try account.beginSignIn()
+            await account.completeSignIn(identityToken: Owner.token(next), code: "c")
+            XCTAssertEqual(account.status, .signedIn)
+            trace.events.removeAll()
+            if allowed {
+                assertDone(try await run(order("withdraw_item", item)), id, "dasselbe Konto")
+                XCTAssertFalse(try items().contains { $0.id == id }, "der Artikel wurde nicht zurückgezogen")
+            } else {
+                try await assertRejected(order("withdraw_item", item), "invalid", "anderes Konto", itemID: id)
+                XCTAssertTrue(try items().contains { $0.id == id }, "Konto B hat den Artikel von Konto A gelöscht")
+            }
+        }
+    }
+
     // MARK: A7-T11 / A7-T12 – Formprüfung
 
     func testA7T11_InvalidExamplesOfTheFiveKindsAreRejectedInvalidAndChangeNothing() async throws {
@@ -673,7 +759,7 @@ import XCTest
             XCTAssertFalse(changed.isEmpty, "\(changes) hat nichts geändert")
         }
         XCTAssertEqual(item.quantityAmount, 9999)
-        XCTAssertEqual(item.unit, "dose", "Schreibweise der Schnell-Eingabe (Adversary F002)")
+        XCTAssertEqual(item.unit, "Dose", "Schreibweise der Schnell-Eingabe (Issue #345)")
     }
 
     // MARK: A7-T13 – Prüfreihenfolge

@@ -197,6 +197,8 @@ Void`, Vorgabe `{ try $0.save() }`), damit Tests ein Scheitern erzeugen können.
 - **Frist:** Ein Ledger-Eintrag gilt 60 Tage (Vertrag: mindestens 30). Beim Schreiben werden Einträge, die älter sind, entfernt.
 - **Ergebnis-Ledger (#343):** Daneben merkt sich die App je Auftragskennung das gemeldete Ergebnis unter `claudeOrderResultLedger`
   (Spec `claude-auftraege-ergebnis-ledger.md`); die Absturz-Tabelle und A6-T17, A6-T18, A6-T20 bleiben gültig.
+- **Konto (#347):** Die Kennungsliste gehört zu einem Konto (Merkmal `claudeAddedItemsOwner`). Was Abmelden, Löschen und Kontowechsel mit
+  Liste und Ledgern tun, steht in der Spec `claude-kontowechsel-restzustand.md`.
 - **Schreibzeitpunkt nach dem Speichern, mit dieser Absturz-Tabelle:**
 
 | Absturz zwischen | Folge bei der Wiederholung (Zustellung nach 10 Minuten) |

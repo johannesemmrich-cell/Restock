@@ -76,6 +76,15 @@ private actor ResignInTransport: HTTPTransport {
         let first = await sender.send()
         XCTAssertEqual(first, .done, "erste Abschrift")
 
+        // #347 (F347-T14): ein Artikel gilt als von Claude über das erste Konto angelegt, im echten Ledger der App-Gruppe
+        // (Wegwerf-Simulator), das `ClaudeService.account` ohne Angabe einsetzt.
+        let ledger = OrderLedger()
+        for key in AccountOwnerFixtures.allKeys { ledger.defaults.removeObject(forKey: key) }
+        ledger.defaults.set(AccountOwnerFixtures.hash(AccountOwnerFixtures.subA), forKey: AccountOwnerFixtures.ownerKey)
+        AccountOwnerFixtures.fill(ledger)
+        let filled = AccountOwnerFixtures.state(ledger.defaults)
+        XCTAssertEqual(filled.count, 4, "Ausgangslage unvollständig")
+
         if live.flow == "delete" {
             await account.deleteAccount()
         } else {
@@ -91,10 +100,20 @@ private actor ResignInTransport: HTTPTransport {
             }
         }
         XCTAssertEqual(account.status, .signedOut, live.flow)
+        let left = AccountOwnerFixtures.state(ledger.defaults)
+        print("F347-T14 \(live.flow) vor neuer Anmeldung: \(left.count) von 4 Schlüsseln, Liste \(ledger.addedItems().count)")
+        XCTAssertEqual(left, live.flow == "delete" ? [:] : filled, "lokaler Auftragszustand nach \(live.flow)")
 
         _ = try account.beginSignIn()
-        await account.completeSignIn(identityToken: "ersatz-fuer-apple", code: "ersatz-fuer-apple")
+        await account.completeSignIn(
+            identityToken: AccountOwnerFixtures.token(AccountOwnerFixtures.subB), code: "ersatz-fuer-apple"
+        )
         XCTAssertEqual(account.status, .signedIn, "neue Anmeldung")
+        print("F347-T14 \(live.flow) nach neuer Anmeldung: Liste \(ledger.addedItems().count)")
+        XCTAssertEqual(ledger.addedItems(), [], "das zweite Konto erbt die Liste des ersten")
+        XCTAssertEqual(
+            ledger.defaults.string(forKey: AccountOwnerFixtures.ownerKey), AccountOwnerFixtures.hash(AccountOwnerFixtures.subB)
+        )
 
         let second = await sender.send()
         XCTAssertEqual(second, .done, "nach \(live.flow) und neuer Anmeldung muss die Abschrift hinausgehen")

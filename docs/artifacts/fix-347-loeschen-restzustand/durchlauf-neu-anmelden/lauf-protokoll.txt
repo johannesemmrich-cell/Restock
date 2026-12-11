@@ -1,0 +1,33 @@
+== Durchlauf #342 2026-12-10 21:39:30 CET HEAD cecac973da4528e0eca220693c522cc530cd4dbb (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Resignin-347 (E217F5E0-9064-41D9-8407-4B39E65A6F55), Wegwerf
+** TEST BUILD SUCCEEDED **
+--- Fall delete 21:40:25
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.147 (0.150) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.147 (0.151) seconds
+** TEST EXECUTE SUCCEEDED **
+2026-12-10 21:40:38.917985+0100 Restock[53562:76128005] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1092dc380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-10 21:40:38.918093+0100 Restock[53562:76128005] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1092dc380> - Failed to recover from error: NSCocoaErrorDomain:134400
+2026-12-10 21:40:38.923283+0100 Restock[53562:76128005] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+2026-12-10 21:40:39.372510+0100 Restock[53562:76127156] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-10 21:40:39.644666+0100 Restock[53562:76127156] fopen failed for data file: errno = 2 (No such file or directory)
+F347-T14 delete nach neuer Anmeldung: Liste 0
+F347-T14 delete vor neuer Anmeldung: 0 von 4 Schlüsseln, Liste 0
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Recovery encountered the following error: (null):0
+nachher: dev.fixture.simulator=0/0/0 dev.resignin.second=1/1/2 
+OK delete: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+--- Fall unauthorized 21:40:43
+vorher: dev.fixture.simulator=1/0/0 dev.resignin.second=1/0/0 
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.102 (0.104) seconds
+** TEST EXECUTE SUCCEEDED **
+2026-12-10 21:40:48.486222+0100 Restock[53902:76130745] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x104edc380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-10 21:40:48.486301+0100 Restock[53902:76130745] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x104edc380> - Failed to recover from error: NSCocoaErrorDomain:134400
+2026-12-10 21:40:48.491527+0100 Restock[53902:76130745] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+F347-T14 unauthorized nach neuer Anmeldung: Liste 0
+F347-T14 unauthorized vor neuer Anmeldung: 4 von 4 Schlüsseln, Liste 1
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Recovery encountered the following error: (null):0
+nachher: dev.fixture.simulator=1/1/2 dev.resignin.second=1/1/2 
+OK unauthorized: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+== Ende 2026-12-10 21:40:49 CET FAILED=0

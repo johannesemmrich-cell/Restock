@@ -156,6 +156,61 @@ final class SharedStoreMergeTests: XCTestCase {
         XCTAssertEqual(created.lastModified, t2)
     }
 
+    /// #346 / AC-1, AC-5: Was ein anderes Mitglied abhakt, steht mit dem Zeitpunkt des Abhakens unter „kürzlich erledigt“
+    /// der Abschrift, beim schon bekannten wie beim neu angelegten Artikel; die sichtbaren Zähler der App bleiben gleich.
+    func testRemoteCheckOffReachesClaudeTranscript() async throws {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let known = makeItem(in: store, name: "Milch")
+        known.lastModified = now.addingTimeInterval(-7200)
+        let newID = UUID(), hourAgo = now.addingTimeInterval(-3600), halfHourAgo = now.addingTimeInterval(-1800)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: known.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: hourAgo),
+                    remoteItem(id: newID, name: "Brot", isCompleted: true, completedBy: "Ben", lastModified: halfHourAgo)],
+            members: [], modifiedAt: nil, to: store)
+
+        let made = try transcript(of: store, now: now)
+        XCTAssertEqual(made.recentlyCompleted.map(\.id), [newID.uuidString, known.id.uuidString])
+        XCTAssertEqual(made.recentlyCompleted.map(\.completedAt), [halfHourAgo, hourAgo])
+        XCTAssertEqual(made.items.map(\.name), [])
+        XCTAssertEqual(store.recentlyCompletedItems.map(\.name), [], "sichtbarer Zähler der App hat sich geändert")
+    }
+
+    /// #346 / AC-4: Öffnet ein anderes Mitglied einen selbst abgehakten Artikel wieder, gilt das eigene alte Datum nicht mehr.
+    func testRemoteReopenForgetsOwnCheckOffDate() async throws {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        item.isCompleted = true
+        item.completedDate = now.addingTimeInterval(-8 * 86400)
+        item.lastModified = now.addingTimeInterval(-8 * 86400)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", lastModified: now.addingTimeInterval(-7200))],
+            members: [], modifiedAt: nil, to: store)
+        XCTAssertFalse(item.isCompleted)
+        let hourAgo = now.addingTimeInterval(-3600)
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: hourAgo)],
+            members: [], modifiedAt: nil, to: store)
+
+        XCTAssertEqual(try transcript(of: store, now: now).recentlyCompleted.map(\.completedAt), [hourAgo])
+    }
+
+    /// Gegenprobe zu #346: Das Echo des eigenen Abhakens (Stand gleich oder neuer, weiter abgehakt) lässt das eigene Datum stehen.
+    func testRemoteEchoKeepsOwnCheckOffDate() async throws {
+        let store = makeStore()
+        let item = makeItem(in: store, name: "Milch")
+        item.isCompleted = true
+        item.completedDate = t1
+        item.lastModified = t1
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, lastModified: t2)],
+            members: [], modifiedAt: nil, to: store)
+        XCTAssertEqual(item.completedDate, t1)
+    }
+
     func testApplyAdvancesWatermarkOnlyAfterSaveAndWithModifiedAt() async {
         let store = makeStore()
         let shareID = register(shareID: "UT-\(UUID().uuidString)", for: store)
@@ -549,6 +604,12 @@ final class SharedStoreMergeTests: XCTestCase {
 
     private static var routeRevision: Int {
         UserDefaults(suiteName: "group.com.johannesemmrich.SmartCart")?.integer(forKey: Store.routeRevisionKey) ?? 0
+    }
+
+    /// Die Abschrift, wie sie der Dienst für Claude bekommt, aus dem Stand im Container (#346).
+    private func transcript(of store: Store, now: Date) throws -> ClaudeTranscript {
+        ClaudeTranscript.make(stores: [store], items: try context.fetch(FetchDescriptor<ShoppingItem>()), records: [],
+                              now: now, banner: .init())
     }
 
     private func makeItem(in store: Store, name: String) -> ShoppingItem {

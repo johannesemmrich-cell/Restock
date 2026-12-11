@@ -39,7 +39,8 @@ TEST_FILES = {
 }
 TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests", "RestockUITests"}
 # 240 bis A2; A5 (#292) ergänzt in AccountState.swift `withSession` und `AccountError.sessionUnreadable` (255), A3 (#290) `lastSync` (260), #342: sessionEpoch (+3).
-MAX_A2_LINES = 265
+# #347: einsetzbares Ledger mit zwei Aufrufen (+8, Stand 271), dazu 3 Zeilen für #299 (PR #360).
+MAX_A2_LINES = 274
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
 KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"
@@ -331,7 +332,8 @@ class ClaudeOrderPullingStructureTests(unittest.TestCase):
         base = _base()
         if base is None:
             self.skipTest("git oder main nicht verfügbar")
-        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        # AccountWiring.swift ist seit #347 erlaubt: dort wird das Ledger in den Kontozustand eingesetzt.
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Models/") or "").split()
         self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
         numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
         total = 0
@@ -398,7 +400,8 @@ class ClaudeItemOrdersStructureTests(unittest.TestCase):
         base = _base()
         if base is None:
             self.skipTest("git oder main nicht verfügbar")
-        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Claude/AccountWiring.swift", "SmartCart/Models/") or "").split()
+        # AccountWiring.swift ist seit #347 erlaubt: dort wird das Ledger in den Kontozustand eingesetzt.
+        changed = (_git("diff", "--name-only", base, "--", "SmartCart/SmartCartApp.swift", "SmartCart/Models/") or "").split()
         self.assertEqual(changed, [], f"unveränderte Dateien sind im Diff: {changed}")
         numstat = _git("diff", "--numstat", base, "--", "SmartCart/") or ""
         total = 0
@@ -620,6 +623,22 @@ class ResultLedgerStructureTests(unittest.TestCase):
         text = _flat(self.A7)
         self.assertFalse("Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)" in text, "Ein Ledger für die fünf Arten (der erwartete Stand ersetzt es)")
         self.assertFalse("schreiben **weder Ledger noch Kennungsliste**" in text, "schreiben **weder Ledger noch Kennungsliste**")
+
+
+
+class AccountOwnerStructureTests(unittest.TestCase):
+    """Issue #347, F347-T12: der Vertrag sagt unter „Absender“, zu welchem Konto die Liste gehört."""
+
+    ABSATZ = ("Die Liste gehört zu dem Konto, über das die Artikel kamen. Wird das Konto gelöscht, leert die App die Liste samt "
+              "Zeilen- und Ergebnis-Ledger. Abmelden und eine abgelaufene Sitzung ändern nichts. Meldet sich danach eine andere "
+              "Apple-ID an, leert die App die Liste, bevor die neue Sitzung gilt; die Artikel bleiben, gelten aber als Einträge "
+              "des Nutzers, und Claude kann sie nicht mehr zurückziehen. Ist das vorige Konto nicht bekannt, gilt es als ein "
+              "anderes.")
+
+    def test_f347_t12_contract_names_the_owner_of_the_list(self):
+        text = _flat(CONTRACT)
+        section = text[text.index("### Absender"):text.index("### Geteilte Läden")]
+        self.assertTrue(self.ABSATZ in section, "Absatz zum Konto der Liste fehlt unter „Absender“")
 
 
 if __name__ == "__main__":

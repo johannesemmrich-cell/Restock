@@ -1,4 +1,5 @@
 // Testmuster aus henemm/loose-ends (Stand df675ef, LooseEndsTests/AccountStateTests.swift), angepasst für Restock (Issue #289): XCTest statt Swift Testing, 5xx bei der Anmeldung → retryLater, ohne withSession.
+import CryptoKit
 import XCTest
 @testable import Restock
 
@@ -737,6 +738,234 @@ actor AccountWire: HTTPTransport {
             XCTAssertFalse(text.contains(marker), text)
             XCTAssertFalse(text.contains(nonce), text)
             XCTAssertFalse(text.contains(hashed), text)
+        }
+    }
+}
+
+// MARK: - Issue #347: die Liste „von Claude angelegt“ gehört zu einem Konto
+
+/// Testhilfen zu Issue #347 (Spec `docs/specs/services/claude-kontowechsel-restzustand.md`): Identitätstoken in JWT-Form ohne
+/// gültige Unterschrift und der lokale Auftragszustand in einer eigenen `UserDefaults`-Suite, nie in der App-Gruppe.
+enum AccountOwnerFixtures {
+    static let subA = "001234.0a1b2c3d4e5f.0917", subB = "005678.f5e4d3c2b1a0.1122"
+    /// Der Schlüssel des Kontomerkmals, bewusst als Text: der Test prüft den Namen, nicht eine Konstante.
+    static let ownerKey = "claudeAddedItemsOwner"
+    static let ledgerKeys = ["claudeOrderLineLedger", "claudeOrderResultLedger"]
+    static let addedKey = "claudeAddedItemIDs"
+    static var allKeys: [String] { ledgerKeys + [addedKey, ownerKey] }
+
+    /// Kopf, Nutzlast und Unterschrift in base64url ohne Füllzeichen. `note` erzwingt die Zeichen `-` und `_` in der Nutzlast.
+    static func token(_ sub: String) -> String { token(payload: ["sub": sub, "note": "ü???>>>~~~ÿÿÿ"]) }
+
+    static func token(payload: [String: Any]) -> String {
+        // swiftlint:disable:next force_try
+        token(raw: try! JSONSerialization.data(withJSONObject: payload, options: .sortedKeys))
+    }
+
+    static func token(raw: Data) -> String { "\(base64url(Data(#"{"alg":"RS256"}"#.utf8))).\(base64url(raw)).c2ln" }
+
+    static func base64url(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    static func hash(_ sub: String) -> String { SHA256.hash(data: Data(sub.utf8)).map { String(format: "%02x", $0) }.joined() }
+
+    /// Füllt Kennungsliste, Zeilen-Ledger und Ergebnis-Ledger über die echten Schreibwege; liefert die Kennung des Artikels.
+    @discardableResult
+    static func fill(_ ledger: OrderLedger) -> UUID {
+        let item = UUID(), now = Date()
+        let line: [String: Any] = ["lineID": UUID().uuidString, "outcome": "added", "itemID": item.uuidString, "at": now.timeIntervalSince1970]
+        ledger.record([line], added: [item], now: now)
+        ledger.remember(["outcome": "done"], for: UUID(), now: now)
+        return item
+    }
+
+    /// Der Rohstand der vier Schlüssel; ein fehlender Schlüssel fehlt auch hier.
+    static func state(_ defaults: UserDefaults) -> NSDictionary {
+        NSDictionary(dictionary: defaults.dictionaryWithValues(forKeys: allKeys).filter { !($0.value is NSNull) })
+    }
+}
+
+extension AccountStateTests {
+    private typealias Owner = AccountOwnerFixtures
+
+    /// Kontozustand, Sitzungsablage und lokaler Auftragszustand eines Tests.
+    private struct Rig {
+        let state: AccountState
+        let store: InMemorySessionStore
+        let wire: AccountWire
+        let ledger: OrderLedger
+        var defaults: UserDefaults { ledger.defaults }
+        var owner: String? { defaults.string(forKey: AccountOwnerFixtures.ownerKey) }
+    }
+
+    /// Eine Ablage, die beim Speichern der Sitzung einmal nachsehen lässt.
+    private final class WatchingStore: SessionStoring, @unchecked Sendable {
+        let inner = InMemorySessionStore()
+        var onSave: () -> Void = {}
+        func load() throws -> String? { try inner.load() }
+        func save(_ token: String) throws { onSave(); try inner.save(token) }
+        func clear() throws { try inner.clear() }
+    }
+
+    private func freshLedger() throws -> OrderLedger {
+        let name = "test.347.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return OrderLedger(defaults: defaults)
+    }
+
+    private func rig(_ replies: [Reply], token: String? = nil, owner: String? = nil) throws -> Rig {
+        let wire = AccountWire(replies), store = InMemorySessionStore(token: token), ledger = try freshLedger()
+        if let owner { ledger.defaults.set(Owner.hash(owner), forKey: Owner.ownerKey) }
+        let client = ServiceClient(baseURL: URL(string: "https://example.test")!, transport: wire)
+        return Rig(state: AccountState(client: client, store: store, ledger: ledger), store: store, wire: wire, ledger: ledger)
+    }
+
+    private func signIn(_ state: AccountState, identityToken: String) async throws {
+        _ = try state.beginSignIn()
+        await state.completeSignIn(identityToken: identityToken, code: "c")
+    }
+
+    /// F347-T1 / AC-1
+    func testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner() async throws {
+        let rig = try rig([.status(204)], token: "T1", owner: Owner.subA)
+        Owner.fill(rig.ledger)
+        XCTAssertEqual(Owner.state(rig.defaults).count, 4, "Ausgangslage unvollständig")
+        await rig.state.deleteAccount()
+        XCTAssertEqual(rig.state.status, .signedOut)
+        for key in Owner.allKeys { XCTAssertNil(rig.defaults.object(forKey: key), "\(key) überlebt das Löschen") }
+        XCTAssertEqual(rig.ledger.addedItems(), [])
+    }
+
+    /// F347-T2 / AC-2
+    func testF347T2_FailedDeleteKeepsEverything() async throws {
+        for reply in [Reply.status(503), .status(500), .status(429), .offline, .invalid, .cancel, .status(401)] {
+            let rig = try rig([reply, .status(204)], token: "T1", owner: Owner.subA)
+            Owner.fill(rig.ledger)
+            let before = Owner.state(rig.defaults)
+            await rig.state.deleteAccount()
+            XCTAssertEqual(Owner.state(rig.defaults), before, "\(reply)")
+            guard rig.state.status == .signedIn else { continue }
+            await rig.state.deleteAccount()
+            XCTAssertEqual(Owner.state(rig.defaults).count, 0, "\(reply): der geglückte zweite Versuch leert nicht")
+        }
+    }
+
+    /// F347-T3 / AC-3: Abmelden und eine beim Dienst unbekannte Sitzung ändern nichts, dieselbe Apple-ID auch nicht.
+    func testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401() async throws {
+        for unauthorized in [false, true] {
+            let rig = try rig([.token("A1"), .status(unauthorized ? 401 : 204), .token("A2")])
+            try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+            let item = Owner.fill(rig.ledger), before = Owner.state(rig.defaults)
+            XCTAssertEqual(before.count, 4, "nach der Anmeldung fehlt das Kontomerkmal")
+            if unauthorized {
+                _ = try? await rig.state.withSession { client, token in try await client.deleteAccount(sessionToken: token) }
+            } else {
+                await rig.state.signOut()
+            }
+            XCTAssertEqual(rig.state.status, .signedOut)
+            XCTAssertEqual(Owner.state(rig.defaults), before, "Abmelden (401: \(unauthorized)) ändert den Stand")
+            // Ein neues Token desselben Nutzers: andere Nutzlast, gleiches `sub`.
+            try await signIn(rig.state, identityToken: Owner.token(payload: ["sub": Owner.subA, "iat": 2]))
+            XCTAssertEqual(rig.state.status, .signedIn)
+            XCTAssertEqual(Owner.state(rig.defaults), before, "dieselbe Apple-ID (401: \(unauthorized)) ändert den Stand")
+            XCTAssertEqual(rig.ledger.addedItems(), [item])
+        }
+    }
+
+    /// F347-T4 / AC-4, AC-6: die Liste geht, die Ledger bleiben (höchstens einmal wirksam).
+    func testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers() async throws {
+        let rig = try rig([.token("A1"), .status(204), .token("B1")])
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        Owner.fill(rig.ledger)
+        let before = Owner.ledgerKeys.map { rig.defaults.data(forKey: $0) }
+        await rig.state.signOut()
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(rig.state.status, .signedIn)
+        XCTAssertEqual(rig.ledger.addedItems(), [], "Konto B erbt die Liste von Konto A")
+        XCTAssertEqual(Owner.ledgerKeys.map { rig.defaults.data(forKey: $0) }, before, "ein Ledger wurde verändert")
+        XCTAssertFalse(before.contains(nil), "Ausgangslage ohne Ledger")
+        XCTAssertEqual(rig.owner, Owner.hash(Owner.subB))
+    }
+
+    /// F347-T5 / AC-5: Altbestand ohne Merkmal zählt einmal als anderes Konto.
+    func testF347T5_ListWithoutOwnerIsEmptiedOnce() async throws {
+        let rig = try rig([.token("A1"), .status(204), .token("A2")])
+        Owner.fill(rig.ledger)
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        XCTAssertEqual(rig.ledger.addedItems(), [], "Altbestand ohne Merkmal bleibt")
+        XCTAssertEqual(rig.owner, Owner.hash(Owner.subA))
+        let item = Owner.fill(rig.ledger)
+        await rig.state.signOut()
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        XCTAssertEqual(rig.ledger.addedItems(), [item], "die zweite Anmeldung desselben Kontos leert noch einmal")
+    }
+
+    /// F347-T6 / AC-5
+    func testF347T6_UnreadableIdentityEmptiesListAndOwner() async throws {
+        let head = Owner.base64url(Data(#"{"alg":"RS256"}"#.utf8))
+        let cases: [(String, String)] = [
+            ("leer", ""), ("kein JWT", "id"), ("zwei Teile", "\(head).\(head)"), ("kein Base64", "\(head).%%%.c2ln"),
+            ("kein JSON", Owner.token(raw: Data("kein json".utf8))), ("kein Objekt", Owner.token(raw: Data("[1]".utf8))),
+            ("sub fehlt", Owner.token(payload: ["iss": "x"])), ("sub leer", Owner.token(payload: ["sub": ""])),
+            ("sub keine Zeichenkette", Owner.token(payload: ["sub": 7])),
+        ]
+        for (label, token) in cases {
+            let rig = try rig([.token("X1")], owner: Owner.subA)
+            Owner.fill(rig.ledger)
+            try await signIn(rig.state, identityToken: token)
+            XCTAssertEqual(rig.state.status, .signedIn, label)
+            XCTAssertEqual(rig.ledger.addedItems(), [], label)
+            XCTAssertNil(rig.owner, label)
+            for key in Owner.ledgerKeys { XCTAssertNotNil(rig.defaults.data(forKey: key), "\(label): \(key)") }
+        }
+    }
+
+    /// F347-T7 / AC-7
+    func testF347T7_FailedSignInKeepsEverything() async throws {
+        for reply in [Reply.status(401), .status(503), .offline, .cancel, .status(400), .token("")] {
+            let rig = try rig([reply, .token("B1")], owner: Owner.subA)
+            Owner.fill(rig.ledger)
+            let before = Owner.state(rig.defaults)
+            try await signIn(rig.state, identityToken: Owner.token(Owner.subB))
+            XCTAssertNotEqual(rig.state.status, .signedIn, "\(reply)")
+            XCTAssertEqual(Owner.state(rig.defaults), before, "\(reply)")
+            try await signIn(rig.state, identityToken: Owner.token(Owner.subB))
+            XCTAssertEqual(rig.ledger.addedItems(), [], "\(reply): die geglückte Anmeldung danach leert nicht")
+        }
+    }
+
+    /// F347-T8 / AC-4: kein Auftrag und keine Abschrift des neuen Kontos sieht die alte Liste; auch ein gescheitertes
+    /// Speichern der Sitzung hinterlässt sie nicht.
+    func testF347T8_ListIsEmptyBeforeTheNewSessionIsStored() async throws {
+        let ledger = try freshLedger(), store = WatchingStore()
+        ledger.defaults.set(Owner.hash(Owner.subA), forKey: Owner.ownerKey)
+        Owner.fill(ledger)
+        var seen: [Set<UUID>] = []
+        store.onSave = { seen.append(ledger.addedItems()) }
+        let client = ServiceClient(baseURL: URL(string: "https://example.test")!, transport: AccountWire([.token("B1")]))
+        try await signIn(AccountState(client: client, store: store, ledger: ledger), identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(seen, [[]], "beim Speichern der Sitzung steht die alte Liste noch da")
+
+        let failing = try rig([.token("B1")], owner: Owner.subA)
+        Owner.fill(failing.ledger)
+        failing.store.failNext(save: true)
+        try await signIn(failing.state, identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(failing.state.status, .signedOut)
+        XCTAssertEqual(failing.ledger.addedItems(), [])
+    }
+
+    /// F347-T9 / AC-8
+    func testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier() async throws {
+        let rig = try rig([.token("A1")])
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        Owner.fill(rig.ledger)
+        XCTAssertEqual(rig.owner, "39cf222c9f33323c8f75518865e371d82627696d42d4d82b593d5cc48e81cd8f", "SHA-256 von \(Owner.subA)")
+        for (key, value) in Owner.state(rig.defaults) {
+            let text = (value as? Data).map { String(decoding: $0, as: UTF8.self) } ?? "\(value)"
+            XCTAssertFalse(text.contains(Owner.subA), "\(key) enthält die Apple-Kennung")
         }
     }
 }

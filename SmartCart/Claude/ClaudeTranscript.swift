@@ -86,7 +86,9 @@ struct ClaudeTranscript: Codable, Equatable {
         let open = Array(allOpen.prefix(2000))
         let weekAgo = now.addingTimeInterval(-7 * 86400)
         let done = items.compactMap { item -> (ShoppingItem, Date)? in
-            guard item.isCompleted, visible(item), let at = item.completedDate, at >= weekAgo, at <= now else { return nil }
+            // Was ein anderes Mitglied abhakt, kommt per Abgleich ohne completedDate (#346).
+            let at = item.completedDate ?? item.lastModified
+            guard item.isCompleted, visible(item), at >= weekAgo, at <= now else { return nil }
             return (item, at)
         }.sorted { ($0.1, $0.0.id.uuidString) > ($1.1, $1.0.id.uuidString) }.prefix(500)
         let identity = ReplenishmentItemIdentity.current

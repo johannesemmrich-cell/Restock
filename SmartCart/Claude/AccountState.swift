@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch. Issue #347: ledger.
 import Foundation
 import Observation
 import OSLog
@@ -25,6 +25,7 @@ enum AccountError: Error, Equatable {
     private(set) var sessionEpoch = 0
     @ObservationIgnored private let client: ServiceClient
     @ObservationIgnored private let store: any SessionStoring
+    @ObservationIgnored private let ledger: OrderLedger? // Liste „von Claude angelegt“ (#347); `nil` lässt die App-Gruppe unberührt
     @ObservationIgnored private let device: () throws -> UUID // `X-Device` beim Abmelden (#295), erst nach dem lokalen Abmelden gelesen
     /// Offen zwischen `beginSignIn` und dem Request von `completeSignIn`, der sie verbraucht.
     @ObservationIgnored private var nonce: Nonce?
@@ -32,9 +33,13 @@ enum AccountError: Error, Equatable {
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "account")
 
     /// Liest die Ablage einmal und sendet nichts.
-    init(client: ServiceClient, store: any SessionStoring, device: @escaping () throws -> UUID = { try DeviceIdentity.current() }) {
+    init(
+        client: ServiceClient, store: any SessionStoring, ledger: OrderLedger? = nil,
+        device: @escaping () throws -> UUID = { try DeviceIdentity.current() }
+    ) {
         self.client = client
         self.store = store
+        self.ledger = ledger
         self.device = device
         status = Self.storedToken(in: store) == nil ? .signedOut : .signedIn
     }
@@ -63,6 +68,7 @@ enum AccountError: Error, Equatable {
             status = Self.signInStatus(after: error)
             return
         }
+        ledger?.adopt(identityToken: identityToken) // vor dem Speichern: das neue Konto sieht nie die alte Liste (#347)
         do {
             try store.save(token)
             sessionEpoch += 1
@@ -111,6 +117,7 @@ enum AccountError: Error, Equatable {
         do {
             try await client.deleteAccount(sessionToken: token)
             clearStore()
+            ledger?.clear()
             status = .signedOut
         } catch ServiceError.unauthorized {
             status = dropSession(token)

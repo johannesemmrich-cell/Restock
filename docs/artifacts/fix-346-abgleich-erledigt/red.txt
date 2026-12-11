@@ -1,0 +1,118 @@
+2026-12-11 01:50:18.376490+0100 Restock[10171:78367108] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x108ed8380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-11 01:50:18.376556+0100 Restock[10171:78367108] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x108ed8380> - Failed to recover from error: NSCocoaErrorDomain:134400
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.ClaudeTranscriptTests testAddedByIsNotInTranscript]' passed (0.033 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testAssignedToIsNotInTranscript]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testBannerItemsDropsPendingAndDismissedOfSameCycleOnly]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testCategoryFollowsStationsAndDisplayedCategory]' passed (0.020 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testCompletedByIsNotInTranscript]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSinceIsLocalDayAsUTCMidnight]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testDueSoonUsesBannerFilters]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testEmptyAppGivesEmptyExample]' passed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testExampleIsRebuiltFromAppData]' passed (0.014 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testGeneratedTranscriptMatchesSchema]' passed (0.013 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testInactiveStoreIsLeftOutWithItsItems]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testListsKeepSchemaMaxItems]' passed (0.605 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testPendingItemBeyondStoreLimitSuppressesDueSuggestion]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testPhotoIsNotInTranscript]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testReceiptPricesAreNotInTranscript]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testRecentlyCompletedKeepsSevenDaysNewestFirst]' passed (0.006 seconds).
+RestockTests/ClaudeTranscriptTests.swift:406: error: -[RestockTests.ClaudeTranscriptTests testRecentlyCompletedWithoutDateUsesLastModified] : XCTAssertEqual failed: ("["Eigen"]") is not equal to ("["Fremd", "Eigen"]")
+RestockTests/ClaudeTranscriptTests.swift:407: error: -[RestockTests.ClaudeTranscriptTests testRecentlyCompletedWithoutDateUsesLastModified] : XCTAssertEqual failed: ("[2026-12-06 04:00:00 +0000]") is not equal to ("[2026-12-06 07:00:00 +0000, 2026-12-06 04:00:00 +0000]")
+Test Case '-[RestockTests.ClaudeTranscriptTests testRecentlyCompletedWithoutDateUsesLastModified]' failed (0.478 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaCheckerRejectsInvalidExamplesAndAcceptsValidOnes]' passed (0.012 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testSchemaLimitsAreKept]' passed (0.017 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoresFollowHomeOrder]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testStoreWithoutNameKeepsSchema]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests testValidExamplesRoundTrip]' passed (0.003 seconds).
+	 Executed 22 tests, with 2 failures (0 unexpected) in 1.257 (1.264) seconds
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T10_EntriesHoldSixtyDaysAndOlderOnesAreDroppedOnTheNextWrite]' passed (0.144 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T11_WithoutTheResultLedgerTheRepeatIsStaleOrMissingAsBefore]' passed (0.051 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T13_TheResultLedgerIsWrittenAfterSaveAndSyncHoldsNoIDsAndNobodyDeletesIt]' passed (0.038 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T16_FirstLineNamesTheIssueAndTheSourceKeepsItsBoundaries]' passed (0.004 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T1_ARedeliveredCheckOffReportsTheSameDoneInsteadOfStale]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T2_ARedeliveredUncheckReportsTheSameDone]' passed (0.011 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T3_ARedeliveredUpdateItemReportsTheSameDoneAndKeepsTheFields]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T4_ARedeliveredMoveItemReportsTheSameDoneAndTheItemStaysInTheTarget]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T5_ARedeliveredWithdrawItemReportsTheSameDoneInsteadOfMissing]' passed (0.014 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T6_ARedeliveredAddItemsReportsTheSameLinesFromTheResultLedger]' passed (0.012 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T7_ARememberedRejectionStaysEvenIfTheOrderWouldNowBeDone]' passed (0.026 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T8_AKnownOrderIDWithABrokenFormIsRejectedInvalidAndNeverRemembered]' passed (0.015 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test343T9_AFailingSaveIsNeverRememberedAndTheRetryIs]' passed (0.053 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7F001_ALowercaseOrderIDStopsUnreadableForEveryKindIncludingAddItems]' passed (0.023 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7F002_TheUnitIsStoredInTheQuickAddSpellingAndComparedInIt]' passed (0.020 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7F003_APriceRecomputeInACustomCategoryUsesTheAutomaticOneLikeTheEditView]' passed (0.021 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7F004_VersionTrueIsRejectedInvalidForEveryKindIncludingAddItems]' passed (0.029 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7F005_AnItemWhoseOwnStoreIsInactiveIsMissingForEveryKind]' passed (0.038 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T10_WithdrawOnlyRemovesOpenItemsClaudeAdded]' passed (0.022 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T11_InvalidExamplesOfTheFiveKindsAreRejectedInvalidAndChangeNothing]' passed (0.032 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T12_FormViolationsOfEveryKindAreRejectedInvalidAndChangeNothing]' passed (0.107 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T12b_EmptyUnitEmptyNoteAndTheLimitsThemselvesAreValid]' passed (0.021 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T13_CheckOrderIsFormThenMissingThenStaleThenState]' passed (0.020 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T14_AnItemChangedAfterTheExpectedStampIsStaleForEveryKind]' passed (0.041 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T15_OnlyWholeSecondsDecideAndAFractionNeverFalsifiesTheComparison]' passed (0.020 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T16_StateMustFitTheKindForEveryKind]' passed (0.036 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T17_ResultsCarryOrderIDAndItemIDLikeTheContractExamples]' passed (0.045 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T18_RejectionsInASharedStoreChangeNothingAndSetNoTombstone]' passed (0.045 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T19_WithdrawInASharedStoreSetsTheTombstoneBeforeDeletingThenSavesThenSyncs]' passed (0.024 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T19b_TheDeletedItemDoesNotComeBackThroughTheRealSync]' passed (0.453 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T1_CheckOffExampleChecksTheItemOffLikeATapOnTheRow]' passed (0.012 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T20_MovingOutOfASharedStoreSetsTheTombstoneThenSyncsBothStores]' passed (0.030 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T20b_MovingOutOfAnUnsharedStoreSetsNoTombstone]' passed (0.027 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T21_CheckOffUncheckAndUpdateSyncTheStoreOnceWithoutATombstone]' passed (0.032 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T21b_InAnUnsharedStoreTheSyncChangesNothing]' passed (0.446 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T22_AFailingSaveRollsBackEveryKindTakesTheTombstoneBackAndTheRetryIsDone]' passed (0.065 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T23_RepeatingADoneOrderReportsTheSameResultAndHasNoEffect]' passed (0.049 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T24_WriteOrderIsTombstoneChangeSaveSyncAndNeverLedgerOrAddedList]' passed (0.038 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T25_TheFiveKindsNeverWriteLedgerOrAddedList]' passed (0.041 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T26_TheExtraKeyExampleIsRejectedInvalidAndTheSkipIsGone]' passed (0.011 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T27_SourceLogsOnlyCaseNamesAndKeepsItsBoundaries]' passed (0.008 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T28_MoveToSetsTheStoreAdoptsTheCategoryClearsUnknownMembersAndSetsLastModified]' passed (0.011 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T29_BothQuickAddWaysMoveThroughTheFacade]' passed (0.006 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T2_OrdersNeverTeachTheShoppingRouteAndTheSourceNeverCallsIt]' passed (0.015 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T3_UncheckExampleReopensTheCompletedItem]' passed (0.009 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T4_UpdateItemExampleChangesQuantityUnitNoteAndUrgent]' passed (0.010 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T5_SingleFieldsChangeOnlyThatFieldAndQuantityIsShownLikeQuickAdd]' passed (0.020 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T5b_AUnitChangeRecomputesAnAutomaticPriceThroughApplyPriceEditButNeverAManualOne]' passed (0.016 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T6_UpdateWithoutAnyRealChangeIsRejectedInvalid]' passed (0.012 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T7_MoveItemExampleMovesTheItemAdoptsTheCategoryAndRemembersNothing]' passed (0.013 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T7b_AssignedMemberStaysOnlyIfTheTargetIsSharedAndKnowsTheMember]' passed (0.029 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T8_MoveTargetMustExistBeActiveAndDifferFromTheCurrentStore]' passed (0.023 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testA7T9_WithdrawItemExampleDeletesTheItemClaudeAdded]' passed (0.013 seconds).
+RestockTests/OrderExecutorItemsTests.swift:327: error: -[RestockTests.OrderExecutorItemsTests testClaudeReopensRemoteCheckOff] : XCTUnwrap failed: expected non-nil value of type "CompletedEntry" - fremd abgehakter Artikel fehlt in der Abschrift
+Test Case '-[RestockTests.OrderExecutorItemsTests testClaudeReopensRemoteCheckOff]' failed (0.025 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests testF347T10_OnlyTheAccountThatAddedTheItemCanWithdrawIt]' passed (0.028 seconds).
+	 Executed 55 tests, with 1 failure (0 unexpected) in 2.393 (2.405) seconds
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyAddsMembersWithoutDuplicates]' passed (0.012 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyAdvancesWatermarkOnlyAfterSaveAndWithModifiedAt]' passed (0.031 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyCreatesUnknownRemoteItemWithSenderCategory]' passed (0.011 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyDeletesOnlyTombstonedItems]' passed (0.017 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyLastWriteWinsPerItem]' passed (0.015 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyMergesCategoriesAssignmentsAndPrices]' passed (0.015 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplySameStationsTwiceWritesOnce]' passed (0.017 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyStationsOlderOrMissingKeepsLocal]' passed (0.012 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyStationsRemoteNewerAdoptsWithSenderDate]' passed (0.012 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testApplyWithoutShareIDWritesNoWatermark]' passed (0.008 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testEveryApplyCallPassesStations]' passed (0.006 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeKeepsItemsFromBothSides]' passed (0.013 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeLastWriteWinsBothDirections]' passed (0.008 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeMembersIncludeOwnNameSortedUnique]' passed (0.007 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeOwnerOnlyForNewRecord]' passed (0.007 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeStationsAbsentOrWithoutExtensionFields]' passed (0.008 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeStationsLocalNewerWritesRecord]' passed (0.010 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeStationsRemoteNewerKeepsRecord]' passed (0.008 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeTombstonesOnlyGrowAndRemoveItems]' passed (0.012 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testPushMergeWritesMetadataCategoriesAssignmentsPrices]' passed (0.011 seconds).
+RestockTests/SharedStoreMergeTests.swift:174: error: -[RestockTests.SharedStoreMergeTests testRemoteCheckOffReachesClaudeTranscript] : XCTAssertEqual failed: ("[]") is not equal to ("["2816F721-A377-4CA2-A3A4-18C7134907CA", "6EB03B5D-6ABD-4CD2-873E-67892BB0F86B"]")
+RestockTests/SharedStoreMergeTests.swift:175: error: -[RestockTests.SharedStoreMergeTests testRemoteCheckOffReachesClaudeTranscript] : XCTAssertEqual failed: ("[]") is not equal to ("[2026-12-11 00:20:22 +0000, 2026-12-10 23:50:22 +0000]")
+Test Case '-[RestockTests.SharedStoreMergeTests testRemoteCheckOffReachesClaudeTranscript]' failed (0.018 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testRemoteEchoKeepsOwnCheckOffDate]' passed (0.013 seconds).
+RestockTests/SharedStoreMergeTests.swift:198: error: -[RestockTests.SharedStoreMergeTests testRemoteReopenForgetsOwnCheckOffDate] : XCTAssertEqual failed: ("[]") is not equal to ("[2026-12-10 23:50:23 +0000]")
+Test Case '-[RestockTests.SharedStoreMergeTests testRemoteReopenForgetsOwnCheckOffDate]' failed (0.014 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testStationTombstoneWinsBothDirections]' passed (0.015 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testTearDownLeavesNoSyncKeys]' passed (0.014 seconds).
+Test Case '-[RestockTests.SharedStoreMergeTests testTieOnLastModifiedPushLocalWinsApplyRemoteWins]' passed (0.016 seconds).
+	 Executed 26 tests, with 3 failures (0 unexpected) in 0.330 (0.337) seconds
+	 Executed 103 tests, with 6 failures (0 unexpected) in 3.980 (4.007) seconds
+	 Executed 103 tests, with 6 failures (0 unexpected) in 3.980 (4.007) seconds
+** TEST FAILED **

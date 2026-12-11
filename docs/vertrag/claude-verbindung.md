@@ -55,7 +55,8 @@ alte oder ältere bleibt ohne Wirkung. Höchstens 256 KiB.
   `add_items` auf diesem Gerät, siehe „Absender“).
 - `recentlyCompleted`: Artikel, die in den letzten 7 Tagen vor `generatedAt` abgehakt wurden, jüngste zuerst. Je Eintrag
   `id`, `storeID` (optional), `name`, `completedAt`, `lastModified`. Sie sind nötig, damit Claude ein Abhaken
-  zurücknehmen kann (`uncheck`).
+  zurücknehmen kann (`uncheck`). Hat ein anderes Mitglied eines geteilten Ladens abgehakt, ist `completedAt` der
+  Änderungszeitpunkt des Artikels (`lastModified`), weil der Abgleich kein eigenes Abhakdatum trägt.
 - `dueSoon`: fällige Nachkäufe, genau die des Banners „Bald nachkaufen“ (dieselben Filter: ausgeblendet, „Hab noch“,
   schon auf der Liste). Je Eintrag `name`, `storeID` (der Laden, den die App für diesen Artikel wählen würde; fehlt, wenn
   sie keinen wählt) und `dueSince` (der Tag, ab dem der Nachkauf fällig ist; liegt bei „bald fällig“ bis zum Ende des
@@ -318,7 +319,8 @@ Zusätzlich zur Form prüft die App die Bedeutung, in dieser Reihenfolge, und sc
    `withdraw_item` nur an Artikeln mit `addedByClaude`; `update_item` ohne jede tatsächliche Änderung.
 
 `update_item`: `quantity` größer 0 bis 9999 (die App schreibt `quantityAmount` und die Anzeige `quantity`, die Mengenquelle
-wird „vom Nutzer“), `unit` eine Einheit der Schnell-Eingabe oder leer (eine unbekannte ist `invalid`), `note` bis 500 Zeichen
+wird „vom Nutzer“), `unit` eine Einheit der Schnell-Eingabe oder leer (eine unbekannte ist `invalid`;
+Schreibweise wie genannt, Maßkürzel klein; nur andere Groß-/Kleinschreibung ist keine Änderung), `note` bis 500 Zeichen
 (leer entfernt die Notiz), `urgent`. Namen, Kategorie, Laden und Preis ändert `update_item` nicht.
 
 `move_item`: wie „Laden ändern“ in der App, ohne die Wahl als Korrektur für künftige Zuordnungen zu merken (die Korrektur
@@ -351,6 +353,11 @@ Nutzers wie bei einer Eingabe in der App; andere Mitglieder geteilter Läden seh
 SwiftData und nicht in CloudKit; daraus entsteht `addedByClaude`. Folge: Auf einem zweiten Gerät desselben Kontos ist
 `addedByClaude` falsch, und dort kann Claude einen eigenen Eintrag nicht zurückziehen. Restock ist iPhone-only; das ist
 in Version 1 hingenommen.
+
+Die Liste gehört zu dem Konto, über das die Artikel kamen. Wird das Konto gelöscht, leert die App die Liste samt Zeilen- und
+Ergebnis-Ledger. Abmelden und eine abgelaufene Sitzung ändern nichts. Meldet sich danach eine andere Apple-ID an, leert die App die Liste,
+bevor die neue Sitzung gilt; die Artikel bleiben, gelten aber als Einträge des Nutzers, und Claude kann sie nicht mehr zurückziehen. Ist das
+vorige Konto nicht bekannt, gilt es als ein anderes.
 
 ### Geteilte Läden
 
