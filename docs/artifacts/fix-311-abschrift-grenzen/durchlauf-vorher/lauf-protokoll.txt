@@ -1,0 +1,54 @@
+== Durchlauf #311 2026-12-11 14:35:38 CET HEAD c71c2f5b6b129acb9820eca82dfd9b52ac845587 (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Limits-311-alt (3F4C46C6-5ACE-4FDA-8C97-319CE415C65A), Wegwerf
+** TEST BUILD SUCCEEDED **
+--- Fall kopien 14:36:30
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.734 (0.736) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.734 (0.737) seconds
+** TEST EXECUTE FAILED **
+/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/alt/RestockTests/TranscriptLimitsLiveTests.swift:37: error: -[RestockTests.TranscriptLimitsLiveTests test311T15_TheLocalServiceAcceptsTheTranscript] : XCTAssertEqu
+2026-12-11 14:36:39.733418+0100 Restock[88224:85752781] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x104ac8380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iClo
+2026-12-11 14:36:39.733489+0100 Restock[88224:85752781] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x104ac8380> - Failed to recover from error: NSCocoaErrorDomain:134400
+2026-12-11 14:36:39.738569+0100 Restock[88224:85752781] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+2026-12-11 14:36:39.990768+0100 Restock[88224:85751550] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-11 14:36:40.229011+0100 Restock[88224:85751550] fopen failed for data file: errno = 2 (No such file or directory)
+311-T15 kopien: rejected(400)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.TranscriptLimitsLiveTests test311T15_TheLocalServiceAcceptsTheTranscript]' failed (0.734 seconds).
+Test Suite 'RestockTests.xctest' failed at 2026-12-11 14:36:41.358.
+Test Suite 'Selected tests' failed at 2026-12-11 14:36:41.358.
+Test Suite 'TranscriptLimitsLiveTests' failed at 2026-12-11 14:36:41.358.
+FEHL kopien: der Sender meldet done (Dienst antwortet 204): 65 (erwartet 0)
+FEHL kopien: Abschrift in der Datenbank: 0 (erwartet 1)
+FEHL kopien: vier verschiedene Artikel: 0 (erwartet 4)
+FEHL kopien: overview openTotal, truncated: [None, None] (erwartet [4, False])
+--- Fall gross 14:36:56
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.172 (4.173) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.172 (4.174) seconds
+** TEST EXECUTE FAILED **
+/tmp/claude-501/-Users-hem-Developer-Restock--claude-worktrees-fix-311-abschrift-grenzen/38d3e3f5-d46c-48cf-bf7c-a70f20dab992/scratchpad/alt/RestockTests/TranscriptLimitsLiveTests.swift:37: error: -[RestockTests.TranscriptLimitsLiveTests test311T15_TheLocalServiceAcceptsTheTranscript] : XCTAssertEqu
+2026-12-11 14:36:59.816067+0100 Restock[89050:85757054] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1046cc380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iClo
+2026-12-11 14:36:59.816134+0100 Restock[89050:85757054] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1046cc380> - Failed to recover from error: NSCocoaErrorDomain:134400
+2026-12-11 14:36:59.818877+0100 Restock[89050:85757054] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+311-T15 gross: rejected(413)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Recovery encountered the following error: (null):0
+Test Case '-[RestockTests.TranscriptLimitsLiveTests test311T15_TheLocalServiceAcceptsTheTranscript]' failed (4.172 seconds).
+Test Suite 'RestockTests.xctest' failed at 2026-12-11 14:37:04.241.
+Test Suite 'Selected tests' failed at 2026-12-11 14:37:04.241.
+Test Suite 'TranscriptLimitsLiveTests' failed at 2026-12-11 14:37:04.241.
+FEHL gross: der Sender meldet done (Dienst antwortet 204): 65 (erwartet 0)
+FEHL gross: Abschrift in der Datenbank: 0 (erwartet 1)
+Artikel in der Abschrift: 0, Byte: 0 (jsonb-Schreibweise)
+FEHL gross: overview openTotal, truncated: [None, None] (erwartet [3000, True])
+FEHL gross: list_items total, truncated, Zeilen: [None, None, 0] (erwartet [3000, True, 200])
+== Ende 2026-12-11 14:37:15 CET FAILED=1
+
+== Wächter T3 auf demselben alten Code
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.734 (0.736) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.734 (0.737) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.172 (4.173) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.172 (4.174) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.054 (0.057) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.054 (0.058) seconds
+** TEST SUCCEEDED **
