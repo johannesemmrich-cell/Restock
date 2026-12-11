@@ -493,4 +493,232 @@ final class ClaudeTranscriptTests: XCTestCase {
         XCTAssertEqual(made.stores.first?.openCount, 2)
         XCTAssertEqual(try schemaViolations(ClaudeTranscript.encode(made)), [])
     }
+
+    // MARK: - Issue #311: eindeutige Kennungen, Größe, Kürzung (Spec claude-abschrift-grenzen.md)
+
+    private static let maxBytes = 262_144
+
+    /// Eine Kopie eines Artikels mit fester Kennung und festem Stand.
+    @discardableResult
+    private func copy(_ name: String, id: UUID, in store: Store?, modified: String, completed: String? = nil) -> ShoppingItem {
+        let made = item(name, in: store)
+        made.id = id
+        made.lastModified = date(modified)
+        if let completed {
+            made.isCompleted = true
+            made.completedDate = date(completed)
+        }
+        return made
+    }
+
+    /// `count` offene Artikel mit festem Stand; `decorate` setzt Text, Menge oder Dringlichkeit.
+    private func bulk(_ prefix: String, _ count: Int, in store: Store?, _ decorate: (ShoppingItem) -> Void = { _ in }) -> [ShoppingItem] {
+        (0..<count).map { index in
+            let made = item("\(prefix) \(String(format: "%04d", index))", in: store, category: "Snacks")
+            made.lastModified = date("2026-12-06T08:00:00Z")
+            decorate(made)
+            return made
+        }
+    }
+
+    /// #311-T1 / AC-1: je Kennung genau eine Kopie über `items` und `recentlyCompleted`, gleich in welcher Reihenfolge geliefert.
+    func test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins() throws {
+        let front = store("Edeka", sortIndex: 0), back = store("Edeka (geteilt)", sortIndex: 1)
+        let ids = (0..<6).map { _ in UUID() }
+        let copies = [
+            // 0: offen und offen, hinten neuer
+            copy("alt vorn", id: ids[0], in: front, modified: "2026-12-05T08:00:00Z"),
+            copy("neu hinten", id: ids[0], in: back, modified: "2026-12-05T09:00:00Z"),
+            // 1: offen älter, erledigt neuer
+            copy("offen alt", id: ids[1], in: front, modified: "2026-12-05T08:00:00Z"),
+            copy("erledigt neu", id: ids[1], in: back, modified: "2026-12-05T09:00:00Z", completed: "2026-12-05T09:00:00Z"),
+            // 2: erledigt älter, offen neuer
+            copy("offen neu", id: ids[2], in: back, modified: "2026-12-05T09:00:00Z"),
+            copy("erledigt alt", id: ids[2], in: front, modified: "2026-12-05T08:00:00Z", completed: "2026-12-05T08:00:00Z"),
+            // 3: Gleichstand, die offene zählt, auch wenn sie hinten liegt
+            copy("gleich offen", id: ids[3], in: back, modified: "2026-12-05T08:00:00Z"),
+            copy("gleich erledigt", id: ids[3], in: front, modified: "2026-12-05T08:00:00Z", completed: "2026-12-05T08:00:00Z"),
+            // 4: Gleichstand und beide offen, der vorderste Laden zählt
+            copy("gleich hinten", id: ids[4], in: back, modified: "2026-12-05T08:00:00Z"),
+            copy("gleich vorn", id: ids[4], in: front, modified: "2026-12-05T08:00:00Z"),
+            // 5: die neuere Kopie ist vor mehr als 7 Tagen erledigt, dann erscheint auch die ältere offene nicht
+            copy("ganz alt offen", id: ids[5], in: front, modified: "2026-11-01T08:00:00Z"),
+            copy("lange erledigt", id: ids[5], in: back, modified: "2026-11-20T08:00:00Z", completed: "2026-11-20T08:00:00Z"),
+        ]
+        for items in [copies, Array(copies.reversed())] {
+            let made = make(stores: [front, back], items: items)
+            let all = made.items.map(\.id) + made.recentlyCompleted.map(\.id)
+            XCTAssertEqual(all.count, Set(all).count, "doppelte Kennung")
+            XCTAssertEqual(made.items.map(\.name).sorted(), ["gleich offen", "gleich vorn", "neu hinten", "offen neu"])
+            XCTAssertEqual(made.recentlyCompleted.map(\.name), ["erledigt neu"])
+            XCTAssertEqual(made.stores.map(\.openCount), [1, 3], "openCount zählt eindeutige Artikel")
+        }
+    }
+
+    /// #311-T1: Eine Kopie in einem deaktivierten Laden zählt nicht mit, auch wenn sie neuer ist.
+    func test311T1b_ACopyInAnInactiveStoreNeverWins() {
+        let active = store("Edeka", sortIndex: 1), off = store("Alt", sortIndex: 0)
+        off.isActive = false
+        let id = UUID()
+        let copies = [copy("aktiv", id: id, in: active, modified: "2026-12-05T08:00:00Z"),
+                      copy("deaktiviert", id: id, in: off, modified: "2026-12-05T09:00:00Z")]
+        for items in [copies, Array(copies.reversed())] {
+            XCTAssertEqual(make(stores: [off, active], items: items).items.map(\.name), ["aktiv"])
+        }
+    }
+
+    /// #311-T2 / AC-2: zwei aktive Läden mit derselben Kennung, der vorderste steht einmal da.
+    func test311T2_EveryStoreIDAppearsOnce() throws {
+        let front = store("Vorn", sortIndex: 0), twin = store("Zwilling", sortIndex: 1), other = store("dm", sortIndex: 2)
+        twin.id = front.id
+        let milk = item("Milch", in: front)
+        for stores in [[front, twin, other], [other, twin, front]] {
+            let made = make(stores: stores, items: [milk])
+            XCTAssertEqual(made.stores.map(\.name), ["Vorn", "dm"])
+            XCTAssertEqual(made.stores.first?.openCount, 1)
+        }
+    }
+
+    /// #311-T3 / AC-3 (Wächter): weit unter der Grenze und ohne Doppelte Byte für Byte wie vor #311.
+    /// Die Vergleichsdatei stammt aus dem Code vor der Änderung (Stand a61102f) und wird nie nachgezogen.
+    func test311T3_AnOrdinaryTranscriptIsByteForByteUnchanged() throws {
+        let data = exampleData()
+        let records = records("Kaffee", store: "Lidl", daysAgo: [15, 10, 5])
+        let made = make(stores: data.stores, items: data.items, records: records, addedByClaude: data.claude)
+        let text = try encoded(made)
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/abschrift-vor-311.json")
+        let before = try String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .newlines)
+        XCTAssertEqual(text, before)
+        for store in made.stores {
+            XCTAssertEqual(store.openCount, made.items.filter { $0.storeID == store.id }.count, store.name)
+        }
+    }
+
+    /// #311-T4 / AC-4: 3000 offene Artikel, gewöhnlich und mit Texten an den Längengrenzen samt Emoji.
+    func test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema() throws {
+        let plain = store("Lidl")
+        let heavy = store("dm", sortIndex: 1)
+        let ordinary = bulk("Artikel", 3000, in: plain)
+        let long = bulk("Lang", 3000, in: heavy) { made in
+            made.name += String(repeating: "👩‍👩‍👧", count: 60)
+            made.note = String(repeating: "\"🥖\\\n", count: 130)
+        }
+        for (stores, items) in [([plain], ordinary), ([heavy], long), ([plain, heavy], ordinary + long)] {
+            let data = try ClaudeTranscript.encode(make(stores: stores, items: items))
+            XCTAssertLessThanOrEqual(data.count, Self.maxBytes)
+            XCTAssertGreaterThan(data.count, Self.maxBytes - 8192, "es fehlt mehr als nötig")
+            XCTAssertEqual(try schemaViolations(data), [])
+        }
+    }
+
+    /// #311-T5 / AC-5: Rangfolge ohne Laden, fällige Nachkäufe, Erledigtes, dringende, übrige; die Listenreihenfolge bleibt.
+    func test311T5_OrdinaryItemsOfTheLastStoresGoFirst() throws {
+        let lidl = store("Lidl", sortIndex: 0), dm = store("dm", sortIndex: 1)
+        let loose = bulk("Lose", 100, in: nil)
+        let urgent = bulk("Dringend", 100, in: dm) { $0.isUrgent = true }
+        let rest = bulk("Übrig", 1500, in: lidl) + bulk("Übrig", 1500, in: dm)
+        let done = bulk("Haken", 200, in: dm) { $0.isCompleted = true; $0.completedDate = self.now.addingTimeInterval(-60) }
+        let records = records("Kaffee", store: "Lidl", daysAgo: [15, 10, 5])
+        let made = make(stores: [lidl, dm], items: rest + done + urgent + loose, records: records)
+
+        XCTAssertEqual(made.items.filter { $0.storeID == nil }.count, 100)
+        XCTAssertEqual(made.dueSoon.map(\.name), ["Kaffee"])
+        XCTAssertEqual(made.recentlyCompleted.count, 200)
+        XCTAssertEqual(made.items.filter(\.urgent).count, 100)
+        let kept = made.items.filter { !$0.urgent && $0.storeID != nil }.map { "\($0.storeID ?? "")|\($0.name)" }
+        let all = rest.map { "\($0.store?.id.uuidString ?? "")|\($0.name)" }
+        XCTAssertTrue((500..<3000).contains(kept.count), "\(kept.count) übrige Artikel")
+        XCTAssertEqual(kept, Array(all.prefix(kept.count)), "es fehlen die letzten der Listenreihenfolge")
+        // Listenreihenfolge: Lidl, dm nach Namen, dann ohne Laden.
+        let order = made.items.map { entry in
+            (entry.storeID == lidl.id.uuidString ? 0 : entry.storeID == dm.id.uuidString ? 1 : 2, entry.name)
+        }
+        XCTAssertTrue(zip(order, order.dropFirst()).allSatisfy { $0 < $1 }, "Reihenfolge der Liste geändert")
+    }
+
+    /// #311-T5: Beim ersten Eintrag, der nicht passt, endet alles Weitere, auch spätere Ränge und kleinere Einträge.
+    func test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows() throws {
+        let lidl = store("Lidl")
+        let small = bulk("Klein", 5, in: lidl), urgent = bulk("Dringend", 5, in: lidl) { $0.isUrgent = true }
+        let records = records("Kaffee", store: "Lidl", daysAgo: [15, 10, 5])
+        let done = (0..<500).map { index -> ShoppingItem in
+            let made = item("\(index) " + String(repeating: "🥖", count: 190), in: lidl)
+            made.isCompleted = true
+            made.completedDate = now.addingTimeInterval(-Double(index) * 60)
+            return made
+        }
+        let cutDone = make(stores: [lidl], items: small + urgent + done, records: records)
+        XCTAssertEqual(cutDone.dueSoon.map(\.name), ["Kaffee"])
+        XCTAssertTrue((100..<500).contains(cutDone.recentlyCompleted.count), "\(cutDone.recentlyCompleted.count) Haken")
+        XCTAssertTrue(zip(cutDone.recentlyCompleted, 0...).allSatisfy { $0.name.hasPrefix("\($1) ") }, "die jüngsten Haken bleiben")
+        XCTAssertEqual(cutDone.items, [], "dringende und übrige Artikel passen einzeln, folgen aber nicht mehr")
+        XCTAssertEqual(cutDone.stores.first?.openCount, 10)
+
+        let loose = bulk("Lose", 600, in: nil) { $0.note = String(repeating: "n", count: 500) }
+        let cutLoose = make(stores: [lidl], items: small + urgent + done + loose, records: records)
+        XCTAssertTrue((200..<600).contains(cutLoose.items.count), "\(cutLoose.items.count) lose Artikel")
+        XCTAssertTrue(cutLoose.items.allSatisfy { $0.storeID == nil })
+        XCTAssertEqual(cutLoose.dueSoon, [])
+        XCTAssertEqual(cutLoose.recentlyCompleted, [])
+        XCTAssertEqual(cutLoose.stores.first?.openCount, 10)
+    }
+
+    /// #311-T6 / AC-6: `openCount` ist die wahre Zahl offener, eindeutiger Artikel, auch der weggelassenen.
+    func test311T6_OpenCountNamesTheTrueNumberEvenWhenItemsAreLeftOut() throws {
+        let lidl = store("Lidl", sortIndex: 0), dm = store("dm", sortIndex: 1)
+        let first = bulk("Artikel", 1600, in: lidl), second = bulk("Artikel", 900, in: dm)
+        let twin = copy("Doppelt", id: second[0].id, in: lidl, modified: "2026-12-01T08:00:00Z")
+        let made = make(stores: [lidl, dm], items: first + second + [twin])
+        XCTAssertEqual(made.stores.map(\.openCount), [1600, 900])
+        XCTAssertLessThan(made.items.count, 2500)
+        XCTAssertLessThan(made.items.filter { $0.storeID == dm.id.uuidString }.count, 900)
+    }
+
+    /// #311-T7 / AC-9: Zeitfelder liegen in 1970 bis 9999, kein Text trägt U+0000.
+    func test311T7_DatesAreClampedAndNullCharactersRemoved() throws {
+        let shop = store("Li\u{0}dl", emoji: "\u{0}🛒")
+        let early = item("Mi\u{0}lch", in: shop, category: "Eigene\u{0}Kategorie")
+        shop.customCategoryEmojis = ["Eigene\u{0}Kategorie": "🥢"]
+        early.lastModified = .distantPast
+        early.note = "\u{0}Bio\u{0}"
+        early.unit = "\u{0}l"
+        let late = item("Brot", in: shop)
+        late.lastModified = Date(timeIntervalSince1970: 400_000_000_000)
+        let onlyNull = item("\u{0}", in: shop)
+        let done = item("But\u{0}ter", in: shop)
+        done.isCompleted = true
+        done.completedDate = now.addingTimeInterval(-3600)
+        done.lastModified = .distantPast
+        let made = make(stores: [shop], items: [early, late, onlyNull, done])
+        let data = try ClaudeTranscript.encode(made)
+        XCTAssertEqual(try schemaViolations(data), [])
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("\\u0000"))
+        let milk = try XCTUnwrap(made.items.first { $0.name == "Milch" })
+        XCTAssertEqual(milk.lastModified, date("1970-01-01T00:00:00Z"))
+        XCTAssertEqual([milk.note, milk.unit, milk.category], ["Bio", "l", "EigeneKategorie"])
+        XCTAssertEqual(made.items.first { $0.name == "Brot" }?.lastModified, date("9999-12-31T23:59:59Z"))
+        XCTAssertEqual(made.items.count, 2, "ein Name nur aus U+0000 ist leer")
+        XCTAssertEqual(made.stores.first?.name, "Lidl")
+        XCTAssertEqual(made.stores.first?.emoji, "🛒")
+        XCTAssertEqual(made.recentlyCompleted.map(\.name), ["Butter"])
+        XCTAssertEqual(made.recentlyCompleted.first?.lastModified, date("1970-01-01T00:00:00Z"))
+        // Auch die Uhr des Geräts selbst und der fällige Tag.
+        for clock in [Date.distantPast, Date(timeIntervalSince1970: 400_000_000_000)] {
+            let odd = ClaudeTranscript.make(stores: [shop], items: [], records: [], now: clock, banner: .init(), calendar: utc)
+            XCTAssertEqual(try schemaViolations(ClaudeTranscript.encode(odd)), [], "\(clock)")
+            XCTAssertTrue((0...253_402_300_799).contains(odd.generatedAt.timeIntervalSince1970), "\(clock)")
+        }
+    }
+
+    /// #311-T13 / AC-10: Auch eine gekürzte Abschrift hat die alte Form, kein neuer Schlüssel.
+    func test311T13_ATrimmedTranscriptHasNoNewKeys() throws {
+        let lidl = store("Lidl")
+        let data = try ClaudeTranscript.encode(make(stores: [lidl], items: bulk("Artikel", 3000, in: lidl)))
+        XCTAssertEqual(try schemaViolations(data), [])
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(Set(object.keys), ["version", "generatedAt", "stores", "items", "recentlyCompleted", "dueSoon"])
+        let shop = try XCTUnwrap((object["stores"] as? [[String: Any]])?.first)
+        XCTAssertEqual(Set(shop.keys), ["id", "name", "emoji", "shared", "openCount"])
+        XCTAssertEqual(shop["openCount"] as? Int, 3000)
+    }
 }

@@ -114,11 +114,16 @@ Eine Abschrift mit leeren Listen ist davon verschieden: Sie liefert den Kopf und
 
 Reihenfolge immer wie in der Abschrift. Höchstens 200 Zeilen je Liste (`MAX_ROWS`).
 
+**Gekürzte Abschrift (#311, `claude-abschrift-grenzen.md`):** Nennt ein Laden mehr offene Artikel (`openCount`), als `items`
+von ihm enthält, hat die App gekürzt. Dann zählen `openTotal` und `total` (ein Laden, alle) die Fehlenden mit, und
+`truncated` ist in allen vier Werkzeugen wahr, `completedTruncated` ebenso; bei `withoutStore: true` und in der Suche
+bleibt `total` die gefundene Zahl. Ausnahme: Bei `list_items` mit einem Laden zählt für `truncated` nur dieser Laden.
+
 ### `overview` (keine Argumente)
 
 Kopf, dazu `stores` (alle Läden), `openTotal` (Zahl aller offenen Artikel), `withoutStore` (Zahl der offenen Artikel ohne
-Laden), `urgent` (Artikelzeilen mit `urgent: true`, höchstens 200) mit `urgentTotal`, `dueSoon` (Nachkaufzeilen) und
-`recentlyCompletedTotal`.
+Laden), `urgent` (Artikelzeilen mit `urgent: true`, höchstens 200) mit `urgentTotal`, `dueSoon` (Nachkaufzeilen),
+`recentlyCompletedTotal` und `truncated` (die App hat gekürzt, #311).
 
 ### `list_items`
 
@@ -146,7 +151,7 @@ Antwort: Kopf, `items`, `total`, `truncated`, `completed`, `completedTotal`, `co
 
 ### `due_soon` (keine Argumente)
 
-Kopf, `dueSoon` (Nachkaufzeilen), `total`. Der Dienst rechnet nicht, ob ein Nachkauf überfällig ist; `dueSince` und `now`
+Kopf, `dueSoon` (Nachkaufzeilen), `total`, `truncated` (#311). Der Dienst rechnet nicht, ob ein Nachkauf überfällig ist; `dueSince` und `now`
 stehen in der Antwort.
 
 ### Anleitung
@@ -250,3 +255,4 @@ Bestehende Tests aus D4, die `/mcp` ohne Werkzeuge erwarten, bleiben gültig (si
 ## Changelog
 
 - 2026-12-07: Erste Fassung (Issue #285).
+- 2026-12-11: `truncated` in `overview` und `due_soon`, Gesamtzahlen mit Fehlenden (#311).

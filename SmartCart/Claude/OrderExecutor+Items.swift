@@ -11,9 +11,10 @@ extension OrderExecutor {
         guard let items = try? context.fetch(FetchDescriptor<ShoppingItem>()),
               let stores = try? context.fetch(FetchDescriptor<Store>()) else { return nil }
         let target = stores.first { $0.isActive && $0.id == Self.uuid(order["storeID"]) }
-        guard let item = items.first(where: { $0.id == itemID }), item.store?.isActive != false,
+        // Dieselbe Kopie und derselbe geklemmte Zeitpunkt wie in der Abschrift (#311).
+        guard let item = ClaudeTranscript.chosen(items.filter { $0.id == itemID }).first,
               kind != "move_item" || target != nil else { return refuse("missing") }
-        guard item.lastModified.ISO8601Format() == order["expectedLastModified"] as? String else { return refuse("stale") }
+        guard ClaudeTranscript.seconds(item.lastModified).ISO8601Format() == order["expectedLastModified"] as? String else { return refuse("stale") }
         let fields = order["fields"] as? [String: Any] ?? [:]
         guard fits(kind, item, target: target, fields: fields) else { return refuse("invalid") }
         let old = item.store, shareID = ["move_item", "withdraw_item"].contains(kind) ? old?.shareID : nil

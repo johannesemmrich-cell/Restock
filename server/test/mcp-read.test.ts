@@ -132,10 +132,10 @@ test("AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift
   }
   const leer = await connect(t, pool, await accountWith(pool, ANNA, example("valid", "transcript-leer.json")));
   assert.deepEqual(await json(leer, "overview"),
-    { ...HEAD, stores: [], openTotal: 0, withoutStore: 0, urgent: [], urgentTotal: 0, dueSoon: [], recentlyCompletedTotal: 0 });
+    { ...HEAD, stores: [], openTotal: 0, withoutStore: 0, urgent: [], urgentTotal: 0, dueSoon: [], recentlyCompletedTotal: 0, truncated: false });
   assert.deepEqual(await json(leer, "list_items", { includeCompleted: true }),
     { ...HEAD, scope: "all", items: [], total: 0, truncated: false, completed: [], completedTotal: 0, completedTruncated: false });
-  assert.deepEqual(await json(leer, "due_soon"), { ...HEAD, dueSoon: [], total: 0 });
+  assert.deepEqual(await json(leer, "due_soon"), { ...HEAD, dueSoon: [], total: 0, truncated: false });
 });
 
 test("AC-7: Ablehnungen mit festem Satz, Formfehler ohne Daten", async (t) => {
@@ -289,4 +289,67 @@ test("AC-8: auch ein Formfehler der Argumente gibt keinen Wert zurück", async (
     assert.ok(!text.includes(marker), `${name}: der Wert steht in der Ablehnung: ${text.slice(0, 160)}`);
     assert.ok(!text.includes("Geheim") && !text.includes("generatedAt"), `${name}: Daten der Abschrift in der Ablehnung`);
   }
+});
+
+// Issue #311 (Spec docs/specs/services/claude-abschrift-grenzen.md): openCount eines Ladens über seinen Artikeln in items heißt,
+// die App hat gekürzt. Laden 1 nennt 1200 offene Artikel und liefert 2, Laden 2 ist vollständig, ein Artikel ohne Laden.
+const trimmed = () => empty({
+  stores: [store(1, { openCount: 1200 }), store(2, { openCount: 1 })],
+  items: [item(1, { storeID: storeId(1), name: "Milch" }), item(2, { storeID: storeId(1), name: "Brot" }),
+    item(3, { storeID: storeId(2), name: "Seife" }), item(4, { name: "Kerzen" })],
+  recentlyCompleted: [completed(1, { storeID: storeId(1), name: "Butter" })],
+  dueSoon: [due(1)],
+});
+
+test("#311-T9: fehlt etwas, nennen overview, list_items und due_soon truncated und die wahre Gesamtzahl", async (t) => {
+  const pool = await migrated(t);
+  const client = await connect(t, pool, await accountWith(pool, HENNING, trimmed()));
+  const overview = await json(client, "overview");
+  assert.deepEqual([overview.openTotal, overview.truncated, overview.withoutStore], [1202, true, 1]);
+  const all = await json(client, "list_items", { includeCompleted: true });
+  assert.deepEqual([all.items.length, all.total, all.truncated], [4, 1202, true]);
+  assert.deepEqual([all.completed.length, all.completedTotal, all.completedTruncated], [1, 1, true]);
+  const cutStore = await json(client, "list_items", { storeID: storeId(1), includeCompleted: true });
+  assert.deepEqual([cutStore.items.length, cutStore.total, cutStore.truncated, cutStore.completedTruncated], [2, 1200, true, true]);
+  // Der vollständige Laden ist vollständig; nur bei den Erledigten bleibt offen, ob etwas fehlt.
+  const whole = await json(client, "list_items", { storeID: storeId(2), includeCompleted: true });
+  assert.deepEqual([whole.items.length, whole.total, whole.truncated, whole.completedTruncated], [1, 1, false, true]);
+  const soon = await json(client, "due_soon");
+  assert.deepEqual([soon.total, soon.truncated], [1, true]);
+});
+
+test("#311-T10: ohne Laden und bei der Suche ist die fehlende Zahl unbekannt: total bleibt, truncated ist wahr", async (t) => {
+  const pool = await migrated(t);
+  const client = await connect(t, pool, await accountWith(pool, HENNING, trimmed()));
+  const none = await json(client, "list_items", { withoutStore: true, includeCompleted: true });
+  assert.deepEqual([names(none.items), none.total, none.truncated, none.completedTruncated], [["Kerzen"], 1, true, true]);
+  const found = await json(client, "search_items", { query: "milch" });
+  assert.deepEqual([found.total, found.truncated, found.completedTotal, found.completedTruncated], [1, true, 0, true]);
+  const nothing = await json(client, "search_items", { query: "gibtesnicht" });
+  assert.deepEqual([nothing.total, nothing.truncated], [0, true], "nicht gefunden heißt hier nicht: gibt es nicht");
+});
+
+test("#311-T11, T13: nennt openCount die Zahl in items (auch die alte App), bleibt alles wie bisher", async (t) => {
+  const pool = await migrated(t);
+  const old = trimmed();
+  old.stores[0].openCount = 2;
+  const client = await connect(t, pool, await accountWith(pool, HENNING, old));
+  const overview = await json(client, "overview");
+  assert.deepEqual([overview.openTotal, overview.truncated], [4, false]);
+  const all = await json(client, "list_items", { includeCompleted: true });
+  assert.deepEqual([all.total, all.truncated, all.completedTruncated], [4, false, false]);
+  for (const [choice, total] of [[{ storeID: storeId(1) }, 2], [{ withoutStore: true }, 1]] as const) {
+    const out = await json(client, "list_items", { ...choice, includeCompleted: true });
+    assert.deepEqual([out.total, out.truncated, out.completedTruncated], [total, false, false]);
+  }
+  const found = await json(client, "search_items", { query: "milch" });
+  assert.deepEqual([found.total, found.truncated, found.completedTruncated], [1, false, false]);
+  const soon = await json(client, "due_soon");
+  assert.deepEqual([soon.total, soon.truncated], [1, false]);
+  // Ein openCount unter der Zahl in items zieht nie etwas ab, auch nicht bei einem anderen Laden.
+  const odd = trimmed();
+  odd.stores[0].openCount = 0;
+  odd.stores[1].openCount = 5;
+  const other = await connect(t, pool, await accountWith(pool, ANNA, odd));
+  assert.deepEqual([(await json(other, "overview")).openTotal, (await json(other, "list_items", { storeID: storeId(1) })).total], [8, 2]);
 });

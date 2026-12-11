@@ -54,7 +54,9 @@ UUIDs als `uuidString` (Großbuchstaben). `encode`: `JSONEncoder` mit `.sortedKe
 **Berechnung `make`:**
 1. Läden: `isActive`, sortiert nach `sortIndex`, bei Gleichstand nach Name. `shared` = `shareID != nil`.
 2. Offene Artikel: `!isCompleted` und (Laden aktiv oder kein Laden). Reihenfolge: Laden-Reihenfolge (ohne Laden zuletzt),
-   dann Name, dann Kennung. `openCount` je Laden = Zahl seiner Artikel in `items`.
+   dann Name, dann Kennung. `openCount` je Laden = wahre Zahl seiner
+   offenen Artikel, auch der bei einer Kürzung weggelassenen (#311). Je Kennung zählt nur eine Kopie (Auswahlregel und
+   Kürzung auf 262144 Byte: `claude-abschrift-grenzen.md`).
 3. `category` (wie die Listenzeile): Laden mit Gängen → Gang-Name über `AssignmentService.displayCategory`, ohne Gang
    der Text `station.other` („Sonstiges“); Laden ohne Gänge → `Store.displayCategory(of:)`, eigene Kategorie unverändert,
    feste über `AssignmentService.displayCategory`; ohne Laden ebenso ohne Eigen-Prüfung.
@@ -171,3 +173,4 @@ Ergebnis, Werkzeuge, Einstellungen, jede sichtbare Änderung.
 ## Changelog
 
 - 2026-12-06: Erstfassung.
+- 2026-12-11: Eindeutige Kennungen, Kürzung, geklemmte Zeitpunkte, Bedeutung von `openCount` (#311, `claude-abschrift-grenzen.md`).

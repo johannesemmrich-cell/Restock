@@ -1,0 +1,35 @@
+# Issue #311: gezielte Läufe nach der Umsetzung, 2026-12-11 14:38
+
+## Swift: ClaudeTranscriptTests, OrderExecutorItemsTests (Simulator)
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T13_ATrimmedTranscriptHasNoNewKeys]' passed (5.267 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T1_EveryItemIDAppearsOnceAndTheNewestCopyWins]' passed (0.036 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T1b_ACopyInAnInactiveStoreNeverWins]' passed (0.006 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T2_EveryStoreIDAppearsOnce]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T3_AnOrdinaryTranscriptIsByteForByteUnchanged]' passed (0.018 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T4_ThreeThousandItemsStayWithinTheSizeLimitAndTheSchema]' passed (10.255 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T5_OrdinaryItemsOfTheLastStoresGoFirst]' passed (4.560 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T5b_AfterTheFirstEntryThatDoesNotFitNothingFollows]' passed (0.635 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T6_OpenCountNamesTheTrueNumberEvenWhenItemsAreLeftOut]' passed (2.958 seconds).
+Test Case '-[RestockTests.ClaudeTranscriptTests test311T7_DatesAreClampedAndNullCharactersRemoved]' passed (0.006 seconds).
+	 Executed 32 tests, with 0 failures (0 unexpected) in 24.373 (24.382) seconds
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8_CheckOffHitsTheSameCopyAsTheTranscript]' passed (0.125 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8b_AnItemWithDistantPastCanBeCheckedOff]' passed (0.009 seconds).
+Test Case '-[RestockTests.OrderExecutorItemsTests test311T8c_OnlyCopiesInInactiveStoresAreMissing]' passed (0.014 seconds).
+	 Executed 60 tests, with 0 failures (0 unexpected) in 2.216 (2.227) seconds
+	 Executed 92 tests, with 0 failures (0 unexpected) in 26.589 (26.609) seconds
+	 Executed 92 tests, with 0 failures (0 unexpected) in 26.589 (26.610) seconds
+** TEST SUCCEEDED **
+
+## Dienst: server/scripts/test-local.sh (Typprüfung und alle Dienst-Tests)
+✔ #311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchstens 2048 Bytes (0.098833ms)
+✔ #311-T9: fehlt etwas, nennen overview, list_items und due_soon truncated und die wahre Gesamtzahl (141.337792ms)
+✔ #311-T10: ohne Laden und bei der Suche ist die fehlende Zahl unbekannt: total bleibt, truncated ist wahr (117.305417ms)
+✔ #311-T11, T13: nennt openCount die Zahl in items (auch die alte App), bleibt alles wie bisher (143.110041ms)
+ℹ tests 457
+ℹ suites 0
+ℹ pass 457
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9695.550167
