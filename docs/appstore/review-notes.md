@@ -8,7 +8,7 @@ Prüfer abgewiesen. Vorgänger: Notizen zu 1.0 (Antwort auf Guideline 2.1, 2026-
 ## notes
 
 1. SCREEN RECORDING
-Attached: recorded on a physical iPhone with the TestFlight build. It shows quick-add with automatic store assignment, then the optional connection to Claude: Sign in with Apple under Settings > Claude, copying the connector address, adding Restock in Claude, Claude adding an item, the item appearing in the app, and "Delete account".
+Attached: recorded on a physical iPhone with the TestFlight build. It shows the optional connection to Claude: Sign in with Apple under Settings > Claude, copying the connector address, adding Restock in Claude, Claude adding an item, the item appearing in the app, and "Delete account".
 
 2. PURPOSE AND AUDIENCE
 Restock is a shopping list for households that shop at several stores. You type what you need ("500 g minced meat") and Restock puts it on the list of the store where you usually buy it, sorted along your route. Scanned receipts teach it real prices.

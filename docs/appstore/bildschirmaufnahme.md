@@ -1,6 +1,6 @@
 # Drehbuch: Bildschirmaufnahme für Apples Prüfer (Issue #299)
 
-Für Henning. Eine Aufnahme am Stück auf dem iPhone, rund drei Minuten, ohne Ton. Sie wird nur Apples Prüfern gezeigt.
+Für Henning. Sie zeigt nur die Verbindung zu Claude (PO 2026-12-11); die übrige App beschreiben die Prüfhinweise. Eine Aufnahme am Stück auf dem iPhone, rund zweieinhalb Minuten, ohne Ton. Sie wird nur Apples Prüfern gezeigt.
 
 ## Wann
 
@@ -23,23 +23,21 @@ Für Henning. Eine Aufnahme am Stück auf dem iPhone, rund drei Minuten, ohne To
 
 | Schritt | Was du tust | Was zu sehen sein muss | Dauer |
 |---|---|---|---|
-| 1 | Restock aus TestFlight öffnen | Die Startseite mit deinen Läden | 10 s |
-| 2 | Oben „Zahnpasta“ eintippen und hinzufügen | Der Artikel landet im passenden Laden | 15 s |
-| 3 | Einstellungen › „Claude“ › „Mit Apple anmelden“, mit Face ID bestätigen | „Mit Apple angemeldet“ | 20 s |
-| 4 | Bei „Restock in Claude hinzufügen“ auf „Kopieren“ tippen | „Kopiert“ | 10 s |
-| 5 | Zu Claude in Safari wechseln, „Connectors“ öffnen, eigenen Connector hinzufügen, als Namen „Restock“, die Adresse einfügen, bestätigen | Die Adresse im Feld | 30 s |
-| 6 | Verbinden, noch einmal mit Apple anmelden, „Zulassen“ | Restock steht als verbunden da | 30 s |
-| 7 | Im leeren Chat schreiben: „Setz bitte Hafermilch auf meine Einkaufsliste.“ Fragt Claude nach, bestätigen | Claude sagt, dass der Auftrag bereitliegt | 30 s |
-| 8 | Zurück zu Restock, den Laden öffnen | „Hafermilch“ steht auf der Liste | 15 s |
-| 9 | Einstellungen › „Claude“ › „Konto löschen …“. Die Rückfrage zwei Sekunden stehen lassen, dann „Konto löschen“ | Wieder „Mit Apple anmelden“ | 15 s |
-| 10 | Aufnahme beenden (roter Punkt oben) | | |
+| 1 | Restock aus TestFlight öffnen, Einstellungen › „Claude“ › „Mit Apple anmelden“, mit Face ID bestätigen | „Mit Apple angemeldet“ | 20 s |
+| 2 | Bei „Restock in Claude hinzufügen“ auf „Kopieren“ tippen | „Kopiert“ | 10 s |
+| 3 | Zu Claude in Safari wechseln, „Connectors“ öffnen, eigenen Connector hinzufügen, als Namen „Restock“, die Adresse einfügen, bestätigen | Die Adresse im Feld | 30 s |
+| 4 | Verbinden, noch einmal mit Apple anmelden, „Zulassen“ | Restock steht als verbunden da | 30 s |
+| 5 | Im leeren Chat schreiben: „Setz bitte Hafermilch auf meine Einkaufsliste.“ Fragt Claude nach, bestätigen | Claude sagt, dass der Auftrag bereitliegt | 30 s |
+| 6 | Zurück zu Restock, den Laden öffnen | „Hafermilch“ steht auf der Liste | 15 s |
+| 7 | Einstellungen › „Claude“ › „Konto löschen …“. Die Rückfrage zwei Sekunden stehen lassen, dann „Konto löschen“ | Wieder „Mit Apple anmelden“ | 15 s |
+| 8 | Aufnahme beenden (roter Punkt oben) | | |
 
 ## Was nicht zu sehen sein darf
 
 - Alte Chats, Namen und Nachrichten anderer Leute, eingehende Mitteilungen.
 - Passwörter oder Codes. Face ID ist in Ordnung.
 
-Ist doch etwas davon im Bild, nimm noch einmal auf; Schritt 3 bis 9 lassen sich beliebig wiederholen. Vor jedem neuen Versuch den
+Ist doch etwas davon im Bild, nimm noch einmal auf; Schritt 1 bis 7 lassen sich beliebig wiederholen. Vor jedem neuen Versuch den
 Connector in Claude entfernen, denn er gehört zum gelöschten Konto.
 
 ## Danach
