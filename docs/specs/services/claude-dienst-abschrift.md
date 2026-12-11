@@ -28,7 +28,7 @@ Offenlegung für die Freigabe:
    falschen Artikel treffen, und eine einzige Abschrift mit falscher Geräteuhr sperrte alle späteren.
 4. **Keine neue Abhängigkeit:** Die Form prüft ein kleiner eigener Prüfer, der die Schema-Datei des Vertrags liest.
    *Alternative (verworfen):* die Bibliothek Ajv wie in der Vorlage Healthy Habits (fünf Pakete mehr im laufenden Dienst).
-5. **Offene Grenze aus D2, seit #310 über die Kontosperre lösbar** (`claude-dienst-kontosperre.md`; Stand von D3:) Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS`
+5. **Offene Grenze aus D2, seit #310 über die Kontosperre lösbar** (`claude-dienst-kontosperre.md`). Stand von D3: Wird eine Apple-Kennung aus `ALLOWED_APPLE_SUBS`
    gestrichen, bleiben ihre laufenden Sitzungen bis zu 90 Tage gültig und können weiter eine Abschrift ablegen.
    *Alternative (verworfen):* in diesem Schritt mitlösen; es ändert das Verhalten von D2 und berührt Dateien, an denen
    #284 parallel arbeitet.
