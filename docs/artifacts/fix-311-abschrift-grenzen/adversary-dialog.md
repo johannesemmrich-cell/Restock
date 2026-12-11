@@ -142,3 +142,22 @@ Mit zwei LOW-Hinweisen (F001, F002), die keine Spec-Zusage verletzen.
 - fp:30a72afb2872f4460b5261a4ffbf50a5b25106db55ef639ded2a1810d44b5470  SmartCart/Claude/OrderExecutor+Items.swift
 - fp:cd94800d626469a88ecc80754612f4bbc82d005b8c5d73b74fccb390bceb32e9  server/src/anleitung.ts
 - fp:9d36cc43faf4bb01dda914e3c42382ff701beda4132aafbe6eaacab7b8836548  server/src/read-tools.ts
+
+## Geprüfte Dateien
+
+- sha256:39a1e302138ed794403089a7c2ba87104adb5b7e930f0fca10fbc4c4b9075d7b  SmartCart/Claude/ClaudeTranscript.swift
+- sha256:41089878fc45008c9ec47b8c58c4883dfe5f1708a7cfb9a2587254029492d3d8  SmartCart/Claude/OrderExecutor+Items.swift
+- sha256:eabecf01ed9558386afad1c4a84fc6bdd1185e977811744b7a63154da0bab455  server/src/anleitung.ts
+- sha256:3cf2ff7c11f1dac10d11bde98cba58384326d186751d7fb29cee2f4f5f7dd127  server/src/read-tools.ts
+
+## Prüfbasis
+
+- base: a61102fc4030bb321057bb232925a2ead1b2fa37
+- blob:0623b6b362e8d7486409c828a0891f06dd8c91f9  SmartCart/Claude/ClaudeTranscript.swift
+- blob:cf3f678c6e0d1322ec76aae52ffa7b64cd870afa  SmartCart/Claude/OrderExecutor+Items.swift
+- blob:32b090cab6cba83d5cc36d298d43f197e63cb173  server/src/anleitung.ts
+- blob:1f0088b3bdcd0d22f367fd110b280ade78716c6f  server/src/read-tools.ts
+- fp:06662a9feddbbe525f0e88548f4a5d0d00cfa8c943e08d6b34cc2e18ee7284bc  SmartCart/Claude/ClaudeTranscript.swift
+- fp:30a72afb2872f4460b5261a4ffbf50a5b25106db55ef639ded2a1810d44b5470  SmartCart/Claude/OrderExecutor+Items.swift
+- fp:cd94800d626469a88ecc80754612f4bbc82d005b8c5d73b74fccb390bceb32e9  server/src/anleitung.ts
+- fp:9d36cc43faf4bb01dda914e3c42382ff701beda4132aafbe6eaacab7b8836548  server/src/read-tools.ts
