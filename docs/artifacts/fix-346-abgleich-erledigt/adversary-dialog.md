@@ -84,7 +84,29 @@ Confirmation:
   Status: CONFIRMED
 
 ## Verdict
-VERIFIED (mit einem LOW-Hinweis F001). Tests: laut green-targeted.txt 103 bestanden, 0 Fehler; volle Suite läuft der Aufrufer per qa_gate.py.
+
+**VERIFIED**
+
+Mit einem LOW-Hinweis F001. Tests: laut green-targeted.txt 103 bestanden, 0 Fehler; volle Suite läuft der Aufrufer per qa_gate.py.
+
+## Geprüfte Dateien
+
+- sha256:399e68dc73b0a444773f2f7303a1c445f7c2cfab9cf763343392d3ee58ae46b3  SmartCart/Claude/ClaudeTranscript.swift
+- sha256:a0b9dc327e84454e26fadda5648282d6df5b29b64709e3cd4af9319677fcce35  SmartCart/Claude/OrderExecutor+Items.swift
+- sha256:e63183a3a6a66bf7cdf5fae9c920ea2fcbb3477c92edf37aaeade33d926c4276  SmartCart/Models/Store.swift
+- sha256:1041f55f488f62c60b1a3b01d218a457a9b69cf1150480305664950404cd2f2e  SmartCart/Services/SyncCoordinator.swift
+
+## Prüfbasis
+
+- base: d5e525dd1ddfa9c0a5cd86747f057c2f000b5be6
+- blob:9a8838aeb4a2645c5cc11da1269fbc72e618c6eb  SmartCart/Claude/ClaudeTranscript.swift
+- blob:36397c1742a6670ca6a33de5f6d81ef6ef76c629  SmartCart/Claude/OrderExecutor+Items.swift
+- blob:feee86615d5c3d9556eae1d233b4f549198cc488  SmartCart/Models/Store.swift
+- blob:3ea2630eaa96fa604a56091b9a0983a25a2d622b  SmartCart/Services/SyncCoordinator.swift
+- fp:4b1a7e324d14bcd2b44ed4cc4aef7604efbf2f2a96a75f1ee5d32caaa34a6061  SmartCart/Claude/ClaudeTranscript.swift
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  SmartCart/Claude/OrderExecutor+Items.swift
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  SmartCart/Models/Store.swift
+- fp:231fe14fea410c8c46a9edf31f541bbdc8b854595a4f1a6f6bdab380e9adf6e1  SmartCart/Services/SyncCoordinator.swift
 
 ## Geprüfte Dateien
 
