@@ -61,6 +61,8 @@ UUIDs als `uuidString` (Großbuchstaben). `encode`: `JSONEncoder` mit `.sortedKe
 4. `recentlyCompleted`: abgehakt (`isCompleted`), Zeitpunkt in `[now − 7 Tage, now]`, Laden aktiv oder kein Laden; jüngste
    zuerst (Gleichstand: Kennung). Zeitpunkt = `completedDate`, ohne diesen Wert (von einem anderen Mitglied eines geteilten
    Ladens abgehakt) `lastModified` (Issue #346, `docs/specs/fast/fix-346-abgleich-erledigt.md`).
+   Grenze: Jede spätere Änderung eines solchen Artikels verschiebt den Zeitpunkt, auch Umbenennen oder Löschen seiner
+   Kategorie; ein älterer Eintrag kann dadurch noch einmal als kürzlich erledigt erscheinen (Wiederöffnen geht trotzdem).
 5. `dueSoon`: `HabitService.patterns(allRecords:)` → `dueSoonItems(from:now:snoozes:blocked:)` →
    `bannerItems(from:pendingKeys:dismissed:)` mit den Schlüsseln (`ReplenishmentItemIdentity.current.key`) der offenen
    Artikel aus Schritt 2 — dieselbe Kette wie `HomeView.refreshDueSoon()`. Je Eintrag `name` = `itemName`,
