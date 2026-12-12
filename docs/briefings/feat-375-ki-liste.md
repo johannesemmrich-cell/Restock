@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/services/claude-dienst-ki-liste.md
+spec_sha256: f79e61fb538e3e2032b75d1ec5d3df99da7567b7312dd0d19293ea177c68f9c0
+spec_frozen_sha256: fed3964db2c82c1670d0bc521a5a650b97687c7d199cd10e093b7a3b688e3f4c
+---
+
 # PO-Briefing: feat-375-ki-liste
 
 - **Spec:** docs/specs/services/claude-dienst-ki-liste.md
