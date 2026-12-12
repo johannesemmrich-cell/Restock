@@ -54,3 +54,55 @@ Ausrollen nur über den üblichen Auslieferungsweg.
   (andere Pfade auf chatgpt.com, `{callback_id}`-Dokumente, fremde Rücksprünge, Unterdomänen, `http`).
 - Ein späteres Ändern von ChatGPTs Dokument (z. B. anderer Rücksprung) sperrt ChatGPT aus, bis die Liste nachgezogen ist.
 - Kein echter Test gegen ChatGPT (#376); nichts auf Hennings Geräten.
+
+## Analysis
+
+### Art und Ziel
+Feature (Epic #359 S2). ChatGPT kommt als einziges weiteres Programm bis zur Zustimmungsseite; alles andere bleibt abgewiesen.
+
+### Neuer Befund (2026-12-12, Probe mit der echten Bibliothek 9.13.3)
+- `oidc-provider` hat keinen Hook, der geholte CIMD-Eigenschaften vor dem Bau des Clients ändert (`allowFetch` vor dem Abruf,
+  `allowClient` erst nach `addClient`, das die Methode `private_key_jwt` bei `clientAuthMethods: ["none"]` schon abweist).
+  Variante A ginge nur über ein Umschreiben der Antwort im eigenen `fetch` – Fehlerquelle ohne Nutzen.
+- `Client.find` sucht zuerst die statischen Clients (`configuration.clients`), dann den Adapter, erst danach CIMD
+  (`lib/models/client.js:572–613`). Ein statischer Client mit `client_id = "https://chatgpt.com/oauth/client.json"`,
+  Methode `none`, `redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"]`,
+  `grant_types: ["authorization_code","refresh_token"]` wird gefunden, `clientAuthMethod` = `none`, kein Abruf bei chatgpt.com;
+  `https://chatgpt.com/oauth/other.json` und `…/client.json?x=1` bleiben „fetch not allowed“.
+
+### Varianten
+
+| | A: CIMD + Umschreiben | B: vertraulicher Client (JWT) | **C: fest eingetragener Client** |
+|---|---|---|---|
+| App-Code | ~50–70 Zeilen | ~80–120 | **~20–30** |
+| Testcode | ~120 | ~150 | ~100 |
+| Ausgehender Abruf | ja (chatgpt.com) | ja (+ JWKS) | **nein** |
+| Claude-Pfad | gemeinsamer Wrapper | berührt | **unberührt** |
+| ChatGPT ändert Dokument | Umschreiben kann brechen | hängt an JWKS | Liste nachziehen (wie bei A wegen fester Rücksprünge) |
+
+**Empfehlung C.** Eine benannte Liste der zugelassenen Programme in `oauth-provider.ts`: Claude über CIMD (`allowFetch`, nur https auf
+`claude.ai`, unverändert), ChatGPT als fest eingetragene Kennung mit festem Rücksprung und öffentlicher Anmeldung (`none`). Der Dienst
+bleibt „nur `none`“, Discovery unverändert. Das entspricht der Issue-Formulierung „fest eingetragene Kennung“ und „kein offenes Registrieren“.
+
+**Alternative, die eine Entscheidung kippen würde:** DCR mit fester Rücksprungliste (Gemini, Mistral, Kimi). Kippt die PO-Entscheidung
+2026-12-12 „kein offenes Registrieren“; kommt erst mit dem Kontotest #376 wieder auf den Tisch.
+
+### Betroffene Dateien
+- MODIFY `server/src/oauth-provider.ts`: Liste, `clients` aus der Liste, Kommentar zu `allowFetch`/PAR.
+- MODIFY `server/test/oauth-provider.test.ts` oder CREATE `server/test/anmeldung-chatgpt.test.ts` (Ablauf bis Zustimmung,
+  Code-Tausch, Erneuern, Widerruf); Claude-Tests bleiben unverändert.
+- MODIFY `docs/vertrag/claude-verbindung.md` (Abschnitt Anmeldung D4: Liste, beide Kennungen und Rücksprünge).
+- MODIFY `docs/specs/services/claude-dienst-anmeldung.md` (AC-1/AC-5, HTTP-Wege, Risiken); ggf. `docs/claude-anmeldung-pruefliste.md`
+  (wird von `server/test/pruefliste.test.ts` gegen die Tests gehalten).
+- Keine Änderung: Zustimmungsseite (zeigt Host `chatgpt.com`), Kontolöschung (Grants hängen am Konto), Widerruf (`allowedPolicy` je `clientId`),
+  iOS-App, Datenschutztext (S4–S6, #377–#379).
+
+### Gegentests (Pflicht)
+ChatGPT-Ablauf bis Zustimmungsseite, Code-Tausch, Erneuern, Widerruf; kein Abruf bei chatgpt.com (Zähler 0). Abgewiesen: anderer Pfad,
+Query, Fragment, `http`, Unterdomäne, `evil-chatgpt.com`; fremder Rücksprung bei ChatGPT; ChatGPTs Rücksprung mit Claude-Kennung und umgekehrt;
+JWT-Anmeldung am Token-Weg; ohne PKCE. Ein Test hält fest, dass der statische Eintrag vor CIMD gewinnt (fällt bei Bibliotheks-Update auf).
+Claude-Tests unverändert grün, Discovery meldet weiter nur `none`.
+
+### Risiko
+Mittel: sicherheitsrelevante Zulassung, aber kleine, abgegrenzte Änderung ohne neuen Netzabruf. Restrisiko: ob ChatGPT wirklich `none` wählt,
+ist ohne Konto ungetestet (#376). Ausrollen nur über den üblichen Weg (server.yml).
