@@ -53,6 +53,8 @@ struct SmartCartApp: App {
             Self.seedQuantitySuggestionForUITestsIfNeeded(context: container.mainContext)
             Self.clearShoppingRouteSeedForUITestsIfNeeded(context: container.mainContext)
             Self.seedShoppingRouteForUITestsIfNeeded(context: container.mainContext)
+            Self.clearRemoteCheckOffSeedForUITestsIfNeeded(context: container.mainContext)
+            Self.seedRemoteCheckOffForUITestsIfNeeded(context: container.mainContext)
             Self.clearStationStoreForUITestsIfNeeded(context: container.mainContext)
             Self.seedStationStoreForUITestsIfNeeded(context: container.mainContext)
             Self.seedLegacyCustomCategoriesForUITestsIfNeeded(context: container.mainContext)
@@ -399,6 +401,47 @@ struct SmartCartApp: App {
     /// mit diesem Argument. Only runs on `-clearShoppingRouteSeedForUITests`, DEBUG-only.
     private static func clearShoppingRouteSeedForUITestsIfNeeded(context: ModelContext) {
         guard ProcessInfo.processInfo.arguments.contains("-clearShoppingRouteSeedForUITests") else { return }
+        deleteAllStoresAndItems(context: context)
+        try? context.save()
+    }
+
+    /// UI-Test-Seed für fremde Haken im Fortschritt (Issue #364, `RemoteCheckOffProgressUITests`):
+    /// geteilter Laden „Fremdladen“ (`shareID` „UITEST-NOSHARE“) mit „Brot“, „Apfel“, „Gouda“, alle offen;
+    /// danach hakt „Ben“ „Apfel“ über den echten Abgleich-Weg (`SyncCoordinator.apply`) ab. Löscht vorher
+    /// alle Läden und Artikel. Only runs on `-seedRemoteCheckOffForUITests`, DEBUG-only.
+    private static func seedRemoteCheckOffForUITestsIfNeeded(context: ModelContext) {
+        guard ProcessInfo.processInfo.arguments.contains("-seedRemoteCheckOffForUITests") else { return }
+        (try? context.fetch(FetchDescriptor<Store>()))?.forEach { $0.shareID = nil }
+        deleteAllStoresAndItems(context: context)
+        let store = Store(name: "Fremdladen", emoji: "🤝", colorHex: "#2B6A9A")
+        context.insert(store)
+        store.shareID = "UITEST-NOSHARE"
+        let start = Date().addingTimeInterval(-3600)
+        var apple: ShoppingItem?
+        for (index, name) in ["Brot", "Apfel", "Gouda"].enumerated() {
+            let item = ShoppingItem(name: name, store: store)
+            item.addedDate = start.addingTimeInterval(Double(index) * 60)
+            item.lastModified = start
+            context.insert(item)
+            if name == "Apfel" { apple = item }
+        }
+        try? context.save()
+        guard let apple else { return }
+        let remote = SharedItemData(
+            id: apple.id, name: apple.name, category: apple.category, categoryManuallySet: apple.categoryManuallySet,
+            quantity: apple.quantity, quantityAmount: apple.quantityAmount, unit: apple.unit,
+            isCompleted: true, isUrgent: false, note: "", assignedTo: "", addedBy: "", completedBy: "Ben",
+            lastModified: Date().addingTimeInterval(-60), hasPhoto: false)
+        Task { @MainActor in
+            await SyncCoordinator.shared.apply(items: [remote], members: ["Ben"], modifiedAt: nil, to: store)
+        }
+    }
+
+    /// Räumt den Seed oben wieder weg (`RemoteCheckOffProgressUITests.tearDown()`).
+    /// Only runs on `-clearRemoteCheckOffSeedForUITests`, DEBUG-only.
+    private static func clearRemoteCheckOffSeedForUITestsIfNeeded(context: ModelContext) {
+        guard ProcessInfo.processInfo.arguments.contains("-clearRemoteCheckOffSeedForUITests") else { return }
+        (try? context.fetch(FetchDescriptor<Store>()))?.forEach { $0.shareID = nil }
         deleteAllStoresAndItems(context: context)
         try? context.save()
     }

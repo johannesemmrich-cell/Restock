@@ -288,6 +288,7 @@
 		A234D2B10000000000000001 /* StationSetupExtrasUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A234D2B10000000000000002 /* StationSetupExtrasUITests.swift */; };
 		A98C0DE1A98C0DE1A98C0DE1 /* ShoppingRouteLearningUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98C0DE2A98C0DE2A98C0DE2 /* ShoppingRouteLearningUITests.swift */; };
 		B33C0DE1B33C0DE1B33C0DE1 /* ItemRowTapUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B33C0DE2B33C0DE2B33C0DE2 /* ItemRowTapUITests.swift */; };
+		C364AB01C364AB01C364AB01 /* RemoteCheckOffProgressUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C364AB02C364AB02C364AB02 /* RemoteCheckOffProgressUITests.swift */; };
 		A98C0DE3A98C0DE3A98C0DE3 /* ReplenishmentUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98C0DE4A98C0DE4A98C0DE4 /* ReplenishmentUITests.swift */; };
 		7D3A98C0DE5A98C0DE5A98C1 /* DataResetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3A98C0DE5A98C0DE5A98C2 /* DataResetUITests.swift */; };
 		A5D0A5D0A5D0A5D0A5D0A5D1 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D0A5D0A5D0A5D0A5D0A5D2 /* OnboardingUITests.swift */; };
@@ -597,6 +598,7 @@
 		A234D2B10000000000000002 /* StationSetupExtrasUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationSetupExtrasUITests.swift; sourceTree = "<group>"; };
 		A98C0DE2A98C0DE2A98C0DE2 /* ShoppingRouteLearningUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingRouteLearningUITests.swift; sourceTree = "<group>"; };
 		B33C0DE2B33C0DE2B33C0DE2 /* ItemRowTapUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRowTapUITests.swift; sourceTree = "<group>"; };
+		C364AB02C364AB02C364AB02 /* RemoteCheckOffProgressUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCheckOffProgressUITests.swift; sourceTree = "<group>"; };
 		A98C0DE4A98C0DE4A98C0DE4 /* ReplenishmentUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplenishmentUITests.swift; sourceTree = "<group>"; };
 		7D3A98C0DE5A98C0DE5A98C2 /* DataResetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataResetUITests.swift; sourceTree = "<group>"; };
 		A5D0A5D0A5D0A5D0A5D0A5D2 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
@@ -1048,6 +1050,7 @@
 				A234D2B10000000000000002 /* StationSetupExtrasUITests.swift */,
 				A98C0DE2A98C0DE2A98C0DE2 /* ShoppingRouteLearningUITests.swift */,
 				B33C0DE2B33C0DE2B33C0DE2 /* ItemRowTapUITests.swift */,
+				C364AB02C364AB02C364AB02 /* RemoteCheckOffProgressUITests.swift */,
 				A98C0DE4A98C0DE4A98C0DE4 /* ReplenishmentUITests.swift */,
 				6A1C2E4B8D3F4A5B9C7E1D30 /* QuickAddAssignmentUITests.swift */,
 				A98D8C010000000000000007 /* QuickAddControlUITests.swift */,
@@ -1539,6 +1542,7 @@
 				A234D2B10000000000000001 /* StationSetupExtrasUITests.swift in Sources */,
 				A98C0DE1A98C0DE1A98C0DE1 /* ShoppingRouteLearningUITests.swift in Sources */,
 				B33C0DE1B33C0DE1B33C0DE1 /* ItemRowTapUITests.swift in Sources */,
+				C364AB01C364AB01C364AB01 /* RemoteCheckOffProgressUITests.swift in Sources */,
 				A98C0DE3A98C0DE3A98C0DE3 /* ReplenishmentUITests.swift in Sources */,
 				6A1C2E4B8D3F4A5B9C7E1D31 /* QuickAddAssignmentUITests.swift in Sources */,
 				A98D8C010000000000000006 /* QuickAddControlUITests.swift in Sources */,
