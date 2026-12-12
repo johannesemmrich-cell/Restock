@@ -12,7 +12,7 @@ Für Henning. Sie zeigt nur die Verbindung zu Claude (PO 2026-12-11); die übrig
 1. **Wichtig:** Am Ende löschst du das Konto für die Verbindung. Deine Listen in der App bleiben, wie sie sind. Danach meldest du dich
    einfach neu an. Das zählt als eines der 20 neuen Konten eines Tages; Claude prüft vorher, dass noch genug Plätze frei sind.
 2. In den Einstellungen unter „Claude“ abmelden, falls du angemeldet bist. Es muss „Mit Apple anmelden“ dastehen.
-3. In Claude im Browser (claude.ai in Safari) anmelden. Gibt es dort unter „Connectors“ schon Restock, entfernen. Im kostenlosen
+3. In der Claude-App anmelden (auf dem iPhone lässt sich ein Connector nur dort hinzufügen). Gibt es dort unter „Connectors“ schon Restock, entfernen. Im kostenlosen
    Claude ist laut Anthropics Hilfe nur ein eigener Connector möglich (Stand Dezember 2026).
 4. In Claude einen neuen, leeren Chat öffnen und die Seitenleiste mit alten Chats schließen.
 5. Mitteilungen stumm schalten: Kontrollzentrum › Fokus › „Nicht stören“.
@@ -25,7 +25,7 @@ Für Henning. Sie zeigt nur die Verbindung zu Claude (PO 2026-12-11); die übrig
 |---|---|---|---|
 | 1 | Restock aus TestFlight öffnen, Einstellungen › „Claude“ › „Mit Apple anmelden“, mit Face ID bestätigen | „Mit Apple angemeldet“ | 20 s |
 | 2 | Bei „Restock in Claude hinzufügen“ auf „Kopieren“ tippen | „Kopiert“ | 10 s |
-| 3 | Zu Claude in Safari wechseln, „Connectors“ öffnen, eigenen Connector hinzufügen, als Namen „Restock“, die Adresse einfügen, bestätigen | Die Adresse im Feld | 30 s |
+| 3 | Zur Claude-App wechseln, „Connectors“ öffnen, eigenen Connector hinzufügen, als Namen „Restock“, die Adresse einfügen, bestätigen | Die Adresse im Feld | 30 s |
 | 4 | Verbinden, noch einmal mit Apple anmelden, „Zulassen“ | Restock steht als verbunden da | 30 s |
 | 5 | Im leeren Chat schreiben: „Setz bitte Hafermilch auf meine Einkaufsliste.“ Fragt Claude nach, bestätigen | Claude sagt, dass der Auftrag bereitliegt | 30 s |
 | 6 | Zurück zu Restock, den Laden öffnen | „Hafermilch“ steht auf der Liste | 15 s |

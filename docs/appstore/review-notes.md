@@ -25,7 +25,7 @@ The app is fully usable without an account.
 4. CONNECTING TO CLAUDE (optional, free, no Restock Pro needed)
 - In Settings > Claude tap "Sign in with Apple". Please use your own Apple Account; there are no demo credentials.
 - The same section then shows the address https://restock.henemm.com/mcp with a "Copy" button.
-- In Claude (claude.ai, needs a Claude account) open Connectors, add a custom connector, paste the address, sign in with Apple once more and choose "Zulassen" (Allow).
+- In the Claude app or on claude.ai (needs a Claude account) open Connectors, add a custom connector, paste the address, sign in with Apple once more and choose "Zulassen" (Allow).
 - Ask Claude, for example, "Put milk on my shopping list". The app makes the change on the iPhone; opening Restock picks it up.
 - Account deletion (Guideline 5.1.1(v)): Settings > Claude > "Delete account ..." removes the account and everything our service keeps for it (backups expire within 30 days). The lists in the app stay.
 
