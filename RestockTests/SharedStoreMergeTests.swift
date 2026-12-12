@@ -156,25 +156,163 @@ final class SharedStoreMergeTests: XCTestCase {
         XCTAssertEqual(created.lastModified, t2)
     }
 
-    /// #346 / AC-1, AC-5: Was ein anderes Mitglied abhakt, steht mit dem Zeitpunkt des Abhakens unter „kürzlich erledigt“
-    /// der Abschrift, beim schon bekannten wie beim neu angelegten Artikel; die sichtbaren Zähler der App bleiben gleich.
+    /// #346 / AC-1, AC-5 und #364 / AC-1, AC-2 (T1): Was ein anderes Mitglied abhakt, steht mit dem Zeitpunkt des Abhakens
+    /// unter „kürzlich erledigt“ der Abschrift und zählt jetzt auch im sichtbaren Fortschritt der App mit.
+    /// `recentlyCompletedItems` rechnet mit der echten Uhr (Fenster 3600 s), die Zeiten liegen deshalb deutlich darin.
     func testRemoteCheckOffReachesClaudeTranscript() async throws {
         let store = makeStore()
         let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
         let known = makeItem(in: store, name: "Milch")
         known.lastModified = now.addingTimeInterval(-7200)
-        let newID = UUID(), hourAgo = now.addingTimeInterval(-3600), halfHourAgo = now.addingTimeInterval(-1800)
+        let newID = UUID(), milkAt = now.addingTimeInterval(-3000), breadAt = now.addingTimeInterval(-1800)
 
         await SyncCoordinator.shared.apply(
-            items: [remoteItem(id: known.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: hourAgo),
-                    remoteItem(id: newID, name: "Brot", isCompleted: true, completedBy: "Ben", lastModified: halfHourAgo)],
+            items: [remoteItem(id: known.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: milkAt),
+                    remoteItem(id: newID, name: "Brot", isCompleted: true, completedBy: "Ben", lastModified: breadAt)],
             members: [], modifiedAt: nil, to: store)
 
         let made = try transcript(of: store, now: now)
         XCTAssertEqual(made.recentlyCompleted.map(\.id), [newID.uuidString, known.id.uuidString])
-        XCTAssertEqual(made.recentlyCompleted.map(\.completedAt), [halfHourAgo, hourAgo])
+        XCTAssertEqual(made.recentlyCompleted.map(\.completedAt), [breadAt, milkAt])
         XCTAssertEqual(made.items.map(\.name), [])
-        XCTAssertEqual(store.recentlyCompletedItems.map(\.name), [], "sichtbarer Zähler der App hat sich geändert")
+        XCTAssertEqual(Set(store.recentlyCompletedItems.map(\.name)), ["Brot", "Milch"],
+                       "fremde Haken fehlen im sichtbaren Fortschritt der App")
+    }
+
+    /// #364 / AC-1 (T2): Hakt ein Fremder einen lokal offenen Artikel ab, gilt seine Absenderzeit als Datum.
+    func testRemoteCheckOffOfOpenItemSetsSenderDate() async {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        item.lastModified = now.addingTimeInterval(-7200)
+        let checkedAt = now.addingTimeInterval(-600)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: checkedAt)],
+            members: [], modifiedAt: nil, to: store)
+
+        XCTAssertTrue(item.isCompleted)
+        XCTAssertEqual(item.completedDate, checkedAt)
+    }
+
+    /// #364 / AC-2 (T3): Ein unbekannter, schon abgehakter fremder Artikel bekommt die Absenderzeit, ein neuer offener keins.
+    func testRemoteNewItemsGetDateOnlyWhenCompleted() async throws {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let doneID = UUID(), openID = UUID(), doneAt = now.addingTimeInterval(-900)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: doneID, name: "Brot", isCompleted: true, completedBy: "Ben", lastModified: doneAt),
+                    remoteItem(id: openID, name: "Käse", lastModified: now.addingTimeInterval(-800))],
+            members: [], modifiedAt: nil, to: store)
+
+        let items = try context.fetch(FetchDescriptor<ShoppingItem>())
+        let done = try XCTUnwrap(items.first { $0.id == doneID })
+        let open = try XCTUnwrap(items.first { $0.id == openID })
+        XCTAssertEqual(done.completedDate, doneAt)
+        XCTAssertNil(open.completedDate)
+    }
+
+    /// #364 / AC-3 (T4): Eine vorgehende Absenderuhr erzeugt nie ein Datum in der Zukunft; höchstens „jetzt“.
+    func testRemoteCheckOffFromFutureClockIsClampedToNow() async throws {
+        let store = makeStore()
+        let item = makeItem(in: store, name: "Milch")
+        item.lastModified = Date().addingTimeInterval(-7200)
+        let before = Date()
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben",
+                               lastModified: before.addingTimeInterval(7200))],
+            members: [], modifiedAt: nil, to: store)
+        let after = Date()
+
+        let date = try XCTUnwrap(item.completedDate, "fremder Haken ohne Datum")
+        XCTAssertGreaterThanOrEqual(date, before)
+        XCTAssertLessThanOrEqual(date, after, "Datum liegt in der Zukunft")
+    }
+
+    /// #364 / AC-4 (T5): Liegt die Absenderzeit vor dem jüngsten eigenen Kaufdatensatz, kommt das Datum 1 ms danach;
+    /// ein späteres Zurücknehmen auf diesem Gerät löscht den eigenen Datensatz deshalb nicht.
+    func testRemoteCheckOffWithLaggingClockKeepsOwnPurchaseRecordOnUndo() async throws {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        let record = PurchaseRecord(itemName: "Milch", storeName: store.name)
+        record.date = now.addingTimeInterval(-300)
+        record.item = item
+        context.insert(record)
+        item.purchaseRecords = [record]
+        item.lastModified = now.addingTimeInterval(-7200)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben",
+                               lastModified: now.addingTimeInterval(-3600))],
+            members: [], modifiedAt: nil, to: store)
+        XCTAssertEqual(item.completedDate, record.date.addingTimeInterval(0.001))
+
+        item.markPending()
+        XCTAssertEqual(item.purchaseRecords?.map(\.id), [record.id], "eigener Kaufdatensatz wurde gelöscht")
+    }
+
+    /// #364 / AC-5 (T6): Eine Folgeänderung (Notiz) an einem fremd abgehakten Artikel lässt dessen Datum stehen.
+    func testRemoteFollowUpEditKeepsRemoteCheckOffDate() async {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        item.lastModified = now.addingTimeInterval(-7200)
+        let checkedAt = now.addingTimeInterval(-1200)
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: checkedAt)],
+            members: [], modifiedAt: nil, to: store)
+        XCTAssertEqual(item.completedDate, checkedAt, "Vorbedingung: fremder Haken trägt ein Datum")
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, note: "laktosefrei", completedBy: "Ben",
+                               lastModified: now.addingTimeInterval(-600))],
+            members: [], modifiedAt: nil, to: store)
+
+        XCTAssertEqual(item.note, "laktosefrei")
+        XCTAssertEqual(item.completedDate, checkedAt)
+    }
+
+    /// #364 / AC-6 (T7): Öffnet ein Fremder einen fremd abgehakten Artikel wieder, verliert er das Datum.
+    func testRemoteReopenAfterRemoteCheckOffClearsDate() async {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        item.lastModified = now.addingTimeInterval(-7200)
+        let checkedAt = now.addingTimeInterval(-1200)
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, completedBy: "Ben", lastModified: checkedAt)],
+            members: [], modifiedAt: nil, to: store)
+        XCTAssertEqual(item.completedDate, checkedAt, "Vorbedingung: fremder Haken trägt ein Datum")
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", lastModified: now.addingTimeInterval(-600))],
+            members: [], modifiedAt: nil, to: store)
+
+        XCTAssertFalse(item.isCompleted)
+        XCTAssertNil(item.completedDate)
+    }
+
+    /// #364 / AC-5, AC-8 (T8): Altbestand (abgehakt ohne Datum) bleibt bei Folgeänderungen ohne Datum; die Abschrift
+    /// nutzt weiter `lastModified`. Regelwächter: heute schon grün, muss grün bleiben.
+    func testLegacyCompletedItemWithoutDateStaysWithoutDate() async throws {
+        let store = makeStore()
+        let now = Date(timeIntervalSince1970: (Date().timeIntervalSince1970).rounded(.down))
+        let item = makeItem(in: store, name: "Milch")
+        item.isCompleted = true
+        item.completedDate = nil
+        item.lastModified = now.addingTimeInterval(-7200)
+        let editedAt = now.addingTimeInterval(-600)
+
+        await SyncCoordinator.shared.apply(
+            items: [remoteItem(id: item.id, name: "Milch", isCompleted: true, note: "Bio", completedBy: "Ben",
+                               lastModified: editedAt)],
+            members: [], modifiedAt: nil, to: store)
+
+        XCTAssertNil(item.completedDate)
+        XCTAssertEqual(try transcript(of: store, now: now).recentlyCompleted.map(\.completedAt), [editedAt])
     }
 
     /// #346 / AC-4: Öffnet ein anderes Mitglied einen selbst abgehakten Artikel wieder, gilt das eigene alte Datum nicht mehr.
