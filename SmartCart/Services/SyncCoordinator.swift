@@ -269,7 +269,15 @@ final class SyncCoordinator {
     /// `modifiedAt` is the server's `modificationDate` for this remote state, used to advance the
     /// sync watermark to server time rather than this device's local clock. Pass `nil` when the
     /// caller (e.g. a push) already advanced the watermark itself via `SharedStoreService.markSynced`.
-    func apply(items remoteItems: [SharedItemData], members: [String], deletedIDs: Set<UUID> = [], prices: [String: Double] = [:], priceDates: [String: Date] = [:], priceUnits: [String: String] = [:], categories: [String: CustomCategoryEntry] = [:], assignments: [String: CategoryAssignmentEntry] = [:], stations: StationConfig? = nil, modifiedAt: Date?, to store: Store) async {
+    /// Datum für einen fremden Haken (#364, Variante C): Absenderzeit, nie in der Zukunft und stets
+    /// 1 ms nach dem jüngsten eigenen Kaufdatensatz, damit `markPending` keine eigenen Datensätze löscht.
+    static func remoteCompletionDate(remote: SharedItemData, local: ShoppingItem, now: Date) -> Date {
+        let sent = min(remote.lastModified, now)
+        guard let latestOwn = (local.purchaseRecords ?? []).map(\.date).max() else { return sent }
+        return max(sent, latestOwn.addingTimeInterval(0.001))
+    }
+
+    func apply(items remoteItems: [SharedItemData], members: [String], deletedIDs: Set<UUID> = [], prices: [String: Double] = [:], priceDates: [String: Date] = [:], priceUnits: [String: String] = [:], categories: [String: CustomCategoryEntry] = [:], assignments: [String: CategoryAssignmentEntry] = [:], stations: StationConfig? = nil, modifiedAt: Date?, now: Date = Date(), to store: Store) async {
         guard let context = modelContext ?? store.modelContext else { return }
 
         for name in members { store.addMember(name) }
@@ -307,9 +315,12 @@ final class SyncCoordinator {
                 // Last-write-wins: don't let an older remote snapshot overwrite a newer local edit.
                 guard remote.lastModified >= local.lastModified else { continue }
                 local.name = remote.name
+                // Fremdes Abhaken bekommt ein Datum, sonst zählt der Haken nicht im Fortschritt (#364).
+                if !local.isCompleted && remote.isCompleted {
+                    local.completedDate = Self.remoteCompletionDate(remote: remote, local: local, now: now)
+                }
                 local.isCompleted = remote.isCompleted
                 // Wie markPending: sonst trüge ein später fremd abgehakter Artikel das alte eigene Datum (#346).
-                // Beim fremden Abhaken bewusst nicht gesetzt, die sichtbaren Zähler hängen daran (#364).
                 if !remote.isCompleted { local.completedDate = nil }
                 local.isUrgent = remote.isUrgent
                 local.quantity = remote.quantity
@@ -337,6 +348,8 @@ final class SyncCoordinator {
                 item.category = remote.category
                 item.categoryManuallySet = remote.categoryManuallySet
                 item.isCompleted = remote.isCompleted
+                // Schon abgehakt angelegt: Absenderzeit, nie in der Zukunft (#364).
+                if remote.isCompleted { item.completedDate = min(remote.lastModified, now) }
                 item.isUrgent = remote.isUrgent
                 item.assignedTo = remote.assignedTo
                 item.addedBy = remote.addedBy
