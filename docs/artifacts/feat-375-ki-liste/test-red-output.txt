@@ -1,0 +1,185 @@
+Postgres on 127.0.0.1:61359, data in /var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.wmnQwUP1lJ
+
+> typecheck
+> tsc --noEmit
+
+2026-12-12T21:14:34.489Z listening
+2026-12-12T21:14:34.510Z migrated
+✖ chatgpt: voller durchlauf bis initialize (42.598583ms)
+2026-12-12T21:14:34.525Z listening
+2026-12-12T21:14:34.537Z migrated
+✖ chatgpt: erneuern rotiert und widerruf wirkt (20.543209ms)
+2026-12-12T21:14:34.545Z listening
+2026-12-12T21:14:34.557Z migrated
+✖ chatgpt: andere adressen werden nicht abgerufen (23.198083ms)
+2026-12-12T21:14:34.568Z listening
+2026-12-12T21:14:34.580Z migrated
+✖ chatgpt: fremder ruecksprung und kreuz mit claude (26.002459ms)
+2026-12-12T21:14:34.594Z listening
+2026-12-12T21:14:34.606Z migrated
+✖ chatgpt: nur none am token-weg, pkce pflicht (19.354708ms)
+2026-12-12T21:14:34.614Z listening
+2026-12-12T21:14:34.625Z migrated
+✖ chatgpt: statischer eintrag gewinnt vor cimd (18.892083ms)
+2026-12-12T21:14:34.632Z listening
+2026-12-12T21:14:34.643Z migrated
+✖ chatgpt: discovery meldet nur none, claude unveraendert (20.423ms)
+✖ chatgpt: vertrag nennt die liste (0.253791ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 490.68625
+
+✖ failing tests:
+
+test at test/anmeldung-chatgpt.test.ts:212:1
+✖ chatgpt: voller durchlauf bis initialize (42.598583ms)
+  AssertionError [ERR_ASSERTION]: /oauth/auth für https://chatgpt.com/oauth/client.json: 400 <!DOCTYPE html><title>error</title><p>invalid_client</p>
+  
+  400 !== 303
+  
+      at webSignIn (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:165:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async chatgptToken (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:193:18)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:215:46)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 303,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:231:1
+✖ chatgpt: erneuern rotiert und widerruf wirkt (20.543209ms)
+  AssertionError [ERR_ASSERTION]: /oauth/auth für https://chatgpt.com/oauth/client.json: 400 <!DOCTYPE html><title>error</title><p>invalid_client</p>
+  
+  400 !== 303
+  
+      at webSignIn (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:165:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async chatgptToken (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:193:18)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:234:21)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 303,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:253:1
+✖ chatgpt: andere adressen werden nicht abgerufen (23.198083ms)
+  AssertionError [ERR_ASSERTION]: die feste Kennung von ChatGPT wird nicht angenommen
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:273:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:278:1
+✖ chatgpt: fremder ruecksprung und kreuz mit claude (26.002459ms)
+  AssertionError [ERR_ASSERTION]: ChatGPT mit eigenem Rücksprung
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:295:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:299:1
+✖ chatgpt: nur none am token-weg, pkce pflicht (19.354708ms)
+  AssertionError [ERR_ASSERTION]: ohne PKCE kein Rücksprung: 400 <!DOCTYPE html><title>error</title><p>invalid_client</p>
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:304:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:324:1
+✖ chatgpt: statischer eintrag gewinnt vor cimd (18.892083ms)
+  AssertionError [ERR_ASSERTION]: /oauth/auth für https://chatgpt.com/oauth/client.json: 400 <!DOCTYPE html><title>error</title><p>invalid_client</p>
+  
+  400 !== 303
+  
+      at webSignIn (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:165:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async chatgptToken (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:193:18)
+      at async TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:328:21)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 303,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:336:1
+✖ chatgpt: discovery meldet nur none, claude unveraendert (20.423ms)
+  AssertionError [ERR_ASSERTION]: ChatGPT
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:351:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/anmeldung-chatgpt.test.ts:355:1
+✖ chatgpt: vertrag nennt die liste (0.253791ms)
+  AssertionError [ERR_ASSERTION]: Abschnitt D4 nennt https://chatgpt.com/oauth/client.json nicht
+      at TestContext.<anonymous> (file:///Users/hem/Developer/Restock/.claude/worktrees/feat-375-ki-liste/server/test/anmeldung-chatgpt.test.ts:362:81)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

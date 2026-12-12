@@ -2,7 +2,7 @@
 import { createPrivateKey } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { type AuthInfo, OAuthError, OAuthErrorCode, type OAuthTokenVerifier } from "@modelcontextprotocol/server";
-import Provider, { type Configuration, errors, type JWK, type KoaContextWithOIDC } from "oidc-provider";
+import Provider, { type ClientMetadata, type Configuration, errors, type JWK, type KoaContextWithOIDC } from "oidc-provider";
 import type pg from "pg";
 import { isBlocked } from "./accounts.ts";
 import { PgAdapter } from "./oauth-adapter.ts";
@@ -38,6 +38,19 @@ export const productInteraction: Interaction = async (_provider, _req, res) => {
   res.writeHead(501, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }).end("sign-in not available");
 };
 
+// Fixed list of further AI programs (#375): found before the adapter and before CIMD, so nothing is fetched for them.
+// Public clients only (method none, PKCE), each with exactly its own redirect.
+export const STATIC_CLIENTS: ClientMetadata[] = [
+  {
+    client_id: "https://chatgpt.com/oauth/client.json",
+    token_endpoint_auth_method: "none",
+    redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"],
+    grant_types: ["authorization_code", "refresh_token"],
+    response_types: ["code"],
+  },
+];
+
+// Claude comes in via CIMD; the static list above takes precedence over it.
 // Only https documents on claude.ai are fetched; everything else is refused before any request.
 async function allowFetch(_ctx: KoaContextWithOIDC, clientId: string): Promise<boolean> {
   const url = URL.parse(clientId);
@@ -79,6 +92,8 @@ function configuration({ publicUrl, pool, now, fetch, keys }: ProviderOptions): 
     ttl: TTL,
     cookies: { keys: keys.cookieKeys },
     jwks: { keys: [keys.signingJwk as JWK] },
+    // Copies: the library may annotate the objects it is given.
+    clients: STATIC_CLIENTS.map((client) => ({ ...client })),
     clientAuthMethods: ["none"],
     // The default RS256 has no key here; a client would be refused as invalid metadata.
     clientDefaults: { id_token_signed_response_alg: "ES256" },
@@ -104,6 +119,23 @@ function configuration({ publicUrl, pool, now, fetch, keys }: ProviderOptions): 
   };
 }
 
+const CLIENT_SECRETS = ["client_assertion", "client_assertion_type", "client_secret"];
+
+// Wraps the body reader the library uses (req.iterator): after the last chunk the form is checked for any client authentication but none.
+function refuseClientSecrets(req: IncomingMessage): void {
+  const read = req.iterator.bind(req);
+  req.iterator = async function* (options): AsyncGenerator<Buffer, undefined> {
+    const chunks: Buffer[] = [];
+    for await (const chunk of { [Symbol.asyncIterator]: () => read(options) }) {
+      chunks.push(Buffer.from(chunk));
+      yield chunk;
+    }
+    const form = new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
+    if (CLIENT_SECRETS.some((name) => form.has(name))) throw new Error("client authentication other than none");
+    return undefined;
+  };
+}
+
 // The issuer is the public URL's origin (= authorization_servers[0]); TLS ends at nginx, so x-forwarded-proto counts.
 export function createProvider(options: ProviderOptions): Provider {
   const provider = new Provider(new URL(options.publicUrl).origin, configuration(options));
@@ -122,6 +154,10 @@ export function createProvider(options: ProviderOptions): Provider {
       const parsed = URL.parse(target);
       ctx.req.url = ctx.originalUrl = ctx.request.originalUrl = parsed === null ? "/" : `${parsed.pathname}${parsed.search}`;
     }
+    // Only "none" exists, so the library drops client_assertion/client_secret as unknown and would answer as if they were
+    // absent: such a request is refused instead (#375, AC-7). The check runs while the library reads the body (its reader
+    // fails, the answer is invalid_request); no value is logged.
+    if (ctx.method === "POST" && (ctx.path === ROUTES.token || ctx.path === ROUTES.revocation)) refuseClientSecrets(ctx.req);
     // Apple's way back (S4b-2a): exactly this path, only with a handler; without one the issuer's 404 stays.
     if (ctx.path === RETURN_PATH && options.appleReturn !== undefined) {
       ctx.respond = false;

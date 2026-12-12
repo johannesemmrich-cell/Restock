@@ -676,11 +676,21 @@ Apple-Konto, dann mit höchstens `NEW_ACCOUNTS_PER_DAY` neuen Konten in 24 Stund
 über der Grenze hinein. Einzelheiten und Antworten je Weg: `docs/specs/services/claude-dienst-anmeldung.md`,
 Betriebspunkte: `docs/claude-anmeldung-pruefliste.md`.
 
+Zugelassene Programme (#375, `docs/specs/services/claude-dienst-ki-liste.md`), jedes nur mit seinem eigenen Rücksprung:
+
+| Programm | Kennung (`client_id`) | Rücksprung (`redirect_uri`) |
+|---|---|---|
+| Claude | `https`-Adresse auf `claude.ai` (Client ID Metadata Document, wird abgerufen) | `https://claude.ai/api/mcp/auth_callback` |
+| ChatGPT | genau `https://chatgpt.com/oauth/client.json` (fest im Dienst eingetragen, nichts wird abgerufen) | `https://chatgpt.com/connector_platform_oauth_redirect` |
+
+Jedes andere Programm wird abgewiesen, bevor der Dienst etwas abruft; das gilt auch für jede andere Adresse auf `chatgpt.com`. Beide melden
+sich öffentlich an (`none`, kein Client-Geheimnis, PKCE mit S256).
+
 | Weg | Wer ruft | Kurz |
 |---|---|---|
 | `GET /.well-known/oauth-protected-resource/mcp` | claude.ai | Metadaten der Ressource: `resource` = `<PUBLIC_URL>/mcp`, genau ein Aussteller (Ursprung von `PUBLIC_URL`), `bearer_methods_supported: ["header"]`, keine Scopes |
-| `GET /.well-known/oauth-authorization-server`, `GET /.well-known/openid-configuration` | claude.ai | Metadaten des Ausstellers: nur `S256`, nur `none`, `client_id_metadata_document_supported: true` |
-| `GET /oauth/auth` | Browser | Beginn; `redirect_uri` genau `https://claude.ai/api/mcp/auth_callback`, `client_id` eine `https`-Adresse auf `claude.ai`, `resource` nur `<PUBLIC_URL>/mcp` |
+| `GET /.well-known/oauth-authorization-server`, `GET /.well-known/openid-configuration` | claude.ai | Metadaten des Ausstellers: nur `S256`, nur `none`, `client_id_metadata_document_supported: true`; die feste Liste erscheint dort nicht |
+| `GET /oauth/auth` | Browser | Beginn; `client_id` und `redirect_uri` genau wie in der Liste der zugelassenen Programme (Claude oder ChatGPT), `resource` nur `<PUBLIC_URL>/mcp` |
 | `GET /oauth/interaction/<uid>` | Browser | leitet zu Apple weiter (Anmeldung) oder zeigt die Zustimmungsseite |
 | `POST /oauth/apple/return` | Apple (`form_post`) | Rückweg; endet mit 303 auf `finish` und einem einmaligen Ticket |
 | `GET /oauth/interaction/<uid>/finish` | Browser | schließt die Anmeldung mit Cookie und Ticket ab |

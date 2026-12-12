@@ -48,6 +48,18 @@ Risiken: Forenberichte (Aug–Okt 2026) über Anmeldungen, die nach dem Rückspr
 
 **Folge für uns:** nur mit DCR möglich; Rücksprung erst bei einer Registrierung beobachtbar.
 
+## Kimi (Moonshot AI) — Nachtrag 2026-12-12 (#375)
+
+Nach der PO-Entscheidung vom 2026-12-12 (ChatGPT und Kimi zulassen, kein offenes Registrieren) nachrecherchiert. Kimi hat drei Wege, eine eigene MCP-Adresse anzubinden; keiner nennt ein Client-Dokument (CIMD).
+
+| Weg | Befund | Quelle |
+|---|---|---|
+| Kimi-App (Web, mobil, „Plugins“) | „Share the details of an existing MCP server, and Kimi turns it into a plugin“; Anmeldung per OAuth („Uninstalling a plugin invalidates its associated OAuth authorization“); Anmeldeart, Rücksprung, Abo nicht dokumentiert; „Plugin availability and entry points vary by region, platform, mode, and account permissions“ | https://www.kimi.ai/features/plugins |
+| Kimi Code CLI (Terminal) | OAuth über das MCP-SDK mit dynamischer Registrierung (DCR): `clientMetadata` mit `redirect_uris`, `token_endpoint_auth_method: 'none'`, kein `clientMetadataUrl` (also kein CIMD); Rücksprung `http://127.0.0.1:3118/callback` bzw. ein lokaler Port | Quelltext `MoonshotAI/kimi-code`, `packages/agent-core-v2/src/mcpCore/oauth/provider.ts` (gelesen 2026-12-12); https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html |
+| Kimi-Plattform, „Hosted Agents“ (Entwickler-API, `api.moonshot.ai`) | „Without `client`, a client is registered automatically via dynamic client registration“; alternativ ein vorab registrierter `client_id` (mit `token_endpoint_auth_type` `none`), PKCE S256; Rücksprung nicht dokumentiert; Zielgruppe Entwickler über REST-API, keine Regionen genannt | https://platform.kimi.ai/docs/api-reference/vaults/start-mcp-oauth-authorization, https://platform.kimi.ai/docs/hosted-agents/vaults |
+
+**Folge für uns:** Kimi lässt sich ohne offenes Registrieren nicht anbinden. App und CLI setzen (belegt bzw. naheliegend) auf DCR; CIMD nennt keine Kimi-Quelle. Der einzige Weg ohne DCR, ein fest eingetragener `client_id`, steht nur in der Entwickler-API und hat keinen dokumentierten Rücksprung, den wir festschreiben könnten. Beim CLI wäre der Rücksprung `127.0.0.1`: ein solcher Client lässt sich nicht einem Programm zuordnen, jeder lokale Prozess könnte ihn vorgeben. Was die Kimi-App tatsächlich schickt (DCR, Rücksprung-Adresse), zeigt erst ein Anmeldeversuch mit einem Konto (#376).
+
 ## Weitere (kurz)
 
 - **Grok (xAI):** eigene Verbindungen „available to all Grok users“ (https://docs.grok.com/grok/connectors); Anmeldeart nicht dokumentiert.
@@ -61,3 +73,5 @@ Risiken: Forenberichte (Aug–Okt 2026) über Anmeldungen, die nach dem Rückspr
 **Alternative:** DCR mit fester Liste erlaubter Rücksprung-Adressen (Google, Mistral, ChatGPT) bauen. Deckt Gemini und Mistral mit ab, kippt aber die Entscheidung „kein offenes Registrieren“ (#359, Schritt 2) und den Grundsatz aus Epic #279, die Anmeldung wie Loose Ends zu halten; dazu kämen nicht rotierende Refresh-Token für Gemini. Lohnt erst, wenn Gemini die Verbindung auch außerhalb der USA anbietet.
 
 Texte (S4–S6) nennen danach nur ChatGPT und Claude, mit der Einschränkung „ChatGPT je nach Abo“.
+
+**Nachtrag Kimi (2026-12-12):** Kimi braucht offenes Registrieren (DCR), siehe Abschnitt Kimi. Empfehlung: in #375 nur ChatGPT bauen, Kimi zurückstellen, bis ein Anmeldeversuch mit Konto (#376) zeigt, was die Kimi-App schickt. Alternative: DCR nur für Kimi mit fester Rücksprungliste, kippt „kein offenes Registrieren“ und ist ohne bekannten Rücksprung der App nicht festschreibbar. Frage liegt beim PO über den Leitstand.
