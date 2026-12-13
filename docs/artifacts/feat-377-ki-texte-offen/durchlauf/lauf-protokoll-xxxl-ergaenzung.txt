@@ -1,0 +1,12 @@
+== Durchlauf #290 2026-12-13 15:23:37 CET HEAD f7f9838da35fa9d314fc6859d69e9a710f03e209 (App-, Test-, Dienst-Code sauber committet)
+Simulator Restock-Validate-272 (6728F5AB-712F-46E0-A1D1-2047A9771C8E)
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- b-verbunden-groesste-schrift-hell (connected, light, xxxl=1, en=0) 15:23:42
+ping vor Test: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.467 (67.470) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.467 (67.471) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.467 (67.472) seconds
+2026-12-13 15:23:47.869 xcodebuild[76584:111979973] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+ping nach Test: 204
+== Ende 2026-12-13 15:24:55 CET FAILED=0
