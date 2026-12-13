@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude und ChatGPT in Restock</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mut:light-dark(#5d5d5d,#a8a8a8);--rule:light-dark(#e4e4e4,#2c2c2c);--mark:light-dark(#666f38,#a7ae6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:40px 0 6px}
+p.lead{max-width:68ch;color:var(--mut);margin:0}
+p.note{max-width:68ch;color:var(--mut);margin:4px 0 18px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mark);margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0;width:330px;max-width:100%}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+img.shot{width:100%;border-radius:28px;border:1px solid var(--rule);display:block}
+.ph{border-radius:28px;padding:18px 14px 20px;border:1px solid var(--rule);font-size:15px;line-height:1.35;background:var(--cv);color:var(--tx)}
+.light{--cv:#f5f2e9;--sf:#fdfbf4;--ac:#666f38;--tx:#201d16;--se:#6f6a5b;--sep:#e6e1d2;--btn:#000;--btx:#fff}
+.dark{--cv:#141310;--sf:#1d1c16;--ac:#a7ae6b;--tx:#ebe7da;--se:#a29b8a;--sep:#2e2c24;--btn:#fff;--btx:#000}
+.hd{font-size:13px;font-weight:600;color:var(--se);letter-spacing:.04em;margin:6px 14px 6px}
+.grp{background:var(--sf);border-radius:18px;overflow:hidden}
+.it{padding:12px 14px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.it:first-child,.blk:first-child,.step:first-child{border-top:0}
+.it .v,.chev{color:var(--se);text-align:right}
+.lnk{color:var(--ac)}
+.ft{font-size:13px;color:var(--se);margin:8px 14px 0}
+.apple{background:var(--btn);color:var(--btx);border-radius:9px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;margin:10px 14px}
+.blk{padding:13px 14px;border-top:1px solid var(--sep)}
+.blk .s{font-size:13px;color:var(--se);margin:3px 0 10px}
+.adr{display:flex;align-items:center;gap:10px}
+.adr code{font:13px ui-monospace,Menlo,monospace;flex:1;overflow-wrap:anywhere;color:var(--tx)}
+.cp{color:var(--ac);font-weight:600;font-size:15px;white-space:nowrap}
+.step{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--sep)}
+.step .w{flex:1}.step .adr{margin-top:9px}
+.num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:var(--sf);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{text-align:center;font-weight:600;padding:2px 0 12px}
+.big,.big .it{font-size:23px}.big .blk .s{font-size:20px}.big .adr{display:block}.big .adr code{font-size:20px;display:block;margin-bottom:10px}.big .cp{font-size:23px}
+table{border-collapse:collapse;width:100%;max-width:1000px;font-size:15px}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+@media(max-width:600px){figure{width:100%}}
+</style>
+</head>
+<body>
+<script>const h=location.hash.slice(1);if(h==='light'||h==='dark')document.documentElement.dataset.theme=h;</script>
+</head>
+<body>
+<div class="band">
+<span class="tag">Issue #377 · Entwurf vor der Spec</span>
+<h1>Claude und ChatGPT in den Einstellungen</h1>
+<p class="lead">Seit dem 13.12. funktioniert Restock nachweislich auch mit ChatGPT: anmelden, Listen lesen, Artikel eintragen. Die Einstellungen sprechen bisher nur von Claude. Beide Entwürfe nennen künftig beide, und nur diese beiden. Für ChatGPT steht die Einschränkung dabei: OpenAI erlaubt eigene Verbindungen offiziell nur in Business-, Enterprise- und Edu-Konten (Hennings privates Konto ging trotzdem).</p>
+
+<h2>Heute</h2>
+<div class="row">
+<figure><img class="shot" src="heute-hell.png" alt="Abschnitt Claude heute, hell"><figcaption>Angemeldet, hell. Nur Claude wird genannt.</figcaption></figure>
+<figure><img class="shot" src="heute-dunkel.png" alt="Abschnitt Claude heute, dunkel"><figcaption>Angemeldet, dunkel</figcaption></figure>
+</div>
+
+<h2>Entwurf A (Empfehlung): beide Namen, ein Block</h2>
+<p class="note">Der Abschnitt heißt „Claude und ChatGPT“. Der Block mit der Adresse sagt in einem Satz, wo man sie in Claude und wo in ChatGPT einträgt, dazu die Einschränkung. Aufbau, Knöpfe und Adresse bleiben wie heute.</p>
+<div class="row" id="a"></div>
+
+<h2>Entwurf B: neutral „KI-Assistent“, je KI eine Zeile</h2>
+<p class="note">Der Abschnitt heißt „KI-Assistent“, die Hinweise sprechen von „deiner KI“. Im Block steht je KI eine eigene kurze Zeile. Lässt sich später leichter um weitere KIs ergänzen, nennt die Namen aber weniger deutlich.</p>
+<div class="row" id="b"></div>
+
+<h2>Texte (Entwurf A)</h2>
+<table>
+<tr><th>Wo</th><th>Deutsch</th><th>Englisch</th></tr>
+<tr><td>Überschrift</td><td>Claude und ChatGPT</td><td>Claude and ChatGPT</td></tr>
+<tr><td>Hinweis abgemeldet</td><td>Mit Apple anmelden, damit Claude oder ChatGPT deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.</td><td>Sign in with Apple so Claude or ChatGPT can read your open shopping lists and add items. Restock shows the service your stores, open items, recently completed items and items due again, never prices, receipts, photos or purchase history. Without signing in, nothing leaves this iPhone.</td></tr>
+<tr><td>Hinweis angemeldet</td><td>Claude und ChatGPT sehen deine offenen Listen, sobald du Restock dort hinzugefügt hast. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst dafür von dir aufbewahrt.</td><td>Claude and ChatGPT see your open lists once you have added Restock there. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for this.</td></tr>
+<tr><td>Titel Block</td><td>Restock in Claude oder ChatGPT hinzufügen</td><td>Add Restock to Claude or ChatGPT</td></tr>
+<tr><td>Satz Block</td><td>In Claude unter „Connectors“ einen eigenen Connector anlegen, in ChatGPT unter „Plugins“ mit „+“ einen eigenen MCP-Server. Diese Adresse einfügen und noch einmal mit Apple anmelden. ChatGPT erlaubt das offiziell nur in Business-, Enterprise- und Edu-Konten.</td><td>In Claude, add a custom connector under “Connectors”; in ChatGPT, add a custom MCP server under “Plugins” with “+”. Paste this address and sign in with Apple once more. ChatGPT officially allows this only in Business, Enterprise and Edu accounts.</td></tr>
+<tr><td>Rückfrage Löschen</td><td>Claude und ChatGPT sehen deine Listen danach nicht mehr. Deine Listen in der App bleiben, wie sie sind.</td><td>Claude and ChatGPT will no longer see your lists. Your lists in the app stay as they are.</td></tr>
+</table>
+<p class="note">Unverändert: Knöpfe, „Mit Apple angemeldet“, „Letzter Abgleich“, Fehlerhinweise. Die Anleitung, die die KI beim Verbinden bekommt, nennt schon heute keine KI beim Namen und bleibt neutral. Datenschutz- und Store-Texte folgen in eigenen Schritten.</p>
+</div>
+<script>
+{
+const adr=w=>'<div class="adr"><code>https://restock.henemm.com/mcp</code><span class="cp">'+w+'</span></div>';
+const it=(a,b)=>'<div class="it">'+a+'<span class="v">'+b+'</span></div>';
+const top=it('Mit Apple angemeldet','Dieses iPhone')+it('Letzter Abgleich','Heute, 13:50');
+const end='<div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div>';
+const ph=(t,b,c)=>'<figure><div class="ph '+t+'">'+b+'</div><figcaption>'+c+'</figcaption></figure>';
+const sec=(h,b,f)=>'<div class="hd">'+h+'</div><div class="grp">'+b+'</div><div class="ft">'+f+'</div>';
+const onA='Claude und ChatGPT sehen deine offenen Listen, sobald du Restock dort hinzugefügt hast. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst dafür von dir aufbewahrt.';
+const blkA='<div class="blk"><div>Restock in Claude oder ChatGPT hinzufügen</div><div class="s">In Claude unter „Connectors“ einen eigenen Connector anlegen, in ChatGPT unter „Plugins“ mit „+“ einen eigenen MCP-Server. Diese Adresse einfügen und noch einmal mit Apple anmelden. ChatGPT erlaubt das offiziell nur in Business-, Enterprise- und Edu-Konten.</div>'+adr('Kopieren')+'</div>';
+const onB='Deine KI sieht deine offenen Listen, sobald du Restock dort hinzugefügt hast. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für deine KI von dir aufbewahrt.';
+const blkB='<div class="blk"><div>Restock in deiner KI hinzufügen</div><div class="s"><b>Claude:</b> unter „Connectors“ einen eigenen Connector anlegen.<br><b>ChatGPT:</b> unter „Plugins“ mit „+“ einen eigenen MCP-Server anlegen (offiziell nur Business, Enterprise, Edu).<br>Dann diese Adresse einfügen und noch einmal mit Apple anmelden.</div>'+adr('Kopieren')+'</div>';
+const offA='Mit Apple anmelden, damit Claude oder ChatGPT deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.';
+const offB='Mit Apple anmelden, damit deine KI (Claude oder ChatGPT) deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.';
+const apple='<div class="apple">Mit Apple anmelden</div>';
+const T={light:'hell',dark:'dunkel'};let a='',b='';
+for(const t of ['light','dark']){
+ a+=ph(t,sec('CLAUDE UND CHATGPT',top+blkA+end,onA),'Angemeldet, '+T[t]);
+ b+=ph(t,sec('KI-ASSISTENT',top+blkB+end,onB),'Angemeldet, '+T[t]);
+}
+a+=ph('light',sec('CLAUDE UND CHATGPT',apple,offA),'Abgemeldet, hell');
+b+=ph('light',sec('KI-ASSISTENT',apple,offB),'Abgemeldet, hell');
+document.getElementById('a').innerHTML=a;document.getElementById('b').innerHTML=b;
+}
+</script>
+</body>
+</html>

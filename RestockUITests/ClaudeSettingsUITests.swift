@@ -20,11 +20,11 @@ import XCTest
 final class ClaudeSettingsUITests: XCTestCase {
 
     private static let deadService = "http://127.0.0.1:9"
-    private static let intro = "Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann."
-    private static let signedInHint = "Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone."
+    private static let intro = "Mit Apple anmelden, damit Claude oder ChatGPT deine offenen Einkaufslisten lesen und Artikel ergänzen kann."
+    private static let signedInHint = "Claude und ChatGPT sehen deine offenen Listen, sobald du Restock dort hinzugefügt hast."
     private static let notAllowed = "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen."
-    private static let connectTitle = "Restock in Claude hinzufügen"
-    private static let connectText = "diese Adresse einfügen und noch einmal mit Apple anmelden."
+    private static let connectTitle = "Restock in Claude oder ChatGPT hinzufügen"
+    private static let connectText = "füge diese Adresse ein und melde dich mit Apple an."
     private static let retryLater = "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
 
     override func setUpWithError() throws {
@@ -404,14 +404,14 @@ final class ClaudeSettingsUITests: XCTestCase {
     func testEnglishTexts() {
         let app = launch(claude: true, extra: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
         openSettings(app, done: "Done")
-        for value in ["Signed in with Apple", "This iPhone", "Last sync", "none yet", "Add Restock to Claude",
-                      "paste this address and sign in with Apple once more.", "Copy", "Sign out", "Delete account …"] {
+        for value in ["Signed in with Apple", "This iPhone", "Last sync", "none yet", "Add Restock to Claude or ChatGPT",
+                      "paste this address and sign in with Apple.", "Copy", "Sign out", "Delete account …"] {
             assertHittable(text(value, in: app), "„\(value)“", in: app)
         }
-        assertHint("Claude sees your open lists.", in: app)
+        assertHint("Claude and ChatGPT see your open lists once you have added Restock there.", in: app)
         let signOut = element("claude.signOut", in: app)
         tapWhenHittable(signOut, "„Sign out“")
-        assertHint("Sign in with Apple so Claude can read your open shopping lists and add items.", in: app)
+        assertHint("Sign in with Apple so Claude or ChatGPT can read your open shopping lists and add items.", in: app)
     }
 
     // MARK: - #333 U1 angenommene Abschrift → „Letzter Abgleich · Heute, HH:MM“

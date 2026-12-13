@@ -61,3 +61,13 @@ test("#311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchst
   for (const word of ["truncated", "openCount", "total", "unvollständig", "nie als vollständig"]) assert.ok(line.includes(word), `${word} fehlt: ${line}`);
   assert.ok(Buffer.byteLength(anleitung, "utf8") <= 2048, `${Buffer.byteLength(anleitung, "utf8")} Bytes`);
 });
+
+// #377-T3 (Spec docs/specs/views/ki-texte-claude-chatgpt.md, AC-3): die Anleitung gilt für jede verbundene KI und nennt keine beim Namen,
+// außer im Vertragsfeld addedByClaude, das nicht umbenannt wird.
+test("#377-T3: die Anleitung nennt außer addedByClaude keinen Assistentennamen", () => {
+  const ohneFeld = anleitung.replaceAll("addedByClaude", "");
+  for (const name of ["Claude", "ChatGPT", "OpenAI", "Kimi", "Gemini", "Mistral"]) {
+    assert.ok(!ohneFeld.toLowerCase().includes(name.toLowerCase()), `${name} steht in der Anleitung`);
+  }
+  assert.ok(Buffer.byteLength(anleitung, "utf8") <= 2048, `${Buffer.byteLength(anleitung, "utf8")} Bytes`);
+});
