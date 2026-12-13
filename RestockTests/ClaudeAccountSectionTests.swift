@@ -10,15 +10,16 @@ import XCTest
     typealias Hint = ClaudeAccountSection.Hint
     typealias Reply = AccountWire.Reply
 
-    /// Die 22 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec.
+    /// Die 22 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec
+    /// (#377: sechs Werte nennen Claude und ChatGPT, Spec `docs/specs/views/ki-texte-claude-chatgpt.md`).
     static let texts: [(key: String, de: String, en: String)] = [
-        ("header", "Claude", "Claude"),
+        ("header", "Claude und ChatGPT", "Claude and ChatGPT"),
         ("hint.intro",
-         "Mit Apple anmelden, damit Claude deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.",
-         "Sign in with Apple so Claude can read your open shopping lists and add items. Restock shows the service your stores, open items, recently completed items and items due again, never prices, receipts, photos or purchase history. Without signing in, nothing leaves this iPhone."),
+         "Mit Apple anmelden, damit Claude oder ChatGPT deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.",
+         "Sign in with Apple so Claude or ChatGPT can read your open shopping lists and add items. Restock shows the service your stores, open items, recently completed items and items due again, never prices, receipts, photos or purchase history. Without signing in, nothing leaves this iPhone."),
         ("hint.signedIn",
-         "Claude sieht deine offenen Listen. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst für Claude von dir aufbewahrt.",
-         "Claude sees your open lists. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for Claude."),
+         "Claude und ChatGPT sehen deine offenen Listen, sobald du Restock dort hinzugefügt hast. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst dafür von dir aufbewahrt.",
+         "Claude and ChatGPT see your open lists once you have added Restock there. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for this."),
         ("hint.notAllowed", "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.",
          "Signing in isn’t possible right now. Please try again tomorrow."),
         ("hint.retryLater", "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
@@ -32,16 +33,16 @@ import XCTest
         ("progress.signingIn", "Anmeldung läuft …", "Signing in …"),
         ("progress.deleting", "Konto wird gelöscht …", "Deleting account …"),
         ("dialog.title", "Konto löschen?", "Delete account?"),
-        ("dialog.message", "Claude sieht deine Listen danach nicht mehr. Deine Listen in der App bleiben, wie sie sind.",
-         "Claude will no longer see your lists. Your lists in the app stay as they are."),
+        ("dialog.message", "Claude und ChatGPT sehen deine Listen danach nicht mehr. Deine Listen in der App bleiben, wie sie sind.",
+         "Claude and ChatGPT will no longer see your lists. Your lists in the app stay as they are."),
         ("dialog.confirm", "Konto löschen", "Delete account"),
         ("dialog.cancel", "Abbrechen", "Cancel"),
         ("signInButton", "Mit Apple anmelden", "Sign in with Apple"),
         // Issue #299 (T10), Spec docs/specs/services/claude-oeffnung.md
-        ("connect.title", "Restock in Claude hinzufügen", "Add Restock to Claude"),
+        ("connect.title", "Restock in Claude oder ChatGPT hinzufügen", "Add Restock to Claude or ChatGPT"),
         ("connect.text",
-         "In Claude unter „Connectors“ einen eigenen Connector anlegen, diese Adresse einfügen und noch einmal mit Apple anmelden.",
-         "In Claude, add a custom connector under “Connectors”, paste this address and sign in with Apple once more."),
+         "Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.",
+         "Add Restock there as a custom connection, paste this address and sign in with Apple."),
         ("connect.copy", "Kopieren", "Copy"),
         ("connect.copied", "Kopiert", "Copied"),
     ]
