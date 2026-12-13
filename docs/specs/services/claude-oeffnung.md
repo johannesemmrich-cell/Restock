@@ -94,6 +94,8 @@ Block zwischen „Letzter Abgleich“ und „Abmelden“, nur angemeldet: Titel,
 
 ### Store-Texte
 
+Abgelöst durch `docs/specs/fast/feat-378-store-texte-chatgpt.md` (#378, Claude und ChatGPT); der Wortlaut unten ist der Stand von #299, der Test liest die neue Spec.
+
 Der Block steht in der Beschreibung unmittelbar vor „RESTOCK PRO“; Name, Untertitel, Schlüsselwörter und Adressen bleiben. „Claude“ steht nie in den Schlüsselwörtern (Richtlinie 2.3.7). `scripts/test_asc_texts.py` prüft Block, Werbetext und „Was ist neu“ wörtlich gegen diesen Abschnitt, den Rest weiter gegen `docs/specs/appstore/app-store-auftritt.md`.
 
 #### de description

@@ -1,12 +1,12 @@
-# „Was ist neu“ für die nächste Version (Issue #299)
+# „Was ist neu“ für die nächste Version (Issues #299, #378)
 
-Wortlaut aus `docs/specs/services/claude-oeffnung.md`, Abschnitt „Store-Texte“; `scripts/test_asc_texts.py` hält beide gleich.
+Wortlaut aus `docs/specs/fast/feat-378-store-texte-chatgpt.md`, Abschnitt „Store-Texte“; `scripts/test_asc_texts.py` hält beide gleich.
 Eingetragen wird in App Store Connect nur auf Hennings ausdrückliches Wort.
 
 ## de
 
-Restock arbeitet jetzt mit Claude zusammen. Melde dich in den Einstellungen unter „Claude“ mit Apple an und füge Restock in Claude als Connector hinzu; die Adresse steht dort zum Kopieren. Dann kann Claude deine Einkaufslisten lesen, Artikel eintragen, abhaken, ändern und verschieben. Jede Änderung führt die App auf deinem iPhone aus. Die Verbindung ist freiwillig, und du brauchst dafür kein Restock Pro.
+Restock arbeitet jetzt mit Claude und ChatGPT zusammen. Melde dich in den Einstellungen unter „Claude und ChatGPT“ mit Apple an und füge Restock in Claude oder ChatGPT als eigene Verbindung hinzu; die Adresse steht in der App zum Kopieren. Dann können Claude oder ChatGPT deine Einkaufslisten lesen, Artikel eintragen, abhaken, ändern und verschieben. Jede Änderung führt die App auf deinem iPhone aus. Die Verbindung ist freiwillig, und du brauchst dafür kein Restock Pro.
 
 ## en
 
-Restock now works with Claude. Sign in with Apple under Settings › Claude and add Restock to Claude as a connector; the address is there to copy. Claude can then read your shopping lists and add, tick off, change and move items. The app makes every change on your iPhone. The connection is optional and doesn't need Restock Pro.
+Restock now works with Claude and ChatGPT. Sign in with Apple under Settings › Claude and ChatGPT and add Restock to Claude or ChatGPT as a custom connection; the address is there to copy. Claude or ChatGPT can then read your shopping lists and add, tick off, change and move items. The app makes every change on your iPhone. The connection is optional and doesn't need Restock Pro.
