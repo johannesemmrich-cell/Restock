@@ -1,0 +1,10 @@
+== Prüfung ChatGPT-Lauf seit 2026-12-13T06:05:16Z, Testname „ChatGPT-Test 376“ (Zeiten in UTC, Prüfung 2026-12-13T06:05:16Z)
+Schritt 1 Dienststand: ja (Container läuft: true, Image restock-server:82438df, /health 200 "migrated":true)
+Schritt 2 Angemeldet: nein (keine Anmeldedaten von ChatGPT seit 2026-12-13T06:05:16Z)
+Schritt 3 Zugriffsprotokoll: nein (keine Zugriffe von ChatGPT/OpenAI auf Anmeldung oder /mcp seit 2026-12-13T06:05:16Z)
+Schritt 4 Gelesen: nein (kein POST /mcp mit 200 von ChatGPT)
+  Hinweis: Werkzeugname wird nicht protokolliert; Hennings Bericht ergänzt den Beleg.
+Schritt 5 Eingetragen: nein (kein Auftrag mit „ChatGPT-Test 376“ seit 2026-12-13T06:05:16Z)
+Schritt 6 In der App angekommen: nein (keine neuere Abschrift mit „ChatGPT-Test 376“)
+Erster fehlender Schritt: 2 (Angemeldet)
+EXIT=1
