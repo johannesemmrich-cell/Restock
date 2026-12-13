@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Dauerhafter Texttest der Store-Texte (Issue #175, Durchgang B2b, AC-9 bis AC-9e und AC-21 der Spec
 docs/specs/appstore/app-store-auftritt.md). Liest nur Repo-Dateien, ohne Netz; Logik aus
-docs/artifacts/feat-175-b1-store-texte/check_b1.py plus Merkpunkt F001 der B1-Prüfung."""
+docs/artifacts/feat-175-b1-store-texte/check_b1.py plus Merkpunkt F001 der B1-Prüfung. #378: KI-Texte, „Was ist neu“
+und Prüfnotizen nennen Claude und ChatGPT, Wortlaut aus docs/specs/fast/feat-378-store-texte-chatgpt.md."""
 import re, unittest
 from pathlib import Path
 
@@ -9,13 +10,18 @@ R = Path(__file__).resolve().parent.parent
 FIELDS = ["name", "subtitle", "keywords", "promotional_text", "description", "support_url", "privacy_url"]
 FORBIDDEN = ["nachkauf", "erinnerung", "replenish", "reminder", "open prices", "ki-preis", "ai price",
              "was ist neu", "what's new"]
-KEYWORD_FORBIDDEN = ["einkaufsliste", "shopping list", "restock", "claude"]  # „claude“: #299, Richtlinie 2.3.7
+KEYWORD_FORBIDDEN = ["einkaufsliste", "shopping list", "restock", "claude", "chatgpt"]  # KI-Namen: #299/#378, Richtlinie 2.3.7
 PRIVACY_URL = "https://emmrich-business.com/datenschutz"
 EULA_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 SUPPORT_URL = "https://emmrich-business.com/support.html"
 INVISIBLE = {"​": "U+200B", " ": "U+00A0", "­": "U+00AD", "﻿": "U+FEFF", "\r": "CR"}
 SPEC = R / "docs/specs/appstore/app-store-auftritt.md"
-OPENING_SPEC = R / "docs/specs/services/claude-oeffnung.md"  # Issue #299: Block „MIT CLAUDE“, Werbetext, „Was ist neu“
+OPENING_SPEC = R / "docs/specs/fast/feat-378-store-texte-chatgpt.md"  # #378 (löst #299 ab): Block, Werbetext, „Was ist neu“, Prüfnotizen
+STORE_FILES = ("de.md", "en.md", "neu-in-1.1.md", "review-notes.md")
+# #378 AC-4: keine fremden Menünamen, keine Abo-Einschränkungen, Kimi nirgends (ganze Wörter, Adressen ausgenommen,
+# sonst trifft „emmrich-business.com“)
+MENU_AND_PLAN_WORDS = [r"(?i)\bkimi\b", r"(?i)\bconnectors\b", r"(?i)\bplugins\b", r"(?i)\bmcp[ -]server\b",
+                       r"(?i)\bbusiness\b", r"(?i)\benterprise\b", r"(?i)\bedu\b"]
 LABELS = {"name": "Name", "subtitle": "(?:Untertitel|Subtitle)", "keywords": "(?:Schlüsselwörter|Keywords)",
           "promotional_text": "(?:Werbetext|Promotional text)"}
 
@@ -44,9 +50,16 @@ def spec_texts(heading):
 
 
 def opening_text(name):
-    """Freigegebener Wortlaut aus dem Abschnitt „Store-Texte“ der Spec claude-oeffnung.md (#### <name>)."""
+    """Freigegebener Wortlaut aus dem Abschnitt „Store-Texte“ der Spec zu #378 (#### <name>)."""
     spec = OPENING_SPEC.read_text(encoding="utf-8")
     return re.search(rf"^#### {name}\n+```\n(.*?)\n```", spec, flags=re.M | re.S).group(1)
+
+
+def opening_notes_blocks():
+    """#378 AC-6: Codeblöcke im Abschnitt „Prüfnotizen“ der Spec (Punkte 1, 4 und 5)."""
+    spec = OPENING_SPEC.read_text(encoding="utf-8")
+    part = re.search(r"^## Prüfnotizen.*?\n(.*?)(?=^## )", spec, flags=re.M | re.S).group(1)
+    return re.findall(r"```\n(.*?)\n```", part, flags=re.S)
 
 
 def service_url():
@@ -131,6 +144,29 @@ class AscTexts(unittest.TestCase):
             self.assertIn(needed, notes)
         for gone in ("no account registration", "no login", "no sign-up"):
             self.assertNotIn(gone, notes.lower())
+
+    def test_every_text_names_claude_and_chatgpt(self):  # #378 AC-3
+        texts = {f"{lang} {field}": store(lang)[field] for lang in ("de", "en")
+                 for field in ("description", "promotional_text")}
+        texts.update({f"{lang} whats_new": v for lang, v in
+                      sections((R / "docs/appstore/neu-in-1.1.md").read_text(encoding="utf-8"))})
+        texts["notes"] = review_notes()
+        self.assertEqual(len(texts), 7)
+        for name, text in texts.items():
+            self.assertIn("Claude", text, name)
+            self.assertIn("ChatGPT", text, name)
+
+    def test_no_menu_plan_or_kimi_words(self):  # #378 AC-4
+        for name in STORE_FILES:
+            text = re.sub(r"https?://\S+", "", (R / "docs/appstore" / name).read_text(encoding="utf-8"))
+            self.assertEqual([w for w in MENU_AND_PLAN_WORDS if re.search(w, text)], [], name)
+
+    def test_review_notes_points_equal_spec(self):  # #378 AC-6
+        blocks = opening_notes_blocks()
+        self.assertEqual(len(blocks), 3)
+        notes = review_notes()
+        for block in blocks:
+            self.assertIn(block, notes)
 
     def test_connector_address_follows_service_url(self):  # #299 T17, AC-8
         address = f"{service_url().rstrip('/')}/mcp"
