@@ -1,0 +1,176 @@
+test_listed_in_structure_tests (__main__.CiEntryTests.test_listed_in_structure_tests) ... FAIL
+test_payload_detector (__main__.DetectorTests.test_payload_detector) ... ok
+test_write_sql_detector (__main__.DetectorTests.test_write_sql_detector) ... ok
+test_invalid_name_exits_2 (__main__.ScriptRunTests.test_invalid_name_exits_2) ... FAIL
+test_invalid_since_exits_2 (__main__.ScriptRunTests.test_invalid_since_exits_2) ... FAIL
+test_missing_since_exits_2 (__main__.ScriptRunTests.test_missing_since_exits_2) ... FAIL
+test_ssh_failure_exits_3_not_1 (__main__.ScriptRunTests.test_ssh_failure_exits_3_not_1) ... FAIL
+test_access_and_parameters (__main__.ScriptTextTests.test_access_and_parameters) ... ERROR
+test_exists_and_executable (__main__.ScriptTextTests.test_exists_and_executable) ... FAIL
+test_exit_codes_and_messages (__main__.ScriptTextTests.test_exit_codes_and_messages) ... ERROR
+test_header (__main__.ScriptTextTests.test_header) ... ERROR
+test_no_secrets_and_no_forbidden_output (__main__.ScriptTextTests.test_no_secrets_and_no_forbidden_output) ... ERROR
+test_only_select (__main__.ScriptTextTests.test_only_select) ... ERROR
+test_six_steps_named (__main__.ScriptTextTests.test_six_steps_named) ... ERROR
+
+======================================================================
+ERROR: test_access_and_parameters (__main__.ScriptTextTests.test_access_and_parameters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 103, in test_access_and_parameters
+    text = read_script()
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+ERROR: test_exit_codes_and_messages (__main__.ScriptTextTests.test_exit_codes_and_messages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 110, in test_exit_codes_and_messages
+    text = read_script()
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+ERROR: test_header (__main__.ScriptTextTests.test_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 83, in test_header
+    lines = read_script().splitlines()
+            ~~~~~~~~~~~^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+ERROR: test_no_secrets_and_no_forbidden_output (__main__.ScriptTextTests.test_no_secrets_and_no_forbidden_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 93, in test_no_secrets_and_no_forbidden_output
+    text = read_script()
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+ERROR: test_only_select (__main__.ScriptTextTests.test_only_select)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 88, in test_only_select
+    text = read_script()
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+ERROR: test_six_steps_named (__main__.ScriptTextTests.test_six_steps_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 117, in test_six_steps_named
+    text = read_script()
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 57, in read_script
+    return SCRIPT.read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 986, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh'
+
+======================================================================
+FAIL: test_listed_in_structure_tests (__main__.CiEntryTests.test_listed_in_structure_tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 159, in test_listed_in_structure_tests
+    self.assertIn("scripts/test_check_chatgpt_lauf.py", text[start:end if end != -1 else None])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'scripts/test_check_chatgpt_lauf.py' not found in 'name: Strukturtests (Python)\n        run: |\n          python3 -I scripts/build-price-catalog.py --check\n          # test_asc_crashes_workflow.py und die test_ci_*-Tests parsen YAML und brauchen PyYAML (fehlt auf\n          # dem macOS-Runner). Seit #114 läuft der Schritt auch auf Linux: dort landet pip ohne Root im\n          # Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.\n          if ! python3 -I -c "import yaml" 2>/dev/null; then\n            if [ "$RUNNER_OS" = "Linux" ]; then\n              sudo apt-get update -q\n              sudo apt-get install -y -q python3-yaml\n            else\n              python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\n            fi\n          fi\n          python3 -I -c "import yaml"\n          for t in scripts/test_ci_path_filter.py \\\n                   scripts/test_ci_release_build.py \\\n                   scripts/test_ci_share_extension.py \\\n                   scripts/test_ci_ui_retry.py \\\n                   scripts/test_price_catalog_build.py \\\n                   scripts/test_open_prices_medians.py \\\n                   scripts/test_ui_tests_discard_community_prices.py \\\n                   scripts/test_inmemory_containers_no_cloudkit.py \\\n                   scripts/test_asc_texts.py \\\n                   scripts/test_asc_scripts.py \\\n                   scripts/test_asc_check.py \\\n                   scripts/test_asc_crashes.py \\\n                   scripts/test_asc_crashes_workflow.py \\\n                   scripts/test_asc_offer_codes.py \\\n                   scripts/test_claude_folder_targets.py \\\n                   scripts/test_header_image.py \\\n                   scripts/test_claude_contract.py \\\n                   scripts/test_keine_schluessel_im_repo.py \\\n                   scripts/test_testflight_workflow.py; do\n            echo "== $t"; python3 -I "$t" || exit 1\n          done\n\n      '
+
+======================================================================
+FAIL: test_invalid_name_exits_2 (__main__.ScriptRunTests.test_invalid_name_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 136, in test_invalid_name_exits_2
+    self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : /Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh fehlt
+
+======================================================================
+FAIL: test_invalid_since_exits_2 (__main__.ScriptRunTests.test_invalid_since_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 140, in test_invalid_since_exits_2
+    self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : /Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh fehlt
+
+======================================================================
+FAIL: test_missing_since_exits_2 (__main__.ScriptRunTests.test_missing_since_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 132, in test_missing_since_exits_2
+    self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : /Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh fehlt
+
+======================================================================
+FAIL: test_ssh_failure_exits_3_not_1 (__main__.ScriptRunTests.test_ssh_failure_exits_3_not_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 144, in test_ssh_failure_exits_3_not_1
+    self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : /Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh fehlt
+
+======================================================================
+FAIL: test_exists_and_executable (__main__.ScriptTextTests.test_exists_and_executable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/test_check_chatgpt_lauf.py", line 79, in test_exists_and_executable
+    self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} fehlt")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : /Users/hem/Developer/Restock/.claude/worktrees/feat-376-chatgpt-echt/scripts/check-chatgpt-lauf.sh fehlt
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.003s
+
+FAILED (failures=6, errors=6)
