@@ -94,7 +94,7 @@ Keine frühere ADR wird gekippt. Kommt eine dritte KI dazu, wäre die Überschri
 - Die Texte beschreiben den Weg in Claude und ChatGPT bewusst allgemein; wer die Menüs nicht findet, bekommt in der App keine Schrittfolge (PO-Entscheidung).
 - Dass ChatGPT eigene Verbindungen offiziell nur in Business-, Enterprise- und Edu-Konten erlaubt, steht nicht in der App (PO-Entscheidung); Hennings privates Konto ging trotzdem (#376).
 - Die Schlüssel heißen weiter `settings.claude.*`, ebenso Typ- und Dateinamen (`ClaudeAccountSection`) und das Vertragsfeld `addedByClaude`.
-- Store-Texte, Review-Notizen und die Webseite nennen weiter nur Claude, bis #378 folgt.
+- Store-Texte und Review-Notizen nennen seit #378 Claude und ChatGPT (`docs/specs/fast/feat-378-store-texte-chatgpt.md`); die Webseite nennt weiter nur Claude.
 - Nichts auf Hennings Geräten geprüft.
 
 ## Definition of Done
