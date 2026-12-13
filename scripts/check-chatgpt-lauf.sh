@@ -101,15 +101,15 @@ if [ -n "$ZUGRIFFE" ]; then
 else
   ergebnis 3 "Zugriffsprotokoll" nein "keine Zugriffe von ChatGPT/OpenAI auf Anmeldung oder /mcp seit $SEIT"
 fi
-if printf '%s\n' "$ZUGRIFFE" | awk '($(NF-1) ~ /^\/oauth\/auth/ && $NF == "400") || ($(NF-1) ~ /regist/ && $NF == "404") { f = 1 } END { exit !f }'; then
+if printf '%s\n' "$ZUGRIFFE" | awk 'NF >= 4 && (($(NF-1) ~ /^\/oauth\/auth/ && $NF == "400") || ($(NF-1) ~ /regist/ && $NF == "404")) { f = 1 } END { exit !f }'; then
   echo "  Hinweis: ChatGPT nutzt eine nicht zugelassene Anmeldeart (callback_id oder DCR)"
 fi
-if printf '%s\n' "$ZUGRIFFE" | awk '$(NF-1) ~ /^\/oauth\/token/ && $NF == "400" { f = 1 } END { exit !f }'; then
+if printf '%s\n' "$ZUGRIFFE" | awk 'NF >= 4 && $(NF-1) ~ /^\/oauth\/token/ && $NF == "400" { f = 1 } END { exit !f }'; then
   echo "  Hinweis: Client-Authentisierung (private_key_jwt?) am Token-Weg abgewiesen"
 fi
 
 # 4 Gelesen: POST /mcp mit 200
-GELESEN="$(printf '%s\n' "$ZUGRIFFE" | awk '$(NF-2) == "POST" && $(NF-1) == "/mcp" && $NF == "200"' || true)"
+GELESEN="$(printf '%s\n' "$ZUGRIFFE" | awk 'NF >= 4 && $(NF-2) == "POST" && $(NF-1) == "/mcp" && $NF == "200"' || true)"
 if [ -n "$GELESEN" ]; then
   ergebnis 4 "Gelesen" ja "$(printf '%s\n' "$GELESEN" | wc -l | tr -d ' ') POST /mcp mit 200, erster $(printf '%s\n' "$GELESEN" | head -n 1 | cut -d' ' -f1)"
 else
