@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Bereitet Version 1.1 (iOS) in App Store Connect vor und reicht sie auf ausdrückliches Wort ein (Epic #279).
+"""Bereitet Version 1.2 (iOS) in App Store Connect vor und reicht sie auf ausdrückliches Wort ein (Epic #279).
 Befehle: status (nur GET) | prepare | video <datei.mp4> | submit; geschrieben wird nur mit --apply.
-prepare: Version anlegen falls nötig, Build 1.1 (44) zuordnen, Veröffentlichung AFTER_APPROVAL, „Was ist neu“ de/en aus
-docs/appstore/neu-in-1.1.md, Prüfhinweise aus docs/appstore/review-notes.md; alles wird zurückgelesen.
+prepare: Version anlegen falls nötig, Build 1.2 (45) zuordnen, Veröffentlichung AFTER_APPROVAL, „Was ist neu“ de/en aus
+docs/appstore/neu-in-1.1.md, Beschreibung und Werbetext aus docs/appstore/{de,en}.md (#385), Prüfhinweise aus docs/appstore/review-notes.md; alles wird zurückgelesen.
 Umgebung: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH. Eigener Zaun, asc_lib.ALLOWED bleibt unverändert."""
 import hashlib, os, re, sys, time, urllib.parse
 from pathlib import Path
 import asc_lib
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION, BUILD = "1.1", "44"
+VERSION, BUILD = "1.2", "45"
 LOCALES = {"de-DE": "de", "en-US": "en"}
 _ID = asc_lib._ID
 FENCE = {
@@ -45,6 +45,16 @@ def texts():
     news = asc_lib.parse_texts(ROOT / "docs/appstore/neu-in-1.1.md")
     notes = asc_lib.parse_texts(ROOT / "docs/appstore/review-notes.md")["notes"]
     return {loc: news[lang] for loc, lang in LOCALES.items()}, notes
+
+
+def store_texts():
+    """Soll je Sprache: Attribut der Versions-Lokalisierung -> Text (whatsNew, description, promotionalText)."""
+    news, _ = texts()
+    out = {}
+    for loc, lang in LOCALES.items():
+        t = asc_lib.parse_texts(ROOT / f"docs/appstore/{lang}.md")
+        out[loc] = {"whatsNew": news[loc], "description": t["description"], "promotionalText": t["promotional_text"]}
+    return out
 
 
 def app_id(token):
@@ -96,12 +106,16 @@ def status(token):
     b = call("GET", f"/v1/appStoreVersions/{ver['id']}/build", token).get("data")
     print("Build:", f"{b['attributes']['version']} ({b['attributes'].get('processingState')}, "
           f"Verschlüsselung {b['attributes'].get('usesNonExemptEncryption')})" if b else "keiner")
-    news, notes = texts()
+    _, notes = texts()
+    soll = store_texts()
     for loc in call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations", token)["data"]:
         la = loc["attributes"]
-        want = news.get(la["locale"])
-        print(f"Was ist neu {la['locale']}:", "ok" if want is not None and la.get("whatsNew") == want else
-              ("nicht Teil des Auftrags" if want is None else "Abweichung"))
+        want = soll.get(la["locale"])
+        if want is None:
+            print(f"{la['locale']}: nicht Teil des Auftrags")
+            continue
+        for key, text in want.items():
+            print(f"{key} {la['locale']}:", "ok" if la.get(key) == text else "Abweichung")
     det = review_detail(ver["id"], token)
     if not det:
         print("Prüfhinweise: fehlen")
@@ -117,7 +131,7 @@ def status(token):
 
 def prepare(token, apply):
     app = app_id(token)
-    news, notes = texts()
+    _, notes = texts()
     ver = find_version(app, token)
     build = find_build(app, token)
     if not ver:
@@ -137,14 +151,15 @@ def prepare(token, apply):
             "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
     locs = {x["attributes"]["locale"]: x for x in
             call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations", token)["data"]}
-    for loc, want in news.items():
+    for loc, want in store_texts().items():
         if loc not in locs:
             raise RuntimeError(f"Sprache {loc} fehlt an der Version")
-        if locs[loc]["attributes"].get("whatsNew") != want:
-            print(f"Was ist neu {loc}: wird gesetzt")
+        diff = {k: v for k, v in want.items() if locs[loc]["attributes"].get(k) != v}
+        if diff:
+            print(f"{loc}: wird gesetzt: {', '.join(sorted(diff))}")
             if apply:
                 call("PATCH", f"/v1/appStoreVersionLocalizations/{locs[loc]['id']}", token, {"data": {
-                    "type": "appStoreVersionLocalizations", "id": locs[loc]["id"], "attributes": {"whatsNew": want}}})
+                    "type": "appStoreVersionLocalizations", "id": locs[loc]["id"], "attributes": diff}})
     det = review_detail(ver["id"], token)
     if not det:
         print("Prüfhinweise: werden mit dem Kontakt der letzten Version angelegt")
