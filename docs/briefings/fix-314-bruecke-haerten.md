@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/services/claude-dienst-bruecke-haerten.md
-spec_sha256: 83e12a4a56fe8524ee739c2e59fd90f1bc26c57445ae3847f4d8fc082e501c9a
-spec_frozen_sha256: e9a41c712d8fed4237f845ccef32a9cc4f6988149f876234535a0d2652f7cf95
+spec_sha256: 91fa36cab86cc5c64fd915dbb84eec808a95d79bef3389c632a727c3de7fd3a9
+spec_frozen_sha256: 0ad910a9703b94cda802738d6ecf7ca5473eb372a789b67d119e9c09a77b1c88
 ---
 
 # PO-Briefing: fix-314-bruecke-haerten
@@ -20,12 +20,12 @@ Alle Tests sind grün, die Doku ist angepasst, der Dienst läuft auf dem Server,
 
 ## Wie geprüft wird
 
-Automatische Tests mit rohen Verbindungen belegen jede Anforderung; das Ausrollen und die Anmeldungen werden nur live von Hand geprüft.
+Automatische Tests mit rohen Verbindungen belegen die Dienst-Anforderungen; Ausrollen und Anmeldungen werden erst danach live von Hand geprüft.
 
 ## Kritische Anmerkungen
 
 - Zusätzlich zum Ticket: Auch Discovery und Schlüsselliste des Anmeldedienstes werden nicht mehr zwischenspeicherbar; das gilt als bewusst akzeptiert.
-- Die Doku-Anpassung wird nur durch Durchsicht geprüft, nicht durch einen eigenen Test.
+- Live-Prüfung (Anforderung 13) ist nachgelagert und hat keinen automatischen Test; Doku-Anpassung wird nur durch Durchsicht geprüft.
 
 ## Freigabe-Frage
 

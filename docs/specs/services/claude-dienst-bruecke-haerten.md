@@ -134,7 +134,7 @@ Lauf: `server/scripts/test-local.sh`; danach Typprüfung und Strukturtests.
 - **AC-10:** Given `TRACE` mit gültigem Host / When gesendet / Then bleibt es 501 mit `no-store`, und `UNBUILDABLE` enthält nur noch `TRACE`. Test: #314-T10, Durchsicht
 - **AC-11:** Given der Prozess mit genau einer `OAUTH_*`-Variable / When er startet / Then endet er mit Exit 1 und `oauth config invalid: <Name>`, ohne Wert. Test: #314-T11
 - **AC-12:** Given die Doku / When #314 ausgeliefert ist / Then nennen Vertrag und Spec `claude-dienst-abschrift` die neue Reihenfolge der Brücke, die Parser-Antworten mit `no-store`, die 56-KiB-Grenze von `oidc-provider` und `log_error_verbosity = terse` statt der alten Lücke. Test: Durchsicht, `scripts/test_claude_contract.py`
-- **AC-13:** Given der gemergte Stand / When er auf dem Server ausgerollt ist (neuer `RS_COMMIT` in henemm-infra, Rückweg `restock-server:82438df`, Tür und `NEW_ACCOUNTS_PER_DAY` unverändert) / Then liefert `TRACK /health` über nginx 400 mit `no-store`, `CONNECT` 501 oder 400 mit `no-store`, und die Anmeldung mit Claude und mit ChatGPT gelingt weiter. Test: Live-Prüfung nach dem Ausrollen
+- **AC-13 (nachgelagert):** Given der gemergte Stand / When er auf dem Server ausgerollt ist (neuer `RS_COMMIT` in henemm-infra, Rückweg `restock-server:82438df`, Tür und `NEW_ACCOUNTS_PER_DAY` unverändert) / Then liefert `TRACK /health` über nginx 400 mit `no-store`, `CONNECT` 501 oder 400 mit `no-store`, und die Anmeldung mit Claude und mit ChatGPT gelingt weiter. Test: Live-Prüfung nach dem Ausrollen
 
 ## Alternativen
 
@@ -165,3 +165,4 @@ Lauf: `server/scripts/test-local.sh`; danach Typprüfung und Strukturtests.
 ## Changelog
 
 - 2026-12-14: angelegt (#314)
+- 2026-12-14: AC-13 als nachgelagert markiert (erst nach dem Ausrollen belegbar; Inhalt unverändert)

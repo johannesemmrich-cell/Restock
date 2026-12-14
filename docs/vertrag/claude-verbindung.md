@@ -220,6 +220,8 @@ Was schon der HTTP-Parser des Dienstes abweist, bekommt eine Antwort ohne Körpe
 Kopf über der Grenze von Node, 408 bei Zeitüberschreitung der Anfrage; danach schließt der Dienst die Verbindung. `CONNECT`
 ergibt 501 mit `Cache-Control: no-store`, danach schließt der Dienst die Verbindung. Der Aussteller (`oidc-provider`) begrenzt
 Körper an seinen Wegen selbst auf 56 KiB (Bestand, unverändert).
+Postgres läuft mit `log_error_verbosity = terse` (henemm-infra#611), damit Fehlermeldungen keine Werte aus Anfragen ins Log
+schreiben; eine von einer Prüfung der Datenbank abgelehnte Zeile erscheint dort nicht.
 
 Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
 verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Führt das JSON einen Schlüssel doppelt, gilt der
