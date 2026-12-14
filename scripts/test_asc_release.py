@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zaun und Trockenlauf von asc_release.py (Epic #279, Version 1.1) gegen Schein-Antworten, ohne Netz und Schlüssel."""
+"""Zaun und Trockenlauf von asc_release.py (Epic #279, Version 1.2, #385) gegen Schein-Antworten, ohne Netz und Schlüssel."""
 import json, sys, unittest
 from pathlib import Path
 
@@ -19,7 +19,7 @@ class Fake:
         if path.startswith("/v1/apps?"):
             return 200, json.dumps({"data": [{"id": "A1"}]}).encode()
         if path == "/v1/apps/A1/appStoreVersions":
-            vs = [{"id": "V1", "attributes": {"platform": "IOS", "versionString": "1.1",
+            vs = [{"id": "V1", "attributes": {"platform": "IOS", "versionString": "1.2",
                                               "appVersionState": "PREPARE_FOR_SUBMISSION"}}] if self.with_version else []
             return 200, json.dumps({"data": vs}).encode()
         if path.startswith("/v1/builds?"):
@@ -58,7 +58,7 @@ class AscRelease(unittest.TestCase):
 
     def test_fence_allows_the_needed_paths(self):
         for method, path in (("POST", "/v1/appStoreVersions"), ("PATCH", "/v1/appStoreReviewDetails/D1"),
-                             ("GET", "/v1/builds?filter[app]=A1&filter[version]=44&filter[preReleaseVersion.version]=1.1")):
+                             ("GET", "/v1/builds?filter[app]=A1&filter[version]=45&filter[preReleaseVersion.version]=1.2")):
             R.check(method, path)
 
     def test_dry_run_writes_nothing(self):
@@ -76,8 +76,16 @@ class AscRelease(unittest.TestCase):
     def test_texts_come_from_repo_files(self):
         news, notes = R.texts()
         self.assertEqual(sorted(news), ["de-DE", "en-US"])
-        self.assertIn("In the Claude app or on claude.ai", notes)
+        self.assertIn("In Claude or ChatGPT", notes)
         self.assertTrue(notes.startswith("1. SCREEN RECORDING"))
+
+    def test_store_texts_cover_description_and_promotional_text(self):
+        soll = R.store_texts()
+        self.assertEqual(sorted(soll), ["de-DE", "en-US"])
+        for loc, want in soll.items():
+            self.assertEqual(sorted(want), ["description", "promotionalText", "whatsNew"], loc)
+            self.assertIn("ChatGPT", want["description"], loc)
+            self.assertIn("ChatGPT", want["promotionalText"], loc)
 
 
 if __name__ == "__main__":
