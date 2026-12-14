@@ -95,9 +95,11 @@ Rund 13 Dateien; etwa 240 Zeilen Dienst-Code und Migration, dazu Tests. Kein App
 
 Reihenfolge, die erste Verletzung ist die Antwort:
 
-1. Die Brücke, vor jeder Route (also auch vor 503 und 401) und für alle Wege gleich: Methode `TRACE` → 501 (`TRACK` und
-   `CONNECT` erreichen die Brücke nicht, siehe Known Limitations); Körper über 1 MiB → 413; eine Anfrage, die sich nicht
-   bauen lässt (kaputter `Host`, unbrauchbare Anfragezeile, etwa in absoluter Form) → 400.
+1. Die Brücke, vor jeder Route (also auch vor 503 und 401) und für alle Wege gleich (#314): zuerst die Host-Prüfung,
+   noch vor dem Abzweig zum Aussteller (fehlender oder kaputter `Host`, etwa mit `/ ? # @`, Leerzeichen oder `[` → 400 mit
+   `connection: close`); dann Methode `TRACE` → 501 (`TRACK` und kleingeschriebene Methoden weist der Parser mit 400 ab,
+   `CONNECT` ergibt 501, beides mit `no-store`); Körper über 1 MiB → 413; eine Anfrage, die sich nicht bauen lässt
+   (unbrauchbare Anfragezeile, etwa in absoluter Form) → 400.
 2. Vor der Migration 503 (`gated`).
 3. Sitzung (`resolveSession`): ohne gültige Sitzung 401 mit `WWW-Authenticate: Bearer`, bei jeder Methode (wie
    `/app/ping`). Seit #310: gesperrtes Konto → 403, ebenfalls bei jeder Methode.
@@ -227,16 +229,12 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
 - Eine Geräteuhr, die mehr als 15 Minuten vorgeht, führt zu 400, bis sie stimmt.
 - Die Schlüssellisten stehen in Schema und Migration; eine Version 2 braucht eine neue Migration (der Test AC-13 schlägt an).
 - Kein Verlauf, kein Lese-Weg über HTTP, keine Mengenbegrenzung je Zeit (Anfragen je Minute); echte App erst mit A5.
-- Verstößt eine Zeile gegen eine Prüfung der Datenbank, schreibt Postgres die abgelehnte Zeile (samt Dokument) in sein
-  eigenes Log. Erreichbar nur, wenn Prüfer und Wand auseinanderlaufen. Bei der Inbetriebnahme für die Rolle des Dienstes
-  `log_error_verbosity = terse` setzen.
+- Verstößt eine Zeile gegen eine Prüfung der Datenbank, schreibt Postgres ohne Einstellung die abgelehnte Zeile in sein Log;
+  `log_error_verbosity = terse` läuft live (henemm-infra#611), die Zeile erscheint dort nicht mehr.
 - Doppelte Schlüssel im gesendeten JSON: der letzte gewinnt (Verhalten von `JSON.parse`), geprüft und gespeichert wird
   dieser Stand.
-- Was den Anfrage-Weg von Node nicht erreicht, beantwortet die Brücke nicht: `TRACK` und kleingeschriebene Methoden weist
-  der HTTP-Parser von Node selbst mit 400 ab (ohne `cache-control`), bei `CONNECT` schließt Node die Verbindung ohne
-  Antwort (gemessen mit Node 26.14). Die 501 der Brücke trifft in der Praxis nur `TRACE`.
-- Ein `Host`-Kopf mit `/`, `?` oder `#` verschiebt den Weg, den der Dienst sieht (Bestand D1, alle Wege); Härtung der
-  Brücke samt Parser-Antworten und Postgres-Log ist Issue #314, vor der Inbetriebnahme.
+- Antworten des HTTP-Parsers von Node (400, 408, 431) und `CONNECT` (501) gibt der Dienst seit #314 roh mit `no-store` und
+  schließt danach die Verbindung; die 501 der Brücke trifft nur `TRACE`. Der Aussteller begrenzt Körper selbst auf 56 KiB.
 - Die App-Seite (eindeutige Kennungen, Größe) ist Issue #311, vor A5.
 - Nichts auf Hennings Geräten geprüft.
 
@@ -247,3 +245,5 @@ Alle gegen echtes Postgres, eigenes Schema je Test (`server/scripts/test-local.s
 - 2026-12-06: Nach der Gegenprüfung: Brücke antwortet 501 (TRACE) und 400 (unbrauchbare Anfrage), alle ihre
   Antworten mit `no-store`; Spalte `generated_at` nur ganze Sekunden; Verweis im Kreis lässt das Laden des Schemas
   scheitern; zwei bekannte Grenzen ergänzt (Postgres-Log, doppelte Schlüssel).
+- 2026-12-14: Brücke gehärtet (#314): Host-Prüfung vor dem Abzweig zum Aussteller, Parser-Antworten und `CONNECT` mit
+  `no-store`, Postgres-Log terse live (henemm-infra#611).

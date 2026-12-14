@@ -60,3 +60,30 @@ async function doors(t: { after: (fn: () => unknown) => void }, allowed: string)
   assert.equal((await fetch(`${root}/app/ping`)).status, 401, "GET /app/ping");
   assert.equal((await fetch(`${root}${META}`)).status, 200, "Metadaten der Ressource");
 }
+
+// #314-T11/AC-11 (Nachtrag #284): genau eine OAUTH_*-Variable beendet den Prozess vor Pool und Port mit Exit 1; die Meldung
+// nennt nur den Namen der fehlenden Variable, nie einen Wert.
+for (const [present, missing] of [["OAUTH_COOKIE_KEYS", "OAUTH_SIGNING_JWK"], ["OAUTH_SIGNING_JWK", "OAUTH_COOKIE_KEYS"]]) {
+  test(`#314-T11/AC-11: nur ${present} gesetzt -> Exit 1 und „oauth config invalid: ${missing}“ ohne Wert`, async () => {
+    const secret = `geheimer-wert-${randomUUID()}`;
+    const inherited = Object.entries(process.env).filter(([k]) => k !== "NODE_TEST_CONTEXT" && !k.startsWith("APPLE_") && !k.startsWith("OAUTH_") && !k.startsWith("APNS_"));
+    const port = await freePort();
+    const settings = {
+      ...Object.fromEntries(inherited), HOST: "127.0.0.1", DATABASE_URL: databaseUrl!, PORT: String(port),
+      PUBLIC_URL: `http://127.0.0.1:${port}`, ALLOWED_APPLE_SUBS: "sub.henning", [present]: secret,
+    };
+    const proc = spawn(process.execPath, [MAIN], { env: settings, stdio: ["ignore", "pipe", "pipe"] });
+    let output = "";
+    proc.stdout.on("data", (c) => { output += c; });
+    proc.stderr.on("data", (c) => { output += c; });
+    const code = await new Promise<number | null>((done) => {
+      const timer = setTimeout(() => { proc.kill("SIGKILL"); done(null); }, 15000);
+      proc.once("exit", (exit) => { clearTimeout(timer); done(exit); });
+    });
+    assert.equal(code, 1, output);
+    assert.ok(output.includes(`oauth config invalid: ${missing}`), output);
+    assert.ok(!output.includes(secret), "die Meldung nennt einen Wert");
+    // Der Port wurde nie belegt.
+    assert.equal(await fetch(`http://127.0.0.1:${port}/health`).catch(() => undefined), undefined);
+  });
+}

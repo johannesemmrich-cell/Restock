@@ -197,9 +197,10 @@ Reihenfolge ist die Antwort:
 
 | Antwort | Wann |
 |---|---|
-| 501 | Methode `TRACE` (noch vor jeder anderen Prüfung, auch ohne Sitzung) |
+| 400 mit `Connection: close` | `Host` fehlt oder ist kein Name, keine IPv4- und keine `[IPv6]`-Adresse mit optionalem Port (etwa mit `/ ? # @`, Leerzeichen oder `[`), höchstens 255 Zeichen; die erste Prüfung, vor dem Abzweig zum Aussteller (`/oauth/…`, Discovery) und vor jeder Route (#314) |
+| 501 | Methode `TRACE` (danach, noch vor jeder anderen Prüfung, auch ohne Sitzung) |
 | 413 | Körper über 1 MiB (ebenso) |
-| 400 | kaputter `Host` oder unbrauchbare Anfragezeile (ebenso) |
+| 400 | unbrauchbare Anfragezeile oder eine Anfrage, die sich nicht bauen lässt (ebenso) |
 | 503 | der Dienst ist noch nicht bereit |
 | 401 mit `WWW-Authenticate: Bearer` | keine, eine unbekannte oder eine abgelaufene Sitzung, bei jeder Methode |
 | 403 | das Konto ist gesperrt (#310, siehe „Anmeldung von Claude“, Regel „Gesperrtes Konto“), bei jeder Methode |
@@ -210,8 +211,17 @@ Reihenfolge ist die Antwort:
 | 204 | angenommen; auch, wenn der Dienst schon eine gleich alte oder neuere Abschrift hält (dann ohne Wirkung) |
 | 500 | Fehler des Dienstes (jede unerwartete Ausnahme, auch eine Prüfung der Datenbank, die der Dienst-Prüfer nicht kannte); der Dienst loggt nur „transcript failed“, nie Inhalt |
 
-Eine Anfrage, die schon der HTTP-Parser des Dienstes abweist (unbekannte oder kleingeschriebene Methode wie `TRACK`,
-fehlender `Host`), bekommt 400 ohne `Cache-Control`; bei `CONNECT` endet die Verbindung ohne Antwort.
+Reihenfolge der Brücke für alle Wege (#314): Host-Prüfung, dann der Abzweig zum Aussteller (`/oauth/…`, Discovery), dann die
+Brücke (`TRACE`, 1 MiB, unbaubare Anfrage) und die Route. Jede Antwort des Dienstes trägt `Cache-Control: no-store`, auch 404,
+503, `/health`, Discovery und `jwks` des Ausstellers.
+
+Was schon der HTTP-Parser des Dienstes abweist, bekommt eine Antwort ohne Körper mit `Cache-Control: no-store` und
+`Connection: close`: 400 für eine unbekannte oder kleingeschriebene Methode wie `TRACK` oder eine kaputte Anfrage, 431 für einen
+Kopf über der Grenze von Node, 408 bei Zeitüberschreitung der Anfrage; danach schließt der Dienst die Verbindung. `CONNECT`
+ergibt 501 mit `Cache-Control: no-store`, danach schließt der Dienst die Verbindung. Der Aussteller (`oidc-provider`) begrenzt
+Körper an seinen Wegen selbst auf 56 KiB (Bestand, unverändert).
+Postgres läuft mit `log_error_verbosity = terse` (henemm-infra#611), damit Fehlermeldungen keine Werte aus Anfragen ins Log
+schreiben; eine von einer Prüfung der Datenbank abgelehnte Zeile erscheint dort nicht.
 
 Mit 400 weist der Dienst ab, was kein strenges UTF-8 ist (auch ein BOM am Anfang), kein JSON ist, die Form des Schemas
 verletzt oder in einem Text U+0000 oder ein einzelnes Surrogat trägt. Führt das JSON einen Schlüssel doppelt, gilt der
