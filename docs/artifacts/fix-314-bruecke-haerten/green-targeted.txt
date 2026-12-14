@@ -1,0 +1,46 @@
+Postgres on 127.0.0.1:52258, data in /var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.Hbi5mb0PQh
+✔ Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401 (238.857166ms)
+✔ #299 T9/AC-5: mit der offenen Tür läuft der Prozess an der Türprüfung vorbei, jeder Weg bleibt ohne Anmeldung 401 (320.721583ms)
+✔ #314-T11/AC-11: nur OAUTH_COOKIE_KEYS gesetzt -> Exit 1 und „oauth config invalid: OAUTH_SIGNING_JWK“ ohne Wert (192.273708ms)
+✔ #314-T11/AC-11: nur OAUTH_SIGNING_JWK gesetzt -> Exit 1 und „oauth config invalid: OAUTH_COOKIE_KEYS“ ohne Wert (191.919875ms)
+2026-12-14T17:55:33.832Z listening
+2026-12-14T17:55:33.852Z migrated
+✔ #314-T1/AC-1: ein Host mit / ? # Leerzeichen @ oder [ ergibt 400 mit no-store und connection: close, keine Route läuft (38.144459ms)
+2026-12-14T17:55:33.865Z listening
+2026-12-14T17:55:33.880Z migrated
+✔ #314-T2/AC-2: eine HTTP/1.1-Anfrage ohne Host ergibt 400 mit no-store (21.515542ms)
+2026-12-14T17:55:33.887Z listening
+2026-12-14T17:55:33.903Z migrated
+✔ #314-T3/AC-3: gültige Hosts (Name, IPv4, [IPv6], Großbuchstaben, je mit Port) werden nicht abgewiesen (29.222542ms)
+2026-12-14T17:55:33.916Z listening
+2026-12-14T17:55:33.930Z migrated
+✔ #314-T4/AC-4: Aussteller-Wege mit kaputtem Host beantwortet die Brücke mit 400, bevor der Aussteller läuft (21.281042ms)
+2026-12-14T17:55:33.937Z listening
+2026-12-14T17:55:33.948Z migrated
+✔ #314-T5/AC-5: TRACK und kleingeschriebene Methoden ergeben 400 mit no-store, connection: close und leerem Körper (17.565875ms)
+2026-12-14T17:55:33.955Z listening
+2026-12-14T17:55:33.966Z migrated
+✔ #314-T6/AC-6: ein Kopf über der Grenze von Node ergibt 431 mit no-store (17.416958ms)
+2026-12-14T17:55:33.972Z listening
+2026-12-14T17:55:33.984Z migrated
+✔ #314-T7/AC-7: CONNECT ergibt 501 mit no-store, danach schließt der Dienst (17.924625ms)
+2026-12-14T17:55:33.991Z listening
+2026-12-14T17:55:34.004Z migrated
+✔ #314-T8/AC-8: ein Abbruch mitten im Kopf bringt den Dienst nicht zu Fall (477.857875ms)
+2026-12-14T17:55:34.469Z listening
+2026-12-14T17:55:34.482Z migrated
+✔ #314-T9/AC-9: 404, /health, Metadaten der Ressource und Discovery tragen no-store (24.102584ms)
+2026-12-14T17:55:34.491Z listening
+2026-12-14T17:55:34.492Z migrate failed, retrying (1/40)
+✔ #314-T9/AC-9: vor der Migration tragen 503 von gated, /health und der Aussteller no-store (2.70975ms)
+2026-12-14T17:55:34.495Z listening
+2026-12-14T17:55:34.511Z migrated
+✔ #314-T10/AC-10: TRACE mit gültigem Host bleibt 501 mit no-store (22.068375ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1077.41

@@ -1,0 +1,1152 @@
+Postgres on 127.0.0.1:52392, data in /var/folders/dk/p4qd3_xx6ls6_xybmqzfgs1h0000gn/T/tmp.1kqfi521bQ
+
+> typecheck
+> tsc --noEmit
+
+
+> test
+> node --test 'test/*.test.ts'
+
+✔ T2/AC-2: die Migrationen laufen einmal, sind lückenlos ab 001 und legen accounts und sessions an (114.493375ms)
+✔ AC-2: findOrCreate gibt ein Konto je apple_sub, auch bei gleichzeitigem Aufruf (59.04925ms)
+✔ T11/AC-2: createSession gibt 43-Zeichen-Token aus und speichert nur deren SHA-256 (84.84525ms)
+✔ AC-2: createSession für ein unbekanntes Konto scheitert am Fremdschlüssel (166.042625ms)
+✔ AC-2: resolveSession findet eine gültige Sitzung und frischt sie auf, alles andere ist null (194.792958ms)
+✔ AC-2: Sitzungsablauf nach SESSION_IDLE_DAYS, Grenze genau, abgelaufene wird nicht belebt (213.25625ms)
+✔ AC-12: die Kontofunktionen schreiben nichts in die Konsole, ein Fehler nennt weder Token noch apple_sub (177.561958ms)
+2026-12-14T17:55:46.198Z listening
+2026-12-14T17:55:46.292Z migrated
+✔ chatgpt: voller durchlauf bis initialize (176.311667ms)
+2026-12-14T17:55:46.370Z listening
+2026-12-14T17:55:46.550Z migrated
+✔ chatgpt: erneuern rotiert und widerruf wirkt (247.620375ms)
+2026-12-14T17:55:46.621Z listening
+2026-12-14T17:55:46.802Z migrated
+✔ chatgpt: andere adressen werden nicht abgerufen (200.482292ms)
+2026-12-14T17:55:46.816Z listening
+2026-12-14T17:55:46.983Z migrated
+✔ chatgpt: fremder ruecksprung und kreuz mit claude (179.976667ms)
+2026-12-14T17:55:46.996Z listening
+2026-12-14T17:55:47.144Z migrated
+✔ chatgpt: nur none am token-weg, pkce pflicht (173.061875ms)
+2026-12-14T17:55:47.169Z listening
+2026-12-14T17:55:47.327Z migrated
+✔ chatgpt: statischer eintrag gewinnt vor cimd (198.273ms)
+2026-12-14T17:55:47.368Z listening
+2026-12-14T17:55:47.468Z migrated
+✔ chatgpt: discovery meldet nur none, claude unveraendert (112.724583ms)
+✔ chatgpt: vertrag nennt die liste (0.672625ms)
+2026-12-14T17:55:46.211Z listening
+2026-12-14T17:55:46.390Z migrated
+✔ kreuz: gueltige app-sitzung an /mcp -> 401 mit www-authenticate (294.413791ms)
+2026-12-14T17:55:46.497Z listening
+2026-12-14T17:55:46.663Z migrated
+✔ kreuz: claude-access- und refresh-token an den app-tueren -> 401 (237.46825ms)
+2026-12-14T17:55:46.192Z listening
+2026-12-14T17:55:46.272Z migrated
+✔ mcp revisionen: initialize wird in allen drei Revisionen beantwortet (122.409ms)
+2026-12-14T17:55:46.309Z listening
+2026-12-14T17:55:46.518Z migrated
+✔ claude code: loopback-ruecksprung mit port wird abgelehnt, ohne weiterleitung (231.142416ms)
+2026-12-14T17:55:46.540Z listening
+2026-12-14T17:55:46.711Z migrated
+✔ proxy: x-forwarded-proto bestimmt das secure-cookie, der aussteller bleibt der konfigurierte origin (194.715042ms)
+2026-12-14T17:55:46.735Z listening
+2026-12-14T17:55:46.901Z migrated
+✔ proxy: eine absolute request-uri mit fremdem host verschiebt keine adresse des ausstellers (194.342375ms)
+2026-12-14T17:55:46.929Z listening
+2026-12-14T17:55:47.071Z migrated
+✔ par: abgeschaltet, die discovery nennt ihn nicht und POST /oauth/request ist 404 (155.214167ms)
+2026-12-14T17:55:47.083Z listening
+2026-12-14T17:55:47.235Z migrated
+✔ es256: der aussteller kennt nur ES256 und claudes dokument ohne angabe wird angenommen (162.893792ms)
+2026-12-14T17:55:46.213Z listening
+2026-12-14T17:55:46.407Z migrated
+2026-12-14T17:55:46.414Z account refused
+✔ tuer app: fremdes konto wird abgewiesen, nichts gespeichert (235.825334ms)
+2026-12-14T17:55:46.443Z listening
+2026-12-14T17:55:46.578Z migrated
+2026-12-14T17:55:46.594Z account refused
+✔ tuer web: fremdes konto wird abgewiesen, nichts gespeichert (204.060542ms)
+2026-12-14T17:55:46.646Z listening
+2026-12-14T17:55:46.830Z migrated
+2026-12-14T17:55:46.861Z account refused
+2026-12-14T17:55:46.867Z account refused
+✔ #310-T4b: gesperrtes konto meldet sich ueber claude und app neu an: access_denied bzw. 401, nichts kommt dazu (230.3465ms)
+2026-12-14T17:55:46.876Z listening
+2026-12-14T17:55:47.040Z migrated
+✔ ende zu ende: dasselbe konto ueber app und web, claude liefert, app holt ab (235.522542ms)
+2026-12-14T17:55:47.112Z listening
+2026-12-14T17:55:47.286Z migrated
+✔ verbindung trennen: alles des kontos weg, 401 fuer sitzung und claude-token, anderes konto unberuehrt (277.661ms)
+2026-12-14T17:55:47.392Z listening
+2026-12-14T17:55:47.518Z migrated
+✔ verbindung trennen: eine offene zustimmung des kontos wird mit geraeumt, anderes konto unberuehrt (176.407917ms)
+2026-12-14T17:55:47.566Z listening
+2026-12-14T17:55:47.742Z migrated
+✔ widerruf: ein fremder client widerruft nichts, und die bibliothek schreibt keinen hinweis (216.331375ms)
+2026-12-14T17:55:47.783Z listening
+2026-12-14T17:55:47.939Z migrated
+✔ widerruf: access-token danach 401 an /mcp, refresh-token danach invalid_grant, unbekanntes token aendert nichts (221.083583ms)
+✔ AC-7: apnsConfigFromEnv: keine Variable ergibt undefined, vollständig eine Konfiguration (1.212583ms)
+✔ AC-7: halbe oder kaputte Konfiguration wirft einen Fehler, der nur den Variablennamen nennt (73.311833ms)
+✔ AC-3: wake sendet an jedes Gerät des Kontos genau eine stille Mitteilung, an kein Gerät eines anderen Kontos (137.744584ms)
+✔ AC-4: höchstens eine Mitteilung je Gerät und Fenster, auch gleichzeitig; genau ein späterer Weckruf, danach Versand (161.934ms)
+✔ AC-4: nach Neustart (neue Instanz, gleiche Datenbank) gilt die Grenze weiter (184.747458ms)
+✔ AC-4: ein später geplanter Weckruf für ein inzwischen gelöschtes Gerät entfällt still (222.341458ms)
+✔ AC-5: 410 Unregistered, 400 BadDeviceToken und 400 DeviceTokenNotForTopic löschen genau diese Zeile (520.94525ms)
+✔ AC-5: eine inzwischen neu registrierte Zeile mit anderem Token bleibt stehen (144.536625ms)
+✔ AC-5: bei 5xx, 429, anderem 4xx, Verbindungsfehler und Zeitüberschreitung bleibt die Zeile, wake wirft nie (1297.898667ms)
+✔ AC-5: wake wirft auch bei kaputter Datenbank oder wirfelndem Log nicht (154.16475ms)
+✔ AC-6: 403 ExpiredProviderToken erneuert das JWT einmal und wiederholt einmal (nur bei altem JWT) (1056.408125ms)
+✔ AC-6: das JWT wird bis zu 50 Minuten wiederverwendet (142.340459ms)
+✔ AC-7: ohne Konfiguration ist der Waker ein No-op: nichts gesendet, nichts gelesen, kein Fehler (161.257875ms)
+✔ AC-9: Logzeilen nennen weder Token noch Konto, Gerät, Schlüssel oder Nutzlast (179.887583ms)
+✔ AC-3/AC-5: http2Send spricht HTTP/2 mit Pfad, Köpfen und Nutzlast und liefert Status und Text (6.104583ms)
+✔ AC-5: http2Send bricht nach der Zeitgrenze ab und wirft; Waker behält die Zeile (463.073666ms)
+2026-12-14T17:55:46.189Z listening
+2026-12-14T17:55:46.250Z migrated
+✔ AC-10: claim prüft Methode, Sitzung und X-Device in dieser Reihenfolge (110.7475ms)
+2026-12-14T17:55:46.296Z listening
+2026-12-14T17:55:46.503Z migrated
+✔ AC-10: claim liefert 204 ohne Auftrag und sonst genau einen Auftrag als Dokument ohne Umschlag (247.089708ms)
+2026-12-14T17:55:46.543Z listening
+2026-12-14T17:55:46.731Z migrated
+✔ AC-10: nach 10 Minuten ohne Ergebnis kommt derselbe Auftrag wieder, vorher nicht (217.819792ms)
+2026-12-14T17:55:46.761Z listening
+2026-12-14T17:55:46.925Z migrated
+✔ AC-11: result prüft Methode, Sitzung, X-Device, Inhaltstyp, Größe und Form in dieser Reihenfolge (192.485542ms)
+2026-12-14T17:55:46.952Z listening
+2026-12-14T17:55:47.116Z migrated
+✔ AC-11: jedes gültige Ergebnisbeispiel wird zu seinem abgeholten Auftrag angenommen, jedes ungültige ergibt 400 (195.357208ms)
+2026-12-14T17:55:47.148Z listening
+2026-12-14T17:55:47.305Z migrated
+✔ AC-11: die Wiederholung ergibt 204 ohne Wirkung, ein fremdes Gerät und ein unbekannter Auftrag 409 (180.3225ms)
+2026-12-14T17:55:47.330Z listening
+2026-12-14T17:55:47.453Z migrated
+2026-12-14T17:55:47.470Z listening
+✔ AC-12: ein zweites Konto holt den Auftrag nicht und meldet kein Ergebnis dazu (144.195125ms)
+✔ AC-10/AC-11: vor der Migration antworten beide Wege 503 mit no-store (2.759958ms)
+2026-12-14T17:55:47.476Z listening
+2026-12-14T17:55:47.673Z migrated
+✔ AC-17: ein Datenbankfehler ergibt 500 ohne Körper und eine feste Logzeile ohne Inhalt (220.457208ms)
+2026-12-14T17:55:46.165Z listening
+2026-12-14T17:55:46.235Z migrated
+✔ AC-1: jedes gültige Vertragsbeispiel wird mit 204 angenommen und unverändert gespeichert (125.917833ms)
+2026-12-14T17:55:46.281Z listening
+2026-12-14T17:55:46.486Z migrated
+✔ AC-2: jedes ungültige Vertragsbeispiel ergibt 400 ohne Körper; nichts entsteht, Vorhandenes bleibt (249.472833ms)
+2026-12-14T17:55:46.532Z listening
+2026-12-14T17:55:46.692Z migrated
+✔ AC-3, AC-8: unbekannte Schlüssel und verletzte Zusatzregeln ergeben über HTTP 400 (200.511667ms)
+2026-12-14T17:55:46.732Z listening
+2026-12-14T17:55:46.886Z migrated
+✔ AC-4: älter oder gleich alt ergibt 204 und ändert nichts, neuer ersetzt; nie mehr als eine Zeile, auch gleichzeitig (200.618291ms)
+2026-12-14T17:55:46.932Z listening
+2026-12-14T17:55:47.085Z migrated
+✔ AC-5: zwei Konten legen je ihre eigene Abschrift ab (173.426583ms)
+2026-12-14T17:55:47.106Z listening
+2026-12-14T17:55:47.249Z migrated
+✔ AC-6: genau 262144 Byte werden angenommen, 262145 ergeben 413, mehr als 1 MiB 413 auch ohne Sitzung (193.128791ms)
+2026-12-14T17:55:47.299Z listening
+2026-12-14T17:55:47.439Z migrated
+✔ AC-9: ohne gültige Sitzung 401 mit WWW-Authenticate bei jeder Methode (166.82625ms)
+2026-12-14T17:55:47.465Z listening
+2026-12-14T17:55:47.623Z migrated
+✔ AC-9: mit Sitzung: nicht POST ergibt 405 mit Allow, ein falscher Inhaltstyp 415, in dieser Reihenfolge (203.052209ms)
+2026-12-14T17:55:47.676Z listening
+2026-12-14T17:55:47.817Z migrated
+✔ AC-9 (F002): TRACE ergibt 501 aus der Brücke, eine unbrauchbare Anfrage 400, je mit no-store (165.995083ms)
+2026-12-14T17:55:47.835Z listening
+2026-12-14T17:55:48.001Z migrated
+✔ AC-9 (F002): HEAD und OPTIONS: ohne Sitzung 401, mit Sitzung 405 mit Allow (180.854292ms)
+2026-12-14T17:55:48.013Z listening
+2026-12-14T17:55:48.015Z migrate failed, retrying (1/20)
+2026-12-14T17:55:48.067Z migrate failed, retrying (2/20)
+2026-12-14T17:55:48.119Z migrate failed, retrying (3/20)
+2026-12-14T17:55:48.171Z migrate failed, retrying (4/20)
+2026-12-14T17:55:48.223Z migrate failed, retrying (5/20)
+2026-12-14T17:55:48.274Z migrate failed, retrying (6/20)
+2026-12-14T17:55:48.326Z migrate failed, retrying (7/20)
+2026-12-14T17:55:48.378Z migrate failed, retrying (8/20)
+2026-12-14T17:55:48.430Z migrate failed, retrying (9/20)
+2026-12-14T17:55:48.482Z migrate failed, retrying (10/20)
+2026-12-14T17:55:48.534Z migrate failed, retrying (11/20)
+2026-12-14T17:55:48.587Z migrate failed, retrying (12/20)
+2026-12-14T17:55:48.638Z migrate failed, retrying (13/20)
+2026-12-14T17:55:48.691Z migrate failed, retrying (14/20)
+2026-12-14T17:55:48.744Z migrate failed, retrying (15/20)
+2026-12-14T17:55:48.796Z migrate failed, retrying (16/20)
+2026-12-14T17:55:48.847Z migrate failed, retrying (17/20)
+2026-12-14T17:55:48.898Z migrate failed, retrying (18/20)
+2026-12-14T17:55:48.950Z migrate failed, retrying (19/20)
+✔ AC-9: vor der Migration antwortet /app/transcript 503 (988.360708ms)
+2026-12-14T17:55:49.004Z listening
+2026-12-14T17:55:49.395Z migrated
+✔ AC-10: kaputte Körper ergeben 400, nie 500 (429.457875ms)
+2026-12-14T17:55:49.434Z listening
+2026-12-14T17:55:49.881Z migrated
+2026-12-14T17:55:49.893Z apple revoke skipped
+✔ AC-11: das Löschen des Kontos nimmt die Abschrift mit, die des anderen Kontos bleibt (467.350416ms)
+2026-12-14T17:55:49.900Z listening
+2026-12-14T17:55:50.022Z migrated
+2026-12-14T17:55:50.037Z apple revoke skipped
+2026-12-14T17:55:50.047Z apple revoke skipped
+2026-12-14T17:55:50.063Z apple revoke skipped
+2026-12-14T17:55:50.072Z apple revoke skipped
+2026-12-14T17:55:50.089Z apple revoke skipped
+2026-12-14T17:55:50.098Z apple revoke skipped
+2026-12-14T17:55:50.114Z apple revoke skipped
+2026-12-14T17:55:50.124Z apple revoke skipped
+2026-12-14T17:55:50.141Z apple revoke skipped
+2026-12-14T17:55:50.150Z apple revoke skipped
+2026-12-14T17:55:50.166Z apple revoke skipped
+2026-12-14T17:55:50.176Z apple revoke skipped
+✔ AC-11: Löschen gleichzeitig mit dem Senden: nie 500, es bleibt keine Zeile (291.184292ms)
+✔ secret: kopf, nutzlast, signatur (1.427583ms)
+✔ secret: je aufruf neu, manipulation fällt auf (0.223209ms)
+✔ fehlbedienung: wirft ohne netz (0.464167ms)
+✔ redeem: anfrage (22.749958ms)
+✔ redeem: erfolg (2.544ms)
+✔ redeem: apple-fehler und status (Fallliste) (2.740042ms)
+✔ redeem: malformed 200 (Fallliste) (4.71475ms)
+✔ redeem: id_token geprüft (Fallliste) (23.046125ms)
+✔ redeem: unavailable und zeitlimit (Fallliste) (2.391417ms)
+✔ revoke: anfrage (4.080625ms)
+✔ revoke: erfolg (0.446292ms)
+✔ revoke: apple-fehler und status (Fallliste) (1.82575ms)
+✔ revoke: unavailable und zeitlimit (Fallliste) (1.263167ms)
+✔ revoke fehlbedienung: wirft ohne netz (2.840792ms)
+✔ reason: feste menge, keine geheimnisse (4.615833ms)
+✔ silence (36.891125ms)
+✔ revoke: silence (3.209792ms)
+✔ redeem: app-formular bytegleich ohne redirect_uri (0.8855ms)
+✔ redeem: redirect_uri nur mit option, leer wirft (1.593625ms)
+✔ redeem: id_token aud gleich web-id (1.676958ms)
+✔ client: web-id zugelassen, fremde id wirft (0.326958ms)
+✔ authorizeUrl: parameter vollständig, ohne scope (0.288625ms)
+✔ authorizeUrl: nonce passt zu verifyIdentityToken (0.777292ms)
+✔ authorizeUrl: wirft ohne web-id und bei leeren feldern (0.091458ms)
+✔ appleReturnUrl: origin plus fester pfad (0.078209ms)
+✔ silence: web-bausteine (1.186417ms)
+✔ cache: laden und wiederverwenden (13.306833ms)
+✔ kid: unbekannt lädt einmal nach (0.272708ms)
+✔ sperre: 59 s und 60 s (0.6625ms)
+✔ parallel: ein Abruf (0.455125ms)
+✔ fehlschlag: ohne Cache (1.010667ms)
+✔ fehlschlag: alter Cache bleibt (0.821875ms)
+✔ sperre: auch nach Fehlschlag (0.171292ms)
+✔ ttl: nach einer Stunde neuer Stand (0.10275ms)
+✔ ttl: abgelaufen und Abruf misslingt (0.13175ms)
+✔ rotation: entfernter kid (0.107291ms)
+✔ einträge: ungültige übersprungen (0.095542ms)
+✔ fetch: url und signal (0.131834ms)
+✔ zusammenspiel: verifyIdentityToken (4.224584ms)
+✔ silence und feste Werte (1.613541ms)
+✔ roundtrip: blobform (2.022541ms)
+✔ attack: manipuliert, falsch, zu kurz (0.508916ms)
+✔ attack: kein Buffer (0.136583ms)
+✔ decrypt: schlüssellänge (0.080916ms)
+✔ decrypt: 29 Byte (0.071875ms)
+✔ encrypt: wirft bei Fehleingabe (0.421166ms)
+✔ encrypt: iv je blob verschieden (8.503708ms)
+✔ encrypt: kein klartext im blob (0.264291ms)
+✔ store: überschreibt (93.198542ms)
+✔ store: gleiches paar ersetzt blob und created_at (86.903458ms)
+✔ store: anderer client steht daneben und beruehrt die erste zeile nicht (73.526166ms)
+✔ vault fehlbedienung: client_id (230.651333ms)
+✔ store: unbekanntes konto (171.939792ms)
+✔ store: rundweg ueber deleteAccount mit zwei clients (193.667708ms)
+✔ store: blob gehört zum konto (178.762208ms)
+✔ silence (181.905875ms)
+✔ config: gültige Umgebung (3.864209ms)
+✔ config: fehlend und ungültig (1.8535ms)
+✔ verify: aud im erfolg (3.099375ms)
+✔ verify: gültiges Token (1.801666ms)
+✔ attack: malformed (1.32025ms)
+✔ attack: alg none (1.085958ms)
+✔ attack: HS256 mit öffentlichem Schlüssel (0.35325ms)
+✔ attack: ES256 (0.109375ms)
+✔ attack: kid und Schlüsselsuche (1.559458ms)
+✔ attack: JWK mit fremdem alg oder kty (1.354042ms)
+✔ attack: Signatur (2.620292ms)
+✔ attack: iss (2.235ms)
+✔ attack: aud (9.42325ms)
+✔ attack: abgelaufen (7.574709ms)
+✔ attack: iat (4.441541ms)
+✔ attack: nonce (5.812167ms)
+✔ reasons: feste Liste (0.39875ms)
+✔ verify: fehlerformen (0.115167ms)
+✔ silence (2.227791ms)
+✔ config: web-id leer (0.377875ms)
+✔ config: web-id gültig und nicht in clientIds (0.087167ms)
+✔ config: web-id gleich app-id oder mit komma wirft (0.264125ms)
+✔ verify: web-token ohne audiences abgelehnt (0.5075ms)
+✔ verify: web-token mit audiences angenommen (0.423791ms)
+✔ verify: app-token mit web-audiences abgelehnt, Standard unverändert (1.361083ms)
+✔ auth: web-token am app-weg abgelehnt (0.988375ms)
+✔ auth: rundweg anmelden (247.245375ms)
+✔ auth: zweite anmeldung ersetzt schluessel nur je client (172.667833ms)
+✔ auth: fremde sub wird abgewiesen, kein konto, keine sitzung, kein token (206.014125ms)
+✔ #299 T7/AC-2, AC-3: offene Tür mit Grenze 1: erste Kennung 200, zweite 401 ohne Körper, nichts gespeichert, Log nur „account refused“ (169.076917ms)
+✔ auth: eingabe abgelehnt, nichts angefasst (176.688042ms)
+✔ auth: identity-token abgelehnt (187.515291ms)
+✔ auth: einloesen scheitert, nichts abgelegt (152.578833ms)
+✔ auth: sub weicht ab (177.746917ms)
+✔ auth: createSession zuletzt (167.058708ms)
+✔ auth: ohne apple-konfiguration (133.156083ms)
+✔ auth: abmelden (146.05225ms)
+✔ auth: bearerToken (0.2305ms)
+✔ auth: stille und einheitliche ablehnung (68.717542ms)
+✔ auth: rundweg loeschen (147.689167ms)
+✔ auth: loeschen widerruft einmal (147.450666ms)
+✔ auth: loeschen beruehrt kein anderes konto (133.17075ms)
+✔ auth: loeschen abgelehnt, nichts angefasst (150.194ms)
+✔ auth: loeschen rennen (136.456625ms)
+✔ auth: zwei loeschungen gleichzeitig (432.00175ms)
+✔ auth: loeschen widerruft app und web token je mit eigener client_id (459.65875ms)
+✔ auth: ein widerruf scheitert, der andere laeuft, 204 und genau ein failed (172.533709ms)
+✔ auth: web token ohne webClientId wird uebersprungen ohne netz (178.673125ms)
+✔ auth: zwei loeschungen gleichzeitig mit zwei tokens, widerrufe nur einmal (186.693625ms)
+✔ auth: widerruf scheitert, konto weg (5220.931ms)
+✔ auth: widerruf entfaellt je zeile, keine zeile genau ein skipped (77.06525ms)
+✔ auth: log ohne geheimnisse (67.620667ms)
+✔ auth: stille und einheitliche ablehnung loeschen (33.17575ms)
+2026-12-14T17:55:55.817Z listening
+2026-12-14T17:55:55.820Z migrated
+✔ auth: loeschen datenbankfehler (37.595292ms)
+✔ A8-T1: logout mit X-Device löscht genau die Zeile des Geräts und beendet die Sitzung (20.309041ms)
+✔ A8-T1: X-Device in Großschreibung trifft dieselbe Zeile (20.562041ms)
+✔ A8-T2: logout ohne X-Device lässt beide Zeilen stehen und beendet die Sitzung (18.187958ms)
+✔ A8-T3: fremdes, ungültiges und unbekanntes X-Device löscht nirgends etwas, Antwort bleibt 204 (18.788833ms)
+✔ A8-T4: logout mit unbekannter Sitzung löscht nichts; ohne Bearer 401, GET 405 (17.207625ms)
+✔ A8-T5: ein Claude-Token (OAuth-Zeile, keine App-Sitzung) an logout mit X-Device ändert nichts (23.098834ms)
+✔ T6/AC-7: gültige Adressen werden angenommen (0.458708ms)
+✔ T6/AC-7: ungültige oder fehlende Adressen werfen einen Fehler, der nur den Variablennamen nennt (1.392ms)
+✔ T7/AC-7: als Prozess ohne PUBLIC_URL endet der Dienst mit Exit 1 und gibt keinen Wert aus (328.102334ms)
+✔ T7/AC-7: als Prozess mit ungültiger PUBLIC_URL endet der Dienst mit Exit 1 und nennt den Wert nicht (295.486875ms)
+✔ AC-5: als Prozess ohne ALLOWED_APPLE_SUBS endet der Dienst mit Exit 1 und nennt nur den Namen (1059.586167ms)
+✔ #299 T9/AC-5: eine ungültige Tagesgrenze beendet den Dienst mit Exit 1 und nennt nur den Namen (521.04025ms)
+✔ AC-10: fehlerhafte APPLE_*-Einstellungen beenden den Dienst mit Exit 1 und nennen nur den Namen (258.643125ms)
+✔ AC-1: parseDevice nimmt nur Hex gerader Länge 64…200 und bekannte Umgebungen (0.72925ms)
+✔ AC-1/AC-2: isDeviceId verlangt eine UUID (0.2465ms)
+✔ AC-1: putDevice schreibt eine Zeile, ersetzt sie beim selben Gerät und behält last_woken_at (227.491042ms)
+✔ AC-1: ein Token gehört genau einem Gerät: Umzug zu anderem Konto oder Gerät, nie zwei Zeilen (162.417917ms)
+✔ AC-1: über MAX_DEVICES Geräte je Konto weichen die ältesten, nie das gerade geschriebene (199.290083ms)
+✔ AC-5: dropToken löscht genau die Zeile mit diesem Token in dieser Umgebung (172.886417ms)
+✔ AC-4: claimWake vergibt je Gerät höchstens einmal je Fenster, auch bei gleichzeitigen Aufrufen (168.976791ms)
+2026-12-14T17:55:46.524Z listening
+2026-12-14T17:55:46.679Z migrated
+✔ AC-1: anmelden, Sitzung öffnet /app/ping, ein Konto je Kennung auch bei gleichzeitiger Anmeldung (199.77575ms)
+2026-12-14T17:55:46.720Z listening
+2026-12-14T17:55:46.873Z migrated
+✔ AC-2: ein ungültiges Identitätstoken gibt 401 (Schlüsselliste weg: 503), nie Körper, Sitzung oder Konto (177.996583ms)
+2026-12-14T17:55:46.897Z listening
+2026-12-14T17:55:47.055Z migrated
+✔ AC-2: Schlüsselliste nicht erreichbar gibt 503 (168.409667ms)
+2026-12-14T17:55:47.065Z listening
+2026-12-14T17:55:47.220Z migrated
+✔ AC-3: Apple lehnt den Code ab, ist nicht erreichbar oder liefert eine andere sub: keine Sitzung (171.872917ms)
+2026-12-14T17:55:47.238Z listening
+2026-12-14T17:55:47.411Z migrated
+2026-12-14T17:55:47.413Z account refused
+✔ AC-5: eine Kennung, die nicht auf der Liste steht, bekommt 401 ohne Konto (186.210375ms)
+2026-12-14T17:55:47.424Z listening
+2026-12-14T17:55:47.564Z migrated
+✔ AC-6: abmelden beendet genau diese Sitzung (156.511125ms)
+2026-12-14T17:55:47.580Z listening
+2026-12-14T17:55:47.756Z migrated
+✔ AC-7: Konto löschen entfernt alles, widerruft mit der Client-Kennung des Tokens, zweiter Aufruf 401 (203.314625ms)
+2026-12-14T17:55:47.784Z listening
+2026-12-14T17:55:47.955Z migrated
+2026-12-14T17:55:47.962Z apple revoke failed
+✔ AC-7: scheitert der Widerruf bei Apple, bleibt es bei 204 und das Konto ist gelöscht (188.34575ms)
+2026-12-14T17:55:47.973Z listening
+2026-12-14T17:55:48.087Z migrated
+✔ AC-4: eine Sitzung läuft 90 Tage gleitend (133.635833ms)
+✔ AC-7: die Migration 002 legt apple_tokens an, Schlüssel (Konto, Client), Fremdschlüssel auf accounts (175.997458ms)
+✔ AC-5: die Tür lässt nur Kennungen von der Liste ein, auch bei bestehendem Konto, und schreibt sonst nichts (210.639375ms)
+✔ #299 T1/AC-2, AC-3: offene Tür lässt jede Kennung ein, bis die Grenze erreicht ist; danach null und nichts geschrieben (165.261959ms)
+✔ #299 T2/AC-4: ein Bestandskonto kommt auch über der Grenze hinein (178.220083ms)
+✔ #299 T3/AC-2: gezählt wird gleitend über 24 Stunden, gelöschte Konten zählen nicht (187.0125ms)
+✔ #299 T4/AC-4: gleichzeitig entstehen genau so viele Konten wie erlaubt, dieselbe Kennung ergibt ein Konto (325.811083ms)
+✔ #299 T5/AC-3: nach Ablehnungen ist keine Verbindung und keine Transaktion offen (143.976ms)
+✔ #299 T6/AC-5: doorFromEnv verlangt eine Liste oder „*“ und nennt nie einen Wert (0.55675ms)
+✔ #299 T9/AC-5: start() nimmt nur eine Liste oder eine offene Tür mit gültiger Grenze, sonst wirft es vor Pool und Port (0.4235ms)
+✔ AC-5: start() ohne Tür wirft, bevor ein Port geöffnet wird (0.103042ms)
+✔ AC-6: endSession beendet genau eine Sitzung, eine unbekannte ist false (164.87425ms)
+✔ AC-7: deleteAccount lässt in keiner Tabelle mit account_id eine Zeile zurück und rührt das andere Konto nicht an (161.112834ms)
+✔ AC-7: deleteAccount eines unbekannten oder schon gelöschten Kontos ändert nichts (79.707917ms)
+✔ AC-16: deleteAccount räumt eine Interaktion über jeden der drei Payload-Pfade einzeln und lässt die des anderen Kontos stehen (144.309875ms)
+2026-12-14T17:55:47.004Z listening
+2026-12-14T17:55:47.158Z migrated
+✔ #310-T1: ein gesperrtes Konto bekommt auf jedem Weg unter /app/ 403 ohne Körper (189.4815ms)
+2026-12-14T17:55:47.191Z listening
+2026-12-14T17:55:47.351Z migrated
+✔ #310-T2: die Sperre schreibt und liefert nichts; ein freies Konto merkt nichts, eine unbekannte Sitzung bleibt 401 (214.027042ms)
+✔ #310-T4: admit weist ein gesperrtes Konto ab, bei offener Tür und bei einer Liste (137.18675ms)
+2026-12-14T17:55:47.543Z listening
+2026-12-14T17:55:47.711Z migrated
+2026-12-14T17:55:47.728Z apple revoke skipped
+✔ #310-T5: Abmelden und Konto löschen gelingen trotz Sperre (196.715209ms)
+2026-12-14T17:55:47.739Z listening
+2026-12-14T17:55:47.912Z migrated
+✔ #310-T6: nach der Freigabe gilt dieselbe Sitzung sofort wieder (186.259709ms)
+2026-12-14T17:55:47.925Z listening
+2026-12-14T17:55:48.056Z migrated
+2026-12-14T17:55:48.064Z listening
+2026-12-14T17:55:48.191Z migrated
+✔ #310-T7: Tür wieder als Liste: Sitzungen bleiben, erst der Befehl des Runbooks sperrt alle anderen (279.367208ms)
+✔ #310-T8: nach Migration 007 sind bestehende Konten frei (201.333208ms)
+✔ Türen im Betrieb: Prozess nach Migration -> /mcp (POST, GET) und /app/ping ohne Anmeldung 401 (452.047833ms)
+✔ #299 T9/AC-5: mit der offenen Tür läuft der Prozess an der Türprüfung vorbei, jeder Weg bleibt ohne Anmeldung 401 (531.3465ms)
+✔ #314-T11/AC-11: nur OAUTH_COOKIE_KEYS gesetzt -> Exit 1 und „oauth config invalid: OAUTH_SIGNING_JWK“ ohne Wert (266.371ms)
+✔ #314-T11/AC-11: nur OAUTH_SIGNING_JWK gesetzt -> Exit 1 und „oauth config invalid: OAUTH_COOKIE_KEYS“ ohne Wert (281.142042ms)
+2026-12-14T17:55:47.440Z listening
+2026-12-14T17:55:47.592Z migrated
+✔ #314-T1/AC-1: ein Host mit / ? # Leerzeichen @ oder [ ergibt 400 mit no-store und connection: close, keine Route läuft (175.786584ms)
+2026-12-14T17:55:47.610Z listening
+2026-12-14T17:55:47.787Z migrated
+✔ #314-T2/AC-2: eine HTTP/1.1-Anfrage ohne Host ergibt 400 mit no-store (185.728084ms)
+2026-12-14T17:55:47.795Z listening
+2026-12-14T17:55:47.970Z migrated
+✔ #314-T3/AC-3: gültige Hosts (Name, IPv4, [IPv6], Großbuchstaben, je mit Port) werden nicht abgewiesen (190.267083ms)
+2026-12-14T17:55:47.985Z listening
+2026-12-14T17:55:48.125Z migrated
+✔ #314-T4/AC-4: Aussteller-Wege mit kaputtem Host beantwortet die Brücke mit 400, bevor der Aussteller läuft (149.405209ms)
+2026-12-14T17:55:48.135Z listening
+2026-12-14T17:55:48.221Z migrated
+✔ #314-T5/AC-5: TRACK und kleingeschriebene Methoden ergeben 400 mit no-store, connection: close und leerem Körper (96.336709ms)
+2026-12-14T17:55:48.232Z listening
+2026-12-14T17:55:48.347Z migrated
+✔ #314-T6/AC-6: ein Kopf über der Grenze von Node ergibt 431 mit no-store (123.338791ms)
+2026-12-14T17:55:48.356Z listening
+2026-12-14T17:55:48.463Z migrated
+✔ #314-T7/AC-7: CONNECT ergibt 501 mit no-store, danach schließt der Dienst (118.883291ms)
+2026-12-14T17:55:48.477Z listening
+2026-12-14T17:55:48.579Z migrated
+✔ #314-T8/AC-8: ein Abbruch mitten im Kopf bringt den Dienst nicht zu Fall (569.964417ms)
+2026-12-14T17:55:49.044Z listening
+2026-12-14T17:55:49.435Z migrated
+✔ #314-T9/AC-9: 404, /health, Metadaten der Ressource und Discovery tragen no-store (401.495666ms)
+2026-12-14T17:55:49.443Z listening
+2026-12-14T17:55:49.444Z migrate failed, retrying (1/40)
+✔ #314-T9/AC-9: vor der Migration tragen 503 von gated, /health und der Aussteller no-store (2.533875ms)
+2026-12-14T17:55:49.447Z listening
+2026-12-14T17:55:49.904Z migrated
+✔ #314-T10/AC-10: TRACE mit gültigem Host bleibt 501 mit no-store (463.593167ms)
+2026-12-14T17:55:47.471Z listening
+2026-12-14T17:55:47.642Z migrated
+✔ T1/AC-1: nach ready antwortet /health mit 200 und genau fünf Schlüsseln (194.036167ms)
+2026-12-14T17:55:47.660Z listening
+2026-12-14T17:55:47.668Z migrate failed, retrying (1/20)
+2026-12-14T17:55:47.720Z migrate failed, retrying (2/20)
+2026-12-14T17:55:47.771Z migrate failed, retrying (3/20)
+2026-12-14T17:55:47.824Z migrate failed, retrying (4/20)
+2026-12-14T17:55:47.876Z migrate failed, retrying (5/20)
+2026-12-14T17:55:47.927Z migrate failed, retrying (6/20)
+2026-12-14T17:55:47.979Z migrate failed, retrying (7/20)
+2026-12-14T17:55:48.030Z migrate failed, retrying (8/20)
+2026-12-14T17:55:48.082Z migrate failed, retrying (9/20)
+2026-12-14T17:55:48.134Z migrate failed, retrying (10/20)
+2026-12-14T17:55:48.186Z migrate failed, retrying (11/20)
+2026-12-14T17:55:48.238Z migrate failed, retrying (12/20)
+2026-12-14T17:55:48.290Z migrate failed, retrying (13/20)
+2026-12-14T17:55:48.342Z migrate failed, retrying (14/20)
+2026-12-14T17:55:48.394Z migrate failed, retrying (15/20)
+2026-12-14T17:55:48.445Z migrate failed, retrying (16/20)
+2026-12-14T17:55:48.499Z migrate failed, retrying (17/20)
+2026-12-14T17:55:48.550Z migrate failed, retrying (18/20)
+2026-12-14T17:55:48.603Z migrate failed, retrying (19/20)
+✔ T1/AC-1: ohne Datenbank antwortet /health 503 ohne Verbindungsdaten, ready scheitert, close wirft nicht (999.741ms)
+2026-12-14T17:55:48.666Z listening
+2026-12-14T17:55:48.763Z migrated
+✔ AC-1: ein unbekannter Pfad antwortet 404 ohne Text und zählt im nächsten /health (112.448333ms)
+2026-12-14T17:55:48.775Z listening
+2026-12-14T17:55:48.916Z migrated
+✔ AC-1: beendete Pool-Verbindungen lassen den Prozess leben, /health erholt sich binnen 5 s ohne Fehlertext im Log (256.307416ms)
+2026-12-14T17:55:49.031Z listening
+2026-12-14T17:55:49.422Z migrated
+✔ AC-1: close beendet Server und Pool, ein zweites close wirft nicht, Keep-Alive hält es nicht auf (401.191458ms)
+✔ AC-1: ErrorWindow schlägt nur über der Hälfte von mindestens 20 Antworten an und vergisst nach fünf Minuten (0.176666ms)
+2026-12-14T17:55:49.433Z listening
+2026-12-14T17:55:49.869Z migrated
+✔ D4: ohne oauth.publicUrl ist /mcp 401, der Metadatenpfad 404, der Aussteller 503 und /health 200 (448.954416ms)
+✔ AC-10: initialize liefert die Anleitung aus anleitung.ts, höchstens 2048 Bytes (191.778667ms)
+✔ AC-11: die Anleitung nennt nur vorhandene Werkzeuge, und zwar alle (169.425083ms)
+✔ AC-11: die Anleitung enthält die Grundregeln und den Hinweis auf fremde Texte (0.1995ms)
+✔ D6 AC-15: die Anleitung beschreibt das Eintragen: erwarteter Stand, stale, duplicate, expired; „noch nicht möglich“ ist entfernt (0.044959ms)
+✔ #311-T12: die Anleitung nennt eine gekürzte Liste unvollständig, höchstens 2048 Bytes (0.055958ms)
+✔ #377-T3: die Anleitung nennt außer addedByClaude keinen Assistentennamen (0.062208ms)
+✔ AC-1: die Werkzeugliste nennt die vier Lesewerkzeuge, jedes schreibgeschützt (die Werkzeuge aus D6 prüft mcp-write.test.ts) (232.810292ms)
+✔ AC-2: overview aus dem Vertragsbeispiel (156.123125ms)
+✔ AC-3: list_items wählt nach Laden (Name oder Kennung), ohne Laden und mit Erledigten (153.458958ms)
+✔ AC-4: search_items sucht im Namen ohne Groß-/Kleinschreibung und Akzente, due_soon in der Reihenfolge der Abschrift (140.145542ms)
+✔ AC-5: jede Antwort trägt generatedAt, die Uhr des Dienstes und das Alter in Stunden (150.776167ms)
+✔ AC-6: ohne Abschrift der Hinweis, Restock zu öffnen; eine leere Abschrift ist etwas anderes (113.029709ms)
+✔ AC-7: Ablehnungen mit festem Satz, Formfehler ohne Daten (135.001125ms)
+✔ AC-8: fremde Texte kommen nur als JSON-Werte zurück, Ablehnungen spiegeln nichts (149.972083ms)
+✔ AC-9: Listen enden nach 200 Zeilen und nennen die Gesamtzahl (498.668542ms)
+✔ AC-13: ohne Konto im geprüften Token lehnt jedes Werkzeug ab, ohne die Datenbank zu fragen (8.023916ms)
+✔ Datenbankfehler: fester Satz, nichts vom Fehlertext (1.796958ms)
+✔ AC-14: der nächste Aufruf zeigt die ersetzte Abschrift; gleichzeitige Aufrufe zweier Konten vermischen nichts (464.106875ms)
+✔ AC-8: auch ein Formfehler der Argumente gibt keinen Wert zurück (145.285792ms)
+✔ #311-T9: fehlt etwas, nennen overview, list_items und due_soon truncated und die wahre Gesamtzahl (170.196834ms)
+✔ #311-T10: ohne Laden und bei der Suche ist die fehlende Zahl unbekannt: total bleibt, truncated ist wahr (172.095375ms)
+✔ #311-T11, T13: nennt openCount die Zahl in items (auch die alte App), bleibt alles wie bisher (218.187083ms)
+2026-12-14T17:55:47.978Z listening
+2026-12-14T17:55:48.106Z migrated
+✔ AC-12: eine MCP-Sitzung über HTTP von der Werkzeugliste bis zum Ergebnis, zwei Konten sehen nur das eigene (232.669167ms)
+2026-12-14T17:55:48.207Z listening
+2026-12-14T17:55:48.301Z migrated
+✔ AC-12: ohne Token und mit falschem Token 401 ohne MCP-Körper, auch für tools/list und tools/call (125.398166ms)
+2026-12-14T17:55:48.332Z listening
+2026-12-14T17:55:48.446Z migrated
+✔ D6 Kette: add_items über /mcp, Abholen und Ergebnis über die App-Wege, get_order_result zeigt done; das zweite Konto bleibt außen vor (164.446458ms)
+✔ AC-5: die Werkzeugliste nennt genau zehn Werkzeuge; fünf schreiben, keines ist zerstörend (179.215458ms)
+✔ AC-6: jedes Schreibwerkzeug speichert genau den Auftrag seines Vertragsbeispiels und antwortet mit Kennung und pending (109.730042ms)
+✔ AC-6: Kennungen in Kleinbuchstaben werden angenommen und groß gespeichert (131.0045ms)
+✔ AC-7: was die Form des Vertrags verletzt, ergibt den festen Satz und speichert nichts (137.934666ms)
+✔ AC-7: ein unbekanntes Argument oder ein falscher Typ wird abgewiesen, ohne zu speichern (155.922834ms)
+✔ AC-7: ohne Konto im Token speichert kein Werkzeug (147.189333ms)
+✔ AC-8: get_order_result zeigt pending, dann done mit den Zeilen; der Text des Auftrags steht nie in der Antwort (438.18275ms)
+✔ AC-8: rejected nennt Grund und Artikel; done eines einzelnen Artikels nennt ihn (476.895875ms)
+✔ AC-8: eine unbekannte Kennung und ein Text, der keine UUID ist, ergeben denselben festen Satz (141.75325ms)
+✔ AC-9: nach 7 Tagen ohne Ergebnis meldet get_order_result expired, vorher pending; ein Ergebnis bleibt (141.405333ms)
+✔ AC-12: ein zweites Konto sieht den Auftrag nicht, und kein Aufruf legt eine Zeile für das andere Konto an (153.412167ms)
+✔ AC-13: ein Waker, der scheitert oder hängt, ändert weder Antwort noch Auftrag (556.578709ms)
+✔ AC-17: ein Datenbankfehler ergibt den festen Satz und eine feste Logzeile ohne Inhalt (118.613083ms)
+✔ AC-1: applies migrations in number order and returns their names in that order (91.654ms)
+✔ AC-2: a second run applies nothing, a new file alone is applied (334.31675ms)
+✔ AC-3: a broken migration rolls back completely and rethrows the Postgres error (112.074041ms)
+✔ AC-4: a gap in the numbers is refused before anything is applied (15.957ms)
+✔ AC-4: a duplicate number is refused before anything is applied (13.342083ms)
+✔ AC-4: a misnamed .sql file is refused before anything is applied, README.md is ignored (13.828625ms)
+✔ AC-4: a README.md beside the migrations does not disturb the run (135.187542ms)
+✔ AC-4: number 000 is refused as invalid, not as a duplicate (6.389792ms)
+✔ AC-2: two runs at once apply every migration exactly once (S3) (423.113959ms)
+✔ AC-2: three runs at once apply every migration exactly once (S3) (466.074458ms)
+✔ AC-3: after a failed run the lock is free and a repaired run finishes (S3) (443.910084ms)
+✔ AC-3: a failed ROLLBACK keeps the original error, discards the connection and skips the unlock (S3) (1.0865ms)
+✔ AC-4: a gap is refused without ever connecting to the database (S3) (0.813292ms)
+✔ AC-5: without DATABASE_URL the test run fails and names the variable (231.051125ms)
+✔ oauth-adapter: upsert und find (136.151125ms)
+✔ oauth-adapter: unbekannt und modelle getrennt (134.207042ms)
+✔ oauth-adapter: find by uid (112.468583ms)
+✔ oauth-adapter: destroy (125.571417ms)
+✔ oauth-adapter: revoke by grant id (158.240959ms)
+✔ oauth-adapter: ids nur als hash (438.655833ms)
+✔ oauth-adapter: abgelaufenes verborgen (460.180792ms)
+✔ oauth-adapter: ohne ablauf bleibt (149.927167ms)
+✔ oauth-adapter: consume einmal (173.127959ms)
+✔ oauth-adapter: zwei gleichzeitige consume (167.960792ms)
+✔ oauth-adapter: replay detection atomar (184.474667ms)
+✔ oauth-adapter: find by user code nicht unterstuetzt (0.355292ms)
+✔ oauth-adapter: aufraeumen hoechstens alle 10 minuten (175.896709ms)
+✔ oauth-adapter: unbekanntes konto wirft (149.3295ms)
+✔ oauth-adapter: nichts im log (124.705208ms)
+✔ protokoll: pruefer laesst nur feste ereignisse durch (0.45975ms)
+2026-12-14T17:55:48.733Z listening
+2026-12-14T17:55:48.868Z migrated
+✔ hinweg: login leitet mit allen parametern zu apple (163.087667ms)
+2026-12-14T17:55:48.888Z listening
+2026-12-14T17:55:49.318Z migrated
+✔ hinweg: zustand gehasht, mit ablauf, einmal einlösbar (444.394917ms)
+2026-12-14T17:55:49.332Z listening
+2026-12-14T17:55:49.794Z migrated
+2026-12-14T17:55:49.801Z oauth interaction refused
+✔ hinweg: ttl folgt der restlaufzeit (476.5365ms)
+2026-12-14T17:55:49.810Z listening
+2026-12-14T17:55:49.941Z migrated
+✔ hinweg: state und nonce je versuch verschieden (147.441375ms)
+2026-12-14T17:55:49.956Z listening
+2026-12-14T17:55:50.089Z migrated
+✔ hinweg: consent bleibt feste 501 (155.722667ms)
+2026-12-14T17:55:50.113Z listening
+2026-12-14T17:55:50.253Z migrated
+2026-12-14T17:55:50.262Z listening
+2026-12-14T17:55:50.431Z migrated
+✔ hinweg: ohne apple-konfiguration oder web-id feste 501 (339.130375ms)
+2026-12-14T17:55:50.452Z listening
+2026-12-14T17:55:50.612Z migrated
+2026-12-14T17:55:50.616Z oauth interaction refused
+2026-12-14T17:55:50.617Z oauth interaction refused
+2026-12-14T17:55:50.618Z oauth interaction refused
+✔ hinweg: ohne passendes cookie feste 400 (178.307542ms)
+2026-12-14T17:55:50.631Z listening
+2026-12-14T17:55:50.772Z migrated
+✔ hinweg: ablagefehler ergibt 400 ohne weiterleitung (154.891084ms)
+2026-12-14T17:55:50.785Z listening
+2026-12-14T17:55:50.897Z migrated
+✔ hinweg: protokoll ohne werte (127.998625ms)
+2026-12-14T17:55:50.913Z listening
+2026-12-14T17:55:51.011Z migrated
+2026-12-14T17:55:51.085Z oauth error
+2026-12-14T17:55:51.086Z oauth error
+2026-12-14T17:55:51.086Z oauth error
+2026-12-14T17:55:51.086Z oauth error
+2026-12-14T17:55:51.087Z oauth error
+2026-12-14T17:55:51.087Z oauth error
+2026-12-14T17:55:51.088Z oauth error
+2026-12-14T17:55:51.088Z oauth error
+2026-12-14T17:55:51.088Z oauth error
+2026-12-14T17:55:51.089Z oauth error
+2026-12-14T17:55:51.089Z oauth error
+2026-12-14T17:55:51.089Z oauth error
+2026-12-14T17:55:51.090Z oauth error
+2026-12-14T17:55:51.090Z oauth error
+2026-12-14T17:55:51.090Z oauth error
+2026-12-14T17:55:51.091Z oauth error
+2026-12-14T17:55:51.091Z oauth error
+2026-12-14T17:55:51.091Z oauth error
+2026-12-14T17:55:51.091Z oauth error
+2026-12-14T17:55:51.092Z oauth error
+2026-12-14T17:55:51.092Z oauth error
+2026-12-14T17:55:51.092Z oauth error
+2026-12-14T17:55:51.092Z oauth error
+2026-12-14T17:55:51.093Z oauth error
+2026-12-14T17:55:51.093Z oauth error
+✔ hinweg: fehlerfenster unberuehrt (191.379958ms)
+2026-12-14T17:55:51.106Z listening
+2026-12-14T17:55:51.145Z migrated
+✔ einhaengen: gesetzte interaktion hat vorrang (58.300708ms)
+2026-12-14T17:55:51.163Z listening
+2026-12-14T17:55:51.244Z migrated
+✔ einhaengen: eine jwks-instanz je start (110.744375ms)
+2026-12-14T17:55:48.721Z listening
+2026-12-14T17:55:48.836Z migrated
+✔ oauth-provider: metadaten unter beiden pfaden (141.174ms)
+✔ oauth-provider: voller durchlauf bis initialize (177.284375ms)
+2026-12-14T17:55:49.029Z listening
+2026-12-14T17:55:49.409Z migrated
+✔ oauth-provider: code nur einmal (413.61675ms)
+2026-12-14T17:55:49.442Z listening
+2026-12-14T17:55:49.892Z migrated
+✔ oauth-provider: ohne pkce abgelehnt (461.223083ms)
+2026-12-14T17:55:49.904Z listening
+2026-12-14T17:55:50.038Z migrated
+✔ oauth-provider: cimd und resource streng (167.788209ms)
+2026-12-14T17:55:50.074Z listening
+2026-12-14T17:55:50.224Z migrated
+2026-12-14T17:55:50.257Z oauth server error
+2026-12-14T17:55:50.261Z oauth server error
+2026-12-14T17:55:50.264Z oauth server error
+2026-12-14T17:55:50.267Z oauth server error
+2026-12-14T17:55:50.269Z oauth server error
+2026-12-14T17:55:50.271Z oauth server error
+2026-12-14T17:55:50.274Z oauth server error
+2026-12-14T17:55:50.276Z oauth server error
+2026-12-14T17:55:50.279Z oauth server error
+2026-12-14T17:55:50.282Z oauth server error
+2026-12-14T17:55:50.284Z oauth server error
+2026-12-14T17:55:50.287Z oauth server error
+2026-12-14T17:55:50.296Z oauth server error
+2026-12-14T17:55:50.299Z oauth server error
+2026-12-14T17:55:50.302Z oauth server error
+2026-12-14T17:55:50.305Z oauth server error
+2026-12-14T17:55:50.308Z oauth server error
+2026-12-14T17:55:50.310Z oauth server error
+2026-12-14T17:55:50.312Z oauth server error
+2026-12-14T17:55:50.315Z oauth server error
+✔ oauth-provider: vor bridge und im fehlerfenster (253.607708ms)
+2026-12-14T17:55:50.326Z listening
+2026-12-14T17:55:50.505Z migrated
+✔ oauth-provider: refresh rotiert, altes invalid_grant (228.021042ms)
+2026-12-14T17:55:50.554Z listening
+2026-12-14T17:55:50.683Z migrated
+✔ oauth-provider: verifizierer streng (222.366458ms)
+2026-12-14T17:55:50.776Z listening
+2026-12-14T17:55:50.871Z migrated
+✔ oauth-provider: app-sitzung an mcp weiter 401 (109.371541ms)
+2026-12-14T17:55:50.886Z listening
+2026-12-14T17:55:50.995Z migrated
+✔ oauth-provider: produkt-interaction meldet niemanden an (124.356292ms)
+✔ oauth-provider: dev interactions aus (101.78175ms)
+✔ oauth-provider: schluessel aus der umgebung (48.299375ms)
+2026-12-14T17:55:51.160Z listening
+2026-12-14T17:55:51.227Z migrated
+2026-12-14T17:55:51.245Z listening
+2026-12-14T17:55:51.297Z migrated
+2026-12-14T17:55:51.308Z listening
+✔ oauth-provider: ohne schluessel 503 und mcp bleibt zu (149.994459ms)
+2026-12-14T17:55:51.328Z migrated
+✔ oauth-provider: 503 vor migrate (40.248042ms)
+✔ oauth-provider: nichts im log, auch nicht beim fk fehler (51.873834ms)
+✔ oauth-provider: abhaengigkeit exakt gepinnt (0.700083ms)
+2026-12-14T17:55:51.403Z listening
+2026-12-14T17:55:51.424Z migrated
+✔ #310-T3: gesperrtes konto: /mcp 401 und erneuern invalid_grant, nach der freigabe gilt beides wieder (52.631584ms)
+2026-12-14T17:55:48.708Z listening
+2026-12-14T17:55:48.794Z migrated
+✔ oauth-resource: metadaten dokument (128.880084ms)
+2026-12-14T17:55:48.833Z listening
+2026-12-14T17:55:48.962Z migrated
+✔ oauth-resource: metadaten nur get (139.446791ms)
+2026-12-14T17:55:48.970Z listening
+2026-12-14T17:55:48.972Z migrate failed, retrying (1/20)
+2026-12-14T17:55:49.024Z migrate failed, retrying (2/20)
+2026-12-14T17:55:49.076Z migrate failed, retrying (3/20)
+2026-12-14T17:55:49.130Z migrate failed, retrying (4/20)
+2026-12-14T17:55:49.182Z migrate failed, retrying (5/20)
+2026-12-14T17:55:49.233Z migrate failed, retrying (6/20)
+2026-12-14T17:55:49.285Z migrate failed, retrying (7/20)
+2026-12-14T17:55:49.337Z migrate failed, retrying (8/20)
+2026-12-14T17:55:49.389Z migrate failed, retrying (9/20)
+2026-12-14T17:55:49.440Z migrate failed, retrying (10/20)
+2026-12-14T17:55:49.492Z migrate failed, retrying (11/20)
+2026-12-14T17:55:49.543Z migrate failed, retrying (12/20)
+2026-12-14T17:55:49.595Z migrate failed, retrying (13/20)
+2026-12-14T17:55:49.647Z migrate failed, retrying (14/20)
+2026-12-14T17:55:49.700Z migrate failed, retrying (15/20)
+2026-12-14T17:55:49.752Z migrate failed, retrying (16/20)
+2026-12-14T17:55:49.803Z migrate failed, retrying (17/20)
+2026-12-14T17:55:49.855Z migrate failed, retrying (18/20)
+2026-12-14T17:55:49.907Z migrate failed, retrying (19/20)
+2026-12-14T17:55:49.961Z listening
+2026-12-14T17:55:50.107Z migrated
+✔ oauth-resource: metadaten vor migrate (1145.048541ms)
+2026-12-14T17:55:50.120Z listening
+2026-12-14T17:55:50.269Z migrated
+✔ oauth-resource: mcp ohne token 401 (160.698333ms)
+2026-12-14T17:55:50.278Z listening
+2026-12-14T17:55:50.450Z migrated
+✔ oauth-resource: ablehnungstabelle (184.426667ms)
+✔ oauth-resource: verifizierer wirft 500 (181.761542ms)
+2026-12-14T17:55:50.645Z listening
+2026-12-14T17:55:50.789Z migrated
+2026-12-14T17:55:50.798Z listening
+2026-12-14T17:55:50.912Z migrated
+✔ oauth-resource: app-sitzung abgelehnt (280.12275ms)
+2026-12-14T17:55:50.922Z listening
+2026-12-14T17:55:50.924Z migrate failed, retrying (1/20)
+2026-12-14T17:55:50.976Z migrate failed, retrying (2/20)
+2026-12-14T17:55:51.031Z migrate failed, retrying (3/20)
+2026-12-14T17:55:51.083Z migrate failed, retrying (4/20)
+2026-12-14T17:55:51.134Z migrate failed, retrying (5/20)
+2026-12-14T17:55:51.186Z migrate failed, retrying (6/20)
+2026-12-14T17:55:51.238Z migrate failed, retrying (7/20)
+2026-12-14T17:55:51.290Z migrate failed, retrying (8/20)
+2026-12-14T17:55:51.342Z migrate failed, retrying (9/20)
+2026-12-14T17:55:51.393Z migrate failed, retrying (10/20)
+2026-12-14T17:55:51.443Z migrate failed, retrying (11/20)
+2026-12-14T17:55:51.494Z migrate failed, retrying (12/20)
+2026-12-14T17:55:51.545Z migrate failed, retrying (13/20)
+2026-12-14T17:55:51.597Z migrate failed, retrying (14/20)
+2026-12-14T17:55:51.648Z migrate failed, retrying (15/20)
+2026-12-14T17:55:51.700Z migrate failed, retrying (16/20)
+2026-12-14T17:55:51.752Z migrate failed, retrying (17/20)
+2026-12-14T17:55:51.803Z migrate failed, retrying (18/20)
+2026-12-14T17:55:51.855Z migrate failed, retrying (19/20)
+2026-12-14T17:55:51.908Z listening
+2026-12-14T17:55:51.933Z migrated
+✔ oauth-resource: mcp vor migrate 503 (1016.188583ms)
+2026-12-14T17:55:51.940Z listening
+2026-12-14T17:55:51.953Z migrated
+✔ oauth-resource: ressource folgt public url (29.125875ms)
+2026-12-14T17:55:51.969Z listening
+2026-12-14T17:55:51.982Z migrated
+✔ oauth-resource: nicht ueberschreibbar (19.058625ms)
+✔ oauth-resource: grenze (0.182541ms)
+2026-12-14T17:55:48.828Z listening
+2026-12-14T17:55:48.940Z migrated
+✔ rueckweg: erfolg ergibt 303 auf finish mit ticket und legt konto an (145.398833ms)
+2026-12-14T17:55:48.967Z listening
+2026-12-14T17:55:49.368Z migrated
+✔ rueckweg: ticket gehasht, gebunden, 60 sekunden, einmalig (427.290542ms)
+2026-12-14T17:55:49.394Z listening
+2026-12-14T17:55:49.833Z migrated
+2026-12-14T17:55:49.841Z oauth return refused
+✔ rueckweg: replay desselben state wird abgelehnt (454.731375ms)
+2026-12-14T17:55:49.849Z listening
+2026-12-14T17:55:49.979Z migrated
+2026-12-14T17:55:49.987Z oauth return refused
+2026-12-14T17:55:49.988Z oauth return refused
+2026-12-14T17:55:49.990Z oauth return refused
+✔ rueckweg: unbekanntes fremdes oder abgelaufenes state wird abgelehnt (152.317958ms)
+2026-12-14T17:55:50.002Z listening
+2026-12-14T17:55:50.157Z migrated
+2026-12-14T17:55:50.164Z oauth return refused
+✔ rueckweg: uebergroesse wird beim lesen gezaehlt abgelehnt (173.545084ms)
+2026-12-14T17:55:50.175Z listening
+2026-12-14T17:55:50.333Z migrated
+✔ rueckweg: falsche methode und falscher inhaltstyp (177.420625ms)
+2026-12-14T17:55:50.352Z listening
+2026-12-14T17:55:50.542Z migrated
+2026-12-14T17:55:50.552Z oauth return refused
+2026-12-14T17:55:50.552Z oauth return refused
+2026-12-14T17:55:50.553Z oauth return refused
+2026-12-14T17:55:50.553Z oauth return refused
+2026-12-14T17:55:50.553Z oauth return refused
+2026-12-14T17:55:50.553Z oauth return refused
+2026-12-14T17:55:50.554Z oauth return refused
+2026-12-14T17:55:50.554Z oauth return refused
+✔ rueckweg: fehlende und doppelte felder ergeben 400 (214.856958ms)
+2026-12-14T17:55:50.568Z listening
+2026-12-14T17:55:50.699Z migrated
+✔ rueckweg: feld user wird ignoriert (161.136ms)
+2026-12-14T17:55:50.729Z listening
+2026-12-14T17:55:50.832Z migrated
+✔ rueckweg: apple-fehler ergibt ticket access_denied (121.815417ms)
+2026-12-14T17:55:50.851Z listening
+2026-12-14T17:55:50.951Z migrated
+✔ rueckweg: abgelehnte einloesung ergibt access_denied (131.487041ms)
+2026-12-14T17:55:50.983Z listening
+2026-12-14T17:55:51.073Z migrated
+✔ rueckweg: ungueltiges identity-token ergibt access_denied (147.286167ms)
+2026-12-14T17:55:51.129Z listening
+2026-12-14T17:55:51.192Z migrated
+✔ rueckweg: apple nicht erreichbar ergibt temporarily_unavailable (88.844625ms)
+2026-12-14T17:55:51.220Z listening
+2026-12-14T17:55:51.277Z migrated
+✔ rueckweg: geloeschtes konto ergibt 400 und raeumt tickets mit ab (94.684667ms)
+2026-12-14T17:55:51.314Z listening
+2026-12-14T17:55:51.341Z migrated
+✔ rueckweg: web-token wird verschluesselt mit webClientId abgelegt (45.946375ms)
+2026-12-14T17:55:51.358Z listening
+2026-12-14T17:55:51.394Z migrated
+✔ rueckweg: app-zeile desselben kontos bleibt neben der web-zeile (56.203084ms)
+2026-12-14T17:55:51.415Z listening
+2026-12-14T17:55:51.436Z migrated
+✔ rueckweg: zweite anmeldung ersetzt die web-zeile (43.330917ms)
+2026-12-14T17:55:51.459Z listening
+2026-12-14T17:55:51.481Z migrated
+2026-12-14T17:55:51.491Z account refused
+✔ rueckweg: fremde sub ergibt access_denied ohne konto und ohne token (41.1685ms)
+2026-12-14T17:55:51.499Z listening
+2026-12-14T17:55:51.513Z migrated
+✔ rueckweg: fremde sub auf der liste kommt bis zum ticket mit konto und web-token (32.140875ms)
+2026-12-14T17:55:51.531Z listening
+2026-12-14T17:55:51.546Z migrated
+2026-12-14T17:55:51.556Z account refused
+✔ rueckweg: offene tuer, an der grenze access_denied ohne konto und ohne token (32.72675ms)
+2026-12-14T17:55:51.564Z listening
+2026-12-14T17:55:51.577Z migrated
+✔ rueckweg: konto beim ablegen geloescht ergibt access_denied ohne konto-id (31.362958ms)
+2026-12-14T17:55:51.596Z listening
+2026-12-14T17:55:51.609Z migrated
+✔ rueckweg: datenbankfehler beim ablegen ergibt feste 400 ohne ticket (27.685417ms)
+2026-12-14T17:55:51.623Z listening
+2026-12-14T17:55:51.639Z migrated
+✔ rueckweg: loeschen widerruft das abgelegte web-token mit der web-id (39.662791ms)
+2026-12-14T17:55:51.663Z listening
+2026-12-14T17:55:51.679Z migrated
+2026-12-14T17:55:51.685Z listening
+2026-12-14T17:55:51.701Z migrated
+2026-12-14T17:55:51.707Z listening
+2026-12-14T17:55:51.720Z migrated
+2026-12-14T17:55:51.725Z listening
+2026-12-14T17:55:51.737Z migrated
+✔ rueckweg: ohne rueckweg und bei fremden pfaden 404 des ausstellers (95.07625ms)
+2026-12-14T17:55:51.759Z listening
+2026-12-14T17:55:51.772Z migrated
+✔ finish: erfolg legt sitzung des kontos an und endet bei der zustimmung (31.005959ms)
+2026-12-14T17:55:51.789Z listening
+2026-12-14T17:55:51.801Z migrated
+✔ zustimmung: die seite nennt den client, sagt was geht und was nicht, und hat die schutzkoepfe (28.351209ms)
+2026-12-14T17:55:51.818Z listening
+2026-12-14T17:55:51.830Z migrated
+✔ zustimmung: nennt den host der client_id, nie den selbst gewaehlten client_name (26.851959ms)
+2026-12-14T17:55:51.845Z listening
+2026-12-14T17:55:51.858Z migrated
+✔ zustimmung: zulassen erteilt das recht und fuehrt mit code zu claude zurueck (33.055875ms)
+2026-12-14T17:55:51.878Z listening
+2026-12-14T17:55:51.891Z migrated
+✔ zustimmung: ablehnen endet mit access_denied ohne recht und ohne code (29.671459ms)
+2026-12-14T17:55:51.907Z listening
+2026-12-14T17:55:51.921Z migrated
+2026-12-14T17:55:51.937Z oauth interaction refused
+2026-12-14T17:55:51.938Z oauth interaction refused
+2026-12-14T17:55:51.938Z oauth interaction refused
+2026-12-14T17:55:51.939Z oauth interaction refused
+2026-12-14T17:55:51.939Z oauth interaction refused
+2026-12-14T17:55:51.939Z oauth interaction refused
+2026-12-14T17:55:51.940Z oauth interaction refused
+2026-12-14T17:55:51.940Z oauth interaction refused
+✔ zustimmung: fremder oder fehlender origin, get, fremder cookie und fremde uid ergeben nichts (40.861458ms)
+2026-12-14T17:55:51.948Z listening
+2026-12-14T17:55:51.963Z migrated
+2026-12-14T17:55:51.970Z oauth interaction refused
+2026-12-14T17:55:51.970Z oauth interaction refused
+✔ zustimmung: confirm und abort gelten nur im prompt consent (28.577292ms)
+2026-12-14T17:55:51.977Z listening
+2026-12-14T17:55:51.991Z migrated
+✔ zustimmung: abgeschaltet sind userinfo und die abmeldeseite, jwks und token-weg bleiben (21.863333ms)
+2026-12-14T17:55:51.999Z listening
+2026-12-14T17:55:52.010Z migrated
+✔ finish: fehler-tickets enden als oauth-fehler beim client ohne beschreibung (30.979042ms)
+2026-12-14T17:55:52.030Z listening
+2026-12-14T17:55:52.041Z migrated
+2026-12-14T17:55:52.052Z oauth interaction refused
+2026-12-14T17:55:52.052Z oauth interaction refused
+2026-12-14T17:55:52.053Z oauth interaction refused
+✔ finish: ohne cookie und mit fremdem cookie 400 und ticket bleibt (30.907041ms)
+2026-12-14T17:55:52.060Z listening
+2026-12-14T17:55:52.072Z migrated
+2026-12-14T17:55:52.081Z oauth interaction refused
+2026-12-14T17:55:52.081Z oauth interaction refused
+✔ finish: ticket einer anderen interaktion 400 und ticket bleibt (29.296958ms)
+2026-12-14T17:55:52.090Z listening
+2026-12-14T17:55:52.104Z migrated
+2026-12-14T17:55:52.114Z oauth interaction refused
+2026-12-14T17:55:52.119Z oauth interaction refused
+2026-12-14T17:55:52.123Z oauth interaction refused
+2026-12-14T17:55:52.125Z oauth interaction refused
+✔ finish: replay abgelaufen unbekannt und fremdes modell 400 (41.775709ms)
+2026-12-14T17:55:52.132Z listening
+2026-12-14T17:55:52.143Z migrated
+2026-12-14T17:55:52.150Z oauth interaction refused
+2026-12-14T17:55:52.151Z oauth interaction refused
+2026-12-14T17:55:52.151Z oauth interaction refused
+2026-12-14T17:55:52.152Z oauth interaction refused
+✔ finish: ticket genau einmal und nicht leer (27.765167ms)
+2026-12-14T17:55:52.159Z listening
+2026-12-14T17:55:52.173Z migrated
+2026-12-14T17:55:52.180Z oauth interaction refused
+2026-12-14T17:55:52.181Z oauth interaction refused
+2026-12-14T17:55:52.182Z oauth interaction refused
+2026-12-14T17:55:52.183Z oauth interaction refused
+2026-12-14T17:55:52.184Z oauth interaction refused
+2026-12-14T17:55:52.185Z oauth interaction refused
+✔ finish: ticket in falscher form wird abgelehnt und nicht verbraucht (33.891208ms)
+2026-12-14T17:55:52.194Z listening
+2026-12-14T17:55:52.208Z migrated
+2026-12-14T17:55:52.215Z oauth interaction refused
+2026-12-14T17:55:52.216Z oauth interaction refused
+2026-12-14T17:55:52.216Z oauth interaction refused
+2026-12-14T17:55:52.217Z oauth interaction refused
+2026-12-14T17:55:52.217Z oauth interaction refused
+2026-12-14T17:55:52.218Z oauth interaction refused
+2026-12-14T17:55:52.218Z oauth interaction refused
+2026-12-14T17:55:52.219Z oauth interaction refused
+2026-12-14T17:55:52.224Z oauth interaction refused
+✔ finish: anderer pfadrest falsche methode und anderer prompt 400 (38.704875ms)
+2026-12-14T17:55:52.232Z listening
+2026-12-14T17:55:52.246Z migrated
+2026-12-14T17:55:52.256Z oauth interaction refused
+✔ finish: geloeschtes konto raeumt das ticket ab und ergibt 400 (31.426125ms)
+2026-12-14T17:55:52.264Z listening
+2026-12-14T17:55:52.277Z migrated
+✔ finish: speicherfehler 400 store failed ohne werte (44.048291ms)
+2026-12-14T17:55:52.308Z listening
+2026-12-14T17:55:52.329Z migrated
+2026-12-14T17:55:52.352Z oauth interaction refused
+2026-12-14T17:55:52.352Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.353Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.354Z oauth interaction refused
+2026-12-14T17:55:52.355Z oauth interaction refused
+2026-12-14T17:55:52.355Z oauth interaction refused
+2026-12-14T17:55:52.358Z listening
+2026-12-14T17:55:52.372Z migrated
+2026-12-14T17:55:52.372Z oauth error
+2026-12-14T17:55:52.372Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.373Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.374Z oauth error
+2026-12-14T17:55:52.375Z oauth error
+✔ finish: fehlerfenster zaehlt weder 400 noch 303 (78.468708ms)
+2026-12-14T17:55:52.386Z listening
+2026-12-14T17:55:52.398Z migrated
+2026-12-14T17:55:52.424Z oauth return refused
+2026-12-14T17:55:52.424Z oauth return refused
+2026-12-14T17:55:52.424Z oauth return refused
+2026-12-14T17:55:52.424Z oauth return refused
+2026-12-14T17:55:52.425Z oauth return refused
+2026-12-14T17:55:52.427Z listening
+2026-12-14T17:55:52.438Z migrated
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.439Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.440Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+2026-12-14T17:55:52.441Z oauth error
+✔ rueckweg: fehlerfenster zaehlt 5xx und nicht die 303 (65.322583ms)
+2026-12-14T17:55:52.451Z listening
+2026-12-14T17:55:52.462Z migrated
+✔ rueckweg: eine jwks-instanz je start fuer rueckweg und app-weg (27.576167ms)
+✔ rueckweg: protokoll nur feste ereignisse ohne werte (1.365459ms)
+✔ finish: protokoll nur feste ereignisse ohne werte (1.193041ms)
+✔ Konstanten: 10 Minuten bis zur Rückholung, 7 Tage bis zum Verfall (0.314292ms)
+✔ AC-3: ein Auftrag geht unverändert an genau ein Gerät, der älteste zuerst (117.564917ms)
+✔ AC-3: ein formungültiger Auftrag wird nicht gespeichert (425.89225ms)
+✔ AC-3: gleichzeitige Abrufe bekommen nie denselben Auftrag (473.497958ms)
+✔ AC-3: ohne Ergebnis geht der Auftrag nach 10 Minuten wieder hinaus, mit derselben Kennung, vorher nicht (139.945625ms)
+✔ AC-3: ein Auftrag mit Ergebnis geht nie wieder hinaus (172.799167ms)
+✔ AC-4: nur das haltende Gerät meldet; ein zweites Ergebnis ändert nichts (162.721417ms)
+✔ AC-4: ein formungültiges Ergebnis wird nicht gespeichert (185.154792ms)
+✔ AC-4: nach der Rückholung meldet das zweite Gerät, das erste wird abgewiesen (173.954917ms)
+✔ AC-4: die Gerätekennung gilt ohne Groß-/Kleinschreibung (155.789709ms)
+✔ AC-9: bis 7 Tage abholbar und pending, ab 7 Tagen expired und nie mehr abholbar (120.231709ms)
+✔ AC-9: ein Ergebnis hat Vorrang vor dem Verfall, auch wenn es nach 7 Tagen eintrifft (95.871375ms)
+✔ AC-12: zwei Konten sehen, holen und melden nur die eigenen Aufträge (80.083875ms)
+✔ AC-14: Konto löschen entfernt die Aufträge des Kontos samt Ergebnis, die des anderen bleiben (65.373042ms)
+✔ AC-2: jedes gültige Auftragsbeispiel besteht, jedes ungültige scheitert (3.817375ms)
+✔ AC-2: jedes gültige Ergebnisbeispiel besteht, jedes ungültige scheitert (0.729208ms)
+✔ AC-2: was kein Objekt ist, scheitert, ohne zu werfen (0.113291ms)
+✔ AC-2: Zusatzregeln des Auftrags: Kalenderzeitpunkt, U+0000, einzelnes Surrogat, doppelte Zeilenkennung (0.349917ms)
+✔ AC-2: Längen zählen Unicode-Zeichen: 200 Emoji sind eine gültige Zeile, 201 nicht (0.07325ms)
+✔ AC-2: Zusatzregeln des Ergebnisses: doppelte lineID, added ohne itemID, invalid mit itemID, lines zusammen mit itemID (0.121333ms)
+2026-12-14T17:55:50.165Z listening
+2026-12-14T17:55:50.318Z migrated
+✔ T4/AC-6: mit gültiger Sitzung 204 ohne Body, sonst 401 (183.40125ms)
+2026-12-14T17:55:50.346Z listening
+2026-12-14T17:55:50.522Z migrated
+✔ T4/AC-6: erst die Sitzung, dann die Methode: ohne gültige Sitzung 401 bei jeder Methode, mit Sitzung und Nicht-GET 405 (200.106542ms)
+2026-12-14T17:55:50.544Z listening
+2026-12-14T17:55:50.547Z migrate failed, retrying (1/20)
+2026-12-14T17:55:50.599Z migrate failed, retrying (2/20)
+2026-12-14T17:55:50.651Z migrate failed, retrying (3/20)
+2026-12-14T17:55:50.703Z migrate failed, retrying (4/20)
+2026-12-14T17:55:50.754Z migrate failed, retrying (5/20)
+2026-12-14T17:55:50.806Z migrate failed, retrying (6/20)
+2026-12-14T17:55:50.857Z migrate failed, retrying (7/20)
+2026-12-14T17:55:50.909Z migrate failed, retrying (8/20)
+2026-12-14T17:55:50.961Z migrate failed, retrying (9/20)
+2026-12-14T17:55:51.012Z migrate failed, retrying (10/20)
+2026-12-14T17:55:51.064Z migrate failed, retrying (11/20)
+2026-12-14T17:55:51.116Z migrate failed, retrying (12/20)
+2026-12-14T17:55:51.168Z migrate failed, retrying (13/20)
+2026-12-14T17:55:51.222Z migrate failed, retrying (14/20)
+2026-12-14T17:55:51.274Z migrate failed, retrying (15/20)
+2026-12-14T17:55:51.326Z migrate failed, retrying (16/20)
+2026-12-14T17:55:51.378Z migrate failed, retrying (17/20)
+2026-12-14T17:55:51.430Z migrate failed, retrying (18/20)
+2026-12-14T17:55:51.481Z migrate failed, retrying (19/20)
+✔ T5/AC-6: ohne abgeschlossene Migration antwortet /app/ping 503 (989.608542ms)
+✔ pruefliste: 30 nummerierte zeilen, jede mit test, betriebsschritt oder vermerk (1.47475ms)
+✔ pruefliste: jede genannte testdatei existiert und jeder genannte testname kommt dort vor (3.052708ms)
+✔ pruefliste: nennt keine werkzeuge und wege der vorlage (0.236292ms)
+✔ AC-7: type unterscheidet object, array, string, number, integer, boolean; null passt zu keinem (1.186792ms)
+✔ AC-7: const, pattern (mit Unicode-Schalter), Textlängen in Unicode-Zeichen (0.139917ms)
+✔ AC-7: maxItems, minimum, exclusiveMinimum, maximum (0.06275ms)
+✔ AC-7: required, properties, additionalProperties false, items und $ref (0.155708ms)
+✔ AC-10: Schlüssel zählen nur als eigene Eigenschaften (__proto__, constructor, toString) (0.061541ms)
+✔ AC-12: ein unbekanntes Schema-Wort lässt das Laden scheitern, auch tief im Schema (0.233042ms)
+✔ AC-12: ein Verweis, der sich nicht auflösen lässt, lässt das Laden scheitern (0.072083ms)
+✔ AC-12 (F005): ein Verweis im Kreis ohne Schritt über properties oder items lässt das Laden scheitern (0.108458ms)
+✔ AC-12: eine fehlende oder kaputte Schema-Datei lässt das Laden scheitern; die Vertragsdatei lädt und prüft (0.428084ms)
+✔ AC-7: der Grund nennt Pfad und Regel, nie den Inhalt (0.262041ms)
+✔ AC-12: das Image bekommt die Schema-Datei unter /app/contracts/claude/schema, .dockerignore lässt genau diesen Ordner zu (0.62275ms)
+✔ D6 AC-1: oneOf nimmt genau einen passenden Zweig an; keiner und zwei sind ein Fehler (0.087792ms)
+✔ D6 AC-1: enum, minItems und minProperties weisen mit ihrem Wort ab (0.042083ms)
+✔ D6 AC-1: die Vertragsschemata für Auftrag und Ergebnis laden (0.212458ms)
+✔ T8/AC-8: jedes Muster schlägt bei seinem künstlichen Beispiel an und nicht bei den Gegenbeispielen (0.953167ms)
+✔ T8/AC-8: verbotene Dateiarten werden erkannt, der öffentliche PGP-Block bleibt erlaubt (0.108ms)
+✔ T8/AC-8: im Repo liegen keine Schlüssel, Passwörter oder verbotene Dateien (839.581625ms)
+✔ T9/AC-9: src/ liest nur die erlaubten Umgebungsnamen, nie dynamisch (1.810916ms)
+✔ T9/AC-9: src/ importiert nichts aus scripts/ oder test/ (0.572833ms)
+✔ T9/AC-9: die Routentabelle enthält genau /health, /app/ping, /app/transcript (D3, #283), /app/device (D7, #287), die zwei Auftragswege (D6, #286), die drei /auth-Wege, /mcp und den Metadatenpfad der Ressource (0.313459ms)
+✔ AC-18: die Dateien des Ausstellers lesen die Umgebung nie dynamisch und nur die zwei OAuth-Namen als Literal (0.176042ms)
+✔ AC-18: createSession und findOrCreate kommen in den sechs oauth-*.ts und in mcp.ts nicht vor (0.127792ms)
+✔ AC-4: mcp.ts registriert nur die zehn Werkzeuge aus D5 und D6 und heißt restock (0.146041ms)
+✔ T9/AC-9: createSession kommt in src/ nur in accounts.ts und auth.ts (nach Apple-Prüfung) vor (0.161459ms)
+✔ T10/AC-9: das Fixture lehnt eine Datenbank außerhalb von Loopback ab, ohne Adresse oder Passwort zu nennen (777.706292ms)
+✔ T10/AC-9: das Fixture lehnt Parameter ab, die in pg den Host überschreiben, sofort und ohne zu verbinden (657.918917ms)
+✔ T10/AC-9: das Fixture lehnt NODE_ENV=production ab, auch bei Loopback (190.539541ms)
+✔ T10/AC-9: das Fixture lehnt eine fehlende DATABASE_URL ab (203.139792ms)
+2026-12-14T17:55:52.397Z listening
+2026-12-14T17:55:52.412Z migrated
+✔ A6-T41: das Fixture gibt SESSION_TOKEN und MCP_TOKEN aus; jedes Token öffnet nur seine Tür, die Ausgabe nennt weder Schlüssel noch Adresse (897.858041ms)
+✔ A6-T42: dev-up.sh erzeugt die OAuth-Schlüssel frisch, gibt sie nur Dienstprozess und Fixture und schreibt MCP_TOKEN in die Zustandsdatei (0.460292ms)
+✔ AC-3: die Migration 003 legt transcripts an: eine Zeile je Konto, an das Konto gebunden, received_at von der Datenbank (185.669458ms)
+✔ AC-3: die gültigen Vertragsbeispiele nimmt die Datenbank an (114.05275ms)
+✔ AC-3: Version, Art und Zeitbindung: Version 2, ein Nicht-Objekt und ein unpassendes generatedAt lehnt die Datenbank ab (233.652ms)
+✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgelehnt; Listen sind Listen von Objekten (348.750542ms)
+✔ AC-13: Schema und Migration nennen je Ebene dieselben Schlüssel (357.802417ms)
+✔ AC-1, AC-2: jedes gültige Vertragsbeispiel besteht den Prüfer, jedes ungültige nicht (2.842458ms)
+✔ AC-3: ein unbekannter Schlüssel auf oberster Ebene oder in einem Listeneintrag wird abgewiesen (1.094792ms)
+✔ AC-7: Mengengrenzen der vier Listen: genau an der Grenze gültig, eins darüber abgewiesen (10.941625ms)
+✔ AC-7: Textlängen in Unicode-Zeichen: Name 200/201, Notiz 500/501, Einheit 20/21, Kategorie 100/101, Emoji 16/17 (0.476167ms)
+✔ AC-7: Menge über 0 bis 9999, openCount nur ganze Zahl ab 0 (0.149334ms)
+✔ AC-8: doppelte Laden- oder Artikelkennungen werden abgewiesen, auch zwischen items und recentlyCompleted (0.135833ms)
+✔ AC-8: eine storeID ohne Laden in der Abschrift wird abgewiesen (0.245333ms)
+✔ AC-8: jeder Zeitpunkt ist ein echter Kalenderzeitpunkt (0.768458ms)
+✔ AC-8: generatedAt darf höchstens 15 Minuten nach der Dienstuhr liegen; nichts wird nachgerechnet (0.21775ms)
+✔ AC-7: der Grund von checkTranscript nennt nie Inhalte der Abschrift (0.118417ms)
+✔ AC-1, AC-4: putTranscript legt ab (stored), getTranscript gibt das Dokument unverändert zurück (111.652125ms)
+✔ AC-4: älter oder gleich alt ändert nichts (stale, auch received_at nicht), neuer ersetzt (120.547417ms)
+✔ AC-2: ein ungültiges Dokument ist invalid, es entsteht keine Zeile und die vorhandene bleibt (90.590292ms)
+✔ AC-5: zwei Konten sehen je nur die eigene Abschrift (73.022417ms)
+✔ AC-4: gleichzeitige Aufrufe hinterlassen eine Zeile mit dem größten generatedAt (99.4965ms)
+✔ AC-1: gespeichert wird das geprüfte Dokument, Sonderzeichen und Emoji bleiben erhalten (68.539583ms)
+2026-12-14T17:55:51.193Z listening
+2026-12-14T17:55:51.260Z migrated
+✔ AC-1: 204, genau eine Zeile; dasselbe Gerät ersetzt sie; ein Token zieht zu anderem Gerät um (106.5335ms)
+2026-12-14T17:55:51.296Z listening
+2026-12-14T17:55:51.316Z migrated
+✔ AC-1: über zehn Geräte weichen die ältesten (53.198459ms)
+2026-12-14T17:55:51.349Z listening
+2026-12-14T17:55:51.364Z migrated
+✔ AC-2: ungültige Anfragen werden ohne Körper abgelehnt, nichts wird gespeichert (40.221084ms)
+2026-12-14T17:55:51.390Z listening
+2026-12-14T17:55:51.409Z migrated
+✔ AC-7: ohne APNs-Konfiguration speichert /app/device trotzdem und der Dienst läuft (35.587792ms)
+2026-12-14T17:55:51.425Z listening
+2026-12-14T17:55:51.451Z migrated
+2026-12-14T17:55:51.462Z apple revoke skipped
+✔ AC-8: POST /auth/delete räumt die Geräte des Kontos, das zweite Konto bleibt (44.919709ms)
+✔ AC-7: als Prozess mit halber APNS_*-Konfiguration endet der Dienst mit Exit 1 und nennt nur den Namen (238.680042ms)
+ℹ tests 488
+ℹ suites 0
+ℹ pass 488
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10204.228

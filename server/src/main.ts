@@ -9,7 +9,7 @@
 // der ihn beim Anlegen eines Auftrags ruft.
 import type { EventEmitter } from "node:events";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -114,8 +114,8 @@ function buffered(req: IncomingMessage): Promise<Buffer | null> {
 // The bridge's own answers: bare, never cached.
 const bare = (res: ServerResponse, status: number, headers: Record<string, string> = {}) =>
   void res.writeHead(status, { ...headers, "cache-control": "no-store" }).end();
-// Request refuses to carry these methods.
-const UNBUILDABLE = ["TRACE", "TRACK", "CONNECT"];
+// Request refuses to carry this method; TRACK and CONNECT never get here (the parser and the connect event answer them).
+const UNBUILDABLE = ["TRACE"];
 
 // null for a request Request cannot express (broken Host, a request line that gives no usable URL).
 function buildRequest(req: IncomingMessage, method: string, raw: Buffer | undefined): Request | null {
@@ -246,9 +246,8 @@ export async function start(options: StartOptions): Promise<Running> {
   const routes: Record<string, Route> = {
     ...table, ...options.extraRoutes, "/health": table["/health"], "/mcp": table["/mcp"], [METADATA_PATH]: table[METADATA_PATH],
   };
-  const server = http.createServer((req, res) => isIssuerPath(req.url)
-    ? issuer.handle(req, res)
-    : void bridge(req, res, (request) => dispatch(routes, window, request)));
+  const server = harden(http.createServer({ requireHostHeader: false },
+    frontDoor(issuer.handle, (request) => dispatch(routes, window, request))));
   try {
     await new Promise<void>((done, fail) => { server.once("error", fail); server.listen(port, host, done); });
   } catch (error) {
@@ -278,6 +277,42 @@ async function shutdown(server: http.Server, pool: pg.Pool, closeMcp: () => Prom
 const DISCOVERY = new Set(["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]);
 type NodeHandler = (req: IncomingMessage, res: ServerResponse) => void;
 const unavailable: NodeHandler = (_req, res) => void res.writeHead(503).end();
+
+// A Host the URL cannot be built from safely: reg-name or IPv4 or [IPv6], optional port, at most 255 characters.
+const HOST = /^(?:(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})+|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?$/i;
+const validHost = (host: string | undefined) => host !== undefined && host.length <= 255 && HOST.test(host);
+
+// Every answer defaults to no-store (own writeHead and ctx.set values override it). A missing or broken Host is refused
+// before any route and before the issuer, which builds its URLs from the Host.
+function frontDoor(issuer: NodeHandler, handle: Route): NodeHandler {
+  return (req, res) => {
+    res.setHeader("cache-control", "no-store");
+    if (!validHost(req.headers.host)) return bare(res, 400, { connection: "close" });
+    if (isIssuerPath(req.url)) return issuer(req, res);
+    void bridge(req, res, handle);
+  };
+}
+
+// The parser's own answers, written raw to the socket: no-store, close, no body.
+const rawAnswer = (status: number) =>
+  `HTTP/1.1 ${status} ${http.STATUS_CODES[status]}\r\ncache-control: no-store\r\nconnection: close\r\ncontent-length: 0\r\n\r\n`;
+
+// 431 for a header past Node's limit, 408 for a request timeout, else 400; a reset or no longer writable socket is only destroyed.
+function onClientError(error: NodeJS.ErrnoException, socket: Socket): void {
+  if (error.code === "ECONNRESET" || !socket.writable) return void socket.destroy();
+  const status = error.code === "HPE_HEADER_OVERFLOW" ? 431 : error.code === "ERR_HTTP_REQUEST_TIMEOUT" ? 408 : 400;
+  socket.end(rawAnswer(status));
+}
+
+// Answers of Node's parser (clientError) and CONNECT (501) with no-store; the socket is closed after the answer.
+function harden(server: http.Server): http.Server {
+  server.on("clientError", onClientError);
+  server.on("connect", (_req: IncomingMessage, socket: Socket) => {
+    socket.on("error", () => socket.destroy());
+    socket.end(rawAnswer(501));
+  });
+  return server;
+}
 
 // The issuer's paths: everything under /oauth/ and the two discovery documents.
 function isIssuerPath(url: string | undefined): boolean {
