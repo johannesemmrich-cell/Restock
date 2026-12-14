@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch. Issue #347: ledger.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch. Issue #347: ledger. Issue #353: offene Abmeldungen (pending) werden nachgeholt.
 import Foundation
 import Observation
 import OSLog
@@ -29,18 +29,25 @@ enum AccountError: Error, Equatable {
     @ObservationIgnored private let device: () throws -> UUID // `X-Device` beim Abmelden (#295), erst nach dem lokalen Abmelden gelesen
     /// Offen zwischen `beginSignIn` und dem Request von `completeSignIn`, der sie verbraucht.
     @ObservationIgnored private var nonce: Nonce?
+    /// Speicher offener Abmeldungen (#353); `nil` holt nichts nach.
+    @ObservationIgnored private let pending: (any SessionStoring)?
+    /// Sperre gegen einen zweiten Nachholauf, solange einer auf eine Antwort wartet (#353).
+    @ObservationIgnored private var flushing = false
+    /// Tokens, deren Logout-Request gerade auf Antwort wartet (#353): das Nachholen sendet sie nicht ein zweites Mal.
+    @ObservationIgnored private var inFlight: Set<String> = []
 
     private static let logger = Logger(subsystem: "com.johannesemmrich.Restock", category: "account")
 
     /// Liest die Ablage einmal und sendet nichts.
     init(
         client: ServiceClient, store: any SessionStoring, ledger: OrderLedger? = nil,
-        device: @escaping () throws -> UUID = { try DeviceIdentity.current() }
+        device: @escaping () throws -> UUID = { try DeviceIdentity.current() }, pending: (any SessionStoring)? = nil
     ) {
         self.client = client
         self.store = store
         self.ledger = ledger
         self.device = device
+        self.pending = pending
         status = Self.storedToken(in: store) == nil ? .signedOut : .signedIn
     }
 
@@ -69,6 +76,7 @@ enum AccountError: Error, Equatable {
             return
         }
         ledger?.adopt(identityToken: identityToken) // vor dem Speichern: das neue Konto sieht nie die alte Liste (#347)
+        dropPendingDevice()
         do {
             try store.save(token)
             sessionEpoch += 1
@@ -88,20 +96,95 @@ enum AccountError: Error, Equatable {
         status = .signedOut
     }
 
-    /// Beendet die Sitzung zuerst hier, dann beim Dienst; dessen Antwort ändert nichts.
+    /// Beendet die Sitzung zuerst hier, dann beim Dienst; dessen Antwort ändert nichts. Der Logout steht vorher als offener
+    /// Eintrag im Speicher (#353) und bleibt dort, bis der Dienst ihn beantwortet; ohne lesbare Kennung wird er nur nachgeholt.
     func signOut() async {
         guard status != .signingIn, status != .deleting else { return }
         guard let token = Self.storedToken(in: store) else {
             status = .signedOut
             return
         }
+        let kept = keepPending(token)
         clearStore()
         status = .signedOut
         lastProblem = nil
+        let id = try? device()
+        if kept, id == nil { return } // ohne X-Device endete die Sitzung, die Gerätezeile bliebe (AC-3)
+        await logout(token, device: id, kept: kept)
+    }
+
+    /// Sendet offene Abmeldungen nacheinander, je Eintrag ein Request; die Kennung wird je Eintrag neu gelesen (#353).
+    func flushPendingLogouts() async {
+        guard let pending, !flushing else { return }
+        flushing = true
+        defer { flushing = false }
+        let open: [PendingLogout]
         do {
-            try await client.logout(sessionToken: token, device: try? device())
+            open = try PendingLogouts(store: pending).entries()
+        } catch {
+            Self.logger.error("pending logouts not readable: \(String(describing: type(of: error)), privacy: .public)")
+            return
+        }
+        guard !open.isEmpty else {
+            try? pending.clear() // verwirft auch abgelaufene Einträge
+            return
+        }
+        Self.logger.info("pending logouts: \(open.count, privacy: .public)")
+        for token in open.map(\.token) where !inFlight.contains(token) {
+            // je Eintrag frisch gelesen: eine Neuanmeldung während des Laufs setzt withDevice zurück (AC-4)
+            guard let entry = try? PendingLogouts(store: pending).entries().first(where: { $0.token == token }) else { continue }
+            let id = entry.withDevice ? try? device() : nil
+            if entry.withDevice, id == nil { continue }
+            guard await logout(token, device: id, kept: true) else { return } // offline: die übrigen erst beim nächsten Auslöser
+        }
+    }
+
+    /// Genau ein Logout-Request; bei Erfolg oder endgültiger Antwort wird der offene Eintrag entfernt. `false` heißt offline.
+    @discardableResult private func logout(_ token: String, device id: UUID?, kept: Bool) async -> Bool {
+        inFlight.insert(token)
+        defer { inFlight.remove(token) }
+        do {
+            try await client.logout(sessionToken: token, device: id)
         } catch {
             Self.logger.info("logout at service failed: \(Self.caseName(error), privacy: .public)")
+            if Self.isRetryable(error) { return (error as? ServiceError) != .unavailable }
+        }
+        guard kept, let pending else { return true }
+        do {
+            try PendingLogouts(store: pending).remove(token: token)
+        } catch {
+            Self.logger.error("pending logout not removed: \(String(describing: type(of: error)), privacy: .public)")
+        }
+        return true
+    }
+
+    private func keepPending(_ token: String) -> Bool {
+        guard let pending else { return false }
+        do {
+            try PendingLogouts(store: pending).append(token: token)
+            return true
+        } catch {
+            Self.logger.error("pending logout not stored: \(String(describing: type(of: error)), privacy: .public)")
+            return false
+        }
+    }
+
+    /// Vor dem Speichern einer neuen Sitzung: offene Abmeldungen treffen die neue Gerätezeile nie (#353, AC-4).
+    private func dropPendingDevice() {
+        guard let pending else { return }
+        do {
+            try PendingLogouts(store: pending).dropDevice()
+        } catch {
+            Self.logger.error("pending logouts not updated: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
+
+    /// 5xx, 429, kein Netz, Abbruch und Unbekanntes bleiben offen; jede andere Antwort des Dienstes ist endgültig.
+    private static func isRetryable(_ error: any Error) -> Bool {
+        switch error {
+        case ServiceError.unavailable, ServiceError.serverError, ServiceError.tooManyRequests: return true
+        case is ServiceError: return false
+        default: return true
         }
     }
 

@@ -70,6 +70,7 @@
 		C0DE29000000000000001002 /* ClaudeAccountSectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */; };
 		C0DE29000000000000001004 /* ClaudeSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29000000000000001003 /* ClaudeSettingsUITests.swift */; };
 		C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE28900000000000002001 /* AccountWiringTests.swift */; };
+		C0DE35300000000000002002 /* PendingLogoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE35300000000000002001 /* PendingLogoutTests.swift */; };
 		C0DE29200000000000001002 /* TranscriptSenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29200000000000001001 /* TranscriptSenderTests.swift */; };
 		C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29200000000000002001 /* TranscriptTriggerTests.swift */; };
 		C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29300000000000001001 /* OrderPullerTests.swift */; };
@@ -90,6 +91,7 @@
 		C0DE292000000000000B0002 /* TranscriptTrigger.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE292000000000000B0001 /* TranscriptTrigger.swift */; };
 		C0DE293000000000000A0002 /* OrderExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE293000000000000A0001 /* OrderExecutor.swift */; };
 		C0DE293000000000000B0002 /* OrderPuller.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE293000000000000B0001 /* OrderPuller.swift */; };
+		C0DE353000000000000B0002 /* PendingLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE353000000000000B0001 /* PendingLogout.swift */; };
 		C0DE29400000000000002002 /* OrderExecutor+Items.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29400000000000002001 /* OrderExecutor+Items.swift */; };
 		C0DE29400000000000003002 /* ShoppingItem+Move.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE29400000000000003001 /* ShoppingItem+Move.swift */; };
 		C0DE295000000000000A0002 /* DeviceRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE295000000000000A0001 /* DeviceRegistration.swift */; };
@@ -379,6 +381,7 @@
 		C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAccountSectionTests.swift; sourceTree = "<group>"; };
 		C0DE29000000000000001003 /* ClaudeSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeSettingsUITests.swift; sourceTree = "<group>"; };
 		C0DE28900000000000002001 /* AccountWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountWiringTests.swift; sourceTree = "<group>"; };
+		C0DE35300000000000002001 /* PendingLogoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingLogoutTests.swift; sourceTree = "<group>"; };
 		C0DE29200000000000001001 /* TranscriptSenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptSenderTests.swift; sourceTree = "<group>"; };
 		C0DE29200000000000002001 /* TranscriptTriggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTriggerTests.swift; sourceTree = "<group>"; };
 		C0DE29300000000000001001 /* OrderPullerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderPullerTests.swift; sourceTree = "<group>"; };
@@ -399,6 +402,7 @@
 		C0DE292000000000000B0001 /* TranscriptTrigger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTrigger.swift; sourceTree = "<group>"; };
 		C0DE293000000000000A0001 /* OrderExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderExecutor.swift; sourceTree = "<group>"; };
 		C0DE293000000000000B0001 /* OrderPuller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderPuller.swift; sourceTree = "<group>"; };
+		C0DE353000000000000B0001 /* PendingLogout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingLogout.swift; sourceTree = "<group>"; };
 		C0DE29400000000000002001 /* OrderExecutor+Items.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OrderExecutor+Items.swift"; sourceTree = "<group>"; };
 		C0DE29400000000000003001 /* ShoppingItem+Move.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShoppingItem+Move.swift"; sourceTree = "<group>"; };
 		C0DE295000000000000A0001 /* DeviceRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRegistration.swift; sourceTree = "<group>"; };
@@ -688,6 +692,7 @@
 				C0DE292000000000000B0001 /* TranscriptTrigger.swift */,
 				C0DE293000000000000A0001 /* OrderExecutor.swift */,
 				C0DE293000000000000B0001 /* OrderPuller.swift */,
+				C0DE353000000000000B0001 /* PendingLogout.swift */,
 				C0DE29400000000000002001 /* OrderExecutor+Items.swift */,
 				C0DE29400000000000003001 /* ShoppingItem+Move.swift */,
 				C0DE295000000000000A0001 /* DeviceRegistration.swift */,
@@ -977,6 +982,7 @@
 				C0DE28900000000000001001 /* AccountStateTests.swift */,
 				C0DE29000000000000001001 /* ClaudeAccountSectionTests.swift */,
 				C0DE28900000000000002001 /* AccountWiringTests.swift */,
+				C0DE35300000000000002001 /* PendingLogoutTests.swift */,
 				C0DE29200000000000001001 /* TranscriptSenderTests.swift */,
 				C0DE29200000000000002001 /* TranscriptTriggerTests.swift */,
 				C0DE29300000000000001001 /* OrderPullerTests.swift */,
@@ -1324,6 +1330,7 @@
 				C0DE292000000000000B0002 /* TranscriptTrigger.swift in Sources */,
 				C0DE293000000000000A0002 /* OrderExecutor.swift in Sources */,
 				C0DE293000000000000B0002 /* OrderPuller.swift in Sources */,
+				C0DE353000000000000B0002 /* PendingLogout.swift in Sources */,
 				C0DE29400000000000002002 /* OrderExecutor+Items.swift in Sources */,
 				C0DE29400000000000003002 /* ShoppingItem+Move.swift in Sources */,
 				C0DE295000000000000A0002 /* DeviceRegistration.swift in Sources */,
@@ -1469,6 +1476,7 @@
 				C0DE28900000000000001002 /* AccountStateTests.swift in Sources */,
 				C0DE29000000000000001002 /* ClaudeAccountSectionTests.swift in Sources */,
 				C0DE28900000000000002002 /* AccountWiringTests.swift in Sources */,
+				C0DE35300000000000002002 /* PendingLogoutTests.swift in Sources */,
 				C0DE29200000000000001002 /* TranscriptSenderTests.swift in Sources */,
 				C0DE29200000000000002002 /* TranscriptTriggerTests.swift in Sources */,
 				C0DE29300000000000001002 /* OrderPullerTests.swift in Sources */,

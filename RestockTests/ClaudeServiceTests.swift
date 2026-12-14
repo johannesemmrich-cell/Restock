@@ -117,11 +117,12 @@ final class ClaudeServiceTests: XCTestCase {
         // Dazu die Abschrift (A4, #291): sie nutzt kein Netz, das prüft die Schleife unten ebenfalls.
         // Dazu Sender und Auslöser der Abschrift (A5, #292).
         // Dazu Ausführung und Abholer der Aufträge (A6, #293), die fünf Arten und die Fassade „Laden ändern“ (A7, #294),
-        // Gerät melden und Weckruf (A8, #295).
+        // Gerät melden und Weckruf (A8, #295), offene Abmeldungen (#353).
         XCTAssertEqual(Set(names), Set(Self.claudeFiles + ["ClaudeTranscript.swift"] + Self.accountFiles
             + ["TranscriptSender.swift", "TranscriptTrigger.swift", "OrderExecutor.swift", "OrderPuller.swift",
                "OrderExecutor+Items.swift", "ShoppingItem+Move.swift"]
-            + ["DeviceRegistration.swift", "PushWakeUp.swift"]))
+            + ["DeviceRegistration.swift", "PushWakeUp.swift"]
+            + ["PendingLogout.swift"])) // offene Abmeldungen (#353)
         for name in names where name != "ServiceClient.swift" {
             XCTAssertFalse(try source(name).contains("URLSession("), name)
             XCTAssertFalse(try source(name).contains("URLSession."), name)

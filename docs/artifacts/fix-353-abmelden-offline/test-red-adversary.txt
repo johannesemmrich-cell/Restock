@@ -1,0 +1,500 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme Restock -project Restock.xcodeproj -destination id=6728F5AB-712F-46E0-A1D1-2047A9771C8E -derivedDataPath build/dd-qa "-only-testing:RestockTests/PendingLogoutTests" "-only-testing:RestockTests/ClaudeServiceTests"
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (5 targets)
+    Target 'RestockUITests' in project 'Restock'
+        ➜ Explicit dependency on target 'Restock' in project 'Restock'
+    Target 'RestockTests' in project 'Restock'
+        ➜ Explicit dependency on target 'Restock' in project 'Restock'
+    Target 'Restock' in project 'Restock'
+        ➜ Explicit dependency on target 'SmartCartWidgets' in project 'Restock'
+        ➜ Explicit dependency on target 'RestockShareExtension' in project 'Restock'
+    Target 'RestockShareExtension' in project 'Restock' (no dependencies)
+    Target 'SmartCartWidgets' in project 'Restock' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/Restock.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+
+ProcessInfoPlistFile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockShareExtension.appex/Info.plist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockShareExtension/Info.plist (in target 'RestockShareExtension' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-infoPlistUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockShareExtension/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockShareExtension.appex/Info.plist
+
+ProcessInfoPlistFile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/SmartCartWidgets.appex/Info.plist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/SmartCartWidgets/Info.plist (in target 'SmartCartWidgets' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-infoPlistUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/SmartCartWidgets/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/SmartCartWidgets.appex/Info.plist
+
+SwiftDriver RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j15 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/SmartCartWidgets.appex /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/SmartCartWidgets.appex (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/SmartCartWidgets.appex /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns
+
+CopySwiftLibs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Frameworks --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/SystemExtensions --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/Restock.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ProcessInfoPlistFile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Info.plist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/SmartCart/Generated-Info.plist (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-infoPlistUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/SmartCart/Generated-Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/Restock.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockShareExtension.appex -scanforprivacyfile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/SmartCartWidgets.appex -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Info.plist
+
+ProcessInfoPlistFile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Info.plist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/empty-RestockTests.plist (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-infoPlistUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/empty-RestockTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Info.plist
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ RestockTests (in target 'RestockTests' from project 'Restock')
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderPullerTests.swift:133:56: warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 122 |     /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+ 123 |     static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+ 124 |     static let exampleStamp = "2026-12-05T18:12:40Z"
+     |                `- note: static property declared here
+ 125 | 
+ 126 |     /// Ganze Sekunden, so wie `expectedLastModified` sie trägt.
+     :
+ 131 |     /// Ein Auftrag der fünf Arten in der Form des Schemas; `extra` überschreibt oder ergänzt Schlüssel der obersten Ebene.
+ 132 |     static func itemOrder(
+ 133 |         kind: String, itemID: UUID, expected: String = exampleStamp, id: UUID = UUID(), storeID: UUID? = nil,
+     |                                                        `- warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 134 |         fields: [String: Any]? = nil, extra: [String: Any] = [:]
+ 135 |     ) -> Data {
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderPullerTests.swift:153:36: warning: main actor-isolated static property 'exampleItemID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 121 | 
+ 122 |     /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+ 123 |     static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+     |                `- note: static property declared here
+ 124 |     static let exampleStamp = "2026-12-05T18:12:40Z"
+ 125 | 
+     :
+ 151 |     @discardableResult
+ 152 |     static func seed(
+ 153 |         _ name: String, id: UUID = exampleItemID, stamp: String = exampleStamp, in store: Store?,
+     |                                    `- warning: main actor-isolated static property 'exampleItemID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 154 |         completed: Bool = false, container: ModelContainer
+ 155 |     ) throws -> ShoppingItem {
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderPullerTests.swift:153:67: warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 122 |     /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+ 123 |     static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+ 124 |     static let exampleStamp = "2026-12-05T18:12:40Z"
+     |                `- note: static property declared here
+ 125 | 
+ 126 |     /// Ganze Sekunden, so wie `expectedLastModified` sie trägt.
+     :
+ 151 |     @discardableResult
+ 152 |     static func seed(
+ 153 |         _ name: String, id: UUID = exampleItemID, stamp: String = exampleStamp, in store: Store?,
+     |                                                                   `- warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 154 |         completed: Bool = false, container: ModelContainer
+ 155 |     ) throws -> ShoppingItem {
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderExecutorItemsTests.swift:146:60: warning: main actor-isolated static property 'exampleItemID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 144 |     @discardableResult
+ 145 |     private func seed(
+ 146 |         _ name: String = "Milch", id: UUID = OrderFixtures.exampleItemID, stamp: String = OrderFixtures.exampleStamp, in store: Store?,
+     |                                                            `- warning: main actor-isolated static property 'exampleItemID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 147 |         completed: Bool = false
+ 148 |     ) throws -> ShoppingItem {
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderPullerTests.swift:123:16: note: static property declared here
+ 121 | 
+ 122 |     /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+ 123 |     static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+     |                `- note: static property declared here
+ 124 |     static let exampleStamp = "2026-12-05T18:12:40Z"
+ 125 | 
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderExecutorItemsTests.swift:146:105: warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 144 |     @discardableResult
+ 145 |     private func seed(
+ 146 |         _ name: String = "Milch", id: UUID = OrderFixtures.exampleItemID, stamp: String = OrderFixtures.exampleStamp, in store: Store?,
+     |                                                                                                         `- warning: main actor-isolated static property 'exampleStamp' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 147 |         completed: Bool = false
+ 148 |     ) throws -> ShoppingItem {
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/OrderPullerTests.swift:124:16: note: static property declared here
+ 122 |     /// Der Artikel der Beispiele `valid/order-check_off.json` und `valid/order-update_item.json`.
+ 123 |     static let exampleItemID = UUID(uuidString: "1E7E0000-0000-4000-8000-000000000001")!
+ 124 |     static let exampleStamp = "2026-12-05T18:12:40Z"
+     |                `- note: static property declared here
+ 125 | 
+ 126 |     /// Ganze Sekunden, so wie `expectedLastModified` sie trägt.
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/DeviceRegistrationTests.swift:60:81: warning: main actor-isolated static property 'session' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 52 | 
+ 53 |     static let base = URL(string: "https://example.test")!
+ 54 |     static let session = "SECRET-SESSION"
+    |                `- note: static property declared here
+ 55 |     static let tokenBytes = Data((0..<32).map { UInt8($0) })
+ 56 |     static let tokenHex = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    :
+ 58 |     static let device = UUID(uuidString: "ABCDEF01-2345-4678-9ABC-DEF012345678")!
+ 59 | 
+ 60 |     private func account(_ wire: Wire, token: String? = DeviceRegistrationTests.session,
+    |                                                                                 `- warning: main actor-isolated static property 'session' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 61 |                          store: InMemorySessionStore? = nil) -> AccountState {
+ 62 |         AccountState(client: ServiceClient(baseURL: Self.base, transport: wire),
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PremiumServiceTests.swift:329:42: warning: main actor-isolated class property 'monthlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+327 | final class ScriptedPurchaseStore: PurchaseStore, @unchecked Sendable {
+328 |     var offers: [PurchaseOffer] = [
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+    |                                          `- warning: main actor-isolated class property 'monthlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+
+Restock.PremiumService.monthlyID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let monthlyID: String}
+  |                               `- note: class property declared here
+3 | 
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PremiumServiceTests.swift:330:42: warning: main actor-isolated class property 'yearlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+328 |     var offers: [PurchaseOffer] = [
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+    |                                          `- warning: main actor-isolated class property 'yearlyID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+332 |     ]
+
+Restock.PremiumService.yearlyID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let yearlyID: String}
+  |                               `- note: class property declared here
+3 | 
+
+
+SwiftCompile normal arm64 (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    
+
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PremiumServiceTests.swift:331:42: warning: main actor-isolated class property 'lifetimeID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+329 |         PurchaseOffer(id: PremiumService.monthlyID, displayPrice: "1,99 €"),
+330 |         PurchaseOffer(id: PremiumService.yearlyID, displayPrice: "8,99 €"),
+331 |         PurchaseOffer(id: PremiumService.lifetimeID, displayPrice: "14,99 €"),
+    |                                          `- warning: main actor-isolated class property 'lifetimeID' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+332 |     ]
+333 |     var purchaseResult: PurchaseOutcome = .cancelled
+
+Restock.PremiumService.lifetimeID:2:31: note: class property declared here
+1 | class PremiumService {
+2 | @MainActor internal class let lifetimeID: String}
+  |                               `- note: class property declared here
+3 | 
+SwiftCompile normal arm64 Compiling\ PendingLogoutTests.swift /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift (in target 'RestockTests' from project 'Restock')
+
+SwiftCompile normal arm64 /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-SwiftPerFileCompile PendingLogoutTests.swift
+
+SwiftCompile normal arm64 Compiling\ ClaudeServiceTests.swift /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/ClaudeServiceTests.swift (in target 'RestockTests' from project 'Restock')
+
+SwiftCompile normal arm64 /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/ClaudeServiceTests.swift (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-SwiftPerFileCompile ClaudeServiceTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ClaudeServiceTests.swift (in target 'RestockTests' from project 'Restock')
+
+SwiftDriverJobDiscovery normal arm64 Compiling PendingLogoutTests.swift (in target 'RestockTests' from project 'Restock')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for RestockTests (in target 'RestockTests' from project 'Restock')
+
+SwiftDriver\ Compilation\ Requirements RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j15 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver\ Compilation RestockTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name RestockTests -Onone @/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -c -j15 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex -sdk-module-cache-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-generated-files.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-own-target-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests-project-headers.hmap -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources/arm64 -Xcc -I/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests-Swift.h -working-directory /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftsourceinfo (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftsourceinfo /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.abi.json (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.abi.json /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Ld /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests normal (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/Developer/Library/Frameworks -filelist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock -Xlinker -object_path_lto -Xlinker /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests
+
+CopySwiftLibs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Frameworks --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/PlugIns --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/SystemExtensions --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name RestockTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.johannesemmrich.Restock.RestockTests --output /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest/RestockTests --dependency-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests_dependency_info.dat --stringsdata-file /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftFileList --metadata-file-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests.DependencyMetadataFileList --static-metadata-file-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/RestockTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockTests.build/Objects-normal/arm64/RestockTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-14 19:13:04.137 appintentsmetadataprocessor[84336:118665295] Starting App Intents metadata extraction
+2026-12-14 19:13:04.213 appintentsmetadataprocessor[84336:118665295] Extracted no relevant App Intents symbols, skipping writing output
+
+CodeSign /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest (in target 'RestockTests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/RestockTests.xctest
+
+CodeSign /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Restock.debug.dylib: replacing existing signature
+
+CodeSign /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/Restock.build/Restock.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app: replacing existing signature
+
+Validate /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-validationUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app -shallow-bundle -infoplist-subpath Info.plist
+
+ValidateEmbeddedBinary /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/SmartCartWidgets.appex (in target 'Restock' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/PlugIns/SmartCartWidgets.appex -signing-cert - -info-plist-path /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/Restock.app/Info.plist
+
+ProcessInfoPlistFile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/Info.plist /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockUITests.build/empty-RestockUITests.plist (in target 'RestockUITests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-infoPlistUtility /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockUITests.build/empty-RestockUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/Info.plist
+
+CopySwiftLibs /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest (in target 'RestockUITests' from project 'Restock')
+    cd /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/RestockUITests --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/Frameworks --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/PlugIns --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/SystemExtensions --scan-folder /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Products/Debug-iphonesimulator/RestockUITests-Runner.app/PlugIns/RestockUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/Restock.build/Debug-iphonesimulator/RestockUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/SDKExplicitPrecompiledModules
+
+2026-12-14 19:13:08.272044+0100 Restock[84385:118666300] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-14 19:13:08.272564+0100 Restock[84385:118666300] [CK] Could not read account info validation counter. (This is a potential performance issue.)
+2026-12-14 19:13:08.296248+0100 Restock[84385:118666299] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _performSetupRequest:]_block_invoke(1236): <NSCloudKitMirroringDelegate: 0x1052b8380>: Failed to set up CloudKit integration for store: <NSSQLCore: 0x105234640> (URL: file:///Users/hem/Library/Developer/CoreSimulator/Devices/6728F5AB-712F-46E0-A1D1-2047A9771C8E/data/Containers/Shared/AppGroup/182971C1-F2A9-4D1F-AB17-96C8C9F0CEC6/Library/Application%20Support/default.store)
+Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-14 19:13:08.296390+0100 Restock[84385:118666299] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate recoverFromError:](2310): <NSCloudKitMirroringDelegate: 0x1052b8380> - Attempting recovery from error: Error Domain=NSCocoaErrorDomain Code=134400 "Unable to initialize without an iCloud account (CKAccountStatusNoAccount)." UserInfo={NSLocalizedFailureReason=Unable to initialize without an iCloud account (CKAccountStatusNoAccount).}
+2026-12-14 19:13:08.297743+0100 Restock[84385:118666299] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate _recoverFromError:withZoneIDs:forStore:inMonitor:](2623): <NSCloudKitMirroringDelegate: 0x1052b8380> - Failed to recover from error: NSCocoaErrorDomain:134400
+Recovery encountered the following error: (null):0
+2026-12-14 19:13:08.302755+0100 Restock[84385:118666299] [sync] mirror setup failed (NSCocoaErrorDomain 134400): Der Vorgang konnte nicht abgeschlossen werden. Unable to initialize without an iCloud account (CKAccountStatusNoAccount).
+2026-12-14 19:13:08.640233+0100 Restock[84385:118666370] [Connection] Error synchronizing with cloud for store <(XK87E2B3VR.com.johannesemmrich.Restock)>: Error Domain=SyncedDefaults Code=8888 "No account" UserInfo={NSLocalizedDescription=No account}
+2026-12-14 19:13:09.385945+0100 Restock[84385:118665719] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-14 19:13:09.388818+0100 Restock[84385:118665719] [claude-transcript] send ended: notSignedIn
+2026-12-14 19:13:09.391465+0100 Restock[84385:118665719] [API] cannot add handler to 0 from 0 - dropping
+2026-12-14 19:13:09.394005+0100 Restock[84385:118665719] [API] cannot add handler to 0 from 0 - dropping
+[AppDelegate] push registration succeeded, token length: 80
+2026-12-14 19:13:09.401819+0100 Restock[84385:118665719] [claude-transcript] send ended: notSignedIn
+Test Suite 'Selected tests' started at 2026-12-14 19:13:09.502.
+Test Suite 'RestockTests.xctest' started at 2026-12-14 19:13:09.505.
+Test Suite 'ClaudeServiceTests' started at 2026-12-14 19:13:09.505.
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testAC10_FirstLineNamesOriginAndAdaptation]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT11_SwitchNotTrulyOnGivesNoClientAndNoTraffic]' passed (0.003 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT12_BadServiceURLGivesNoClientAndNoTraffic]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT12_HTTPSWithHostGivesClientAndCreatingSendsNothing]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT12_LocalHTTPOnlyInDebug]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT13_BundleHasSwitchOnAndServiceURL]' passed (0.008 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT13_PlistAndProjectYmlMirrorTheSwitch]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT14_NoFixedServiceAddressAndNoUserDefaults]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' started.
+Test Case '-[RestockTests.ClaudeServiceTests testT14_URLSessionOnlyInEphemeralURLSessionTransport]' passed (0.005 seconds).
+Test Suite 'ClaudeServiceTests' passed at 2026-12-14 19:13:09.536.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.028 (0.031) seconds
+Test Suite 'PendingLogoutTests' started at 2026-12-14 19:13:09.537.
+Test Case '-[RestockTests.PendingLogoutTests testF353T10_SignOutWithPendingStoreSendsExactlyOneRequest]' started.
+2026-12-14 19:13:09.545865+0100 Restock[84385:118665719] [account] logout at service failed: unauthorized
+2026-12-14 19:13:09.546579+0100 Restock[84385:118665719] [account] logout at service failed: serverError(503)
+2026-12-14 19:13:09.546755+0100 Restock[84385:118665719] [account] logout at service failed: tooManyRequests
+2026-12-14 19:13:09.546855+0100 Restock[84385:118665719] [account] logout at service failed: rejected(400)
+2026-12-14 19:13:09.547206+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.552565+0100 Restock[84385:118665719] [account] logout at service failed: CancellationError
+2026-12-14 19:13:09.555449+0100 Restock[84385:118665719] [account] logout at service failed: Unknown
+Test Case '-[RestockTests.PendingLogoutTests testF353T10_SignOutWithPendingStoreSendsExactlyOneRequest]' passed (0.018 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T11_TokenNeverLandsInUserDefaults]' started.
+2026-12-14 19:13:09.556729+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+Test Case '-[RestockTests.PendingLogoutTests testF353T11_TokenNeverLandsInUserDefaults]' passed (0.008 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T12_RealPathRequestsThePendingStoreOnceAndDebugPathNever]' started.
+2026-12-14 19:13:09.565457+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.565535+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T12_RealPathRequestsThePendingStoreOnceAndDebugPathNever]' passed (0.002 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T13_BrokenPendingStoreNeverBlocksTheLocalSignOut]' started.
+2026-12-14 19:13:09.569710+0100 Restock[84385:118665719] [account] pending logout not stored: SessionStoreError
+2026-12-14 19:13:09.569902+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.570029+0100 Restock[84385:118665719] [account] pending logout not stored: SessionStoreError
+2026-12-14 19:13:09.570121+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.570187+0100 Restock[84385:118665719] [account] pending logout not stored: SessionStoreError
+2026-12-14 19:13:09.570264+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+Test Case '-[RestockTests.PendingLogoutTests testF353T13_BrokenPendingStoreNeverBlocksTheLocalSignOut]' passed (0.004 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T15_SignInDuringFlushMakesTheRemainingEntriesGoWithoutDevice]' started.
+2026-12-14 19:13:09.571067+0100 Restock[84385:118665719] [account] pending logouts: 2
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:379: error: -[RestockTests.PendingLogoutTests testF353T15_SignInDuringFlushMakesTheRemainingEntriesGoWithoutDevice] : XCTAssertNil failed: "DE71CE00-0000-4000-8000-000000000295" - T2 trug nach der Neuanmeldung noch X-Device
+Test Case '-[RestockTests.PendingLogoutTests testF353T15_SignInDuringFlushMakesTheRemainingEntriesGoWithoutDevice]' failed (0.160 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T16_FlushDuringSignOutDoesNotResendTheSameToken]' started.
+2026-12-14 19:13:09.730997+0100 Restock[84385:118665719] [account] pending logouts: 1
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:391: error: -[RestockTests.PendingLogoutTests testF353T16_FlushDuringSignOutDoesNotResendTheSameToken] : XCTAssertEqual failed: ("2") is not equal to ("1") - das Token ging während des Abmeldens ein zweites Mal hinaus
+Test Case '-[RestockTests.PendingLogoutTests testF353T16_FlushDuringSignOutDoesNotResendTheSameToken]' failed (0.002 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T17_CorruptPendingStoreIsReplacedOnAppend]' started.
+2026-12-14 19:13:09.739013+0100 Restock[84385:118665719] [account] pending logout not stored: SessionStoreError
+2026-12-14 19:13:09.741297+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:401: error: -[RestockTests.PendingLogoutTests testF353T17_CorruptPendingStoreIsReplacedOnAppend] : XCTAssertEqual failed: ("[]") is not equal to ("["T1"]") - kaputter Inhalt verhinderte den neuen Eintrag
+2026-12-14 19:13:09.742848+0100 Restock[84385:118665719] [account] pending logouts not readable: SessionStoreError
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:405: error: -[RestockTests.PendingLogoutTests testF353T17_CorruptPendingStoreIsReplacedOnAppend] : XCTAssertEqual failed: ("1") is not equal to ("2")
+Test Case '-[RestockTests.PendingLogoutTests testF353T17_CorruptPendingStoreIsReplacedOnAppend]' failed (0.010 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T18_OfflineStopsTheFlushForTheRemainingEntries]' started.
+2026-12-14 19:13:09.744037+0100 Restock[84385:118665719] [account] pending logouts: 3
+2026-12-14 19:13:09.744167+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:416: error: -[RestockTests.PendingLogoutTests testF353T18_OfflineStopsTheFlushForTheRemainingEntries] : XCTAssertEqual failed: ("3") is not equal to ("1") - nach offline wurden weitere Einträge versucht
+/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/RestockTests/PendingLogoutTests.swift:417: error: -[RestockTests.PendingLogoutTests testF353T18_OfflineStopsTheFlushForTheRemainingEntries] : XCTAssertEqual failed: ("["T1"]") is not equal to ("["T1", "T2", "T3"]")
+Test Case '-[RestockTests.PendingLogoutTests testF353T18_OfflineStopsTheFlushForTheRemainingEntries]' failed (0.002 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T1_FailedSignOutKeepsEntryAndFlushSendsItWithDevice]' started.
+2026-12-14 19:13:09.747840+0100 Restock[84385:118665719] [account] logout at service failed: serverError(503)
+2026-12-14 19:13:09.748128+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.748356+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.748415+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T1_FailedSignOutKeepsEntryAndFlushSendsItWithDevice]' passed (0.003 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T1_SuccessfulSignOutLeavesNothingPendingAndFlushSendsNothing]' started.
+Test Case '-[RestockTests.PendingLogoutTests testF353T1_SuccessfulSignOutLeavesNothingPendingAndFlushSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T2_RetryableFailureDuringFlushKeepsTheEntryForTheNextTrigger]' started.
+2026-12-14 19:13:09.750062+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.750135+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.750244+0100 Restock[84385:118665719] [account] logout at service failed: serverError(503)
+2026-12-14 19:13:09.750297+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T2_RetryableFailureDuringFlushKeepsTheEntryForTheNextTrigger]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T2_RetryableFailuresKeepTheEntry]' started.
+2026-12-14 19:13:09.751218+0100 Restock[84385:118665719] [account] logout at service failed: tooManyRequests
+2026-12-14 19:13:09.751333+0100 Restock[84385:118665719] [account] logout at service failed: serverError(500)
+2026-12-14 19:13:09.751424+0100 Restock[84385:118665719] [account] logout at service failed: serverError(502)
+2026-12-14 19:13:09.751521+0100 Restock[84385:118665719] [account] logout at service failed: serverError(503)
+2026-12-14 19:13:09.751608+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.754551+0100 Restock[84385:118665719] [account] logout at service failed: CancellationError
+Test Case '-[RestockTests.PendingLogoutTests testF353T2_RetryableFailuresKeepTheEntry]' passed (0.004 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T3_FinalAnswerAtSignOutLeavesNothingPending]' started.
+2026-12-14 19:13:09.755373+0100 Restock[84385:118665719] [account] logout at service failed: unauthorized
+2026-12-14 19:13:09.755493+0100 Restock[84385:118665719] [account] logout at service failed: rejected(400)
+2026-12-14 19:13:09.755581+0100 Restock[84385:118665719] [account] logout at service failed: invalidResponse
+Test Case '-[RestockTests.PendingLogoutTests testF353T3_FinalAnswerAtSignOutLeavesNothingPending]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T3_FinalAnswersRemoveTheEntryAndNothingIsResent]' started.
+2026-12-14 19:13:09.756255+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.756305+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.756390+0100 Restock[84385:118665719] [account] logout at service failed: unauthorized
+2026-12-14 19:13:09.756495+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.756530+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.756598+0100 Restock[84385:118665719] [account] logout at service failed: rejected(400)
+2026-12-14 19:13:09.756716+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.756759+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.756826+0100 Restock[84385:118665719] [account] logout at service failed: rejected(404)
+2026-12-14 19:13:09.756924+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.756961+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.757020+0100 Restock[84385:118665719] [account] logout at service failed: refused
+2026-12-14 19:13:09.757117+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.757156+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.757218+0100 Restock[84385:118665719] [account] logout at service failed: invalidResponse
+Test Case '-[RestockTests.PendingLogoutTests testF353T3_FinalAnswersRemoveTheEntryAndNothingIsResent]' passed (0.002 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T4_UnreadableDeviceAtSignOutIsSentWithDeviceOnceReadable]' started.
+2026-12-14 19:13:09.758471+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.758550+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T4_UnreadableDeviceAtSignOutIsSentWithDeviceOnceReadable]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T5_FailedSignInKeepsWithDevice]' started.
+2026-12-14 19:13:09.759713+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.759889+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.760053+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.760177+0100 Restock[84385:118665719] [account] pending logouts: 1
+2026-12-14 19:13:09.760321+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.760431+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T5_FailedSignInKeepsWithDevice]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T5_NewSignInMakesTheLateLogoutGoWithoutDevice]' started.
+2026-12-14 19:13:09.761208+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.761353+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T5_NewSignInMakesTheLateLogoutGoWithoutDevice]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T6_ElevenFailedSignOutsKeepTheLastTen]' started.
+2026-12-14 19:13:09.762152+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762258+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762334+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762424+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762505+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762591+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762685+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762782+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762868+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.762957+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.763062+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+Test Case '-[RestockTests.PendingLogoutTests testF353T6_ElevenFailedSignOutsKeepTheLastTen]' passed (0.002 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T6_EleventhEntryDropsTheOldest]' started.
+Test Case '-[RestockTests.PendingLogoutTests testF353T6_EleventhEntryDropsTheOldest]' passed (0.000 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T7_EntriesOlderThanNinetyDaysAreDropped]' started.
+Test Case '-[RestockTests.PendingLogoutTests testF353T7_EntriesOlderThanNinetyDaysAreDropped]' passed (0.000 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T7_FlushNeverSendsAnEntryOlderThanNinetyDays]' started.
+Test Case '-[RestockTests.PendingLogoutTests testF353T7_FlushNeverSendsAnEntryOlderThanNinetyDays]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T8_ConcurrentFlushSendsEachEntryOnce]' started.
+2026-12-14 19:13:09.765531+0100 Restock[84385:118665719] [account] logout at service failed: unavailable
+2026-12-14 19:13:09.765596+0100 Restock[84385:118665719] [account] pending logouts: 1
+Test Case '-[RestockTests.PendingLogoutTests testF353T8_ConcurrentFlushSendsEachEntryOnce]' passed (0.001 seconds).
+Test Case '-[RestockTests.PendingLogoutTests testF353T9_EntryIsStoredBeforeTheSessionIsClearedAndBeforeTheRequest]' started.
+Test Case '-[RestockTests.PendingLogoutTests testF353T9_EntryIsStoredBeforeTheSessionIsClearedAndBeforeTheRequest]' passed (0.001 seconds).
+Test Suite 'PendingLogoutTests' failed at 2026-12-14 19:13:09.767.
+	 Executed 23 tests, with 6 failures (0 unexpected) in 0.225 (0.229) seconds
+Test Suite 'RestockTests.xctest' failed at 2026-12-14 19:13:09.767.
+	 Executed 32 tests, with 6 failures (0 unexpected) in 0.254 (0.262) seconds
+Test Suite 'Selected tests' failed at 2026-12-14 19:13:09.767.
+	 Executed 32 tests, with 6 failures (0 unexpected) in 0.254 (0.265) seconds
+2026-12-14 19:13:20.143 xcodebuild[84258:118664579] [MT] IDETestOperationsObserverDebug: 15.339 elapsed -- Testing started completed.
+2026-12-14 19:13:20.143 xcodebuild[84258:118664579] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-14 19:13:20.143 xcodebuild[84258:118664579] [MT] IDETestOperationsObserverDebug: 15.339 sec, +15.339 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/hem/Developer/Restock/.claude/worktrees/deep-bouncing-charm/build/dd-qa/Logs/Test/Test-Restock-2026.12.14_19-13-01-+0100.xcresult
+
+Failing tests:
+	PendingLogoutTests.testF353T15_SignInDuringFlushMakesTheRemainingEntriesGoWithoutDevice()
+	PendingLogoutTests.testF353T16_FlushDuringSignOutDoesNotResendTheSameToken()
+	PendingLogoutTests.testF353T17_CorruptPendingStoreIsReplacedOnAppend()
+	PendingLogoutTests.testF353T17_CorruptPendingStoreIsReplacedOnAppend()
+	PendingLogoutTests.testF353T18_OfflineStopsTheFlushForTheRemainingEntries()
+	PendingLogoutTests.testF353T18_OfflineStopsTheFlushForTheRemainingEntries()
+
+** TEST FAILED **
+
+Testing started
+EXIT=65

@@ -1,0 +1,21 @@
+== Durchlauf #353 F353-T14 2026-12-14 19:20:08 CET HEAD e5b011e68baee7f592001cc40e56cc8f6410a3fc (App-, Test-, Dienst-Code sauber committet)
+Wegwerf-Simulator Restock-Abmelden-94085 (D3FC8AE0-9AA5-4AC0-8F93-314E471FD86E), com.apple.CoreSimulator.SimRuntime.iOS-27-2
+** TEST BUILD SUCCEEDED **
+Selbstprüfung /app/ping: mit Sitzung 204, ohne 401
+--- Abmelden ohne Dienst (UI-Durchlauf #290, Fall logout-offline) 19:22:03, Relais http://127.0.0.1:58515
+Gerätezeile nach Start: 1 Zeile(n), sandbox, Token 160 Hex
+OK   genau eine Gerätezeile nach Anmelden: 1
+OK   Dienst für die App nicht erreichbar: 000
+Nach Abmelden ohne Dienst: 1 Zeile(n), sandbox, Token 160 Hex
+OK   Gerätezeile bleibt, solange der Dienst fehlt: 1
+OK   Sitzung beim Dienst noch offen, solange der Dienst fehlt: 204
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.063 (21.066) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.063 (21.067) seconds
+2026-12-14 19:22:09.150 xcodebuild[96551:118751512] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+App-Protokoll (Kategorie account):
+  2026-12-14 19:22:21.685 I  Restock[96645:71406e2] [com.johannesemmrich.Restock:account] logout at service failed: unavailable
+  2026-12-14 19:22:28.245 I  Restock[96645:71406e2] [com.johannesemmrich.Restock:account] pending logouts: 1
+Gerätezeilen nach Rückkehr in den Vordergrund: 0 Zeile(n), -
+OK   F353-T14 keine Gerätezeile nach Nachholen: 0
+OK   F353-T14 Sitzung nach Nachholen beendet (/app/ping): 401
+== Ende 2026-12-14 19:22:31 CET FAILED=0

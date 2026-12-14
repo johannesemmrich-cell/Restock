@@ -1025,6 +1025,8 @@ struct SmartCartApp: App {
                     CatalogEstimateRefresh.runIfNeeded(context: container.mainContext)
                     // Abschrift für Claude (Issue #292): ohne Kontozustand startet nichts.
                     _ = TranscriptTrigger.startForApp(container: container, account: account)
+                    // Issue #353: offenes Abmelden beim Dienst nachholen, unabhängig vom Anmeldestatus.
+                    Task { await account?.flushPendingLogouts() }
                     await SyncCoordinator.shared.resubscribeAll()
                 }
                 // App-wide pull for ALL shared stores: immediately on every (re)activation and
@@ -1041,6 +1043,8 @@ struct SmartCartApp: App {
                         SyncCoordinator.shared.pushWidgetCheckoffsIfNeeded()
                         // Einkauf seit 30 Minuten ohne Haken: Live Activity beenden (PO 2026-10-22).
                         LiveActivityService.shared.endIdleActivities()
+                        // Issue #353: offenes Abmelden nachholen (eigene Sperre gegen Doppellauf).
+                        Task { await account?.flushPendingLogouts() }
                     } else {
                         SyncCoordinator.shared.stopPeriodicPulls()
                         // Zentraler Reload-Hook: was auch immer in dieser Session hinzugefügt/
