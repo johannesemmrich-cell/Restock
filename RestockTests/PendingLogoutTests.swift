@@ -358,4 +358,62 @@ import XCTest
             XCTAssertEqual(sent.count, 1, "\(label): Abmelden hat nicht gesendet")
         }
     }
+
+    // MARK: F353-T15 – Neuanmeldung während eines Nachholens: übrige Einträge gehen ohne X-Device (AC-4, Gegenprüfung F002)
+
+    func testF353T15_SignInDuringFlushMakesTheRemainingEntriesGoWithoutDevice() async throws {
+        let pending = InMemorySessionStore()
+        try PendingLogouts(store: pending).append(token: "T1")
+        try PendingLogouts(store: pending).append(token: "T2")
+        let rig = rig([.token("T3"), .status(204), .status(204)], token: nil, pending: pending)
+        let state = rig.state
+        await rig.wire.onFirst {
+            _ = try? state.beginSignIn()
+            await state.completeSignIn(identityToken: "id", code: "c")
+        }
+        await rig.state.flushPendingLogouts()
+        XCTAssertEqual(rig.state.status, .signedIn)
+        let sent = await logouts(rig.wire)
+        XCTAssertEqual(sent.map { $0.value(forHTTPHeaderField: "Authorization") }, ["Bearer T1", "Bearer T2"])
+        XCTAssertNotNil(xDevice(sent.first), "T1 lief vor der Neuanmeldung")
+        XCTAssertNil(xDevice(sent.last), "T2 trug nach der Neuanmeldung noch X-Device")
+        XCTAssertEqual(rig.entries, [])
+    }
+
+    // MARK: F353-T16 – Nachholen, während signOut noch wartet, sendet dasselbe Token nicht noch einmal (AC-7, F003)
+
+    func testF353T16_FlushDuringSignOutDoesNotResendTheSameToken() async throws {
+        let rig = rig([.status(204), .status(204)])
+        let state = rig.state
+        await rig.wire.onFirst { await state.flushPendingLogouts() }
+        await rig.state.signOut()
+        let sent = await logouts(rig.wire)
+        XCTAssertEqual(sent.count, 1, "das Token ging während des Abmeldens ein zweites Mal hinaus")
+        XCTAssertEqual(rig.entries, [])
+    }
+
+    // MARK: F353-T17 – kaputter Speicherinhalt sperrt das Nachholen nicht für immer (F004)
+
+    func testF353T17_CorruptPendingStoreIsReplacedOnAppend() async throws {
+        let pending = InMemorySessionStore(token: "kein JSON")
+        let rig = rig([.offline, .status(204)], pending: pending)
+        await rig.state.signOut()
+        XCTAssertEqual(rig.entries.map(\.token), ["T1"], "kaputter Inhalt verhinderte den neuen Eintrag")
+        await rig.state.flushPendingLogouts()
+        XCTAssertEqual(rig.entries, [])
+        let sent = await logouts(rig.wire)
+        XCTAssertEqual(sent.count, 2)
+    }
+
+    // MARK: F353-T18 – offline beim Nachholen bricht den Lauf ab (F005)
+
+    func testF353T18_OfflineStopsTheFlushForTheRemainingEntries() async throws {
+        let pending = InMemorySessionStore()
+        for token in ["T1", "T2", "T3"] { try PendingLogouts(store: pending).append(token: token) }
+        let rig = rig([.offline, .status(204), .status(204)], token: nil, pending: pending)
+        await rig.state.flushPendingLogouts()
+        let sent = await logouts(rig.wire)
+        XCTAssertEqual(sent.count, 1, "nach offline wurden weitere Einträge versucht")
+        XCTAssertEqual(rig.entries.map(\.token), ["T1", "T2", "T3"])
+    }
 }

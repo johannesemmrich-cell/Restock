@@ -465,6 +465,8 @@ final class ClaudeSettingsUITests: XCTestCase {
             tapWhenHittable(element("claude.signOut", in: app), "„Abmelden“")
             assertHittable(element("claude.appleButton", in: app), "Apple-Knopf nach Abmelden", in: app)
             shot(app, "logout-after")
+        case "logout-offline":
+            try walkLogoutOffline(app, env: env)
         case "delete":
             openDeleteDialog(app)
             shot(app, "delete-dialog")
@@ -474,6 +476,29 @@ final class ClaudeSettingsUITests: XCTestCase {
         default:
             XCTFail("unbekannter Fall \(walkCase)")
         }
+    }
+
+    /// #353 F353-T14: abmelden, während das Skript den Dienst sperrt (Datei `service-down`), App in den Hintergrund, Datei
+    /// `signed-out` schreiben; nach `service-up` Rückkehr in den Vordergrund, die das Nachholen auslöst.
+    private func walkLogoutOffline(_ app: XCUIApplication, env: [String: String]) throws {
+        let dir = URL(fileURLWithPath: env["RESTOCK_CLAUDE_UI_SHOTS"] ?? NSTemporaryDirectory())
+        awaitSignal(dir.appendingPathComponent("service-down"))
+        tapWhenHittable(element("claude.signOut", in: app), "„Abmelden“")
+        assertHittable(element("claude.appleButton", in: app), "Apple-Knopf nach Abmelden", in: app)
+        shot(app, "logout-offline-after-signout")
+        XCUIDevice.shared.press(.home)
+        try Data().write(to: dir.appendingPathComponent("signed-out"))
+        awaitSignal(dir.appendingPathComponent("service-up"))
+        app.activate()
+        assertHittable(element("claude.appleButton", in: app), "Apple-Knopf nach Rückkehr", in: app)
+        shot(app, "logout-offline-foreground")
+    }
+
+    /// Wartet bis zu 180 s auf eine Datei, die das Durchlauf-Skript anlegt.
+    private func awaitSignal(_ file: URL) {
+        let deadline = Date().addingTimeInterval(180)
+        while !FileManager.default.fileExists(atPath: file.path), Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "Signal \(file.lastPathComponent) kam nicht")
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {

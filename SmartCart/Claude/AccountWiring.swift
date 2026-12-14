@@ -29,16 +29,23 @@ extension ClaudeService {
 
     /// Der eine Kontozustand der App, oder `nil` ohne Schalter und gültige Adresse. Der Debug-Weg gilt auch ohne
     /// Schalter und hält die Sitzung nur im Speicher; `persistentStore` wird dann nie angefordert. Erzeugen sendet nichts.
-    /// Beide Wege wirken auf `ledger` (#347), in der App auf das der App-Gruppe.
+    /// Beide Wege wirken auf `ledger` (#347), in der App auf das der App-Gruppe. Offene Abmeldungen (#353) liegen im echten
+    /// Weg in `pendingStore` (eigener Schlüsselbund-Eintrag), im Debug-Weg nur im Speicher; `pendingStore` dann nie angefordert.
     @MainActor static func account(
         info: [String: Any], arguments: [String], transport: any HTTPTransport = URLSessionTransport(),
-        ledger: OrderLedger = OrderLedger(), persistentStore: @autoclosure () -> any SessionStoring = KeychainSessionStore()
+        ledger: OrderLedger = OrderLedger(), persistentStore: @autoclosure () -> any SessionStoring = KeychainSessionStore(),
+        pendingStore: @autoclosure () -> any SessionStoring = KeychainSessionStore(service: pendingLogoutService)
     ) -> AccountState? {
         if let debug = debugService(arguments: arguments) {
             let client = ServiceClient(baseURL: debug.url, transport: transport)
-            return AccountState(client: client, store: InMemorySessionStore(token: debug.token), ledger: ledger)
+            return AccountState(
+                client: client, store: InMemorySessionStore(token: debug.token), ledger: ledger, pending: InMemorySessionStore()
+            )
         }
         guard let client = client(info: info, transport: transport) else { return nil }
-        return AccountState(client: client, store: persistentStore(), ledger: ledger)
+        return AccountState(client: client, store: persistentStore(), ledger: ledger, pending: pendingStore())
     }
+
+    /// Der Schlüsselbund-Eintrag offener Abmeldungen (#353).
+    static let pendingLogoutService = "com.johannesemmrich.Restock.claude.pendingLogout"
 }
