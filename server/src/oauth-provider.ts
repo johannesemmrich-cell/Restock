@@ -113,7 +113,7 @@ function configuration({ publicUrl, pool, now, fetch, keys }: ProviderOptions): 
       // Only the client a token was issued to may revoke it; any other (all are public) gets 200 without effect. Set
       // explicitly: the library's default does the same but prints an unformatted notice on its first call.
       revocation: { enabled: true, allowedPolicy: async (_ctx, client, token) => token.clientId === client.clientId },
-      clientIdMetadataDocument: { enabled: true, ack: "draft-02", allowFetch },
+      clientIdMetadataDocument: { enabled: true, ack: "draft-03", allowFetch },
       resourceIndicators: resourceIndicators(publicUrl),
     },
   };

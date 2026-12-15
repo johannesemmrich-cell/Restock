@@ -735,6 +735,10 @@ Regeln, auf die sich App und Dienst verlassen:
   `X-Forwarded-Host`-Kopf der Anfrage.
 - **`/mcp` ohne gültiges Token** antwortet 401 mit `WWW-Authenticate: Bearer …` samt `resource_metadata` auf den Metadatenpfad und
   dem Körper `invalid_token`, nie mit einem MCP-Körper.
+- **MCP-Revisionen an `/mcp`** (#315): Der Dienst bedient 2026-07-28 (die sendet claude.ai; ohne `initialize`, jede Anfrage trägt die
+  Revision in `_meta` und im Kopf `MCP-Protocol-Version`) und weiter 2025-03-26, 2025-06-18 und 2025-11-25 mit `initialize`.
+  Widersprüchliche, unvollständige oder unbekannte Angaben zu 2026-07-28 und neuer ergeben 400 mit `-32020`, `-32602` oder `-32022`.
+  Einzelheiten: `docs/specs/services/claude-dienst-bibliotheken.md`.
 - **Verbindung trennen** (`POST /auth/delete`) löscht auch alles, was der Aussteller vom Konto hält; jedes Claude-Token des Kontos
   ist danach ungültig.
 - **Recht:** genau eines, `restock`. Was Claude damit darf und was nicht, steht in „Werkzeuge für Claude“; die Zustimmungsseite

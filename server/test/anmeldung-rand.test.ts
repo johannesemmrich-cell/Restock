@@ -70,7 +70,7 @@ const authorize = (clientId: string, redirectUri: string) => `/oauth/auth?${new 
   resource: `${ORIGIN}/mcp`, code_challenge: "c".repeat(43), code_challenge_method: "S256" })}`;
 
 // Nr. 11: claude.ai folgt den MCP-Revisionen 2025-03-26, 2025-06-18 und 2025-11-25 und beginnt mit initialize.
-test("mcp revisionen: initialize wird in allen drei Revisionen beantwortet", async (t) => {
+async function mcpDoor(t: T): Promise<(body: object, headers?: Record<string, string>) => Promise<{ status: number; type: string; body: Record<string, any> }>> {
   let account = "";
   const verifier = { verifyAccessToken: async (token: string): Promise<AuthInfo> => {
     if (token !== "gut") throw new OAuthError(OAuthErrorCode.InvalidToken, "unknown");
@@ -78,15 +78,63 @@ test("mcp revisionen: initialize wird in allen drei Revisionen beantwortet", asy
   } };
   const running = await service(t, { verifier });
   account = await findOrCreate(running.pool, "001234.revisionen.0815");
+  return async (body, headers = {}) => {
+    const answer = await raw(running.url, "/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, ...body }),
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: "Bearer gut", ...headers } });
+    const text = /^data: (.*)$/m.exec(answer.body)?.[1] ?? answer.body;
+    return { status: answer.status, type: String(answer.headers["content-type"]), body: text ? JSON.parse(text) : {} };
+  };
+}
+const initialize = (protocolVersion: string) => ({ method: "initialize", params: { protocolVersion, capabilities: {}, clientInfo: { name: "claude-ai", version: "1" } } });
+
+test("mcp revisionen: initialize wird in allen drei Revisionen beantwortet", async (t) => {
+  const send = await mcpDoor(t);
   for (const protocolVersion of ["2025-03-26", "2025-06-18", "2025-11-25"]) {
-    const answer = await raw(running.url, "/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize",
-      params: { protocolVersion, capabilities: {}, clientInfo: { name: "claude-ai", version: "1" } } }),
-    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: "Bearer gut" } });
-    assert.equal(answer.status, 200, `${protocolVersion}: ${answer.status} ${answer.body.slice(0, 200)}`);
-    const result = JSON.parse(/^data: (.*)$/m.exec(answer.body)?.[1] ?? answer.body).result;
-    assert.equal(result.protocolVersion, protocolVersion, `${protocolVersion}: Revision nicht bestätigt`);
-    assert.equal(result.serverInfo.name, "restock");
+    const answer = await send(initialize(protocolVersion));
+    assert.equal(answer.status, 200, `${protocolVersion}: ${answer.status} ${JSON.stringify(answer.body).slice(0, 200)}`);
+    assert.equal(answer.body.result.protocolVersion, protocolVersion, `${protocolVersion}: Revision nicht bestätigt`);
+    assert.equal(answer.body.result.serverInfo.name, "restock");
   }
+});
+
+// Issue #315. Spec: docs/specs/services/claude-dienst-bibliotheken.md, AC-4 und AC-5. Die Revision 2026-07-28 kennt kein initialize: jede
+// Anfrage trägt die Revision im Umschlag (_meta) und in den Köpfen.
+const V2026 = "2026-07-28";
+const envelope = (version = V2026) => ({ _meta: { "io.modelcontextprotocol/protocolVersion": version,
+  "io.modelcontextprotocol/clientInfo": { name: "claude-ai", version: "1" }, "io.modelcontextprotocol/clientCapabilities": {} } });
+const heads = (method: string, version = V2026): Record<string, string> => ({ "mcp-protocol-version": version, "mcp-method": method });
+const TOOLS = ["add_items", "check_off", "due_soon", "get_order_result", "list_items", "move_item", "overview", "search_items", "update_item", "withdraw_item"];
+
+test("#315-T3: mcp 2026-07-28: discover, tools/list und tools/call werden ohne initialize bedient", async (t) => {
+  const send = await mcpDoor(t);
+  const discover = await send({ method: "server/discover", params: envelope() }, heads("server/discover"));
+  const list = await send({ method: "tools/list", params: envelope() }, heads("tools/list"));
+  const overview = await send({ method: "tools/call", params: { name: "overview", arguments: {}, ...envelope() } }, { ...heads("tools/call"), "mcp-name": "overview" });
+  for (const [name, answer] of Object.entries({ discover, list, overview })) {
+    assert.equal(answer.status, 200, `${name}: ${answer.status} ${JSON.stringify(answer.body).slice(0, 200)}`);
+    assert.match(answer.type, /^application\/json/, name);
+  }
+  assert.deepEqual(discover.body.result.supportedVersions, [V2026]);
+  assert.deepEqual(list.body.result.tools.map((tool: { name: string }) => tool.name).sort(), TOOLS);
+  assert.notEqual(overview.body.result.isError, true);
+  assert.equal(JSON.parse(overview.body.result.content[0].text).transcript, "missing");
+});
+
+test("#315-T4: mcp 2026-07-28: widerspruechliche, fehlende und unbekannte revision werden abgelehnt", async (t) => {
+  const send = await mcpDoor(t);
+  const list = { method: "tools/list", params: envelope() };
+  const refused: [string, number, Awaited<ReturnType<typeof send>>][] = [
+    ["Umschlag ohne Kopf", -32020, await send(list)],
+    ["Kopf gegen Umschlag", -32020, await send(list, heads("tools/list", "2025-11-25"))],
+    ["unbekannte Revision", -32022, await send({ method: "tools/list", params: envelope("2099-01-01") }, heads("tools/list", "2099-01-01"))],
+    ["Kopf ohne Umschlag", -32602, await send({ method: "tools/list", params: {} }, heads("tools/list"))],
+    ["initialize mit Kopf", -32020, await send(initialize(V2026), { "mcp-protocol-version": V2026 })],
+  ];
+  for (const [name, code, answer] of refused) assert.deepEqual([answer.status, answer.body.error?.code], [400, code], `${name}: ${JSON.stringify(answer.body)}`);
+  assert.deepEqual(refused[2][2].body.error.data.supported, [V2026]);
+  const negotiated = await send(initialize(V2026));
+  assert.deepEqual([negotiated.status, negotiated.body.result?.protocolVersion], [200, "2025-11-25"], "initialize ohne Kopf");
+  assert.equal((await send(list, { ...heads("tools/list"), authorization: "Bearer falsch" })).status, 401, "ohne gültiges Token");
 });
 
 // Nr. 13: Claude Code ruft mit einem Loopback-Rücksprung samt Port zurück; sein Dokument hat kein application_type: native.
