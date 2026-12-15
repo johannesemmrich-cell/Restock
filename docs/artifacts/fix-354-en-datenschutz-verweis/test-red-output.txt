@@ -1,0 +1,21 @@
+...........F.....
+======================================================================
+FAIL: test_privacy_page_references_name_existing_headings (__main__.AscTexts.test_privacy_page_references_name_existing_headings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/fix-354-voluntary/scripts/test_asc_texts.py", line 127, in test_privacy_page_references_name_existing_headings
+    self.assertEqual([r for r in refs if r not in headings], [], f"{lang}: Verweis ohne Überschrift")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Connection to Claude (optional)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'Connection to Claude (optional)'
+
+- ['Connection to Claude (optional)']
++ [] : English: Verweis ohne Überschrift
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.005s
+
+FAILED (failures=1)
