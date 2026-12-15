@@ -705,7 +705,7 @@ sich öffentlich an (`none`, kein Client-Geheimnis, PKCE mit S256).
 | `POST /oauth/apple/return` | Apple (`form_post`) | Rückweg; endet mit 303 auf `finish` und einem einmaligen Ticket |
 | `GET /oauth/interaction/<uid>/finish` | Browser | schließt die Anmeldung mit Cookie und Ticket ab |
 | `POST /oauth/interaction/<uid>/confirm`, `/abort` | Browser | „Zulassen“ gewährt `restock` und `offline_access`, „Ablehnen“ endet mit `access_denied` |
-| `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage, rotiert; das alte ergibt `invalid_grant`) |
+| `POST /oauth/token` | claude.ai | Code gegen Zugriffs-Token (1 h) und Refresh-Token (30 Tage ab Ausgabe, rotiert; das alte ergibt `invalid_grant`); beides verlängert die Verbindung, siehe „Dauer der Verbindung“ |
 | `POST /oauth/token/revocation`, `GET /oauth/jwks` | claude.ai | Widerruf, öffentlicher ES256-Schlüssel |
 | `POST`/`GET`/`DELETE /mcp` | claude.ai | MCP hinter dem Zugriffs-Token; seit D5 mit den vier Lesewerkzeugen, seit D6 mit den Schreibwerkzeugen |
 
@@ -728,6 +728,12 @@ Regeln, auf die sich App und Dienst verlassen:
   und nicht 401: Die App behält ihre Sitzung. Nach der Freigabe gelten Sitzung und Claude-Zugang wieder, soweit nicht abgelaufen
   oder von Claude verworfen. Die Tür selbst regelt nur das Anmelden: Wer von der Liste fällt, behält seine Sitzung, bis das Konto
   gesperrt wird. Einzelheiten: `docs/specs/services/claude-dienst-kontosperre.md`.
+- **Dauer der Verbindung** (#393): Eine genutzte Verbindung hält ohne Höchstdauer. Das Einlösen des Codes und jede Erneuerung des
+  Zugangs setzen ihr Ende auf 30 Tage ab diesem Zeitpunkt; ein abgewiesener Versuch verlängert nichts. Sie endet nach 30 Tagen ohne
+  Erneuerung (dann `invalid_grant`, der Nutzer verbindet neu) und sofort, wenn der Nutzer sein Konto löscht, das Programm sein
+  Refresh-Token widerruft oder ein schon verbrauchtes Refresh-Token noch einmal kommt. Bei Kontosperre wird sie sofort abgewiesen und
+  nicht verlängert; was nach einer Freigabe gilt, steht unter „Gesperrtes Konto“. Das Ende der Browser-Sitzung und das Abmelden in der App (`/auth/logout`) beenden sie nicht.
+  Einzelheiten: `docs/specs/services/claude-dienst-verbindungsdauer.md`.
 - **Widerruf:** `POST /oauth/token/revocation` beendet ein Zugriffs-Token (danach `/mcp` 401) oder ein Refresh-Token (danach
   `invalid_grant`); ein unbekanntes Token ergibt 200 ohne Wirkung. Pushed Authorization Requests (`/oauth/request`) sind
   abgeschaltet (404).

@@ -84,7 +84,18 @@ function findAccount(pool: pg.Pool) {
   };
 }
 
+// #393: a used connection lasts. Before a refresh token is issued the grant ends TTL.Grant from now. Never grant.save():
+// its upsert would bring back a grant revoked in the meantime. No row left = invalid_grant.
+function extendGrant(pool: pg.Pool, now: () => Date) {
+  const grants = new PgAdapter(pool, "Grant", now);
+  return async (ctx: KoaContextWithOIDC): Promise<void> => {
+    const id = ctx.oidc.entities.Grant?.jti;
+    if (id === undefined || !(await grants.extend(id, TTL.Grant))) throw new errors.InvalidGrant("grant not found");
+  };
+}
+
 function configuration({ publicUrl, pool, now, fetch, keys }: ProviderOptions): Configuration {
+  const extend = extendGrant(pool, now);
   return {
     adapter: (name: string) => new PgAdapter(pool, name, now),
     fetch,
@@ -98,8 +109,18 @@ function configuration({ publicUrl, pool, now, fetch, keys }: ProviderOptions): 
     // The default RS256 has no key here; a client would be refused as invalid metadata.
     clientDefaults: { id_token_signed_response_alg: "ES256" },
     pkce: { required: () => true },
-    rotateRefreshToken: true,
-    issueRefreshToken: async (_ctx, client) => client.grantTypeAllowed("refresh_token") && client.clientAuthMethod === "none",
+    // Tokens do not end with the browser session (#393); the library's default would bind them to it.
+    expiresWithSession: async () => false,
+    // Always rotates. The library asks after all its checks and before it consumes the old token.
+    rotateRefreshToken: async (ctx) => {
+      await extend(ctx);
+      return true;
+    },
+    issueRefreshToken: async (ctx, client) => {
+      if (!client.grantTypeAllowed("refresh_token") || client.clientAuthMethod !== "none") return false;
+      await extend(ctx);
+      return true;
+    },
     interactions: { url: async (_ctx, interaction) => `${INTERACTION_PATH}${interaction.uid}` },
     findAccount: findAccount(pool),
     renderError,

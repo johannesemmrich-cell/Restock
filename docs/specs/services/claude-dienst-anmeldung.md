@@ -114,7 +114,8 @@ zusätzliche Felder (Aussteller, Prüfer, MCP-Handler), nichts fällt weg, damit
 
 Der Aussteller ist die Ursprungsadresse von `PUBLIC_URL` (= `authorization_servers[0]`); `provider.proxy = true`, weil TLS am nginx
 endet. Die eine Ressource ist `<PUBLIC_URL>/mcp`, Scope `restock`, opake Token (Zugriff 1 h, Refresh 30 Tage, Code 60 s,
-Interaktion 600 s, Grant 30 Tage, Sitzung 14 Tage), `clientAuthMethods: ["none"]`, PKCE Pflicht, Refresh-Token rotieren,
+Interaktion 600 s, Grant 30 Tage, seit #393 ab der letzten Erneuerung statt fest ab Zustimmung, Sitzung 14 Tage, seit #393 ohne
+Einfluss auf die Token, siehe `claude-dienst-verbindungsdauer.md`), `clientAuthMethods: ["none"]`, PKCE Pflicht, Refresh-Token rotieren,
 `devInteractions`, `userinfo` und `rpInitiatedLogout` aus, CIMD an mit `allowFetch` nur für `https` auf dem Host `claude.ai`.
 
 ### HTTP-Wege
@@ -369,3 +370,4 @@ Jeder Schritt ist lauffähig; die Tests des Schritts sind vorher rot.
 
 - 2026-12-06: Initial spec created
 - 2026-12-12: Verweise auf die feste Liste weiterer KI-Programme (ChatGPT, #375, `claude-dienst-ki-liste.md`)
+- 2026-12-15: „Grant 30 Tage fest ab Zustimmung“ und die Bindung an die Browser-Sitzung überholt (#393, `claude-dienst-verbindungsdauer.md`)
