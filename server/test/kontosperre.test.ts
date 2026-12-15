@@ -160,6 +160,7 @@ test("#310-T8: nach Migration 007 sind bestehende Konten frei", async (t) => {
   for (const name of readdirSync(migrations)) if (name < "007") cpSync(join(migrations, name), join(dir, name));
   assert.equal((await migrate(pool, dir)).length, 6);
   const id = await findOrCreate(pool, "sub.alt");
-  assert.deepEqual(await migrate(pool, migrations), ["007_account_block.sql"]);
+  cpSync(join(migrations, "007_account_block.sql"), join(dir, "007_account_block.sql"));
+  assert.deepEqual(await migrate(pool, dir), ["007_account_block.sql"]);
   assert.deepEqual((await pool.query("SELECT id, blocked_at FROM accounts")).rows, [{ id, blocked_at: null }]);
 });

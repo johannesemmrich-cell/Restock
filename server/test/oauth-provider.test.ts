@@ -2,13 +2,15 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import http from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { start } from "../src/main.ts";
 import { createSession, deleteAccount, findOrCreate } from "../src/accounts.ts";
+import { migrate } from "../src/migrate.ts";
 import { PgAdapter } from "../src/oauth-adapter.ts";
 
 // Schnitt 3 of #621: the OAuth issuer (oidc-provider with CIMD) in front of /mcp, end to end against a throwaway Postgres.
@@ -104,12 +106,13 @@ async function service(t: T, options: Options = {}, joinUrl?: string) {
 
 // A keyed service with Claude's document and, unless switched off, the test interaction for `sub`.
 async function issuer(t: T, options: { sub?: string; interaction?: boolean; now?: () => number; cimd?: ReturnType<typeof cimd>;
-  beforeGrant?: (account: string) => Promise<void> } = {}) {
+  beforeGrant?: (account: string) => Promise<void>; migrationsDir?: string } = {}) {
   const docs = options.cimd ?? cimd();
   let pool: pg.Pool | undefined;
   const flow = testInteraction(() => pool!, options.sub ?? `001234.${randomUUID()}.0815`, { beforeGrant: options.beforeGrant });
   const running = await service(t, {
     now: options.now,
+    ...(options.migrationsDir === undefined ? {} : { migrationsDir: options.migrationsDir }),
     oauth: { publicUrl: ORIGIN, keys: await keys(), fetch: docs.fetch, ...(options.interaction === false ? {} : { interaction: flow.handle }) },
   });
   pool = running.pool;
@@ -176,9 +179,10 @@ async function tokenCall(url: string, fields: Record<string, string>): Promise<{
 }
 
 // The full way: authorize with PKCE, the test interaction, the code at /oauth/token.
-async function signIn(url: string, params: Record<string, string | undefined> = {}, tokenExtra: Record<string, string> = { resource: RESOURCE }) {
+async function signIn(url: string, params: Record<string, string | undefined> = {}, tokenExtra: Record<string, string> = { resource: RESOURCE },
+  jar = new Map<string, string>()) {
   const { verifier, challenge } = pkce();
-  const trail = await drive(url, authQuery({ code_challenge: challenge, ...params }));
+  const trail = await drive(url, authQuery({ code_challenge: challenge, ...params }), jar);
   const code = trail.callback?.searchParams.get("code");
   assert.ok(code, `kein Code: ${trail.steps.map((s) => `${s.status} ${s.headers.location ?? s.body.slice(0, 120)}`).join(" | ")}`);
   const token = await tokenCall(url, { grant_type: "authorization_code", code, redirect_uri: CB, client_id: CID, code_verifier: verifier, ...tokenExtra });
@@ -706,4 +710,171 @@ test("#315-T6: erneuern mit fremder ressource verbraucht das refresh-token nicht
   const renewed = await refresh(RESOURCE);
   assert.equal(renewed.status, 200, JSON.stringify(renewed.body));
   assert.equal((await mcpPost(running.url, renewed.body.access_token)).status, 200, "erneuerter Zugang");
+});
+
+// Issue #393. Spec: docs/specs/services/claude-dienst-verbindungsdauer.md. Die Bibliothek liest Date.now() und nimmt keine Uhr an;
+// gealtert wird deshalb durch Zurückdatieren der Zeilen: Spalte expires_at und payload.exp, payload.iat gemeinsam.
+const DAY_S = 24 * 3600;
+const refreshWith = (url: string, token: string) => tokenCall(url, { grant_type: "refresh_token", refresh_token: token, client_id: CID });
+const age = (pool: pg.Pool, days: number) => pool.query(
+  `UPDATE oauth_records SET expires_at = expires_at - make_interval(days => $1::int), payload = payload
+     || CASE WHEN payload ? 'exp' THEN jsonb_build_object('exp', (payload->>'exp')::bigint - $1::int * ${DAY_S}) ELSE '{}'::jsonb END
+     || CASE WHEN payload ? 'iat' THEN jsonb_build_object('iat', (payload->>'iat')::bigint - $1::int * ${DAY_S}) ELSE '{}'::jsonb END`, [days]);
+const grantEndsIn = (pool: pg.Pool, days: number) => {
+  const exp = Math.floor(Date.now() / 1000) + days * DAY_S;
+  return pool.query(`UPDATE oauth_records SET expires_at = to_timestamp($1::bigint),
+    payload = jsonb_set(payload, '{exp}', to_jsonb($1::bigint)) WHERE model = 'Grant'`, [exp]);
+};
+// Ende jeder Zustimmung in Sekunden ab jetzt, aus der Spalte und aus dem Payload.
+async function grantEnds(pool: pg.Pool): Promise<{ column: number; payload: number }[]> {
+  const found = await pool.query(`SELECT extract(epoch FROM expires_at)::float8 AS ends, (payload->>'exp')::float8 AS exp FROM oauth_records WHERE model = 'Grant'`);
+  const now = Date.now() / 1000;
+  return found.rows.map((row) => ({ column: row.ends - now, payload: row.exp - now }));
+}
+async function assertGrantDays(pool: pg.Pool, days: number, name: string) {
+  const ends = await grantEnds(pool);
+  assert.equal(ends.length, 1, `${name}: genau eine Zustimmung`);
+  for (const [where, value] of Object.entries(ends[0])) {
+    assert.ok(Math.abs(value - days * DAY_S) < 60, `${name}: ${where} endet in ${(value / DAY_S).toFixed(3)} statt ${days} Tagen`);
+  }
+}
+function assertInvalidGrant(answer: { status: number; body: Doc }, name: string) {
+  assert.deepEqual([answer.status, answer.body.error], [400, "invalid_grant"], `${name}: ${JSON.stringify(answer.body)}`);
+}
+async function renew(url: string, token: string, name: string): Promise<Doc> {
+  const answer = await refreshWith(url, token);
+  assert.equal(answer.status, 200, `${name}: ${JSON.stringify(answer.body)}`);
+  assert.equal((await mcpPost(url, answer.body.access_token)).status, 200, `${name}: erneuerter Zugang zu /mcp`);
+  return answer.body;
+}
+const dropSessions = async (pool: pg.Pool) => {
+  assert.ok((await pool.query("DELETE FROM oauth_records WHERE model = 'Session'")).rowCount! > 0, "keine Browser-Sitzung vorhanden");
+};
+
+test("#393-T1: die verbindung haelt ohne die browser-sitzung, auch ueber mehrere erneuerungen", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  await dropSessions(running.pool);
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Zugang ohne Browser-Sitzung");
+  let refresh = token.body.refresh_token as string;
+  for (let i = 1; i <= 3; i++) refresh = (await renew(running.url, refresh, `Erneuerung ${i}`)).refresh_token;
+});
+
+test("#393-T2: jede erneuerung setzt die zustimmung auf 30 tage ab jetzt, auch ueber das alte ende hinaus", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  await grantEndsIn(running.pool, 1);
+  const first = await renew(running.url, token.body.refresh_token, "einen Tag vor dem Ende");
+  await assertGrantDays(running.pool, 30, "nach der ersten Erneuerung");
+  await age(running.pool, 2);
+  const second = await renew(running.url, first.refresh_token, "nach dem alten Ende");
+  await assertGrantDays(running.pool, 30, "nach der zweiten Erneuerung");
+  await age(running.pool, 29);
+  await renew(running.url, second.refresh_token, "nach 31 Tagen Nutzung");
+  await assertGrantDays(running.pool, 30, "nach der dritten Erneuerung");
+});
+
+test("#393-T3: ein neuer code zu einer bestehenden zustimmung verlaengert sie auf 30 tage", async (t) => {
+  const running = await issuer(t);
+  const jar = new Map<string, string>();
+  await signIn(running.url, {}, undefined, jar);
+  await grantEndsIn(running.pool, 1);
+  const { token } = await signIn(running.url, {}, undefined, jar);
+  assert.equal(token.status, 200, JSON.stringify(token.body));
+  await assertGrantDays(running.pool, 30, "nach dem zweiten Code");
+});
+
+test("#393-T4: nach 30 tagen ohne erneuerung ist die verbindung beendet", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  const used = await renew(running.url, token.body.refresh_token, "letzte Nutzung");
+  await age(running.pool, 30);
+  // Auch wenn nur die Zustimmung abgelaufen ist, belebt ein gültiges Refresh-Token sie nicht wieder.
+  for (const name of ["beide abgelaufen", "nur die Zustimmung abgelaufen"]) {
+    assertInvalidGrant(await refreshWith(running.url, used.refresh_token), name);
+    assertChallenge(await mcpPost(running.url, used.access_token), name);
+    assert.ok((await grantEnds(running.pool)).every((end) => end.column <= 0 && end.payload <= 0), `${name}: Zustimmung wieder gültig`);
+    await running.pool.query(`UPDATE oauth_records SET expires_at = now() + interval '5 days',
+      payload = payload || jsonb_build_object('exp', extract(epoch FROM now())::bigint + 5 * ${DAY_S}) WHERE model = 'RefreshToken'`);
+  }
+});
+
+test("#393-T5: gesperrt, geloescht, widerrufen oder schon verbraucht: abgewiesen und nichts verlaengert", async (t) => {
+  const cases: [string, (c: { running: Doc; token: Doc; account: string }) => Promise<unknown>][] = [
+    ["gesperrt", ({ running, account }) => running.pool.query("UPDATE accounts SET blocked_at = now() WHERE id = $1", [account])],
+    ["gelöscht", ({ running, account }) => deleteAccount(running.pool, account)],
+    ["widerrufen", async ({ running, token }) => {
+      const answer = await raw(running.url, "/oauth/token/revocation", { method: "POST", body: form({ token: token.refresh_token, client_id: CID }),
+        headers: { "content-type": "application/x-www-form-urlencoded" } });
+      assert.equal(answer.status, 200, answer.body);
+    }],
+    ["verbraucht", async ({ running, token }) => {
+      await renew(running.url, token.refresh_token, "erste Verwendung");
+      await grantEndsIn(running.pool, 1);
+    }],
+  ];
+  for (const [name, end] of cases) {
+    const running = await issuer(t);
+    const { token } = await signIn(running.url);
+    await grantEndsIn(running.pool, 1);
+    await end({ running, token: token.body, account: running.flow.state.account! });
+    assertInvalidGrant(await refreshWith(running.url, token.body.refresh_token), name);
+    assertChallenge(await mcpPost(running.url, token.body.access_token), name);
+    assert.ok((await grantEnds(running.pool)).every((e) => e.column <= DAY_S && e.payload <= DAY_S), `${name}: Zustimmung verlängert`);
+  }
+});
+
+test("#393-T6: verschwindet die zustimmung waehrend des erneuerns, entsteht keine neue und das alte token bleibt unverbraucht", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  // Widerruf im Wettlauf: direkt nachdem der Dienst die Zustimmung gelesen hat, ist ihre Zeile weg.
+  const query = pg.Pool.prototype.query as (...args: any[]) => any;
+  let raced = 0;
+  t.mock.method(pg.Pool.prototype, "query", async function (this: pg.Pool, ...args: any[]) {
+    const answer = await query.apply(this, args);
+    if (/^\s*SELECT payload/.test(String(args[0])) && args[1]?.[0] === "Grant" && answer.rowCount === 1) {
+      raced += (await query.call(this, "DELETE FROM oauth_records WHERE model = 'Grant'")).rowCount;
+    }
+    return answer;
+  });
+  const refused = await refreshWith(running.url, token.body.refresh_token);
+  assert.equal(raced, 1, "der Wettlauf fand nicht statt");
+  assertInvalidGrant(refused, "Wettlauf");
+  assert.deepEqual(await rows(running.pool, "Grant"), [], "neue Zustimmung entstanden");
+  assert.deepEqual((await rows(running.pool, "RefreshToken")).map((row) => row.consumed_at), [null], "altes Token verbraucht oder neues entstanden");
+});
+
+test("#393-T7: migration 008 loest bestehende token von der browser-sitzung und aendert sonst nichts", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "restock-migrations-"));
+  t.after(async () => rmSync(dir, { recursive: true, force: true }));
+  for (const name of readdirSync(migrations)) if (name < "008") cpSync(join(migrations, name), join(dir, name));
+  const running = await issuer(t, { migrationsDir: dir });
+  const { token } = await signIn(running.url);
+  const BOUND = ["AuthorizationCode", "AccessToken", "RefreshToken"];
+  // Der Stand vor #393: alle drei Modelle tragen die Bindung. Dazu eine Zeile eines anderen Modells, die niemand anfassen darf.
+  await running.pool.query(`UPDATE oauth_records SET payload = payload || '{"expiresWithSession": true}' WHERE model = ANY($1)`, [BOUND]);
+  await running.pool.query("INSERT INTO oauth_records (model, id_hash, payload) VALUES ('Interaction', $1, $2)", [sha("fremd"), { expiresWithSession: true }]);
+  await dropSessions(running.pool);
+  assertChallenge(await mcpPost(running.url, token.body.access_token), "gebunden ohne Sitzung");
+  const all = async () => (await running.pool.query("SELECT * FROM oauth_records ORDER BY model, id_hash")).rows;
+  const before = await all();
+  for (const model of BOUND) assert.ok(before.some((row) => row.model === model && row.payload.expiresWithSession === true), `${model} nicht gebunden`);
+  assert.deepEqual((await migrate(running.pool, migrations)).filter((name) => name < "009"), ["008_token_ohne_sitzung.sql"]);
+  const expected = before.map((row) => {
+    const { expiresWithSession, ...payload } = row.payload;
+    return BOUND.includes(row.model) ? { ...row, payload } : row;
+  });
+  assert.deepEqual(await all(), expected);
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Zugang nach der Migration");
+  await renew(running.url, token.body.refresh_token, "Erneuerung nach der Migration");
+});
+
+test("#393-T8: abmelden in der app laesst die verbindung bestehen", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  const session = await createSession(running.pool, running.flow.state.account!);
+  const logout = await raw(running.url, "/auth/logout", { method: "POST", headers: { authorization: `Bearer ${session}`, "x-device": randomUUID() } });
+  assert.equal(logout.status, 204, logout.body);
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Zugang nach dem Abmelden");
+  await renew(running.url, token.body.refresh_token, "Erneuerung nach dem Abmelden");
 });
