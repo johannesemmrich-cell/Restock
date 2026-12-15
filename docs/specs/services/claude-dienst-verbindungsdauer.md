@@ -114,7 +114,7 @@ durch Zurückdatieren der Zeilen (`expires_at`, `payload.exp`, `payload.iat`).
 - **AC-5:** Given eine Verbindung aus der Zeit vor der Änderung / When der Dienst auf den neuen Stand geht / Then läuft sie ohne neues Verbinden weiter, auch nach Ende ihrer Browser-Sitzung. Test: #393-T7, Nachweis an der Kopie und live
 - **AC-6:** Given ein verbundenes Konto / When sich der Nutzer in der App abmeldet / Then bleibt die Verbindung wie bisher bestehen. Test: #393-T8
 - **AC-7:** Given der Vertrag / When #393 ausgeliefert ist / Then nennt er Dauer, Verlängerung und was die Verbindung beendet. Test: Durchsicht, `scripts/test_claude_contract.py`
-- **AC-8:** Given der Dienst auf dem Server / When vor dem 2026-12-26 ausgerollt wurde / Then trägt kein bestehendes Token mehr die Bindung, und die Verlängerung ist an einer echten Erneuerung abgelesen. Test: Live-Nachweis, im Issue protokolliert
+- **AC-8 (nachgelagert):** Given der Dienst auf dem Server / When vor dem 2026-12-26 ausgerollt wurde / Then trägt kein bestehendes Token mehr die Bindung, und die Verlängerung ist an einer echten Erneuerung abgelesen. Test: Live-Nachweis, im Issue protokolliert
 
 ## Alternativen
 
@@ -136,6 +136,8 @@ durch Zurückdatieren der Zeilen (`expires_at`, `payload.exp`, `payload.iat`).
 - Ob das Programm beim Trennen widerruft, liegt bei ihm; sonst endet die Verbindung nach 30 Tagen ohne Nutzung.
 - Erneuert das alte Abbild während des Wechsels noch ein Token nach der Migration, trägt es die Bindung wieder; deshalb nach dem Wechsel zählen und bei
   Bedarf den Befehl aus 008 wiederholen.
+- Widerruft das Programm genau zwischen Verlängerung und Ausgabe der neuen Token, kann ein Zugriffs-Token noch höchstens 1 h gelten; die
+  Verbindung lebt nicht wieder auf. Das Fenster bestand schon vorher (Befund F001 der Prüfung).
 - Healthy Habits und Loose Ends haben denselben Code; je ein eigenes Issue, nicht Teil dieser Änderung.
 
 ## Definition of Done
@@ -148,3 +150,6 @@ durch Zurückdatieren der Zeilen (`expires_at`, `payload.exp`, `payload.iat`).
 ## Changelog
 
 - 2026-12-15: angelegt (#393)
+- 2026-12-15: AC-8 als nachgelagert gekennzeichnet (Inhalt unverändert, erst nach dem Ausrollen belegbar); Restfenster beim Widerruf genannt.
+  Befund an der Kopie: Die Vorgabe der Bibliothek bindet nur Token ohne `offline_access`. Von den zwei bestehenden Verbindungen ist deshalb
+  eine gebunden (Ende 2026-12-27), die andere wäre mit ihrer Zustimmung am 2027-01-11 abgelaufen. Die Lösung deckt beide ab.
