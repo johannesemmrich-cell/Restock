@@ -1,0 +1,123 @@
+# Token-Wanderung alt/neu (AC-9), 2026-12-15 12:31 CET, Dienst-Stand 7e6b023
+Zwei getrennte Prozesse je Richtung, gleiches Postgres, gleiches Schema. Jeder Prozess druckt die geladene Fassung aus seinem node_modules.
+alt = server/src von 08f244e mit den alten Paketen, neu = server/src dieses Stands (beide per diff bestätigt).
+Spalten in phase use: 'old-token' = Token aus dem anderen Prozess, 'new-token' = hier erneuertes Token.
+Die ✖-Zeilen kommen vom Log-Wächter der Testdatei (after-Hook: 'kein festes Ereignis im Log'), den die Messausgabe selbst
+auslöst; der Messtest XCOMPAT ist in allen acht Prozessen ✔.
+
+## alt -> neu
+XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200
+✔ XCOMPAT (56.850667ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.35725ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.35725ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200
+    actual: 'XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200',
+XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+XCOMPAT replay of old refresh token -> 400 invalid_grant
+✔ XCOMPAT (37.998666ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.391625ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.391625ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+    actual: 'XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true',
+
+## neu -> alt
+XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200
+✔ XCOMPAT (57.050791ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.480042ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.480042ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200
+    actual: 'XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200',
+XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+XCOMPAT replay of old refresh token -> 400 invalid_grant
+✔ XCOMPAT (38.541708ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.368834ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.368834ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+    actual: 'XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true',
+
+## alt -> alt
+XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200
+✔ XCOMPAT (55.66325ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.517542ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.517542ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200
+    actual: 'XCOMPAT lib 9.13.3 mcp 2.4.0 phase issue rows-before 0 issued, mcp 200',
+XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+XCOMPAT replay of old refresh token -> 400 invalid_grant
+✔ XCOMPAT (38.828625ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.412ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-old/test/xcompat.test.ts (0.412ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+    actual: 'XCOMPAT lib 9.13.3 mcp 2.4.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true',
+
+## neu -> neu
+XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200
+✔ XCOMPAT (55.004708ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.349917ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.349917ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200
+    actual: 'XCOMPAT lib 9.16.1 mcp 2.5.0 phase issue rows-before 0 issued, mcp 200',
+XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+XCOMPAT replay of old refresh token -> 400 invalid_grant
+✔ XCOMPAT (39.099209ms)
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.384541ms)
+✖ failing tests:
+✖ /private/tmp/claude-501/s/624533948259/scratchpad/adversary/srv-ack/test/xcompat.test.ts (0.384541ms)
+  AssertionError [ERR_ASSERTION]: kein festes Ereignis im Log: XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true
+    actual: 'XCOMPAT lib 9.16.1 mcp 2.5.0 phase use rows-before 5 old-token mcp 200 refresh 200 new-token mcp 200 expires_in 3600 refresh-rotated true',
+
+# Messskript
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
+A="$1"; B="$2"
+data="$(mktemp -d)"; port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+trap 'pg_ctl -D "$data/pg" -m fast stop >/dev/null 2>&1 || true; rm -rf "$data"' EXIT
+initdb -D "$data/pg" -U postgres -A trust >/dev/null
+pg_ctl -D "$data/pg" -l "$data/log" -o "-p $port -c unix_socket_directories= -c listen_addresses=127.0.0.1" -w start >/dev/null
+export DATABASE_URL="postgres://postgres@127.0.0.1:$port/postgres" XFILE="$data/tok.json"
+(cd "$A"; PHASE=issue node --test --test-name-pattern=XCOMPAT test/xcompat.test.ts 2>&1 | grep -E "XCOMPAT|^✖|not ok|Error" || true)
+(cd "$B"; PHASE=use node --test --test-name-pattern=XCOMPAT test/xcompat.test.ts 2>&1 | grep -E "XCOMPAT|^✖|not ok|Error" || true)
+
+# Messtest (Anhang an server/test/oauth-provider.test.ts, dessen Hilfen er nutzt)
+import { readFileSync as rf, writeFileSync as wf } from "node:fs";
+import { createRequire } from "node:module";
+test("XCOMPAT", async (t) => {
+  const phase = process.env.PHASE!; const file = process.env.XFILE!;
+  const lib = JSON.parse(rf("node_modules/oidc-provider/package.json","utf8")).version;
+  const mcpv = JSON.parse(rf("node_modules/@modelcontextprotocol/server/package.json","utf8")).version;
+  const admin = new pg.Pool({ connectionString: databaseUrl });
+  if (phase === "issue") await admin.query("CREATE SCHEMA xcompat");
+  const parsed = new URL(databaseUrl!); parsed.searchParams.set("options", "-c search_path=xcompat");
+  const url = parsed.toString();
+  let pool: pg.Pool | undefined;
+  const flow = testInteraction(() => pool!, "001234.xcompat.0815", {});
+  const running = await start({ databaseUrl: url, port: 0, migrationsDir: migrations, applicationName: "xcompat", auth: { allowedSubs: new Set(["sub.henning"]) },
+    oauth: { publicUrl: ORIGIN, keys: await keys(), fetch: cimd().fetch, interaction: flow.handle } } as never);
+  pool = new pg.Pool({ connectionString: url });
+  t.after(async () => { await running.close(); await pool!.end(); await admin.end(); });
+  await running.ready;
+  const tag = `lib ${lib} mcp ${mcpv} phase ${phase} rows-before ${(await pool.query("SELECT count(*) FROM oauth_records")).rows[0].count}`;
+  if (phase === "issue") {
+    const { token } = await signIn(running.url);
+    assert.equal(token.status, 200);
+    wf(file, JSON.stringify(token.body));
+    console.log("XCOMPAT", tag, "issued, mcp", (await mcpPost(running.url, token.body.access_token)).status);
+  } else {
+    const tok = JSON.parse(rf(file, "utf8"));
+    const a = (await mcpPost(running.url, tok.access_token)).status;
+    const r = await tokenCall(running.url, { grant_type: "refresh_token", refresh_token: tok.refresh_token, client_id: CID, resource: RESOURCE });
+    const b = r.status === 200 ? (await mcpPost(running.url, r.body.access_token)).status : -1;
+    console.log("XCOMPAT", tag, "old-token mcp", a, "refresh", r.status, "new-token mcp", b, "expires_in", r.body.expires_in, "refresh-rotated", r.body.refresh_token !== tok.refresh_token);
+    const again = await tokenCall(running.url, { grant_type: "refresh_token", refresh_token: tok.refresh_token, client_id: CID, resource: RESOURCE });
+    console.log("XCOMPAT replay of old refresh token ->", again.status, again.body.error);
+  }
+});
+198:const mcpPost = (url: string, token: string) => raw(url, "/mcp", {
