@@ -118,6 +118,14 @@ class AscTexts(unittest.TestCase):
         self.assertIn("german version", english)
         self.assertIn("prevail", english)
 
+    def test_privacy_page_references_name_existing_headings(self):  # #354
+        secs = dict(sections((R / "docs/appstore/datenschutz.md").read_text(encoding="utf-8")))
+        for lang, pattern in (("Deutsch", r"siehe „([^“]+)“"), ("English", r'see "([^"]+)"')):
+            refs = re.findall(pattern, secs[lang])
+            self.assertTrue(refs, lang)
+            headings = re.findall(r"^\*\*(.+)\*\*$", secs[lang], flags=re.M)
+            self.assertEqual([r for r in refs if r not in headings], [], f"{lang}: Verweis ohne Überschrift")
+
     def test_values_equal_spec_wording(self):  # AC-9e
         for lang, heading in (("de", "Deutsch"), ("en", "English")):
             v, want = store(lang), spec_texts(heading)

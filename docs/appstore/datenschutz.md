@@ -140,7 +140,7 @@ Johannes Emmrich
 Eichenaue 14, 48157 Münster
 Email: support@emmrich-business.com
 
-For the service of the optional connection to Claude (see "Connection to Claude (optional)"):
+For the service of the optional connection to Claude (see "Connection to Claude (voluntary)"):
 HENEMM GmbH, represented by its managing director Henning Emmrich
 Eichenaue 14, 48157 Münster
 Email: henning@henemm.com
