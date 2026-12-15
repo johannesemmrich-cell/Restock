@@ -621,15 +621,15 @@ test("oauth-provider: nichts im log, auch nicht beim fk fehler", async (t) => {
   assertClean(lines, [deleted, verifier, challenge, COOKIE_KEY, JSON.parse(KEY_ENV.OAUTH_SIGNING_JWK).d], "fk fehler");
 });
 
-// Restock (AC-20): die vier Pakete des Ausstellers und der Tür exakt, in package.json und in der Lock-Datei.
+// Restock (AC-20, seit #315 T1 die Fassungen 9.16.1 und 2.5.0): die vier Pakete des Ausstellers und der Tür exakt, in package.json und in der Lock-Datei.
 test("oauth-provider: abhaengigkeit exakt gepinnt", () => {
   const manifest = JSON.parse(readFileSync(join(import.meta.dirname, "../package.json"), "utf8"));
   const lock = JSON.parse(readFileSync(join(import.meta.dirname, "../package-lock.json"), "utf8"));
   const pinned: [string, "dependencies" | "devDependencies", string][] = [
-    ["oidc-provider", "dependencies", "9.13.3"],
-    ["@modelcontextprotocol/server", "dependencies", "2.4.0"],
-    ["@types/oidc-provider", "devDependencies", "9.13.1"],
-    ["@modelcontextprotocol/client", "devDependencies", "2.4.0"],
+    ["oidc-provider", "dependencies", "9.16.1"],
+    ["@modelcontextprotocol/server", "dependencies", "2.5.0"],
+    ["@types/oidc-provider", "devDependencies", "9.16.1"],
+    ["@modelcontextprotocol/client", "devDependencies", "2.5.0"],
   ];
   for (const [name, kind, version] of pinned) {
     const other = kind === "dependencies" ? "devDependencies" : "dependencies";
@@ -657,6 +657,53 @@ test("#310-T3: gesperrtes konto: /mcp 401 und erneuern invalid_grant, nach der f
   await running.pool.query("UPDATE accounts SET blocked_at = NULL WHERE id = $1", [account]);
   assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Zugang nach der Freigabe");
   const renewed = await refresh();
+  assert.equal(renewed.status, 200, JSON.stringify(renewed.body));
+  assert.equal((await mcpPost(running.url, renewed.body.access_token)).status, 200, "erneuerter Zugang");
+});
+
+// Issue #315. Spec: docs/specs/services/claude-dienst-bibliotheken.md. T1 ist „abhaengigkeit exakt gepinnt“ oben.
+test("#315-T2: cimd nach draft -03: geteiltes geheimnis im dokument und client_id ohne pfad abgelehnt, claudes dokument gilt", async (t) => {
+  const SHARED = "https://claude.ai/oauth/mit-geteiltem-geheimnis";
+  const NO_PATH = "https://claude.ai";
+  const base = { redirect_uris: [CB], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] };
+  const docs = cimd({
+    [SHARED]: { ...base, client_id: SHARED, token_endpoint_auth_methods_supported: ["none", "client_secret_post"] },
+    [NO_PATH]: { ...base, client_id: NO_PATH },
+    [`${NO_PATH}/`]: { ...base, client_id: NO_PATH },
+  });
+  const running = await issuer(t, { cimd: docs });
+  const { challenge } = pkce();
+  for (const client_id of [SHARED, NO_PATH]) {
+    const trail = await drive(running.url, authQuery({ code_challenge: challenge, client_id }));
+    assert.equal(trail.callback, undefined, `${client_id}: Rücksprung nach ${trail.callback?.href}`);
+    assert.equal(trail.last.status, 400, `${client_id}: ${trail.last.status}`);
+    assert.match(trail.last.body, /invalid_client/, client_id);
+  }
+  assert.ok(docs.urls.includes(SHARED), "das Dokument mit dem geteilten Geheimnis wurde nicht gelesen");
+  const { token } = await signIn(running.url);
+  assert.equal(token.status, 200, JSON.stringify(token.body));
+  assert.equal((await mcpPost(running.url, token.body.access_token)).status, 200, "Claudes Dokument: Zugang zu /mcp");
+});
+
+test("#315-T5: der ruecksprung nennt den aussteller (iss), bei erfolg und bei fehler", async (t) => {
+  const running = await issuer(t);
+  const metadata = JSON.parse((await raw(running.url, "/.well-known/oauth-authorization-server")).body);
+  assert.equal(metadata.authorization_response_iss_parameter_supported, true);
+  const { trail } = await signIn(running.url);
+  assert.equal(trail.callback!.searchParams.get("iss"), metadata.issuer, "Erfolg");
+  const refused = await drive(running.url, authQuery({ code_challenge: pkce().challenge, resource: "https://evil.example/mcp" }));
+  assert.equal(refused.callback?.searchParams.get("error"), "invalid_target");
+  assert.equal(refused.callback!.searchParams.get("iss"), metadata.issuer, "Fehler");
+});
+
+test("#315-T6: erneuern mit fremder ressource verbraucht das refresh-token nicht", async (t) => {
+  const running = await issuer(t);
+  const { token } = await signIn(running.url);
+  const refresh = (resource: string) => tokenCall(running.url, { grant_type: "refresh_token", refresh_token: token.body.refresh_token, client_id: CID, resource });
+  const refused = await refresh("https://evil.example/mcp");
+  assert.deepEqual([refused.status, refused.body.error], [400, "invalid_target"]);
+  assert.deepEqual((await rows(running.pool, "RefreshToken")).map((row) => row.consumed_at), [null], "Refresh-Token verbraucht");
+  const renewed = await refresh(RESOURCE);
   assert.equal(renewed.status, 200, JSON.stringify(renewed.body));
   assert.equal((await mcpPost(running.url, renewed.body.access_token)).status, 200, "erneuerter Zugang");
 });
