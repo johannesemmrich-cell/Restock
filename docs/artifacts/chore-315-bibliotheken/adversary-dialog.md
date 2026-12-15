@@ -215,3 +215,34 @@ Confirmation:
 - **F001 behoben:** `token-wanderung.txt` ist durch die Zwei-Prozess-Messung ersetzt, mit geladener Fassung je Prozess und Messskript.
 - **F002 und F004 behoben:** `docs/context/projektwissen.md` nennt die Lockerung bei `redirect_uri` jetzt nur für mehrere Rücksprünge und die geänderte Fehlerantwort `unauthorized_client`.
 - **F003 offen bis AC-11:** Claudes echtes Dokument prüft die Live-Anmeldung nach dem Ausrollen.
+
+## Geprüfte Dateien
+
+- sha256:01b569d862910fe7d721007d761b5af9b8ae52d242e307f60aa4fc36c45093fe  docs/artifacts/chore-315-bibliotheken/token-wanderung.txt
+- sha256:a78216eaa8884b34fd7b6b2211618180194dc89749152f70f58b0115f91f1b9f  docs/claude-anmeldung-pruefliste.md
+- sha256:ff21c46b060a8d23d98adf5be0e1aeb2ab897170fcdffd5daac676c273d286c4  server/node_modules/oidc-provider/lib/actions/grants/authorization_code.js
+- sha256:2ff276d41915e7cd3976c8f3aa79617c2d4e5a98451f28db4156cdf0b2934676  server/node_modules/oidc-provider/lib/actions/token.js
+- sha256:aacb7460483b6fdaa07a0c79cfd23aa92609e9181cd4866c003ee59cc9319f97  server/package.json
+- sha256:e068cff48a7bfebf850cd22091bb415e92cc2b87c15d5010ddaf2b595c05ec3d  server/src/oauth-provider.ts
+- sha256:3772a6d3c6fcabca536746177adf00008e1b747f4c3cdb37b540db548b2c0049  server/test/anmeldung-rand.test.ts
+- sha256:ad61012cf3c3d193b8db8c96caca6b598c94f4341b265622949c981fcf9de89c  server/test/oauth-provider.test.ts
+
+## Prüfbasis
+
+- base: 9c99dd349ab5b3df1598acdadf93200f94d59620
+- blob:17a5ead6f05da0d26aed772d0d24d3f263f1676d  docs/artifacts/chore-315-bibliotheken/token-wanderung.txt
+- blob:c2a9e037db5cd69844928ad045aef8a2729247aa  docs/claude-anmeldung-pruefliste.md
+- blob:77a7b757315657d90e3af8c76a65fae163fcaccb  server/node_modules/oidc-provider/lib/actions/grants/authorization_code.js
+- blob:22911790e8bdcb89b51bafcad53eab42509cce67  server/node_modules/oidc-provider/lib/actions/token.js
+- blob:544d51d7e343910954d50937249b19056b95f663  server/package.json
+- blob:8d9d3854da41e771f9dde9db59e208f3d0e920c3  server/src/oauth-provider.ts
+- blob:67e17e71a8ccbb9160c8f22aba99c2d01fb8c92a  server/test/anmeldung-rand.test.ts
+- blob:1e4e13e44ec338b6c6c4d142aa14f7a277d6c56a  server/test/oauth-provider.test.ts
+- fp:3d3dc1bd973168a2a09b84cdd5a2822d7bad1e4cf33ee195323b0fbe2e3f34c8  docs/artifacts/chore-315-bibliotheken/token-wanderung.txt
+- fp:2a8dac9c3e997c2ff93a16e5f09f56726b54990d29ce93d9f14475276276ccb8  docs/claude-anmeldung-pruefliste.md
+- fp:ee8a4def51f3743132320468741c751cfe592c6afbbcb703765a7abe4f1f6f95  server/node_modules/oidc-provider/lib/actions/grants/authorization_code.js
+- fp:7e35a562159c734d413c51ca044bbe76a91b247b932f0c54c5fff9116e7653fb  server/node_modules/oidc-provider/lib/actions/token.js
+- fp:d4e7801adf0a9d01220ee1d31d62a31e0cb049835e9f3a628c23666f82e7fbd7  server/package.json
+- fp:5227e66e36939f8907b254436df701ed88f7748b8e34c831e831b2a2b12ab9de  server/src/oauth-provider.ts
+- fp:e134ccc25f77ebdadf0e435c0a04aa17aca8d673700ecd6ca50c34d0814d2089  server/test/anmeldung-rand.test.ts
+- fp:7d0a402135a60178e6b8cb5da0b812e903f8da85d6ce2f72c7fed62e5bd9009f  server/test/oauth-provider.test.ts
