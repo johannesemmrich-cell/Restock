@@ -98,4 +98,6 @@ schwerere Fall Löschen bliebe); sofortiger zweiter Leseversuch (kein Beleg, das
 **Nebenbefund, nicht Teil von #388:** `completeSignIn` übernimmt das neue Konto (`ledger.adopt`) vor `store.save`; scheitert das Speichern bei
 noch liegendem altem Token, passen Liste und Konto nach Neustart nicht zusammen (Hypothese, nicht nachgestellt).
 
-**Offen:** Wortlaut der zwei Hinweise (Entwurf A, B oder C), gefragt bei `w2A:p3`, Kommentar an #388 vom 2026-12-16.
+**Freigabe (PO, 2026-12-16, über den Leitstand):** Entwurf A, zwei Sätze unter dem Abschnitt, Wortlaut de/en im Freigabe-Kommentar an #388
+und in `docs/artifacts/fix-388-abmelden-unlesbar/entwurf.html`. Verworfen: B (ein Satz), C (Meldung zum Wegtippen). Keine offenen Fragen.
+Seit #389 (PR #396) räumt der Dienst Gerätezeilen ohne gültige Sitzung täglich auf; das begrenzt die zweite Grenze oben.
