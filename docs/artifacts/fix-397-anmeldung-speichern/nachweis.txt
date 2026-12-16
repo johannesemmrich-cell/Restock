@@ -1,0 +1,31 @@
+Nachweis #397 auf committetem Stand af579d4, 2026-12-16
+
+== F397-N1: Ablauf aus nachstellung.txt, Wegwerf-Kopie des Commits, App-Prozess im Simulator, echter Schlüsselbund mit eingespielten Fehlerstatus
+REPRO397 [Start mit Lesefehler -25308] A angemeldet: signedIn
+REPRO397 [Start mit Lesefehler -25308] Neustart: signedOut
+REPRO397 [Start mit Lesefehler -25308] B, Speichern scheitert: signedOut Merkmal=B: false Ablage: A1
+REPRO397 [Start mit Lesefehler -25308] Neustart: signedIn Ablage: A1
+REPRO397 [Start mit Lesefehler -25308] B angemeldet: signedIn Liste enthält Artikel von A: false
+REPRO397 [Start mit Lesefehler -25308] B zieht Artikel von A zurück: rejected
+REPRO397 [ohne Lesefehler] A angemeldet: signedIn
+REPRO397 [ohne Lesefehler] Neustart: signedIn
+REPRO397 [ohne Lesefehler] Anmelden nicht möglich: notPossibleNow
+Test Case '-[RestockTests.AccountStateTests testREPRO397]' passed (0.091 seconds).
+** TEST SUCCEEDED **
+
+Vorher (b250d8b): Merkmal=B: true, Liste enthält Artikel von A: true, Zurückziehen: done.
+
+== F397-N2: scripts/run-claude-resignin-live.sh (Kontowechsel gegen den Testdienst)
+== Durchlauf #342 2026-12-16 15:13:19 CET HEAD af579d4cf9c8d71bb9c3fc9ffe2d9f69d6f66e79 (App-, Test-, Dienst-Code sauber committet)
+--- Fall delete 15:14:35
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.127 (0.130) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.127 (0.131) seconds
+F347-T14 delete nach neuer Anmeldung: Liste 0
+F347-T14 delete vor neuer Anmeldung: 0 von 4 Schlüsseln, Liste 0
+OK delete: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+--- Fall unauthorized 15:14:53
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.107 (0.110) seconds
+F347-T14 unauthorized nach neuer Anmeldung: Liste 0
+F347-T14 unauthorized vor neuer Anmeldung: 4 von 4 Schlüsseln, Liste 1
+OK unauthorized: Abschrift liegt nach neuer Anmeldung beim zweiten Konto, Liste unverändert (2 Artikel)
+== Ende 2026-12-16 15:14:59 CET FAILED=0
