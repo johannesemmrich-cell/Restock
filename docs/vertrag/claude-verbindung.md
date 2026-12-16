@@ -769,7 +769,8 @@ ungültige Sitzung 401, gesperrtes Konto 403 (#310), `X-Device` fehlt oder keine
 **Speichern:** eine Zeile je (Konto, Gerät); dasselbe Gerät erneut ersetzt Token und Umgebung (der Zeitpunkt des letzten
 Weckrufs bleibt). Ein Token gehört genau einem Gerät: meldet es ein anderes Gerät oder Konto an, zieht es dorthin um. Über
 10 Geräte je Konto weichen die ältesten, nie das gerade gemeldete. Konto löschen (`POST /auth/delete`) entfernt alle
-Geräte des Kontos. Die App meldet ihr Token nach jeder Vergabe durch iOS neu (auch unverändert, das ist harmlos).
+Geräte des Kontos. Ein täglicher Aufräumlauf entfernt Zeilen ohne gültige Sitzung und lange nicht gemeldete (siehe „Gerät
+entfernen“). Die App meldet ihr Token nach jeder Vergabe durch iOS neu (auch unverändert, das ist harmlos).
 
 **Senden:** Legt der Dienst einen Auftrag an (D6), weckt er jedes Gerät des Kontos mit einer stillen Mitteilung: Nutzlast
 `{"aps": {"content-available": 1}, "restock": {"v": 1}}`, `apns-push-type: background`, `apns-priority: 5`, Thema = Bundle-ID
@@ -781,10 +782,14 @@ andere Antwort lässt sie stehen. Die App wertet den Schlüssel `restock` nur al
 **Ohne APNs-Einstellungen** (`APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY`, `APNS_TOPIC`: alle oder keine) speichert der
 Dienst Geräte weiter, sendet aber nichts; die App merkt davon nichts außer späterem Abholen.
 
-**Gerät entfernen** (A8, Issue #295): nur über Abmelden. Die App sendet beim Abmelden (`POST /auth/logout`) den Kopf
-`X-Device`; der Dienst löscht damit die Zeile dieses Geräts (siehe „Anmeldung von Claude“). Meldet sich die App offline ab,
-bleibt die Zeile bis zum nächsten Anmelden desselben Geräts (es ersetzt sie) oder bis Apple das Token als ungültig meldet
-(410, der Dienst entfernt sie). Ein Weckruf an eine abgemeldete App holt nichts ab (kein Konto, keine Sitzung).
+**Gerät entfernen** (A8, Issue #295; Aufräumlauf #389): einen eigenen Weg dafür gibt es nicht. Die App sendet beim Abmelden
+(`POST /auth/logout`) den Kopf `X-Device`; der Dienst löscht damit die Zeile dieses Geräts (siehe „Anmeldung von Claude“).
+Meldet sich die App offline ab, bleibt die Zeile bis zum nächsten Anmelden desselben Geräts (es ersetzt sie), bis Apple das
+Token als ungültig meldet (410, der Dienst entfernt sie) oder bis zum Aufräumlauf. Der läuft nach jedem Start des Dienstes und
+danach täglich und löscht eine Zeile, wenn ihr Konto keine gültige Sitzung mehr hat (90 Tage ungenutzt oder keine) und die
+letzte Meldung des Geräts über eine Stunde her ist, oder wenn sich das Gerät seit 90 Tagen nicht gemeldet hat, auch bei sonst
+aktivem Konto. Meldet es sich wieder über `POST /app/device`, steht es wieder da. Ein Weckruf an eine abgemeldete App holt
+nichts ab (kein Konto, keine Sitzung).
 
 ### Verhalten der App beim Weckruf
 

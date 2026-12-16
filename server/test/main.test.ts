@@ -248,3 +248,43 @@ test("#389-T8: ein gescheiterter Lauf beendet weder Dienst noch Takt, nach close
   assert.equal(failed().length, errors, "nach close keine Fehlerzeile");
   assert.equal(await d.gone(), false);
 });
+
+// Ein Lauf wartet auf eine gesperrte Zeile, dann kommt close(); liefert das Log in dem Augenblick, in dem close() fertig ist.
+async function closeDuringSweep(t: T, finish: (holder: pg.PoolClient, name: string) => Promise<unknown>) {
+  const d = await prepared(t);
+  await d.stale();
+  const [lines, name] = [capturedLines(t), `sweep-${randomUUID()}`];
+  const holder = await d.pool.connect();
+  try {
+    await holder.query("BEGIN");
+    await holder.query("SELECT 1 FROM device_tokens FOR UPDATE");
+    const running = await d.again({ sweepMs: 100, applicationName: name });
+    await running.ready;
+    await until("der Lauf wartet auf die Sperre", async () =>
+      (await d.pool.query("SELECT 1 FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [name])).rowCount === 1);
+    let atClose: string[] | undefined;
+    const closing = running.close().then(() => { atClose = [...lines]; });
+    await pause(200);
+    assert.equal(atClose, undefined, "close wartet auf den Lauf");
+    await finish(holder, name);
+    await closing;
+    await pause(300);
+    return { d, lines, atClose: atClose ?? [] };
+  } finally {
+    await holder.query("ROLLBACK");
+    holder.release();
+  }
+}
+
+test("#389-T8: close wartet auf einen laufenden Lauf, er endet regulär", async (t) => {
+  const { d, lines, atClose } = await closeDuringSweep(t, (holder) => holder.query("ROLLBACK"));
+  assert.ok(await d.gone());
+  assert.match(sweeps(atClose).join(), /^\S+ device sweep removed=1$/, "der Lauf ist fertig, bevor close fertig ist");
+  assert.deepEqual(lines, atClose, "nach close keine Zeile mehr");
+});
+
+test("#389-T8: bricht die Verbindung des Laufs während close ab, entsteht keine Fehlerzeile", async (t) => {
+  const { lines } = await closeDuringSweep(t, (holder, name) =>
+    holder.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [name]));
+  assert.ok(!lines.some((line) => /failed|error/.test(line)), "keine Fehlerzeile");
+});

@@ -180,7 +180,7 @@ const EVENTS = ["oauth interaction refused", "oauth interaction store failed", "
   "oauth return refused", "oauth return store failed", "listening", "migrated", "pool error", "pool end failed", "mcp close failed"];
 function fixedEvent(line: string): boolean {
   const event = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z (.+)$/.exec(line)?.[1];
-  return event !== undefined && (EVENTS.includes(event) || /^migrate failed, retrying \(\d+\/\d+\)$/.test(event));
+  return event !== undefined && (EVENTS.includes(event) || /^(migrate failed, retrying \(\d+\/\d+\)|device sweep (removed=\d+|failed))$/.test(event));
 }
 after(() => {
   for (const undo of restore.reverse()) undo();

@@ -251,7 +251,7 @@ before(() => tapStreams(fileLines, (target, name, fn) => {
 }));
 after(() => {
   for (const undo of restore.reverse()) undo();
-  const event = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z [a-z][a-z ,]*(\(\d+\/\d+\))?$/;
+  const event = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z ([a-z][a-z ,]*(\(\d+\/\d+\))?|device sweep removed=\d+)$/;
   assert.ok(fileLines.some((line) => line.endsWith(" listening")), "Mitschnitt hat nichts gesehen");
   for (const line of fileLines) assert.match(line, event, `kein festes Ereignis im Log: ${line.slice(0, 160)}`);
 });
