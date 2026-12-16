@@ -21,6 +21,7 @@ import { type Door, doorFromEnv, isBlocked, isDoor, resolveSession } from "./acc
 import { transcriptRoute } from "./app-routes.ts";
 import { type ApnsConfig, apnsConfigFromEnv, createWaker, type Waker } from "./apns.ts";
 import { deviceRoute } from "./app-device.ts";
+import { dropStaleDevices } from "./devices.ts";
 import { claimRoute, resultRoute } from "./app-orders.ts";
 import { type AppleConfig, type KeyLookup, loadAppleConfig } from "./apple.ts";
 import { createJwks } from "./apple-jwks.ts";
@@ -49,6 +50,8 @@ export type StartOptions = {
   };
   // APNs settings for the wake-up; without them the waker does nothing (the app fetches when opened).
   apns?: ApnsConfig;
+  // Pause between two device sweeps (#389); only tests shorten it.
+  sweepMs?: number;
 };
 export type Running = { url: string; ready: Promise<void>; close: () => Promise<void> };
 
@@ -78,6 +81,19 @@ async function migrateWithRetry(pool: pg.Pool, dir: string, retryMs: number, max
       logError(`migrate failed, retrying (${attempt}/${maxAttempts})`);
       await sleep(retryMs, undefined, { signal });
     }
+  }
+}
+
+// Device sweep (#389): once right away, then every sweepMs until stopped. Never throws; a failed run is logged and the next one
+// still comes. A run cut off by the shutdown leaves no error line.
+async function sweepDevices(pool: pg.Pool, signal: AbortSignal, sweepMs = 24 * 60 * 60 * 1000): Promise<void> {
+  while (!signal.aborted) {
+    try {
+      log(`device sweep removed=${await dropStaleDevices(pool)}`);
+    } catch {
+      if (!signal.aborted) logError("device sweep failed");
+    }
+    await sleep(sweepMs, undefined, { signal }).catch(() => {});
   }
 }
 
@@ -256,20 +272,24 @@ export async function start(options: StartOptions): Promise<Running> {
   }
   log("listening");
   const stop = new AbortController();
+  let sweeping = Promise.resolve();
   const ready = migrateWithRetry(pool, migrationsDir, retryMs, maxAttempts, stop.signal)
-    .then(() => { migrated = true; log("migrated"); });
+    .then(() => { migrated = true; log("migrated"); sweeping = sweepDevices(pool, stop.signal, options.sweepMs); });
   ready.catch(() => {});
   let closing: Promise<void> | undefined;
-  const close = () => (closing ??= shutdown(server, pool, mcp.close, stop));
+  const close = () => (closing ??= shutdown(server, pool, mcp.close, stop, sweeping));
   return { url: `http://${host}:${(server.address() as AddressInfo).port}`, ready, close };
 }
 
-// Server first (open keep-alive connections are cut), then the pool; never throws.
-async function shutdown(server: http.Server, pool: pg.Pool, closeMcp: () => Promise<void>, stop: AbortController) {
+// Server first (open keep-alive connections are cut), then a device sweep still running, then the pool; never throws.
+async function shutdown(
+  server: http.Server, pool: pg.Pool, closeMcp: () => Promise<void>, stop: AbortController, sweeping: Promise<void>,
+) {
   stop.abort();
   const closed = new Promise<void>((done) => server.close(() => done()));
   server.closeAllConnections();
   await closed;
+  await sweeping;
   await pool.end().catch(() => logError("pool end failed"));
   await closeMcp().catch(() => logError("mcp close failed"));
 }

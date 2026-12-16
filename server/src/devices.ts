@@ -1,6 +1,7 @@
 // Aus Loose Ends (server/src/devices.ts @ df675ef); angepasst: eigene Formprüfung (parseDevice, isDeviceId) statt shape aus transcripts.ts,
 // listDevices mit Gerät und last_woken_at, claimWake vergibt den Weckruf je Gerät atomar in der Datenbank (Drossel übersteht Neustarts).
 import type pg from "pg";
+import { SESSION_IDLE_DAYS } from "./accounts.ts";
 
 export type Environment = "sandbox" | "production";
 export type DeviceDoc = { token: string; environment: Environment };
@@ -77,6 +78,19 @@ export async function dropToken(pool: pg.Pool, token: string, environment: Envir
 // Drops the row (account, device) on sign-out (#295); the account always comes from the session, never from the request.
 export async function dropDevice(pool: pg.Pool, account: string, device: string): Promise<void> {
   await pool.query("DELETE FROM device_tokens WHERE account_id = $1 AND device = $2", [account, device.toLowerCase()]);
+}
+
+// One statement (#389): drops the rows of accounts without a valid session and the rows silent for SESSION_IDLE_DAYS, by the
+// database clock; returns how many. The hour protects a sign-in during the run: after a lock wait Postgres re-checks the row,
+// but still reads sessions from the old snapshot.
+export async function dropStaleDevices(pool: pg.Pool): Promise<number> {
+  const result = await pool.query(
+    `DELETE FROM device_tokens d WHERE d.updated_at <= now() - make_interval(days => $1)
+       OR (d.updated_at <= now() - interval '1 hour' AND NOT EXISTS (
+         SELECT 1 FROM sessions s WHERE s.account_id = d.account_id AND s.last_used_at > now() - make_interval(days => $1)))`,
+    [SESSION_IDLE_DAYS],
+  );
+  return result.rowCount ?? 0;
 }
 
 // One statement: the wake-up of this device at `now`, if its last one is at least gapMs old (or there was none). Concurrent

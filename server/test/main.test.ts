@@ -1,9 +1,12 @@
 // Aus dem Healthy-Habits-Dienst (server/test/main.test.ts @ d3888a1) gekürzt: nur Gerüstfälle (health, 503, 404, Erholung, Stopp)
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
 import http from "node:http";
 import { createServer } from "node:net";
 import pg from "pg";
+import { findOrCreate } from "../src/accounts.ts";
+import { listDevices, putDevice } from "../src/devices.ts";
 import { start } from "../src/main.ts";
 import { ErrorWindow } from "../src/health.ts";
 import { health, migrations, service, type T } from "./service.ts";
@@ -143,4 +146,145 @@ test("D4: ohne oauth.publicUrl ist /mcp 401, der Metadatenpfad 404, der Ausstell
     assert.equal(await answer.text(), "", path);
   }
   assert.equal((await health(running.url)).status, 200);
+});
+
+// #389: der Aufräumlauf im Dienst. Ein erster Dienst legt das Schema an und endet; der geprüfte startet danach auf demselben Schema.
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+async function until(what: string, check: () => Promise<boolean> | boolean): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  while (!(await check())) {
+    assert.ok(Date.now() < deadline, `nicht eingetreten: ${what}`);
+    await pause(20);
+  }
+}
+async function prepared(t: T) {
+  const first = await service(t);
+  await first.ready;
+  await first.close();
+  const pool = new pg.Pool({ connectionString: first.databaseUrl });
+  t.after(() => pool.end());
+  const account = await findOrCreate(pool, "sub.henning");
+  const secrets = [account];
+  // Eine Gerätezeile von vor zwei Stunden, das Konto hat keine Sitzung.
+  const stale = async () => {
+    const [device, token] = [randomUUID(), randomBytes(32).toString("hex")];
+    secrets.push(device, token);
+    await putDevice(pool, account, device, { token, environment: "production" });
+    await pool.query("UPDATE device_tokens SET updated_at = now() - interval '2 hours' WHERE device = $1", [device]);
+  };
+  const again = async (options: Record<string, unknown> = {}) => {
+    const running = await start({ databaseUrl: first.databaseUrl, port: 0, migrationsDir: migrations, auth: { allowedSubs: new Set(["sub.henning"]) }, ...options });
+    t.after(() => running.close());
+    return running;
+  };
+  return { pool, account, secrets, stale, again, gone: async () => (await listDevices(pool, account)).length === 0 };
+}
+const sweeps = (lines: string[]) => lines.filter((line) => line.includes("device sweep"));
+
+test("#389-T7: der Dienst räumt nach dem Start und danach im Takt, das Log nennt nur die Anzahl", async (t) => {
+  const d = await prepared(t);
+  await d.stale();
+  const lines = capturedLines(t);
+  const running = await d.again({ sweepMs: 100 });
+  await running.ready;
+  await until("der erste Lauf räumt", d.gone);
+  await d.stale();
+  await until("ein späterer Lauf räumt", d.gone);
+  await until("ein Lauf ohne Fund steht im Log", () => sweeps(lines).some((line) => line.endsWith(" device sweep removed=0")));
+  assert.equal(sweeps(lines).filter((line) => line.endsWith(" device sweep removed=1")).length, 2);
+  for (const line of sweeps(lines)) assert.match(line, /^\S+ device sweep removed=\d+$/);
+  for (const secret of d.secrets) assert.ok(!lines.some((line) => line.includes(secret)), "keine Kennung, kein Token im Log");
+});
+
+test("#389-T7: ohne eigenen Takt läuft nach dem Start genau ein Lauf", async (t) => {
+  const d = await prepared(t);
+  await d.stale();
+  const lines = capturedLines(t);
+  const running = await d.again();
+  await running.ready;
+  await until("der erste Lauf räumt", d.gone);
+  await pause(500);
+  assert.equal(sweeps(lines).length, 1);
+});
+
+test("#389-T7: ein wartender erster Lauf verzögert ready nicht", async (t) => {
+  const d = await prepared(t);
+  await d.stale();
+  const lines = capturedLines(t);
+  const holder = await d.pool.connect();
+  try {
+    await holder.query("BEGIN");
+    await holder.query("SELECT 1 FROM device_tokens FOR UPDATE");
+    const running = await d.again({ sweepMs: 100 });
+    await running.ready;
+    assert.equal((await health(running.url)).status, 200);
+    await pause(300);
+    assert.equal(sweeps(lines).length, 0, "der Lauf wartet noch");
+  } finally {
+    await holder.query("ROLLBACK");
+    holder.release();
+  }
+  await until("danach räumt er", d.gone);
+});
+
+test("#389-T8: ein gescheiterter Lauf beendet weder Dienst noch Takt, nach close läuft keiner mehr", async (t) => {
+  const d = await prepared(t);
+  await d.stale();
+  await d.pool.query("ALTER TABLE device_tokens RENAME TO device_tokens_weg");
+  const lines = capturedLines(t);
+  const running = await d.again({ sweepMs: 100 });
+  await running.ready;
+  const failed = () => sweeps(lines).filter((line) => line.endsWith(" device sweep failed"));
+  await until("zwei Läufe scheitern", () => failed().length >= 2);
+  assert.equal((await health(running.url)).status, 200);
+  for (const line of sweeps(lines)) assert.match(line, /^\S+ device sweep failed$/, "fester Text, kein Fehlertext der Datenbank");
+  await d.pool.query("ALTER TABLE device_tokens_weg RENAME TO device_tokens");
+  await until("der nächste Lauf räumt", d.gone);
+  await running.close();
+  const [all, errors] = [sweeps(lines).length, failed().length];
+  await d.stale();
+  await pause(500);
+  assert.equal(sweeps(lines).length, all, "nach close kein Lauf mehr");
+  assert.equal(failed().length, errors, "nach close keine Fehlerzeile");
+  assert.equal(await d.gone(), false);
+});
+
+// Ein Lauf wartet auf eine gesperrte Zeile, dann kommt close(); liefert das Log in dem Augenblick, in dem close() fertig ist.
+async function closeDuringSweep(t: T, finish: (holder: pg.PoolClient, name: string) => Promise<unknown>) {
+  const d = await prepared(t);
+  await d.stale();
+  const [lines, name] = [capturedLines(t), `sweep-${randomUUID()}`];
+  const holder = await d.pool.connect();
+  try {
+    await holder.query("BEGIN");
+    await holder.query("SELECT 1 FROM device_tokens FOR UPDATE");
+    const running = await d.again({ sweepMs: 100, applicationName: name });
+    await running.ready;
+    await until("der Lauf wartet auf die Sperre", async () =>
+      (await d.pool.query("SELECT 1 FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [name])).rowCount === 1);
+    let atClose: string[] | undefined;
+    const closing = running.close().then(() => { atClose = [...lines]; });
+    await pause(200);
+    assert.equal(atClose, undefined, "close wartet auf den Lauf");
+    await finish(holder, name);
+    await closing;
+    await pause(300);
+    return { d, lines, atClose: atClose ?? [] };
+  } finally {
+    await holder.query("ROLLBACK");
+    holder.release();
+  }
+}
+
+test("#389-T8: close wartet auf einen laufenden Lauf, er endet regulär", async (t) => {
+  const { d, lines, atClose } = await closeDuringSweep(t, (holder) => holder.query("ROLLBACK"));
+  assert.ok(await d.gone());
+  assert.match(sweeps(atClose).join(), /^\S+ device sweep removed=1$/, "der Lauf ist fertig, bevor close fertig ist");
+  assert.deepEqual(lines, atClose, "nach close keine Zeile mehr");
+});
+
+test("#389-T8: bricht die Verbindung des Laufs während close ab, entsteht keine Fehlerzeile", async (t) => {
+  const { lines } = await closeDuringSweep(t, (holder, name) =>
+    holder.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [name]));
+  assert.ok(!lines.some((line) => /failed|error/.test(line)), "keine Fehlerzeile");
 });
