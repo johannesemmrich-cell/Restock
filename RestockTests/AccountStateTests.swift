@@ -1137,3 +1137,109 @@ extension AccountStateTests {
         }
     }
 }
+
+// MARK: - Issue #397: ein gescheitertes Speichern der Anmeldung trennt Liste und Konto nicht
+
+/// Spec `docs/specs/services/claude-anmeldung-speichern.md`: das Merkmal des neuen Kontos steht erst nach dem Speichern der Sitzung.
+extension AccountStateTests {
+    private func app(_ store: any SessionStoring, _ ledger: OrderLedger, _ replies: [Reply]) -> AccountState {
+        let client = ServiceClient(baseURL: URL(string: "https://example.test")!, transport: AccountWire(replies))
+        return AccountState(client: client, store: store, ledger: ledger)
+    }
+
+    /// Ablage mit dem Token von A, beim Start unlesbar; Merkmal, Liste und Ledger gehören A. Danach scheitert die Anmeldung
+    /// mit `identityToken` am Speichern.
+    private func afterFailedSave(identityToken: String, then replies: [Reply] = []) async throws -> Rig {
+        let store = InMemorySessionStore(token: "A1"), ledger = try freshLedger(), wire = AccountWire([.token("B1")] + replies)
+        ledger.defaults.set(Owner.hash(Owner.subA), forKey: Owner.ownerKey)
+        Owner.fill(ledger)
+        store.failNext(load: true, save: true)
+        let client = ServiceClient(baseURL: URL(string: "https://example.test")!, transport: wire)
+        let rig = Rig(state: AccountState(client: client, store: store, ledger: ledger), store: store, wire: wire, ledger: ledger)
+        XCTAssertEqual(rig.state.status, .signedOut, "Ausgangslage: die unlesbare Ablage zählt beim Start als abgemeldet")
+        try await signIn(rig.state, identityToken: identityToken)
+        XCTAssertEqual(rig.state.status, .signedOut, "Ausgangslage: das Speichern muss scheitern")
+        XCTAssertEqual(try store.load(), "A1", "Ausgangslage: in der Ablage liegt noch das Token von A")
+        return rig
+    }
+
+    /// F397-T1 / AC-1
+    func testF397T1_FailedSaveLeavesNeitherListNorOwner() async throws {
+        let rig = try await afterFailedSave(identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(rig.ledger.addedItems(), [])
+        XCTAssertNil(rig.owner, "das Merkmal steht auf einem Konto, dessen Sitzung nie gespeichert wurde")
+    }
+
+    /// F397-T2 / AC-1: der ganze Ablauf über den Neustart als A bis zur geglückten Anmeldung von B.
+    func testF397T2_OtherAccountNeverWithdrawsItemsAddedAfterAFailedSave() async throws {
+        let rig = try await afterFailedSave(identityToken: Owner.token(Owner.subB))
+        let container = try TranscriptFixtures.container()
+        let executor = OrderExecutor(container: container, ledger: rig.ledger, push: { _ in })
+
+        let restarted = app(rig.store, rig.ledger, [.status(204), .token("B2")])
+        XCTAssertEqual(restarted.status, .signedIn, "nach dem Neustart gilt die gespeicherte Sitzung von A")
+        _ = await executor.execute(OrderFixtures.order(["Milch"]).data)
+        let item = try XCTUnwrap(OrderFixtures.items(in: container).first)
+        XCTAssertEqual(rig.ledger.addedItems(), [item.id], "Ausgangslage: der Auftrag von A legt genau einen Artikel an")
+
+        await restarted.signOut()
+        try await signIn(restarted, identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(restarted.status, .signedIn)
+        XCTAssertEqual(rig.ledger.addedItems(), [], "Konto B erbt die Liste von Konto A")
+        let order = OrderFixtures.itemOrder(
+            kind: "withdraw_item", itemID: item.id, expected: OrderFixtures.stamp(item.lastModified)
+        )
+        let result = try OrderFixtures.report(await executor.execute(order))
+        XCTAssertEqual(result.outcome, "rejected", "Konto B zieht einen Artikel von Konto A zurück")
+        XCTAssertEqual(result.reason, "invalid")
+        XCTAssertEqual(try OrderFixtures.items(in: container).map(\.name), ["Milch"], "der Artikel von A ist weg")
+    }
+
+    /// F397-T3 / AC-2
+    func testF397T3_OwnerIsSetOnlyAfterTheSessionIsStored() async throws {
+        let ledger = try freshLedger(), store = WatchingStore()
+        ledger.defaults.set(Owner.hash(Owner.subA), forKey: Owner.ownerKey)
+        Owner.fill(ledger)
+        var lists: [Set<UUID>] = [], owners: [String?] = []
+        store.onSave = {
+            lists.append(ledger.addedItems())
+            owners.append(ledger.defaults.string(forKey: Owner.ownerKey))
+        }
+        let state = app(store, ledger, [.token("B1")])
+        try await signIn(state, identityToken: Owner.token(Owner.subB))
+        XCTAssertEqual(state.status, .signedIn)
+        XCTAssertEqual(lists, [[]], "beim Speichern der Sitzung steht die alte Liste noch da")
+        XCTAssertEqual(owners, [nil], "beim Speichern der Sitzung steht schon ein Merkmal")
+        XCTAssertEqual(ledger.defaults.string(forKey: Owner.ownerKey), Owner.hash(Owner.subB))
+    }
+
+    /// F397-T4 / AC-3
+    func testF397T4_SameAccountKeepsEverythingWhenTheSaveFails() async throws {
+        let rig = try rig([.token("A2")], owner: Owner.subA)
+        Owner.fill(rig.ledger)
+        let before = Owner.state(rig.defaults)
+        XCTAssertEqual(before.count, 4, "Ausgangslage unvollständig")
+        rig.store.failNext(save: true)
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        XCTAssertEqual(rig.state.status, .signedOut)
+        XCTAssertEqual(Owner.state(rig.defaults), before)
+    }
+
+    /// F397-T5 / AC-4
+    func testF397T5_UnreadableIdentityEmptiesListAndOwnerWhenTheSaveFails() async throws {
+        let rig = try await afterFailedSave(identityToken: "kein JWT")
+        XCTAssertEqual(rig.ledger.addedItems(), [])
+        XCTAssertNil(rig.owner)
+        for key in Owner.ledgerKeys { XCTAssertNotNil(rig.defaults.data(forKey: key), key) }
+    }
+
+    /// F397-T6: hingenommene Grenze; kehrt A nach dem Fehlschlag zurück, ist die Liste leer und gehört wieder A.
+    func testF397T6_FirstAccountReturnsWithAnEmptyListOfItsOwn() async throws {
+        let rig = try await afterFailedSave(identityToken: Owner.token(Owner.subB), then: [.token("A2")])
+        Owner.fill(rig.ledger) // Eintrag aus der Zeit ohne bekanntes Konto
+        try await signIn(rig.state, identityToken: Owner.token(Owner.subA))
+        XCTAssertEqual(rig.state.status, .signedIn)
+        XCTAssertEqual(rig.ledger.addedItems(), [])
+        XCTAssertEqual(rig.owner, Owner.hash(Owner.subA))
+    }
+}

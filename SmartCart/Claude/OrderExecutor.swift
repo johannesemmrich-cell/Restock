@@ -45,12 +45,18 @@ struct OrderLedger {
         defaults.set(try? JSONSerialization.data(withJSONObject: lines), forKey: Self.ledgerKey)
     }
 
-    /// Das Konto einer neuen Anmeldung übernehmen (#347): Nur bei demselben Konto bleibt die Kennungsliste. Ein anderes, bisher
+    /// Vor dem Speichern einer neuen Anmeldung (#347): Nur bei demselben Konto bleibt die Kennungsliste. Ein anderes, bisher
     /// unbekanntes oder unlesbares Konto leert sie, erst die Liste, dann das Merkmal. Die Ledger bleiben (höchstens einmal wirksam).
-    func adopt(identityToken: String) {
-        let owner = Self.owner(of: identityToken)
-        if let owner, owner == defaults.string(forKey: Self.ownerKey) { return }
+    func releaseItems(unlessOwnedBy identityToken: String) {
+        if let owner = Self.owner(of: identityToken), owner == defaults.string(forKey: Self.ownerKey) { return }
         defaults.removeObject(forKey: Self.addedKey)
+        defaults.removeObject(forKey: Self.ownerKey)
+    }
+
+    /// Erst nach geglücktem Speichern (#397): Die Liste gehört jetzt diesem Konto; ohne lesbares `sub` bleibt das Merkmal weg.
+    /// Scheitert das Speichern, gilt das Konto als unbekannt, und die nächste Anmeldung leert die Liste.
+    func setOwner(identityToken: String) {
+        guard let owner = Self.owner(of: identityToken) else { return }
         defaults.set(owner, forKey: Self.ownerKey)
     }
 

@@ -2,7 +2,7 @@
 entity_id: claude-kontowechsel-restzustand
 type: bugfix
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-16
 status: draft
 version: "1.0"
 workflow: fix-347-loeschen-restzustand
@@ -58,12 +58,15 @@ allein `ledger.addedItems().contains(item.id)`.
 | Anmeldung, andere Apple-ID | leer | bleibt | neues Konto |
 | Anmeldung, bisher kein Merkmal (Altbestand) | leer | bleibt | neues Konto |
 | Anmeldung, Token ohne lesbares `sub` | leer | bleibt | weg |
-| Anmeldung gescheitert | bleibt | bleibt | bleibt |
+| Anmeldung zugesagt, Speichern der Sitzung gescheitert, anderes Konto | leer | bleibt | weg |
+| Anmeldung gescheitert (Dienst lehnt ab oder nicht erreichbar) | bleibt | bleibt | bleibt |
 
 - **Kontomerkmal:** SHA-256 (Kleinbuchstaben-Hex) von `sub`, App-Gruppe, Schlüssel `claudeAddedItemsOwner`. Nie die Kennung selbst; weder
   `sub` noch Merkmal stehen je in einer Protokollzeile, und beides verlässt das Gerät über diesen Weg nicht.
-- **Reihenfolge bei der Anmeldung:** nach der Zusage des Dienstes, vor dem Speichern der Sitzung und vor `signedIn`. So sieht kein Auftrag und
-  keine Abschrift des neuen Kontos die alte Liste. Scheitert danach das Speichern, ist die Liste schon geleert (sichere Seite).
+- **Reihenfolge bei der Anmeldung:** Nach der Zusage des Dienstes und vor dem Speichern der Sitzung werden Liste und altes Merkmal entfernt. So
+  sieht kein Auftrag und keine Abschrift des neuen Kontos die alte Liste. Das Merkmal des neuen Kontos folgt erst nach geglücktem Speichern,
+  vor `signedIn` (#397, `claude-anmeldung-speichern.md`). Scheitert das Speichern, bleiben Liste und Merkmal weg: Das Konto gilt als
+  unbekannt, und die nächste Anmeldung leert die Liste. Bei derselben Apple-ID bleibt in jedem Fall alles stehen.
 - **Ledger beim Wechsel behalten:** ein ausgeführter, noch nicht gemeldeter Auftrag käme sonst nach erneuter Anmeldung ein zweites Mal zur
   Wirkung. Auftragskennungen sind eindeutig, ein fremdes Konto trifft sie nie.
 - **Ledger beim Löschen leeren:** der Dienst hat alle Aufträge des Kontos gelöscht, keiner kommt mehr wieder.
@@ -171,4 +174,5 @@ Eigene `UserDefaults`-Suite je Test, nie die App-Gruppe. Identitätstoken der Te
 
 ## Changelog
 
+- 2026-12-16: Merkmal des neuen Kontos erst nach geglücktem Speichern der Sitzung (#397, `claude-anmeldung-speichern.md`)
 - 2026-12-10: Erstfassung
