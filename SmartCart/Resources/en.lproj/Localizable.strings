@@ -554,6 +554,8 @@
 "settings.claude.hint.signedIn" = "Claude and ChatGPT see your open lists once you have added Restock there. Signing out disconnects only this iPhone. Deleting the account removes everything the service keeps of yours for this.";
 "settings.claude.hint.notAllowed" = "Signing in isn’t possible right now. Please try again tomorrow.";
 "settings.claude.hint.retryLater" = "The service can't be reached right now. Please try again later.";
+"settings.claude.hint.signOutFailed" = "Signing out didn’t work, you’re still signed in. Please try again later.";
+"settings.claude.hint.deleteFailed" = "Your account wasn’t deleted. Please try again later. If that doesn’t help, sign out and sign in again.";
 "settings.claude.row.signedIn" = "Signed in with Apple";
 "settings.claude.row.place" = "This iPhone";
 "settings.claude.row.lastSync" = "Last sync";
