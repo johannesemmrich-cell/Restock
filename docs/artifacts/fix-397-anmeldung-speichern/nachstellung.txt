@@ -1,0 +1,11 @@
+Nachstellung #397, Wegwerf-Test im App-Prozess des Simulators (Restock-Validate-272), echter Schlüsselbund mit eingespielten Fehlerstatus, Stand b250d8b, 2026-12-16
+REPRO397 [Start mit Lesefehler -25308] A angemeldet: signedIn
+REPRO397 [Start mit Lesefehler -25308] Neustart: signedOut
+REPRO397 [Start mit Lesefehler -25308] B, Speichern scheitert: signedOut Merkmal=B: true Ablage: A1
+REPRO397 [Start mit Lesefehler -25308] Neustart: signedIn Ablage: A1
+REPRO397 [Start mit Lesefehler -25308] B angemeldet: signedIn Liste enthält Artikel von A: true
+REPRO397 [Start mit Lesefehler -25308] B zieht Artikel von A zurück: done
+REPRO397 [ohne Lesefehler] A angemeldet: signedIn
+REPRO397 [ohne Lesefehler] Neustart: signedIn
+REPRO397 [ohne Lesefehler] Anmelden nicht möglich: notPossibleNow
+-[RestockTests.AccountStateTests testREPRO397] : XCTAssertEqual failed: ("[800A5F32-727A-45AC-BB8D-479B60F20885]") is not equal to ("[]") - Start mit Lesefehler -25308: Konto B erbt die Liste von Konto A
