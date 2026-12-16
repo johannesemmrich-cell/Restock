@@ -160,6 +160,76 @@ import XCTest
         }
     }
 
+    // MARK: F388-T11 (Issue #388) – Speicherfehler für den UI-Test, dauerhaft und nur im Debug-Weg
+
+    private func debugAccount(storeError: String?, _ wire: AccountWire) throws -> AccountState {
+        let extra = storeError.map { ["-claudeDebugStoreErrorForUITests", $0] } ?? []
+        return try XCTUnwrap(ClaudeService.account(
+            info: [:], arguments: arguments("http://127.0.0.1:8080", "TESTTOKEN") + extra, transport: wire,
+            persistentStore: InMemorySessionStore()
+        ))
+    }
+
+    func testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows() async throws {
+        let wire = AccountWire([])
+        let account = try debugAccount(storeError: "load", wire)
+        XCTAssertEqual(account.status, .signedIn, "der erste Lesezugriff muss gelingen")
+        for attempt in 1...3 {
+            do {
+                _ = try await account.withSession { _, token in token }
+                XCTFail("Lesen \(attempt) hat nicht geworfen")
+            } catch { XCTAssertEqual(error as? AccountError, .sessionUnreadable, "Lesen \(attempt)") }
+        }
+        await account.signOut()
+        XCTAssertEqual(account.status, .signedOut, "Leeren muss gelingen")
+        XCTAssertNil(account.lastProblem)
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+    }
+
+    func testF388T11_ClearFaultReadsFineAndNeverClears() async throws {
+        let wire = AccountWire([])
+        let account = try debugAccount(storeError: "clear", wire)
+        for attempt in 1...3 {
+            let token = try await account.withSession { _, token in token }
+            XCTAssertEqual(token, "TESTTOKEN", "Lesen \(attempt)")
+            await account.signOut()
+            XCTAssertEqual(account.status, .signedIn, "Leeren \(attempt) hat nicht geworfen")
+            XCTAssertEqual(account.lastProblem, .signOutFailed, "Leeren \(attempt)")
+        }
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
+    }
+
+    func testF388T11_UnknownOrMissingValueInjectsNothing() async throws {
+        for value in [nil, "", "save", "LOAD"] as [String?] {
+            let wire = AccountWire([.status(204)]), label = String(describing: value)
+            let account = try debugAccount(storeError: value, wire)
+            let token = try await account.withSession { _, token in token }
+            XCTAssertEqual(token, "TESTTOKEN", label)
+            await account.signOut()
+            XCTAssertEqual(account.status, .signedOut, label)
+            let sent = await wire.requests.count
+            XCTAssertEqual(sent, 1, label)
+        }
+    }
+
+    /// Ohne die beiden Debug-Argumente gilt der echte Weg; das Argument allein ändert dort nichts.
+    func testF388T11_RealPathIgnoresTheArgument() async throws {
+        for value in ["load", "clear"] {
+            let store = InMemorySessionStore(token: "T1")
+            let account = try XCTUnwrap(ClaudeService.account(
+                info: Self.on, arguments: ["Restock", "-claudeDebugStoreErrorForUITests", value],
+                transport: AccountWire([.status(204)]), persistentStore: store, pendingStore: InMemorySessionStore()
+            ))
+            let token = try await account.withSession { _, token in token }
+            XCTAssertEqual(token, "T1", value)
+            await account.signOut()
+            XCTAssertEqual(account.status, .signedOut, value)
+            XCTAssertNil(store.token, value)
+        }
+    }
+
     // MARK: T19 – Argumentnamen nur unter DEBUG, ein Besitzer
 
     func testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner() throws {
@@ -175,12 +245,14 @@ import XCTest
                 if !blocks.isEmpty { blocks[blocks.count - 1] = false }
             } else if trimmed.hasPrefix("#endif") {
                 _ = blocks.popLast()
-            } else if line.contains("claudeDebugServiceForUITests") || line.contains("claudeDebugSessionForUITests") {
+            } else if line.contains("claudeDebugServiceForUITests") || line.contains("claudeDebugSessionForUITests")
+                        || line.contains("claudeDebugStoreErrorForUITests") {
                 hits += 1
                 XCTAssertTrue(blocks.contains(true), "Argumentname außerhalb von #if DEBUG: \(trimmed)")
             }
         }
-        XCTAssertGreaterThanOrEqual(hits, 2, "beide Argumentnamen müssen in AccountWiring.swift stehen")
+        XCTAssertGreaterThanOrEqual(hits, 3, "alle drei Argumentnamen müssen in AccountWiring.swift stehen")
+        XCTAssertTrue(wiring.contains("claudeDebugStoreErrorForUITests"), "Argument für Speicherfehler fehlt (#388)")
         XCTAssertTrue(wiring.contains(Self.serviceArgument) && wiring.contains(Self.sessionArgument))
         let app = try String(contentsOf: root.appending(path: "SmartCart/SmartCartApp.swift"), encoding: .utf8)
         XCTAssertEqual(app.components(separatedBy: "ClaudeService.account(").count - 1, 1)

@@ -274,7 +274,7 @@ actor AccountWire: HTTPTransport {
         }
     }
 
-    func testT10_SignOutWithoutReadableTokenSendsNothing() async throws {
+    func testT10_SignOutWithoutStoredTokenSendsNothing() async throws {
         for start in [Status.signedOut, .notAllowed, .retryLater] {
             let (state, _, wire, sentBefore) = try await stateIn(start, then: [.status(204)])
             await state.signOut()
@@ -282,24 +282,24 @@ actor AccountWire: HTTPTransport {
             let sent = await wire.requests.count
             XCTAssertEqual(sent, sentBefore, "\(start)")
         }
-        for unreadable in [true, false] {
-            let (state, store, wire) = make([.status(204)], token: "T1")
-            if unreadable { store.failNext(load: true) } else { try store.clear() }
-            await state.signOut()
-            XCTAssertEqual(state.status, .signedOut)
-            let sent = await wire.requests.count
-            XCTAssertEqual(sent, 0)
-        }
+        // Wirklich kein Token; die nicht lesbare Ablage prüft F388-T1 (Issue #388).
+        let (state, store, wire) = make([.status(204)], token: "T1")
+        try store.clear()
+        await state.signOut()
+        XCTAssertEqual(state.status, .signedOut)
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
     }
 
-    func testT10_SignOutWhenClearFailsStillSignsOutAndSendsOneLogout() async throws {
+    /// Ohne Speicher für offene Abmeldungen; mit ihm prüft es F388-T3. Seit #388 zeigt die App nie „abgemeldet“, was sie nicht ist.
+    func testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing() async throws {
         let (state, store, wire) = make([.status(204)], token: "T1")
         store.failNext(clear: true)
         await state.signOut()
-        let requests = await wire.requests
-        XCTAssertEqual(state.status, .signedOut)
-        XCTAssertEqual(requests.count, 1)
-        XCTAssertEqual(requests.first?.url?.path(), "/auth/logout")
+        let sent = await wire.requests.count
+        XCTAssertEqual(state.status, .signedIn)
+        XCTAssertEqual(state.lastProblem, .signOutFailed)
+        XCTAssertEqual(sent, 0)
     }
 
     // MARK: T11 – Konto löschen: Erfolg, nur aus signedIn
@@ -333,15 +333,14 @@ actor AccountWire: HTTPTransport {
         XCTAssertEqual(sent, 0)
     }
 
-    func testT11_DeleteAccountWithoutReadableTokenEndsSignedOutWithoutRequest() async throws {
-        for unreadable in [true, false] {
-            let (state, store, wire) = make([.status(204)], token: "T1")
-            if unreadable { store.failNext(load: true) } else { try store.clear() }
-            await state.deleteAccount()
-            XCTAssertEqual(state.status, .signedOut)
-            let sent = await wire.requests.count
-            XCTAssertEqual(sent, 0)
-        }
+    /// Wirklich kein Token; die nicht lesbare Ablage prüft F388-T7 (Issue #388).
+    func testT11_DeleteAccountWithoutStoredTokenEndsSignedOutWithoutRequest() async throws {
+        let (state, store, wire) = make([.status(204)], token: "T1")
+        try store.clear()
+        await state.deleteAccount()
+        XCTAssertEqual(state.status, .signedOut)
+        let sent = await wire.requests.count
+        XCTAssertEqual(sent, 0)
     }
 
     func testT11_DeleteAccountWhenClearFailsStillEndsSignedOut() async throws {
@@ -713,6 +712,175 @@ actor AccountWire: HTTPTransport {
         XCTAssertEqual(sent, 0)
         XCTAssertEqual(state.status, .signedOut)
         XCTAssertEqual(device.reads, 0)
+    }
+
+    // MARK: F388 – Abmelden und Löschen bei unlesbarer oder nicht leerbarer Ablage (Issue #388, Spec docs/specs/services/claude-abmelden-unlesbar.md)
+
+    private static let syncDate = Date(timeIntervalSince1970: 1_796_000_000)
+
+    private struct Rig388 {
+        let state: AccountState, store: InMemorySessionStore, pending: InMemorySessionStore, wire: AccountWire
+        var entries: [PendingLogout] { (try? PendingLogouts(store: pending).entries()) ?? [] }
+    }
+
+    /// Angemeldet mit `T1`, einem Abgleich und einem Speicher für offene Abmeldungen.
+    private func rig388(_ replies: [Reply]) -> Rig388 {
+        let wire = AccountWire(replies), store = InMemorySessionStore(token: "T1"), pending = InMemorySessionStore()
+        let device = UUID()
+        let state = AccountState(client: ServiceClient(baseURL: Self.base, transport: wire), store: store,
+                                 device: { device }, pending: pending)
+        XCTAssertEqual(state.status, .signedIn)
+        state.recordSync(at: Self.syncDate)
+        return Rig388(state: state, store: store, pending: pending, wire: wire)
+    }
+
+    /// Ein neuer Kontozustand auf derselben Ablage: das sieht der Nutzer nach dem Neustart.
+    private func restarted(_ store: any SessionStoring) -> Status {
+        AccountState(client: ServiceClient(baseURL: Self.base, transport: AccountWire([])), store: store).status
+    }
+
+    private func assertStaysSignedIn(_ rig: Rig388, _ problem: AccountState.Problem, _ label: String,
+                                     line: UInt = #line) async {
+        XCTAssertEqual(rig.state.status, .signedIn, label, line: line)
+        XCTAssertEqual(rig.state.lastProblem, problem, label, line: line)
+        XCTAssertEqual(rig.state.lastSync, Self.syncDate, "\(label): lastSync verändert", line: line)
+        XCTAssertEqual(rig.store.token, "T1", "\(label): Ablage verändert", line: line)
+        let sent = await rig.wire.requests.count
+        XCTAssertEqual(sent, 0, "\(label): Request trotz Fehler", line: line)
+        XCTAssertEqual(restarted(rig.store), .signedIn, "\(label): Neustart passt nicht zur Anzeige", line: line)
+    }
+
+    func testF388T1_UnreadableTokenIsClearedAndSignsOutWithoutRequest() async {
+        let rig = rig388([.status(204)])
+        rig.store.failNext(load: true)
+        await rig.state.signOut()
+        XCTAssertEqual(rig.state.status, .signedOut)
+        XCTAssertNil(rig.state.lastProblem)
+        XCTAssertNil(rig.store.token, "Token liegt nach dem Abmelden noch in der Ablage")
+        let sent = await rig.wire.requests.count
+        XCTAssertEqual(sent, 0)
+        XCTAssertEqual(restarted(rig.store), .signedOut, "nach dem Neustart wieder angemeldet")
+    }
+
+    func testF388T2_UnreadableAndNotClearableStaysSignedIn() async {
+        let rig = rig388([.status(204)])
+        rig.store.failNext(load: true, clear: true)
+        await rig.state.signOut()
+        await assertStaysSignedIn(rig, .signOutFailed, "Lesen und Leeren werfen")
+    }
+
+    func testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending() async {
+        let rig = rig388([.status(204)])
+        rig.store.failNext(clear: true)
+        await rig.state.signOut()
+        await assertStaysSignedIn(rig, .signOutFailed, "Leeren wirft")
+        XCTAssertEqual(rig.entries, [], "offener Abmelde-Eintrag zurückgeblieben")
+        await rig.state.flushPendingLogouts()
+        let sent = await rig.wire.requests.count
+        XCTAssertEqual(sent, 0, "Nachholen beendet die Sitzung, die die App noch zeigt")
+    }
+
+    /// Hingenommene Grenze 3 der Spec: lässt sich auch der offene Eintrag nicht entfernen, holt die App den Logout nach.
+    func testF388T4_PendingEntryThatCannotBeRemovedIsSentLater() async {
+        let rig = rig388([.status(204)])
+        rig.store.failNext(clear: true)
+        rig.pending.failNext(clear: true)
+        await rig.state.signOut()
+        await assertStaysSignedIn(rig, .signOutFailed, "Leeren und Entfernen werfen")
+        XCTAssertEqual(rig.entries.map(\.token), ["T1"])
+        await rig.state.flushPendingLogouts()
+        let requests = await rig.wire.requests
+        XCTAssertEqual(requests.map { $0.url?.path() }, ["/auth/logout"])
+        XCTAssertEqual(requests.first?.value(forHTTPHeaderField: "Authorization"), "Bearer T1")
+    }
+
+    func testF388T5_SecondSignOutWithoutFaultSucceeds() async {
+        for failLoad in [true, false] {
+            let rig = rig388([.status(204)]), label = "Lesefehler \(failLoad)"
+            rig.store.failNext(load: failLoad, clear: true)
+            await rig.state.signOut()
+            XCTAssertEqual(rig.state.lastProblem, .signOutFailed, label)
+            await rig.state.signOut()
+            XCTAssertEqual(rig.state.status, .signedOut, label)
+            XCTAssertNil(rig.state.lastProblem, label)
+            XCTAssertNil(rig.state.lastSync, label)
+            let sent = await rig.wire.requests.count
+            XCTAssertEqual(sent, 1, "\(label): genau ein Logout")
+            XCTAssertEqual(restarted(rig.store), .signedOut, label)
+        }
+    }
+
+    func testF388T6_CorruptKeychainEntryIsGoneAfterSignOut() async throws {
+        let service = "com.johannesemmrich.Restock.claude.session.test-\(UUID().uuidString)"
+        let store = KeychainSessionStore(service: service)
+        defer { try? store.clear() }
+        do {
+            try store.save("REAL-1")
+        } catch SessionStoreError.keychain(let status) where status == errSecMissingEntitlement {
+            throw XCTSkip("Echter Schlüsselbund liefert -34018 (Testhost ohne Team-Signatur); lokal nachweisen.")
+        }
+        let wire = AccountWire([.status(204)])
+        let state = AccountState(client: ServiceClient(baseURL: Self.base, transport: wire), store: store)
+        XCTAssertEqual(state.status, .signedIn)
+        let broken = [kSecValueData as String: Data([0xFF, 0xFE, 0xFD])]
+        XCTAssertEqual(SecItemUpdate(KeychainQuery.base(service) as CFDictionary, broken as CFDictionary), errSecSuccess)
+        XCTAssertThrowsError(try store.load()) { XCTAssertEqual($0 as? SessionStoreError, .corruptData) }
+        await state.signOut()
+        XCTAssertEqual(state.status, .signedOut)
+        let (found, _) = SystemKeychain().copyMatching(KeychainQuery.read(service))
+        XCTAssertEqual(found, errSecItemNotFound, "unbrauchbarer Eintrag liegt noch im Schlüsselbund")
+        XCTAssertEqual(restarted(store), .signedOut)
+    }
+
+    func testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce() async {
+        let rig = rig388([.status(204)])
+        rig.store.failNext(load: true)
+        await rig.state.deleteAccount()
+        await assertStaysSignedIn(rig, .deleteFailed, "Löschen, Lesen wirft")
+        await rig.state.deleteAccount()
+        XCTAssertEqual(rig.state.status, .signedOut)
+        XCTAssertNil(rig.state.lastProblem)
+        let requests = await rig.wire.requests
+        XCTAssertEqual(requests.map { $0.url?.path() }, ["/auth/delete"])
+        XCTAssertEqual(restarted(rig.store), .signedOut)
+    }
+
+    /// Wächter: vor und nach der Änderung grün. Fehlt das Token wirklich, gilt weiter „abgemeldet“.
+    func testF388T8_GuardMissingTokenAndServiceAnswersBehaveAsBefore() async throws {
+        for deletes in [true, false] {
+            let rig = rig388([.status(204)])
+            try rig.store.clear()
+            if deletes { await rig.state.deleteAccount() } else { await rig.state.signOut() }
+            XCTAssertEqual(rig.state.status, .signedOut, "Löschen \(deletes)")
+            let sent = await rig.wire.requests.count
+            XCTAssertEqual(sent, 0, "Löschen \(deletes)")
+        }
+        for reply in [Reply.status(204), .status(401)] {
+            let rig = rig388([reply])
+            rig.store.failNext(clear: true)
+            await rig.state.deleteAccount()
+            XCTAssertEqual(rig.state.status, .signedOut, "\(reply)")
+            XCTAssertNil(rig.state.lastProblem, "\(reply)")
+        }
+        for reply in [Reply.status(503), .offline] {
+            let rig = rig388([reply])
+            await rig.state.deleteAccount()
+            XCTAssertEqual(rig.state.status, .signedIn, "\(reply)")
+            XCTAssertEqual(rig.state.lastProblem, .retryLater, "\(reply)")
+        }
+    }
+
+    /// Nr. 1 in `signOut()` und `deleteAccount()`: ein alter Hinweis überlebt das Ende der Sitzung nicht.
+    func testF388_MissingTokenClearsAnOlderProblem() async throws {
+        for deletes in [true, false] {
+            let rig = rig388([.status(503)])
+            await rig.state.deleteAccount()
+            XCTAssertEqual(rig.state.lastProblem, .retryLater)
+            try rig.store.clear()
+            if deletes { await rig.state.deleteAccount() } else { await rig.state.signOut() }
+            XCTAssertEqual(rig.state.status, .signedOut, "Löschen \(deletes)")
+            XCTAssertNil(rig.state.lastProblem, "Löschen \(deletes): alter Hinweis bleibt stehen")
+        }
     }
 
     // MARK: T15 – Zustand und Fehler nennen nie Token, Nonce oder Hash
