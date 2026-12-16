@@ -43,7 +43,8 @@ TARGETS = {"Restock", "SmartCartWidgets", "RestockShareExtension", "RestockTests
 # #347: einsetzbares Ledger mit zwei Aufrufen (+8, Stand 271), dazu 3 Zeilen für #299 (PR #360): `connectorAddress`, gehört hierher, weil nur AccountState den Client mit der Dienstadresse hält.
 # #353: signOut hält den Logout als offenen Eintrag, flushPendingLogouts holt ihn nach (+83 in AccountState, +7 in AccountWiring).
 # #388: Abmelden und Löschen trennen „kein Token“ von „nicht lesbar“ (+39 in AccountState), DEBUG-Speicherfehler für den UI-Test (+48 in AccountWiring).
-MAX_A2_LINES = 451
+# #397: Das Kontomerkmal wird erst nach geglücktem Speichern der Sitzung gesetzt (+1 in AccountState).
+MAX_A2_LINES = 452
 UI_TESTS = R / "RestockUITests"
 CONTRACT = R / "docs" / "vertrag" / "claude-verbindung.md"
 KNOWLEDGE = R / "docs" / "context" / "projektwissen.md"

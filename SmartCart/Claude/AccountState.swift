@@ -76,10 +76,11 @@ enum AccountError: Error, Equatable {
             status = Self.signInStatus(after: error)
             return
         }
-        ledger?.adopt(identityToken: identityToken) // vor dem Speichern: das neue Konto sieht nie die alte Liste (#347)
+        ledger?.releaseItems(unlessOwnedBy: identityToken) // vor dem Speichern: das neue Konto sieht nie die alte Liste (#347)
         dropPendingDevice()
         do {
             try store.save(token)
+            ledger?.setOwner(identityToken: identityToken) // erst jetzt, ohne await: sonst gehörte die Liste B, die Ablage noch A (#397)
             sessionEpoch += 1
             status = .signedIn
         } catch {
