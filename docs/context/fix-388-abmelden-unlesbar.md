@@ -63,3 +63,39 @@ erfolgreichen Löschung, obwohl kein Request hinausging.
   (Threads 64700, 4743). „Leeren trotz Lesefehler“ ist also ein echter Weg, keine Theorie.
 - Tendenz: Abmelden versucht immer zu leeren (unabhängig von der Fehlerart); scheitert das, bleibt der Status und ein Hinweis
   erscheint. Kontolöschen mit Lesefehler: `signedIn` bleibt, Hinweis, kein „abgemeldet“.
+
+## Analysis
+
+**Typ:** Bug. **Nachgestellt** (2026-12-16, `docs/artifacts/fix-388-abmelden-unlesbar/nachstellung.txt`): Abmelden und Kontolöschen, je mit
+Lesefehler und mit scheiterndem `clear()`: gezeigt `signedOut`, nach Neustart `signedIn`. Beim Lesefehler 0 Requests.
+
+**Ursache:** `storedToken(in:)` macht aus dem Lesefehler `nil`; `signOut()`/`deleteAccount()` lesen das als „kein Token“ und setzen
+`signedOut`, ohne `clear()` zu versuchen. `clearStore()` schluckt den Löschfehler.
+
+**Entscheidung (Tech Lead):**
+1. `signOut`, Token nicht lesbar (jede Fehlerart, auch `corruptData`): `clear()` versuchen. Gelingt es → `signedOut`, kein Request.
+   Scheitert es → Status nicht zuweisen, `lastProblem = .signOutFailed`.
+2. `signOut`, Token lesbar, `clear()` scheitert: Status nicht zuweisen, `.signOutFailed`, kein Logout, der eben geschriebene offene
+   Eintrag wird entfernt (ohne `await` dazwischen). Reihenfolge Eintrag vor Leeren bleibt (F353-T9).
+3. `deleteAccount`, Token nicht lesbar: `signedIn` bleibt, `.deleteFailed`, kein Request, kein `clear()` (sonst wäre das Konto nicht mehr
+   löschbar). Wirklich fehlendes Token → weiter `signedOut`. Ausweg bei defektem Eintrag: abmelden, neu anmelden, löschen.
+4. Unverändert: `init` (A2) sowie `deleteAccount` nach 204/401 und `dropSession` mit scheiterndem `clear()`.
+
+**Verworfen:** nur bei `corruptData` leeren (Abmelden scheitert sonst auch dort, wo das Leeren gelänge); nur Abmelden ändern (der
+schwerere Fall Löschen bliebe); sofortiger zweiter Leseversuch (kein Beleg, dass er bei -34018 hilft). Keine ADR betroffen; T10/T11 aus
+`claude-kontozustand.md` werden in der neuen Spec abgelöst.
+
+**Grenzen, in Spec und jeder Zusage nennen:**
+- Nach 204/401 mit scheiterndem `clear()` zeigt ein Neustart `signedIn`, bis der erste Request 401 bekommt; das Token ist beim Dienst ungültig.
+- Nr. 1: Der Dienst erfährt vom Abmelden nichts; Sitzung und Gerätezeile bleiben dort, bis die Sitzung abläuft.
+- Nr. 2: Scheitert das Entfernen des offenen Eintrags, beendet das nächste Nachholen die Sitzung doch (gewollt harmlos, Test).
+
+**Fallstrick:** `status` auf den Fehlerpfaden nie zuweisen, auch nicht auf denselben Wert (`didSet` von `lastSync`).
+
+**Umfang:** 4 App-Dateien (`AccountState`, `ClaudeAccountSection`, zweimal `Localizable.strings`), ca. 35 Zeilen; `MAX_A2_LINES` anheben. Tests: T10
+(zwei), T11 (Lesefehler) und `testSignOutWithoutReadableTokenClearsLastSync` prüfen/umschreiben, neu Neustart, Nr. 2, Layout, Texte. Risiko mittel.
+
+**Nebenbefund, nicht Teil von #388:** `completeSignIn` übernimmt das neue Konto (`ledger.adopt`) vor `store.save`; scheitert das Speichern bei
+noch liegendem altem Token, passen Liste und Konto nach Neustart nicht zusammen (Hypothese, nicht nachgestellt).
+
+**Offen:** Wortlaut der zwei Hinweise (Entwurf A, B oder C), gefragt bei `w2A:p3`, Kommentar an #388 vom 2026-12-16.
