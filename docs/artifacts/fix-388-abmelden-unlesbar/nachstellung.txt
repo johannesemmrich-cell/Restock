@@ -1,0 +1,6 @@
+Nachstellung #388, 2026-12-16, Wegwerf-Kopie von 2027f1d, iOS-Simulator Restock-Validate-272; Neustart = neuer AccountState auf derselben Ablage
+REPRO388 delete clear: gezeigt=signedOut neustart=signedIn requests=1 token=true
+REPRO388 delete load: gezeigt=signedOut neustart=signedIn requests=0 token=true
+REPRO388 signOut clear: gezeigt=signedOut neustart=signedIn requests=1 token=true
+REPRO388 signOut load: gezeigt=signedOut neustart=signedIn requests=0 token=true
+	 Executed 46 tests, with 4 failures (0 unexpected) in 1.202 (1.216) seconds

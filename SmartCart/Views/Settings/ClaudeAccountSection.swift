@@ -6,7 +6,7 @@ import SwiftUI
 /// Die Zeilen des Abschnitts „Claude“ (Issue #290): mit Apple anmelden, abmelden, Konto löschen nach Rückfrage. Jede
 /// Entscheidung kommt aus `layout(status:problem:)`; die Ansicht zeichnet sie nur. Vor einem Tipp wird nichts gesendet.
 struct ClaudeAccountSection: View {
-    enum Hint: Equatable, Sendable { case intro, signedIn, notAllowed, retryLater }
+    enum Hint: Equatable, Sendable { case intro, signedIn, notAllowed, retryLater, signOutFailed, deleteFailed }
 
     struct Layout: Equatable, Sendable {
         /// Während `signingIn` bleibt der Knopf in der Ansicht (Apples Dialog behält seine Antwort), ist aber gesperrt.
@@ -15,12 +15,13 @@ struct ClaudeAccountSection: View {
 
     static func layout(status: AccountState.Status, problem: AccountState.Problem?) -> Layout {
         let button = [.signedOut, .signingIn, .notAllowed, .retryLater].contains(status)
-        let hint: Hint = switch status {
-        case .signedOut, .signingIn: .intro
-        case .signedIn: problem == .retryLater ? .retryLater : .signedIn
-        case .deleting: .signedIn
-        case .notAllowed: .notAllowed
-        case .retryLater: .retryLater
+        let hint: Hint = switch (status, problem) {
+        case (.signedOut, _), (.signingIn, _): .intro
+        case (.signedIn, nil), (.deleting, _): .signedIn
+        case (.signedIn, .signOutFailed): .signOutFailed
+        case (.signedIn, .deleteFailed): .deleteFailed
+        case (.notAllowed, _): .notAllowed
+        case (.signedIn, .retryLater), (.retryLater, _): .retryLater
         }
         return Layout(showsAppleButton: button, appleButtonEnabled: button && status != .signingIn,
                       showsProgress: status == .signingIn || status == .deleting,
@@ -142,8 +143,7 @@ struct ClaudeAccountSection: View {
               let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
               let tokenData = credential.identityToken, let token = String(data: tokenData, encoding: .utf8),
               let codeData = credential.authorizationCode, let code = String(data: codeData, encoding: .utf8) else {
-            account.cancelSignIn()
-            return
+            return account.cancelSignIn()
         }
         Task { await account.completeSignIn(identityToken: token, code: code) }
     }

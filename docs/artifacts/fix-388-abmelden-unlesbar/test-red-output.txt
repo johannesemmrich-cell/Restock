@@ -1,0 +1,155 @@
+RED-Lauf #388, 2026-12-16, Wegwerf-Kopie von 55e76a9 plus neue Tests, Simulator Restock-Validate-272.
+Nur dort ergänzt: die leeren Enum-Fälle Problem/Hint signOutFailed und deleteFailed (ohne Verhalten), damit die Tests übersetzen.
+Grün sein müssen F388-T8 (Wächter), F388-T9, F388-T11 Unknown/RealPath (prüfen Unverändertes).
+
+Test Case '-[RestockTests.AccountStateTests testA5T3_WithSessionHandsClientAndTokenToTheBodyOnce]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4a_WithSessionWithoutSignedInGivesNilAndNeverCallsTheBody]' passed (0.005 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4b_WithSessionWithTrulyMissingTokenEndsSignedOut]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4c_WithSessionOnUnreadableStoreThrowsAndStaysSignedIn]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedInTheBodyEndsTheSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedKeepsANewerSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedNeverOverwritesDeleting]' passed (0.007 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedNeverOverwritesSigningIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T6_OtherErrorsPassThroughAndKeepTheSession]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T25_SignOutSendsLogoutWithXDeviceAfterSigningOutLocally]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_ServiceErrorsOrOfflineNeverChangeTheLocalSignOut]' passed (0.014 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_SignOutWithoutReadableDeviceSendsLogoutWithoutXDevice]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_SignOutWithoutStoredTokenReadsNoDeviceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner]' passed (0.014 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything]' passed (0.043 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401]' passed (0.013 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner]' passed (0.045 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything]' passed (0.034 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored]' passed (0.013 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier]' passed (0.007 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388_MissingTokenClearsAnOlderProblem]' failed (0.503 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T1_UnreadableTokenIsClearedAndSignsOutWithoutRequest]' failed (0.014 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T2_UnreadableAndNotClearableStaysSignedIn]' failed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending]' failed (0.005 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater]' failed (0.004 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds]' failed (0.003 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T6_CorruptKeychainEntryIsGoneAfterSignOut]' failed (0.007 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce]' failed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T8_GuardMissingTokenAndServiceAnswersBehaveAsBefore]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutClearsLocallyFirstWhateverTheServiceAnswers]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutFromOtherStatesWithLeftoverTokenSendsOneLogout]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing]' failed (0.003 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutWithoutStoredTokenSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountFromOtherStatesChangesNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountSucceedsFromSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountWhenClearFailsStillEndsSignedOut]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountWithoutStoredTokenEndsSignedOutWithoutRequest]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT12_DeleteFailureMapping]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT13_StaleUnauthorizedKeepsNewerSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT14_CallsDuringRunningDeleteAreIgnored]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT14_CallsDuringRunningSignInAreIgnored]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT15_StateAndErrorsNeverNameSecrets]' passed (0.007 seconds).
+Test Case '-[RestockTests.AccountStateTests testT3_InitReadsStoreOnceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT4_BeginSignInFromAllowedStatesGivesHashAndSigningIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT4_BeginSignInThrowsFromSignedInSigningInAndDeleting]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT5_CompleteSignInSendsRawNonceMatchingTheHash]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT6_SaveFailureEndsSignedOutWithEmptyStore]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT6_SignInStoresTokenAndIsSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT7_SignInFailureMapping]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT8_CompleteSignInWithoutOpenNonceSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT9_CancelSignInDropsOpenNonceOnly]' passed (0.001 seconds).
+	 Executed 53 tests, with 30 failures (0 unexpected) in 0.805 (0.819) seconds
+Test Case '-[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger]' passed (0.017 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears]' failed (0.005 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows]' failed (0.003 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_RealPathIgnoresTheArgument]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_UnknownOrMissingValueInjectsNothing]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_InvalidDebugArgumentsGiveNil]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ReleaseBehaviourIgnoresValidDebugArguments]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ValidDebugArgumentsGiveAddressAndToken]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_SwitchOnWithAddressUsesThePersistentStoreOnceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_WithoutSwitchOrAddressThereIsNoAccountAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT18_DebugPathKeepsTheTestSessionInMemoryOnly]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner]' failed (0.004 seconds).
+	 Executed 12 tests, with 15 failures (0 unexpected) in 0.038 (0.041) seconds
+Test Case '-[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim]' failed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testBeginSignInClearsOldLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testConnectorAddressIsServiceURLPlusMCP]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountSucceededClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountUnauthorizedClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testF388T9_StoreProblemsShowOnlyWhileSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFailedDeleteKeepsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFreshStateHasNoLastSyncAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish]' failed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextTodayIsRelativeWithTime]' passed (0.008 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextWithoutDateSaysNoneYet]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextYesterdayIsNotToday]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLayoutFollowsStateTable]' failed (0.005 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testNoActiveAppleButtonWhileARequestRuns]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testRecordSyncSetsLastSync]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutWithoutReadableTokenClearsLastSync]' passed (0.001 seconds).
+	 Executed 17 tests, with 10 failures (0 unexpected) in 0.032 (0.035) seconds
+	 Executed 82 tests, with 55 failures (0 unexpected) in 0.875 (0.896) seconds
+	 Executed 82 tests, with 55 failures (0 unexpected) in 0.875 (0.896) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut]' failed (41.289 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThatCannotClearStaysSignedInAndSaysSo]' failed (35.238 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 76.527 (76.532) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 76.527 (76.533) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 76.527 (76.534) seconds
+exit 65
+
+RestockTests/AccountStateTests.swift:882: error: -[RestockTests.AccountStateTests testF388_MissingTokenClearsAnOlderProblem] : XCTAssertNil failed: "retryLater" - Löschen true: alter Hinweis bleibt stehen
+RestockTests/AccountStateTests.swift:882: error: -[RestockTests.AccountStateTests testF388_MissingTokenClearsAnOlderProblem] : XCTAssertNil failed: "retryLater" - Löschen false: alter Hinweis bleibt stehen
+RestockTests/AccountStateTests.swift:759: error: -[RestockTests.AccountStateTests testF388T1_UnreadableTokenIsClearedAndSignsOutWithoutRequest] : XCTAssertNil failed: "T1" - Token liegt nach dem Abmelden noch in der Ablage
+RestockTests/AccountStateTests.swift:762: error: -[RestockTests.AccountStateTests testF388T1_UnreadableTokenIsClearedAndSignsOutWithoutRequest] : XCTAssertEqual failed: ("signedIn") is not equal to ("signedOut") - nach dem Neustart wieder angemeldet
+RestockTests/AccountStateTests.swift:769: error: -[RestockTests.AccountStateTests testF388T2_UnreadableAndNotClearableStaysSignedIn] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Lesen und Leeren werfen
+RestockTests/AccountStateTests.swift:769: error: -[RestockTests.AccountStateTests testF388T2_UnreadableAndNotClearableStaysSignedIn] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Lesen und Leeren werfen
+RestockTests/AccountStateTests.swift:769: error: -[RestockTests.AccountStateTests testF388T2_UnreadableAndNotClearableStaysSignedIn] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-11-30 00:53:20 +0000)") - Lesen und Leeren werfen: lastSync verändert
+RestockTests/AccountStateTests.swift:776: error: -[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Leeren wirft
+RestockTests/AccountStateTests.swift:776: error: -[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Leeren wirft
+RestockTests/AccountStateTests.swift:776: error: -[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-11-30 00:53:20 +0000)") - Leeren wirft: lastSync verändert
+RestockTests/AccountStateTests.swift:776: error: -[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending] : XCTAssertEqual failed: ("1") is not equal to ("0") - Leeren wirft: Request trotz Fehler
+RestockTests/AccountStateTests.swift:780: error: -[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending] : XCTAssertEqual failed: ("1") is not equal to ("0") - Nachholen beendet die Sitzung, die die App noch zeigt
+RestockTests/AccountStateTests.swift:789: error: -[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Leeren und Entfernen werfen
+RestockTests/AccountStateTests.swift:789: error: -[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Leeren und Entfernen werfen
+RestockTests/AccountStateTests.swift:789: error: -[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-11-30 00:53:20 +0000)") - Leeren und Entfernen werfen: lastSync verändert
+RestockTests/AccountStateTests.swift:789: error: -[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater] : XCTAssertEqual failed: ("1") is not equal to ("0") - Leeren und Entfernen werfen: Request trotz Fehler
+RestockTests/AccountStateTests.swift:793: error: -[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater] : XCTAssertEqual failed: ("[Optional("/auth/logout"), Optional("/auth/logout")]") is not equal to ("[Optional("/auth/logout")]")
+RestockTests/AccountStateTests.swift:802: error: -[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Lesefehler true
+RestockTests/AccountStateTests.swift:809: error: -[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds] : XCTAssertEqual failed: ("signedIn") is not equal to ("signedOut") - Lesefehler true
+RestockTests/AccountStateTests.swift:802: error: -[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Lesefehler false
+RestockTests/AccountStateTests.swift:808: error: -[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds] : XCTAssertEqual failed: ("2") is not equal to ("1") - Lesefehler false: genau ein Logout
+RestockTests/AccountStateTests.swift:831: error: -[RestockTests.AccountStateTests testF388T6_CorruptKeychainEntryIsGoneAfterSignOut] : XCTAssertEqual failed: ("0") is not equal to ("-25300") - unbrauchbarer Eintrag liegt noch im Schlüsselbund
+RestockTests/AccountStateTests.swift:839: error: -[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Löschen, Lesen wirft
+RestockTests/AccountStateTests.swift:839: error: -[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.deleteFailed)") - Löschen, Lesen wirft
+RestockTests/AccountStateTests.swift:839: error: -[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2026-11-30 00:53:20 +0000)") - Löschen, Lesen wirft: lastSync verändert
+RestockTests/AccountStateTests.swift:844: error: -[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce] : XCTAssertEqual failed: ("[]") is not equal to ("[Optional("/auth/delete")]")
+RestockTests/AccountStateTests.swift:845: error: -[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce] : XCTAssertEqual failed: ("signedIn") is not equal to ("signedOut")
+RestockTests/AccountStateTests.swift:300: error: -[RestockTests.AccountStateTests testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn")
+RestockTests/AccountStateTests.swift:301: error: -[RestockTests.AccountStateTests testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)")
+RestockTests/AccountStateTests.swift:302: error: -[RestockTests.AccountStateTests testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing] : XCTAssertEqual failed: ("1") is not equal to ("0")
+RestockTests/AccountWiringTests.swift:197: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Leeren 1 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:198: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Leeren 1
+RestockTests/AccountWiringTests.swift:195: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("TESTTOKEN")") - Lesen 2
+RestockTests/AccountWiringTests.swift:197: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Leeren 2 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:198: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Leeren 2
+RestockTests/AccountWiringTests.swift:195: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("TESTTOKEN")") - Lesen 3
+RestockTests/AccountWiringTests.swift:197: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("signedOut") is not equal to ("signedIn") - Leeren 3 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:198: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Restock.AccountState.Problem.signOutFailed)") - Leeren 3
+RestockTests/AccountWiringTests.swift:201: error: -[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears] : XCTAssertEqual failed: ("1") is not equal to ("0")
+RestockTests/AccountWiringTests.swift:180: error: -[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows] : failed - Lesen 1 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:180: error: -[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows] : failed - Lesen 2 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:180: error: -[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows] : failed - Lesen 3 hat nicht geworfen
+RestockTests/AccountWiringTests.swift:187: error: -[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows] : XCTAssertEqual failed: ("1") is not equal to ("0")
+RestockTests/AccountWiringTests.swift:254: error: -[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner] : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("3") - alle drei Argumentnamen müssen in AccountWiring.swift stehen
+RestockTests/AccountWiringTests.swift:255: error: -[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner] : XCTAssertTrue failed - Argument für Speicherfehler fehlt (#388)
+RestockTests/ClaudeAccountSectionTests.swift:266: error: -[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim] : XCTAssertEqual failed: (" MISSING") is not equal to ("Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.") - de settings.claude.hint.signOutFailed
+RestockTests/ClaudeAccountSectionTests.swift:267: error: -[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim] : XCTAssertEqual failed: (" MISSING") is not equal to ("Signing out didn’t work, you’re still signed in. Please try again later.") - en settings.claude.hint.signOutFailed
+RestockTests/ClaudeAccountSectionTests.swift:266: error: -[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim] : XCTAssertEqual failed: (" MISSING") is not equal to ("Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.") - de settings.claude.hint.deleteFailed
+RestockTests/ClaudeAccountSectionTests.swift:267: error: -[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim] : XCTAssertEqual failed: (" MISSING") is not equal to ("Your account wasn’t deleted. Please try again later. If that doesn’t help, sign out and sign in again.") - en settings.claude.hint.deleteFailed
+RestockTests/ClaudeAccountSectionTests.swift:124: error: -[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish] : XCTAssertEqual failed: (" MISSING") is not equal to ("Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.") - de settings.claude.hint.signOutFailed
+RestockTests/ClaudeAccountSectionTests.swift:125: error: -[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish] : XCTAssertEqual failed: (" MISSING") is not equal to ("Signing out didn’t work, you’re still signed in. Please try again later.") - en settings.claude.hint.signOutFailed
+RestockTests/ClaudeAccountSectionTests.swift:124: error: -[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish] : XCTAssertEqual failed: (" MISSING") is not equal to ("Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.") - de settings.claude.hint.deleteFailed
+RestockTests/ClaudeAccountSectionTests.swift:125: error: -[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish] : XCTAssertEqual failed: (" MISSING") is not equal to ("Your account wasn’t deleted. Please try again later. If that doesn’t help, sign out and sign in again.") - en settings.claude.hint.deleteFailed
+RestockTests/ClaudeAccountSectionTests.swift:87: error: -[RestockTests.ClaudeAccountSectionTests testLayoutFollowsStateTable] : XCTAssertEqual failed: ("Layout(showsAppleButton: false, appleButtonEnabled: false, showsProgress: false, showsSignedInRows: true, hint: Restock.ClaudeAccountSection.Hint.signedIn)") is not equal to ("Layout(showsAppleButton: false, appleButtonEnabled: false, showsProgress: false, showsSignedInRows: true, hint: Restock.ClaudeAccountSection.Hint.signOutFailed)") - signedIn, Problem Optional(Restock.AccountState.Problem.signOutFailed)
+RestockTests/ClaudeAccountSectionTests.swift:87: error: -[RestockTests.ClaudeAccountSectionTests testLayoutFollowsStateTable] : XCTAssertEqual failed: ("Layout(showsAppleButton: false, appleButtonEnabled: false, showsProgress: false, showsSignedInRows: true, hint: Restock.ClaudeAccountSection.Hint.signedIn)") is not equal to ("Layout(showsAppleButton: false, appleButtonEnabled: false, showsProgress: false, showsSignedInRows: true, hint: Restock.ClaudeAccountSection.Hint.deleteFailed)") - signedIn, Problem Optional(Restock.AccountState.Problem.deleteFailed)
+RestockUITests/ClaudeSettingsUITests.swift:389: error: -[RestockUITests.ClaudeSettingsUITests testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut] : XCTAssertTrue failed - Hinweis ohne „Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.“, zuletzt: Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.
+RestockUITests/ClaudeSettingsUITests.swift:376: error: -[RestockUITests.ClaudeSettingsUITests testSignOutThatCannotClearStaysSignedInAndSaysSo] : XCTAssertTrue failed - Hinweis ohne „Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.“, zuletzt: Mit Apple anmelden, damit Claude oder ChatGPT deine offenen Einkaufslisten lesen und Artikel ergänzen kann. Restock zeigt dem Dienst deine Läden, offenen Artikel, kürzlich Erledigtes und fällige Nachkäufe, nie Preise, Bons, Fotos oder Kaufverlauf. Ohne Anmeldung verlässt nichts dieses iPhone.

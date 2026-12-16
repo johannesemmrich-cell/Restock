@@ -10,7 +10,7 @@ import XCTest
     typealias Hint = ClaudeAccountSection.Hint
     typealias Reply = AccountWire.Reply
 
-    /// Die 22 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec
+    /// Die 24 Schlüssel `settings.claude.*` mit dem wörtlichen deutschen und englischen Text der Spec
     /// (#377: sechs Werte nennen Claude und ChatGPT, Spec `docs/specs/views/ki-texte-claude-chatgpt.md`).
     static let texts: [(key: String, de: String, en: String)] = [
         ("header", "Claude und ChatGPT", "Claude and ChatGPT"),
@@ -24,6 +24,12 @@ import XCTest
          "Signing in isn’t possible right now. Please try again tomorrow."),
         ("hint.retryLater", "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
          "The service can't be reached right now. Please try again later."),
+        // Issue #388, Spec docs/specs/services/claude-abmelden-unlesbar.md (PO-Freigabe 2026-12-16, Entwurf A)
+        ("hint.signOutFailed", "Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.",
+         "Signing out didn’t work, you’re still signed in. Please try again later."),
+        ("hint.deleteFailed",
+         "Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.",
+         "Your account wasn’t deleted. Please try again later. If that doesn’t help, sign out and sign in again."),
         ("row.signedIn", "Mit Apple angemeldet", "Signed in with Apple"),
         ("row.place", "Dieses iPhone", "This iPhone"),
         ("row.lastSync", "Letzter Abgleich", "Last sync"),
@@ -71,6 +77,8 @@ import XCTest
             (.signingIn, nil, row(true, false, true, false, .intro)),
             (.signedIn, nil, row(false, false, false, true, .signedIn)),
             (.signedIn, .retryLater, row(false, false, false, true, .retryLater)),
+            (.signedIn, .signOutFailed, row(false, false, false, true, .signOutFailed)),
+            (.signedIn, .deleteFailed, row(false, false, false, true, .deleteFailed)),
             (.deleting, nil, row(false, false, true, false, .signedIn)),
             (.notAllowed, nil, row(true, true, false, false, .notAllowed)),
             (.retryLater, nil, row(true, true, false, false, .retryLater)),
@@ -78,6 +86,16 @@ import XCTest
         for (status, problem, layout) in expected {
             XCTAssertEqual(ClaudeAccountSection.layout(status: status, problem: problem), layout,
                            "\(status), Problem \(String(describing: problem))")
+        }
+    }
+
+    /// F388-T9: außerhalb von `signedIn` ändern die zwei Speicherprobleme nichts an der Abbildung.
+    func testF388T9_StoreProblemsShowOnlyWhileSignedIn() {
+        for status in [AccountState.Status.signedOut, .signingIn, .deleting, .notAllowed, .retryLater] {
+            for problem in [AccountState.Problem.signOutFailed, .deleteFailed] {
+                XCTAssertEqual(ClaudeAccountSection.layout(status: status, problem: problem),
+                               ClaudeAccountSection.layout(status: status, problem: nil), "\(status), \(problem)")
+            }
         }
     }
 
@@ -97,6 +115,7 @@ import XCTest
         let cases: [(Hint, String)] = [
             (.intro, "hint.intro"), (.signedIn, "hint.signedIn"),
             (.notAllowed, "hint.notAllowed"), (.retryLater, "hint.retryLater"),
+            (.signOutFailed, "hint.signOutFailed"), (.deleteFailed, "hint.deleteFailed"),
         ]
         for (hint, suffix) in cases {
             let key = ClaudeAccountSection.hintKey(hint)
@@ -240,8 +259,8 @@ import XCTest
     // MARK: T6 – alle Schlüssel in de und en, wörtlich (AC-7)
 
     func testAllClaudeKeysExistInBothLanguagesVerbatim() throws {
-        XCTAssertEqual(Self.texts.count, 22)
-        XCTAssertEqual(Set(Self.texts.map(\.key)).count, 22, "Schlüssel doppelt")
+        XCTAssertEqual(Self.texts.count, 24)
+        XCTAssertEqual(Set(Self.texts.map(\.key)).count, 24, "Schlüssel doppelt")
         for entry in Self.texts {
             let key = "settings.claude.\(entry.key)"
             XCTAssertEqual(try text(key, "de"), entry.de, "de \(key)")

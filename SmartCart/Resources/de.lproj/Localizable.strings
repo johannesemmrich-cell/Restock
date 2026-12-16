@@ -554,6 +554,8 @@
 "settings.claude.hint.signedIn" = "Claude und ChatGPT sehen deine offenen Listen, sobald du Restock dort hinzugefügt hast. Abmelden trennt nur dieses iPhone. Konto löschen entfernt alles, was der Dienst dafür von dir aufbewahrt.";
 "settings.claude.hint.notAllowed" = "Die Anmeldung ist gerade nicht möglich. Bitte morgen noch einmal versuchen.";
 "settings.claude.hint.retryLater" = "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.";
+"settings.claude.hint.signOutFailed" = "Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.";
+"settings.claude.hint.deleteFailed" = "Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.";
 "settings.claude.row.signedIn" = "Mit Apple angemeldet";
 "settings.claude.row.place" = "Dieses iPhone";
 "settings.claude.row.lastSync" = "Letzter Abgleich";

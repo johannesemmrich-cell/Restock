@@ -1,4 +1,4 @@
-// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch. Issue #347: ledger. Issue #353: offene Abmeldungen (pending) werden nachgeholt.
+// Aus henemm/loose-ends (Stand df675ef, LooseEnds/Claude/AccountState.swift), angepasst für Restock (Issue #289): 5xx (serverError, auch 503) bei der Anmeldung → retryLater statt signedOut; withSession kam mit Issue #292 (A5) dazu; dropSession kommt ohne during: aus (nur Löschen), clearStore() ist neu; Protokoll-Subsystem Restock. Issue #295: Abmelden sendet X-Device (DeviceIdentity mit try?). Issue #342: sessionEpoch. Issue #347: ledger. Issue #353: offene Abmeldungen (pending) werden nachgeholt. Issue #388: Abmelden und Löschen bei unlesbarer oder nicht leerbarer Ablage.
 import Foundation
 import Observation
 import OSLog
@@ -14,7 +14,8 @@ enum AccountError: Error, Equatable {
 /// Fehler noch Protokollzeile nennen je ein Token oder eine Nonce.
 @MainActor @Observable final class AccountState {
     enum Status: Equatable, Sendable { case signedOut, signingIn, signedIn, deleting, notAllowed, retryLater }
-    enum Problem: Equatable, Sendable { case retryLater }
+    /// `retryLater`: Dienst nicht erreichbar. Die zwei anderen: die Ablage ließ sich nicht leeren bzw. nicht lesen (#388).
+    enum Problem: Equatable, Sendable { case retryLater, signOutFailed, deleteFailed }
 
     /// Abmelden, Löschen und eine neue Anmeldung setzen `lastSync` zurück (#290); ein gescheitertes Löschen nicht.
     private(set) var status: Status { didSet { if [.signedOut, .signingIn].contains(status) { lastSync = nil } } }
@@ -98,19 +99,40 @@ enum AccountError: Error, Equatable {
 
     /// Beendet die Sitzung zuerst hier, dann beim Dienst; dessen Antwort ändert nichts. Der Logout steht vorher als offener
     /// Eintrag im Speicher (#353) und bleibt dort, bis der Dienst ihn beantwortet; ohne lesbare Kennung wird er nur nachgeholt.
+    /// Ein nicht lesbares Token wird ohne Request geleert (#388).
     func signOut() async {
         guard status != .signingIn, status != .deleting else { return }
-        guard let token = Self.storedToken(in: store) else {
+        let stored: String?
+        do {
+            stored = try Self.readToken(in: store)
+        } catch {
+            endSessionHere()
+            return
+        }
+        guard let token = stored else {
             status = .signedOut
+            lastProblem = nil
             return
         }
         let kept = keepPending(token)
-        clearStore()
-        status = .signedOut
-        lastProblem = nil
+        guard endSessionHere() else {
+            if kept { removePending(token) } // ohne await seit keepPending: kein Nachholen sieht den Eintrag
+            return
+        }
         let id = try? device()
         if kept, id == nil { return } // ohne X-Device endete die Sitzung, die Gerätezeile bliebe (AC-3)
         await logout(token, device: id, kept: kept)
+    }
+
+    /// Leert die Ablage und meldet erst dann ab. Scheitert das, wird `status` nicht zugewiesen: sein `didSet` löschte `lastSync` (#388).
+    @discardableResult private func endSessionHere() -> Bool {
+        guard clearStore() else {
+            lastProblem = .signOutFailed
+            return false
+        }
+        status = .signedOut
+        lastProblem = nil
+        return true
     }
 
     /// Sendet offene Abmeldungen nacheinander, je Eintrag ein Request; die Kennung wird je Eintrag neu gelesen (#353).
@@ -149,13 +171,17 @@ enum AccountError: Error, Equatable {
             Self.logger.info("logout at service failed: \(Self.caseName(error), privacy: .public)")
             if Self.isRetryable(error) { return (error as? ServiceError) != .unavailable }
         }
-        guard kept, let pending else { return true }
+        if kept { removePending(token) }
+        return true
+    }
+
+    private func removePending(_ token: String) {
+        guard let pending else { return }
         do {
             try PendingLogouts(store: pending).remove(token: token)
         } catch {
             Self.logger.error("pending logout not removed: \(String(describing: type(of: error)), privacy: .public)")
         }
-        return true
     }
 
     private func keepPending(_ token: String) -> Bool {
@@ -189,14 +215,22 @@ enum AccountError: Error, Equatable {
     }
 
     /// Löscht das Konto hinter der gespeicherten Sitzung. Nur aus `signedIn`; ein Fehler lässt die Sitzung sichtbar.
+    /// Ein nicht lesbares Token bleibt liegen (#388): ohne es wäre das Konto nicht mehr löschbar.
     func deleteAccount() async {
         guard status == .signedIn else { return }
-        guard let token = Self.storedToken(in: store) else {
+        lastProblem = nil
+        let stored: String?
+        do {
+            stored = try Self.readToken(in: store)
+        } catch {
+            lastProblem = .deleteFailed
+            return
+        }
+        guard let token = stored else {
             status = .signedOut
             return
         }
         status = .deleting
-        lastProblem = nil
         do {
             try await client.deleteAccount(sessionToken: token)
             clearStore()
@@ -245,21 +279,26 @@ enum AccountError: Error, Equatable {
         return .signedOut
     }
 
-    private func clearStore() {
+    @discardableResult private func clearStore() -> Bool {
         do {
             try store.clear()
+            return true
         } catch {
             Self.logger.error("store not cleared: \(String(describing: type(of: error)), privacy: .public)")
+            return false
         }
     }
 
-    /// Das gespeicherte Token; ein Lesefehler zählt als keines und wird protokolliert.
-    private static func storedToken(in store: any SessionStoring) -> String? {
+    /// Das gespeicherte Token; ein Lesefehler zählt als keines.
+    private static func storedToken(in store: any SessionStoring) -> String? { try? readToken(in: store) }
+
+    /// `nil` heißt wirklich kein Token; ein Lesefehler wird protokolliert und geworfen (#388).
+    private static func readToken(in store: any SessionStoring) throws -> String? {
         do {
             return try store.load()
         } catch {
             logger.error("store not readable: \(String(describing: type(of: error)), privacy: .public)")
-            return nil
+            throw error
         }
     }
 

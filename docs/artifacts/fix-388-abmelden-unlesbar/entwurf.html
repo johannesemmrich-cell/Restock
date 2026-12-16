@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Abmelden klappt nicht</title>
+<style>
+/* VOICE: ruhig, sachlich – ein Entwurf zum Vergleichen, kein Plakat.
+   IDEA: Bogen mit iPhone-Ausschnitten nebeneinander, wie ein Prüfbogen.
+   PICTURE: die Einstellungs-Ausschnitte selbst, in den echten App-Farben (hell und dunkel).
+   COLOUR and TYPE: Seite weiß/tiefgrau, Telefone in RCCanvas/RCSurface/RCAccent; Systemschrift wie iOS.
+   LAYOUT: je Abschnitt eine Reihe Telefone, auf dem Handy untereinander. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mut:light-dark(#5d5d5d,#a8a8a8);--rule:light-dark(#e4e4e4,#2c2c2c);--mark:light-dark(#666f38,#a7ae6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:40px 0 6px}
+p.lead{max-width:68ch;color:var(--mut);margin:0}
+p.note{max-width:68ch;color:var(--mut);margin:4px 0 18px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mark);margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0;width:330px;max-width:100%}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+img.shot{width:100%;border-radius:28px;border:1px solid var(--rule);display:block}
+/* Telefon-Ausschnitt in App-Farben */
+.ph{border-radius:28px;padding:18px 14px 20px;border:1px solid var(--rule);font-size:15px;line-height:1.35}
+.light{--cv:#f5f2e9;--sf:#fdfbf4;--ac:#666f38;--tx:#201d16;--se:#6f6a5b;--de:#d70015;--sep:#e6e1d2;--btn:#000;--btx:#fff;--dim:rgba(0,0,0,.28)}
+.dark{--cv:#141310;--sf:#1d1c16;--ac:#a7ae6b;--tx:#ebe7da;--se:#a29b8a;--de:#ff4d55;--sep:#2e2c24;--btn:#fff;--btx:#000;--dim:rgba(0,0,0,.55)}
+.ph{background:var(--cv);color:var(--tx)}
+.hd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--se);margin:14px 6px 6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34c759}
+.grp{background:var(--sf);border-radius:12px;overflow:hidden}
+.it{padding:11px 14px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.it:first-child{border-top:0}
+.it .v{color:var(--se);text-align:right}
+.lnk{color:var(--ac)}
+.red{color:var(--de)}
+.ft{font-size:13px;color:var(--se);margin:6px 8px 0}
+.ft.err{color:var(--de)}
+.apple{background:var(--btn);color:var(--btx);border-radius:9px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;margin:10px 14px}
+.apple svg{width:15px;height:15px;fill:currentColor}
+.chev{color:var(--se)}
+.sub{font-size:12px;color:var(--se);display:block}
+.dlg{position:relative}
+.dlg .sheet{margin-top:14px;background:var(--sf);border-radius:14px;text-align:center;overflow:hidden;box-shadow:0 8px 30px var(--dim)}
+.sheet .t{padding:14px 16px 4px;font-size:13px;font-weight:600;color:var(--se)}
+.sheet .m{padding:0 16px 12px;font-size:13px;color:var(--se)}
+.sheet .b{padding:13px;border-top:1px solid var(--sep);font-size:17px}
+.cancel{margin-top:8px;background:var(--sf);border-radius:14px;text-align:center;padding:13px;font-weight:600;color:var(--ac);font-size:17px}
+.dim{opacity:.45}
+.big .it,.big{font-size:21px}.big .ft{font-size:18px}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:15px}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+@media(max-width:600px){figure{width:100%}}
+</style></head><body><div class="band"><span class="tag">Issue #388 · Entwurf vor der Spec</span>
+<h1>Wenn Abmelden oder Löschen nicht klappt</h1>
+<p class="lead">Selten gibt das iPhone die gespeicherte Anmeldung nicht frei. Heute zeigt Restock dann trotzdem „abgemeldet“, und nach dem nächsten Start ist man wieder angemeldet.</p>
+<h2>Heute</h2><p class="note">So sieht es nach dem Tipp auf „Abmelden“ oder „Konto löschen“ aus, auch wenn nichts davon passiert ist. Die dunkle Aufnahme ist älter und zeigt noch den früheren Satz.</p>
+<div class="row"><figure><img class="shot" src="heute-hell.png" alt=""><figcaption>Heute, hell</figcaption></figure><figure><img class="shot" src="heute-dunkel.png" alt=""><figcaption>Heute, dunkel</figcaption></figure></div>
+<h2>Entwurf A (Empfehlung): Satz unter dem Abschnitt, je Aktion eigen</h2>
+<p class="note">Meist klappt das Abmelden trotzdem, dann ändert sich nichts an der Anzeige. Nur wenn es wirklich scheitert, bleibt die Ansicht stehen und der Satz darunter sagt es, an derselben Stelle wie „Der Dienst ist gerade nicht erreichbar“.</p>
+<div class="row"><figure><div class="ph light"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.</div></div><figcaption>Abmelden gescheitert, hell</figcaption></figure><figure><div class="ph light"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.</div></div><figcaption>Löschen gescheitert, hell</figcaption></figure><figure><div class="ph dark"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.</div></div><figcaption>Abmelden gescheitert, dunkel</figcaption></figure><figure><div class="ph dark"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.</div></div><figcaption>Löschen gescheitert, dunkel</figcaption></figure></div>
+<h2>Alternative B: ein Satz für beides</h2><p class="note">Ein Text weniger, dafür ungenauer und ohne Ausweg beim Löschen.</p>
+<div class="row"><figure><div class="ph light"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Das hat nicht geklappt. Du bist weiter angemeldet, dein Konto besteht noch. Bitte später erneut versuchen.</div></div><figcaption>Abmelden oder Löschen gescheitert, hell</figcaption></figure><figure><div class="ph dark"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div><div class="ft">Das hat nicht geklappt. Du bist weiter angemeldet, dein Konto besteht noch. Bitte später erneut versuchen.</div></div><figcaption>Abmelden oder Löschen gescheitert, dunkel</figcaption></figure></div>
+<h2>Alternative C: Meldung zum Wegtippen</h2><p class="note">Fällt stärker auf, passt aber nicht zu den übrigen Fehlern dieses Abschnitts.</p>
+<div class="row"><figure><div class="ph light"><div class="dim"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div></div><div class="dlg"><div class="sheet"><div class="t" style="color:var(--tx)">Abmelden hat nicht geklappt</div><div class="m">Du bist weiter angemeldet. Bitte später erneut versuchen.</div><div class="b lnk">OK</div></div></div></div><figcaption>Meldung, hell</figcaption></figure><figure><div class="ph dark"><div class="dim"><div class="hd">CLAUDE UND CHATGPT</div><div class="grp"><div class="it">Mit Apple angemeldet<span class="v">Dieses iPhone</span></div><div class="it">Letzter Abgleich<span class="v">Heute, 14:32</span></div><div class="it" style="display:block">Restock in Claude oder ChatGPT hinzufügen<span class="sub">Füge Restock dort als eigene Verbindung hinzu, füge diese Adresse ein und melde dich mit Apple an.</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><code style="font-size:12px">https://example.test/mcp</code><b class="lnk">Kopieren</b></div></div><div class="it lnk">Abmelden</div><div class="it lnk">Konto löschen …</div></div></div><div class="dlg"><div class="sheet"><div class="t" style="color:var(--tx)">Abmelden hat nicht geklappt</div><div class="m">Du bist weiter angemeldet. Bitte später erneut versuchen.</div><div class="b lnk">OK</div></div></div></div><figcaption>Meldung, dunkel</figcaption></figure></div>
+<h2>Texte zu Entwurf A</h2><table><tr><th>Wann</th><th>Deutsch</th><th>Englisch</th></tr>
+<tr><td>Abmelden gescheitert</td><td>Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen.</td><td>Signing out didn’t work, you’re still signed in. Please try again later.</td></tr>
+<tr><td>Löschen gescheitert</td><td>Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an.</td><td>Your account wasn’t deleted. Please try again later. If that doesn’t help, sign out and sign in again.</td></tr></table>
+</div></body></html>

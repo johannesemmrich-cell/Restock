@@ -1,0 +1,122 @@
+GREEN-Lauf #388, 2026-12-16, Arbeitsstand auf 6aec5c7 (noch nicht committet), Simulator 6728F5AB-712F-46E0-A1D1-2047A9771C8E
+
+Befehl 1 (über run_tests.sh): xcodebuild test -scheme Restock -only-testing:RestockTests/AccountStateTests -only-testing:RestockTests/AccountWiringTests -only-testing:RestockTests/ClaudeAccountSectionTests
+Test Case '-[RestockTests.AccountStateTests testA5T3_WithSessionHandsClientAndTokenToTheBodyOnce]' passed (0.003 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4a_WithSessionWithoutSignedInGivesNilAndNeverCallsTheBody]' passed (0.004 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4b_WithSessionWithTrulyMissingTokenEndsSignedOut]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T4c_WithSessionOnUnreadableStoreThrowsAndStaysSignedIn]' passed (0.007 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedInTheBodyEndsTheSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedKeepsANewerSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedNeverOverwritesDeleting]' passed (0.014 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T5_UnauthorizedNeverOverwritesSigningIn]' passed (0.004 seconds).
+Test Case '-[RestockTests.AccountStateTests testA5T6_OtherErrorsPassThroughAndKeepTheSession]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T25_SignOutSendsLogoutWithXDeviceAfterSigningOutLocally]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_ServiceErrorsOrOfflineNeverChangeTheLocalSignOut]' passed (0.017 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_SignOutWithoutReadableDeviceSendsLogoutWithoutXDevice]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testA8T26_SignOutWithoutStoredTokenReadsNoDeviceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T1_DeletedAccountLeavesNoListNoLedgersAndNoOwner]' passed (0.022 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T2_FailedDeleteKeepsEverything]' passed (0.044 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T3_SameAppleAccountKeepsTheListAfterSignOutAnd401]' passed (0.012 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T4_OtherAppleAccountEmptiesTheListAndKeepsTheLedgers]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T5_ListWithoutOwnerIsEmptiedOnce]' passed (0.008 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T6_UnreadableIdentityEmptiesListAndOwner]' passed (0.045 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T7_FailedSignInKeepsEverything]' passed (0.034 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T8_ListIsEmptyBeforeTheNewSessionIsStored]' passed (0.012 seconds).
+Test Case '-[RestockTests.AccountStateTests testF347T9_OwnerIsTheHashAndNothingNamesTheAppleIdentifier]' passed (0.009 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388_MissingTokenClearsAnOlderProblem]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T1_UnreadableTokenIsClearedAndSignsOutWithoutRequest]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T2_UnreadableAndNotClearableStaysSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T3_ReadableButNotClearableStaysSignedInAndLeavesNothingPending]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T4_PendingEntryThatCannotBeRemovedIsSentLater]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T5_SecondSignOutWithoutFaultSucceeds]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T6_CorruptKeychainEntryIsGoneAfterSignOut]' passed (0.005 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T7_DeleteWithUnreadableTokenStaysSignedInAndLaterDeletesOnce]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testF388T8_GuardMissingTokenAndServiceAnswersBehaveAsBefore]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutClearsLocallyFirstWhateverTheServiceAnswers]' passed (0.004 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutFromOtherStatesWithLeftoverTokenSendsOneLogout]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutWhenClearFailsStaysSignedInAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT10_SignOutWithoutStoredTokenSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountFromOtherStatesChangesNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountSucceedsFromSignedIn]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountWhenClearFailsStillEndsSignedOut]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT11_DeleteAccountWithoutStoredTokenEndsSignedOutWithoutRequest]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountStateTests testT12_DeleteFailureMapping]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT13_StaleUnauthorizedKeepsNewerSession]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT14_CallsDuringRunningDeleteAreIgnored]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT14_CallsDuringRunningSignInAreIgnored]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT15_StateAndErrorsNeverNameSecrets]' passed (0.011 seconds).
+Test Case '-[RestockTests.AccountStateTests testT3_InitReadsStoreOnceAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT4_BeginSignInFromAllowedStatesGivesHashAndSigningIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT4_BeginSignInThrowsFromSignedInSigningInAndDeleting]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT5_CompleteSignInSendsRawNonceMatchingTheHash]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT6_SaveFailureEndsSignedOutWithEmptyStore]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT6_SignInStoresTokenAndIsSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT7_SignInFailureMapping]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountStateTests testT8_CompleteSignInWithoutOpenNonceSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountStateTests testT9_CancelSignInDropsOpenNonceOnly]' passed (0.001 seconds).
+	 Executed 53 tests, with 0 failures (0 unexpected) in 0.294 (0.307) seconds
+Test Case '-[RestockTests.AccountWiringTests testF347T11_DebugAndNormalPathUseTheInjectedLedger]' passed (0.016 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_ClearFaultReadsFineAndNeverClears]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_LoadFaultLetsTheStartReadAndThenAlwaysThrows]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_RealPathIgnoresTheArgument]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testF388T11_UnknownOrMissingValueInjectsNothing]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_InvalidDebugArgumentsGiveNil]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ReleaseBehaviourIgnoresValidDebugArguments]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT16_ValidDebugArgumentsGiveAddressAndToken]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_SwitchOnWithAddressUsesThePersistentStoreOnceAndSendsNothing]' passed (0.000 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT17_WithoutSwitchOrAddressThereIsNoAccountAndNoTraffic]' passed (0.001 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT18_DebugPathKeepsTheTestSessionInMemoryOnly]' passed (0.002 seconds).
+Test Case '-[RestockTests.AccountWiringTests testT19_DebugArgumentNamesOnlyInsideDebugBlocksAndOneOwner]' passed (0.002 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.028 (0.030) seconds
+Test Case '-[RestockTests.ClaudeAccountSectionTests testAllClaudeKeysExistInBothLanguagesVerbatim]' passed (0.002 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testBeginSignInClearsOldLastSync]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testConnectorAddressIsServiceURLPlusMCP]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountSucceededClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testDeleteAccountUnauthorizedClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testF388T9_StoreProblemsShowOnlyWhileSignedIn]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFailedDeleteKeepsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testFreshStateHasNoLastSyncAndSendsNothing]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testHintTextsMatchSpecInGermanAndEnglish]' passed (0.004 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextTodayIsRelativeWithTime]' passed (0.009 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextWithoutDateSaysNoneYet]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLastSyncTextYesterdayIsNotToday]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testLayoutFollowsStateTable]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testNoActiveAppleButtonWhileARequestRuns]' passed (0.000 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testRecordSyncSetsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutClearsLastSync]' passed (0.001 seconds).
+Test Case '-[RestockTests.ClaudeAccountSectionTests testSignOutWithoutReadableTokenClearsLastSync]' passed (0.001 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.023 (0.026) seconds
+	 Executed 82 tests, with 0 failures (0 unexpected) in 0.345 (0.364) seconds
+	 Executed 82 tests, with 0 failures (0 unexpected) in 0.345 (0.365) seconds
+** TEST SUCCEEDED **
+exit 0
+
+Befehl 2 (über run_tests.sh): xcodebuild test -scheme Restock -only-testing:RestockUITests/ClaudeSettingsUITests
+Test Case '-[RestockUITests.ClaudeSettingsUITests testClaudeSectionVisibleWithoutDebugArguments]' passed (33.200 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConfirmedDeleteWithUnreachableServiceStaysSignedIn]' passed (18.842 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testConnectorAddressStandsBetweenLastSyncAndSignOut]' passed (21.185 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testCopyConfirmsAndPutsExactlyTheAddressOnThePasteboard]' passed (32.883 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteDialogCancelChangesNothing]' passed (24.982 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut]' passed (25.182 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testEnglishTexts]' passed (27.196 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLargestTextKeepsEverythingReachable]' passed (69.296 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testLastSyncShowsTodayAfterAcceptedTranscript]' passed (13.702 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testRefusedSignInShowsTryAgainTomorrow]' passed (18.535 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionAboveDeveloperSection]' passed (13.744 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSectionVisibleWithoutDeveloperMode]' passed (17.380 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignedInRowsAndHint]' passed (23.112 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThatCannotClearStaysSignedInAndSaysSo]' passed (16.002 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThenFailedSignInShowsPlainError]' passed (21.810 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testWalkthroughAgainstLocalService]' skipped (0.045 seconds).
+	 Executed 16 tests, with 1 test skipped and 0 failures (0 unexpected) in 377.094 (377.104) seconds
+	 Executed 16 tests, with 1 test skipped and 0 failures (0 unexpected) in 377.094 (377.104) seconds
+	 Executed 16 tests, with 1 test skipped and 0 failures (0 unexpected) in 377.094 (377.105) seconds
+** TEST SUCCEEDED **
+exit 0
+
+Befehl 3: python3 scripts/test_claude_folder_targets.py
+----------------------------------------------------------------------
+Ran 35 tests in 0.134s
+
+OK
+exit 0

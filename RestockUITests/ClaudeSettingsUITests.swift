@@ -27,6 +27,9 @@ final class ClaudeSettingsUITests: XCTestCase {
     private static let connectText = "füge diese Adresse ein und melde dich mit Apple an."
     private static let retryLater = "Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
 
+    private static let signOutFailed = "Abmelden hat nicht geklappt, du bist weiter angemeldet. Bitte später erneut versuchen."
+    private static let deleteFailed = "Dein Konto wurde nicht gelöscht. Bitte später erneut versuchen. Hilft das nicht, melde dich ab und neu an."
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
@@ -360,6 +363,35 @@ final class ClaudeSettingsUITests: XCTestCase {
         assertHint(Self.retryLater, in: app)
         assertHittable(apple, "Apple-Knopf nach Fehler", in: app)
         XCTAssertTrue(apple.isEnabled, "Apple-Knopf nach Fehler gesperrt")
+    }
+
+    // MARK: - #388 Abmelden und Löschen, wenn die Ablage nicht mitspielt (F388-T12, F388-T13)
+
+    func testSignOutThatCannotClearStaysSignedInAndSaysSo() {
+        let app = launch(claude: true, extra: ["-claudeDebugStoreErrorForUITests", "clear"])
+        openSettings(app)
+        let signOut = element("claude.signOut", in: app)
+        scrollUntilHittable(signOut, in: app)
+        tapWhenHittable(signOut, "„Abmelden“")
+        assertHint(Self.signOutFailed, in: app)
+        shot(app, "388-signOutFailed")
+        assertHittable(text("Mit Apple angemeldet", in: app), "„Mit Apple angemeldet“ nach gescheitertem Abmelden", in: app)
+        XCTAssertFalse(element("claude.appleButton", in: app).exists, "Apple-Knopf trotz bestehender Anmeldung")
+    }
+
+    func testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut() {
+        let app = launch(claude: true, extra: ["-claudeDebugStoreErrorForUITests", "load"])
+        openSettings(app)
+        openDeleteDialog(app)
+        tapWhenHittable(app.buttons["Konto löschen"], "„Konto löschen“ (Bestätigung)")
+        XCTAssertTrue(app.staticTexts["Konto löschen?"].waitForNonExistence(timeout: UITestWait.defaultTimeout),
+                      "Rückfrage schließt nicht")
+        assertHint(Self.deleteFailed, in: app)
+        shot(app, "388-deleteFailed")
+        assertHittable(element("claude.signedInRow", in: app), "„Mit Apple angemeldet“ nach gescheitertem Löschen", in: app)
+        signOut(app)
+        assertHint(Self.intro, in: app)
+        XCTAssertFalse(element("claude.signedInRow", in: app).exists, "nach dem Abmelden noch angemeldet")
     }
 
     // MARK: - T14 größte Schrift (AC-8)
