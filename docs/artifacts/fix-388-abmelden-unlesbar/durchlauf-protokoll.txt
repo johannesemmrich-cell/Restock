@@ -1,0 +1,25 @@
+HEAD aa6d78d599c3fd00e4b2566ff9f6648cb33174fe 2026-12-16 12:17:30 CET
+uncommittete App-/Testdateien: 0
+Inhalts-Prüfsumme: 660139479c670aa9
+Release-Build exit 0
+Release: 28 Dateien geprüft, 0 Treffer
+Durchlauf light exit 0
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.585 (42.589) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.585 (42.590) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.585 (42.591) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut]' passed (25.675 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThatCannotClearStaysSignedInAndSaysSo]' passed (16.910 seconds).
+claude-388-deleteFailed.png
+claude-388-signOutFailed.png
+Durchlauf dark exit 0
+	 Executed 2 tests, with 0 failures (0 unexpected) in 43.518 (43.522) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 43.518 (43.523) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 43.518 (43.524) seconds
+Test Case '-[RestockUITests.ClaudeSettingsUITests testDeleteWithUnreadableSessionSaysSoAndSignOutIsTheWayOut]' passed (26.096 seconds).
+Test Case '-[RestockUITests.ClaudeSettingsUITests testSignOutThatCannotClearStaysSignedInAndSaysSo]' passed (17.422 seconds).
+claude-388-deleteFailed.png
+claude-388-signOutFailed.png
+Gegenprobe Debug-Build: 1 Treffer
+
+Hinweis: Dies ist der zweite Lauf auf diesem Stand. Im ersten (12:16:09 CET) bestand hell, der Lauf dunkel wurde direkt nach dem Start
+mit SIGKILL (exit 137) beendet, bevor ein Test lief; Verursacher unbekannt. Alle vier Bilder stammen aus dem zweiten Lauf.
