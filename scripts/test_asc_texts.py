@@ -17,7 +17,7 @@ SUPPORT_URL = "https://emmrich-business.com/support.html"
 INVISIBLE = {"​": "U+200B", " ": "U+00A0", "­": "U+00AD", "﻿": "U+FEFF", "\r": "CR"}
 SPEC = R / "docs/specs/appstore/app-store-auftritt.md"
 OPENING_SPEC = R / "docs/specs/fast/feat-378-store-texte-chatgpt.md"  # #378 (löst #299 ab): Block, Werbetext, „Was ist neu“, Prüfnotizen
-STORE_FILES = ("de.md", "en.md", "neu-in-1.1.md", "review-notes.md")
+STORE_FILES = ("de.md", "en.md", "neu-in-1.1.md", "neu-in-1.3.md", "review-notes.md")
 # #378 AC-4: keine fremden Menünamen, keine Abo-Einschränkungen, Kimi nirgends (ganze Wörter, Adressen ausgenommen,
 # sonst trifft „emmrich-business.com“)
 MENU_AND_PLAN_WORDS = [r"(?i)\bkimi\b", r"(?i)\bconnectors\b", r"(?i)\bplugins\b", r"(?i)\bmcp[ -]server\b",
@@ -145,6 +145,14 @@ class AscTexts(unittest.TestCase):
             self.assertEqual(value, opening_text(f"{lang} whats_new"), lang)
             self.assertLessEqual(len(value), 4000, lang)
 
+    def test_whats_new_1_3(self):  # #400
+        news = dict(sections((R / "docs/appstore/neu-in-1.3.md").read_text(encoding="utf-8")))
+        self.assertEqual(sorted(news), ["de", "en"])
+        for lang, value in news.items():
+            self.assertTrue(0 < len(value) <= 4000, lang)
+            self.assertIn("Claude", value, lang)
+            self.assertIn("ChatGPT", value, lang)
+
     def test_review_notes_describe_account_and_claude(self):  # #299 T16, AC-9
         notes = review_notes()
         self.assertLessEqual(len(notes.encode("utf-8")), 4000)
@@ -184,7 +192,7 @@ class AscTexts(unittest.TestCase):
             self.assertEqual(set(found), {address}, name)
 
     def test_no_invisible_characters_cr_or_bom(self):  # AC-9e
-        for name in ("de.md", "en.md", "datenschutz.md", "neu-in-1.1.md", "review-notes.md"):
+        for name in ("de.md", "en.md", "datenschutz.md", "neu-in-1.1.md", "neu-in-1.3.md", "review-notes.md"):
             raw = (R / "docs/appstore" / name).read_bytes()
             self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"{name}: BOM")
             text = raw.decode("utf-8")

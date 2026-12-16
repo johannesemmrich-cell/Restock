@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zaun und Trockenlauf von asc_release.py (Epic #279, Version 1.2, #385) gegen Schein-Antworten, ohne Netz und Schlüssel."""
+"""Zaun und Trockenlauf von asc_release.py (Epic #279, Version 1.3, #400) gegen Schein-Antworten, ohne Netz und Schlüssel."""
 import json, sys, unittest
 from pathlib import Path
 
@@ -19,7 +19,7 @@ class Fake:
         if path.startswith("/v1/apps?"):
             return 200, json.dumps({"data": [{"id": "A1"}]}).encode()
         if path == "/v1/apps/A1/appStoreVersions":
-            vs = [{"id": "V1", "attributes": {"platform": "IOS", "versionString": "1.2",
+            vs = [{"id": "V1", "attributes": {"platform": "IOS", "versionString": R.VERSION,
                                               "appVersionState": "PREPARE_FOR_SUBMISSION"}}] if self.with_version else []
             return 200, json.dumps({"data": vs}).encode()
         if path.startswith("/v1/builds?"):
@@ -58,7 +58,7 @@ class AscRelease(unittest.TestCase):
 
     def test_fence_allows_the_needed_paths(self):
         for method, path in (("POST", "/v1/appStoreVersions"), ("PATCH", "/v1/appStoreReviewDetails/D1"),
-                             ("GET", "/v1/builds?filter[app]=A1&filter[version]=45&filter[preReleaseVersion.version]=1.2")):
+                             ("GET", "/v1/builds?filter[app]=A1&filter[version]=46&filter[preReleaseVersion.version]=1.3")):
             R.check(method, path)
 
     def test_dry_run_writes_nothing(self):
@@ -76,6 +76,8 @@ class AscRelease(unittest.TestCase):
     def test_texts_come_from_repo_files(self):
         news, notes = R.texts()
         self.assertEqual(sorted(news), ["de-DE", "en-US"])
+        self.assertTrue(news["de-DE"].startswith("Das Abmelden von der Verbindung"))
+        self.assertTrue(news["en-US"].startswith("Signing out of the connection"))
         self.assertIn("In Claude or ChatGPT", notes)
         self.assertTrue(notes.startswith("1. SCREEN RECORDING"))
 
