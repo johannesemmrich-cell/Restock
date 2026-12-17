@@ -20,7 +20,7 @@ import ci_changed_paths as ccp  # noqa: E402
 
 MACOS_JOBS = ("test", "release-build", "ui-test", "share-extension")
 RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"  # Issue #358
-TIMEOUTS = {"test": 30, "release-build": 30, "ui-test": 60, "share-extension": 45}
+TIMEOUTS = {"test": 30, "release-build": 30, "ui-test": 90, "share-extension": 45}
 GATE = "env.RUN_MACOS != 'false'"
 UNGATED = {"Regression-Testhinweis", "actions/checkout@v4", "Pfadprüfung", "Strukturtests (Python)"}
 

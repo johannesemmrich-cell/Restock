@@ -1,0 +1,14 @@
+..................F..
+======================================================================
+FAIL: test_macos_jobs_always_start_and_switch_runner (__main__.Workflow.test_macos_jobs_always_start_and_switch_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_path_filter.py", line 115, in test_macos_jobs_always_start_and_switch_runner
+    self.assertEqual(job["timeout-minutes"], TIMEOUTS[name], name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 60 != 90 : ui-test
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.243s
+
+FAILED (failures=1)
