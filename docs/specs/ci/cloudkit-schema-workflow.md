@@ -83,7 +83,8 @@ erneut und zeigt den Diff vorher → nachher samt dem nächsten Handschritt (Das
 
 ### Xcode wie CI (AC-7)
 
-Der Schritt „Select latest available Xcode“ ist wortgleich mit `ci.yml` (in beiden Jobs).
+Der Schritt „Select latest available Xcode“ ist in beiden Jobs wortgleich (seit #358 nur noch untereinander: `ci.yml`
+wählt fest Xcode 27.2 über `scripts/ci-select-xcode.sh`, dieser Ablauf baut keine App und bleibt auf `macos-26`).
 
 ### Dokumentation (AC-8)
 

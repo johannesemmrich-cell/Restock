@@ -68,7 +68,7 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
   eine neue Durchsuchung lässt den Wächter anschlagen.
   Leere Liste, absolute Pfade oder `..` ergeben `true`.
 - Die macOS-Jobs starten **immer** (`needs: changes`, `if: ${{ !cancelled() }}`). `runs-on` wählt
-  `ubuntu-latest` nur bei `macos == 'false'`, sonst `macos-26` (auch wenn `changes` scheitert und die Ausgabe leer
+  `ubuntu-latest` nur bei `macos == 'false'`, sonst `xcode-27` (seit #358, vorher `macos-26`; auch wenn `changes` scheitert und die Ausgabe leer
   ist). Job-Umgebung `RUN_MACOS` = Ausgabe von `changes`.
 - Neuer Schritt „Pfadprüfung“ nach dem Checkout in jedem macOS-Job (Hinweis in der Lauf-Zusammenfassung).
   Jeder Schritt außer Hinweis, Checkout, „Pfadprüfung“ und „Strukturtests (Python)“ trägt
@@ -84,7 +84,7 @@ App-Code zu verlieren. Jeder Check-Name bekommt weiterhin ein Ergebnis, damit ei
 
 - **Input:** Liste der geänderten Pfade eines PRs oder Pushes.
 - **Output:** `macos=true|false`; bei `false` enden alle macOS-Check-Namen auf Linux nach Sekunden grün,
-  bei `true` läuft die Suite unverändert auf `macos-26`.
+  bei `true` läuft die Suite unverändert auf dem macOS-Runner (seit #358 `xcode-27`, vorher `macos-26`).
 - **Side effects:** keine; Matrix A–D, Zeitlimits und Klassenlisten unverändert.
 
 ## Acceptance Criteria

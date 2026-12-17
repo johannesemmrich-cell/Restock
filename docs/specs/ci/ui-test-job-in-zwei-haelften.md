@@ -49,7 +49,7 @@ ca. 5 min Bau und 3–8 min Start.
 - Der Testfehler `testChangeStoreMovesItemAndRemembersCorrection` gehört zu #118, nicht zu #136; ein roter PR
   deswegen ist kein Zeichen, dass die Teilung versagt.
 - Mehrverbrauch an Runner-Minuten: Bau und Simulator-Start laufen doppelt (je ca. 5 min Bau plus Start), die
-  Warteschlange auf `macos-26` kann zwei Jobs getrennt aufhalten.
+  Warteschlange auf dem macOS-Runner (seit #358 `xcode-27`, vorher `macos-26`) kann zwei Jobs getrennt aufhalten.
 
 ## Source
 
@@ -72,7 +72,7 @@ ca. 5 min Bau und 3–8 min Start.
 | `.github/workflows/testflight.yml` | ci | enthält keinen Bezug auf `ui-test` (`needs`, `workflow_run`: keine Treffer) |
 | Branch-Protection / Rulesets | ext | API liefert 404 bzw. `[]`: keine Schutzregel am Jobnamen `ui-test`, nichts zu migrieren |
 | `docs/artifacts/fix-111-toast-dauer/messlauf-zusammenfassung.md` | doc | nennt den Jobnamen `ui-test` nur als Beschreibung |
-| GitHub-Runner `macos-26` | ci | Nachweis ausschließlich durch echte Läufe |
+| GitHub-Runner `xcode-27` (seit #358, vorher `macos-26`) | ci | Nachweis ausschließlich durch echte Läufe |
 | Memory „Leerer UI-Test-Start nur unter Last“ (#105) | doc | Maßstab für den Lauf unter zusätzlicher Last |
 
 ## Scope

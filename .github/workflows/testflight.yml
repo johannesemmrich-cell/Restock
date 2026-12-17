@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     environment: testflight
     env:
@@ -31,12 +31,8 @@ jobs:
       BUILD_NUMBER: ${{ inputs.build_number }}
     steps:
       - uses: actions/checkout@v4
-      - name: Select latest available Xcode
-        run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi
-          echo "Using $LATEST"
-          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Select Xcode
+        run: bash scripts/ci-select-xcode.sh
 
       - name: Show Xcode and SDKs
         run: |
@@ -79,6 +75,10 @@ jobs:
             echo "::error::Claude-Zustand im Archiv weicht ab: erwartet Schalter true (bool), Adresse $URL; gefunden Schalter $VALUE ($TYPE), Adresse $ADDR"
             exit 1
           fi
+
+      # Issue #358: SDK ab iOS 27 und Mindestversion 18.0 in App und Erweiterungen, sonst rot vor dem Export.
+      - name: Check SDK in archive
+        run: python3 -I scripts/check_archive_sdk.py "$RUNNER_TEMP/Restock.xcarchive"
 
       - name: Check signing (dry run)
         if: inputs.dry_run

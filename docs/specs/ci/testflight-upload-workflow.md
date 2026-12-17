@@ -2,7 +2,7 @@
 entity_id: testflight-upload-workflow
 type: ci
 created: 2026-10-05
-updated: 2026-10-20
+updated: 2026-12-17
 status: validated
 workflow: feat-109-testflight-ci-upload
 tags: [ci, github-actions, testflight, signing, app-store-connect, infrastruktur]
@@ -59,7 +59,7 @@ Probelauf zeigt, dass die Automatik die Nummer nicht anhebt); Xcode Cloud.
 - Eingaben: `dry_run` (boolean, Default `true`) und `build_number` (string, optional, Default leer).
   Ist `build_number` gesetzt, wird sie als `CURRENT_PROJECT_VERSION=<Wert>` auf der
   `xcodebuild`-Kommandozeile übergeben (Archiv); sonst gilt der Wert aus dem Projekt (heute 9).
-- Ein Job auf `macos-26` mit `environment: testflight`, `timeout-minutes: 30`,
+- Ein Job auf `xcode-27` (seit #358, vorher `macos-26`) mit `environment: testflight`, `timeout-minutes: 30`,
   `permissions: contents: read`, `concurrency` (Gruppe `testflight`, `cancel-in-progress: false`).
 - Es werden ausschließlich Bausteine `actions/*` verwendet (`actions/checkout@v4`,
   `actions/upload-artifact@v4`).
@@ -67,8 +67,8 @@ Probelauf zeigt, dass die Automatik die Nummer nicht anhebt); Xcode Cloud.
 ### Schritte
 
 1. Checkout.
-2. Xcode-Auswahl wörtlich wie `ci.yml` („Select latest available Xcode“, `ls -d /Applications/Xcode_*.app | sort -V | tail -1`,
-   Rückfall `/Applications/Xcode.app`, Eintrag `DEVELOPER_DIR` in `$GITHUB_ENV`).
+2. Xcode-Auswahl wie `ci.yml` über dasselbe Skript (seit #358): Schritt „Select Xcode“ ruft `bash scripts/ci-select-xcode.sh`,
+   das fest Xcode 27.2 wählt und `DEVELOPER_DIR` in `$GITHUB_ENV` einträgt; fehlt 27.2, endet der Lauf rot, ohne Rückfall.
 3. `xcodebuild -version` und `xcodebuild -showsdks` (Ausgabe auch in die Step-Summary, damit sichtbar
    ist, ob das Runner-SDK für Apple reicht).
 4. Schlüssel schreiben: Secret `ASC_KEY_P8` (Base64 des `.p8`) per `env:` einlesen, mit `base64 -d`
@@ -78,7 +78,8 @@ Probelauf zeigt, dass die Automatik die Nummer nicht anhebt); Xcode Cloud.
    -allowProvisioningUpdates -authenticationKeyPath … -authenticationKeyID … -authenticationKeyIssuerID …
    -skipMacroValidation` (plus `CURRENT_PROJECT_VERSION=` bei gesetzter Eingabe). Key-ID und Issuer-ID
    kommen aus den Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` über `env:`. Auch das Archiv braucht die drei
-   Parameter, weil die Profile dort angelegt werden.
+   Parameter, weil die Profile dort angelegt werden. Danach prüft in jedem Lauf „Check SDK in archive“
+   (`scripts/check_archive_sdk.py`, seit #358) SDK ab iOS 27 und Mindestversion 18.0 in App und Erweiterungen.
 6. **Nur `dry_run == true`:** kein Export. Stattdessen Prüfausgabe in `$GITHUB_STEP_SUMMARY` für
    App, Widget (`SmartCartWidgets.appex`) und Teilen-Erweiterung (`RestockShareExtension.appex`):
    `codesign -d --entitlements :- <Bundle>` (Auszug `aps-environment`, App-Gruppe), Bundle-ID und
@@ -126,7 +127,7 @@ Aufbewahrt wird das nur als Bestätigung; es ändert sich nichts.
   (kein `push`, `pull_request`, `schedule`).
 - AC-3: Die Eingabe `dry_run` ist vom Typ `boolean` mit Default `true`; `build_number` existiert,
   ist nicht `required`.
-- AC-4: Der Job trägt `environment: testflight`, `timeout-minutes: 30`, `runs-on: macos-26`;
+- AC-4: Der Job trägt `environment: testflight`, `timeout-minutes: 30`, `runs-on: xcode-27` (seit #358);
   `permissions` enthält genau `contents: read`; `concurrency` hat `cancel-in-progress: false`.
 - AC-5: Der Export-/Upload-Schritt hat eine `if:`-Bedingung, die sowohl `refs/heads/main` als auch
   `dry_run` (nicht `true`) enthält; der Prüf-/Artefakt-Schritt ist an `dry_run` gebunden.
@@ -134,8 +135,8 @@ Aufbewahrt wird das nur als Bestätigung; es ändert sich nichts.
 - AC-7: Kein `run:`-Block enthält den Text `secrets.`; Secrets (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_P8`) erscheinen nur in `env:`.
 - AC-8: Ein Schritt löscht die `.p8` und trägt `if: always()`.
-- AC-9: Der Schritt „Select latest available Xcode“ ist zeichengleich mit dem aus `ci.yml`
-  (gleiche `run`-Zeilen); `xcodebuild -version` und `-showsdks` kommen vor.
+- AC-9: Der Schritt „Select Xcode“ ist zeichengleich mit dem aus `ci.yml` (seit #358 beide
+  `bash scripts/ci-select-xcode.sh`, fest Xcode 27.2); `xcodebuild -version` und `-showsdks` kommen vor.
 - AC-10: Archiv-Schritt enthält `-allowProvisioningUpdates`, `-authenticationKeyPath`,
   `-authenticationKeyID`, `-authenticationKeyIssuerID`, `-skipMacroValidation`,
   `generic/platform=iOS`, `-configuration Release`; Export-Schritt verweist auf
@@ -190,7 +191,7 @@ erst mit Hennings Installation aus TestFlight fest.
 | 5 | Alle `uses:` mit `actions/` | `test_testflight_workflow.py` | AC-6 |
 | 6 | Keine `secrets.` in `run:` | `test_testflight_workflow.py` | AC-7 |
 | 7 | `.p8`-Löschschritt mit `if: always()` | `test_testflight_workflow.py` | AC-8 |
-| 8 | Xcode-Auswahl identisch mit `ci.yml` | `test_testflight_workflow.py` | AC-9 |
+| 8 | Xcode-Auswahl identisch mit `ci.yml` (Skript `ci-select-xcode.sh`, #358) | `test_testflight_workflow.py` | AC-9 |
 | 9 | Archiv-/Export-Parameter vorhanden | `test_testflight_workflow.py` | AC-10 |
 | 10 | ExportOptions lesbar, Schlüssel, kein `manageAppVersionAndBuildNumber=false` | `test_testflight_workflow.py` (`plistlib`) | AC-11 |
 | 11 | `plutil -lint` der plist | Shell | AC-11 |
@@ -228,7 +229,7 @@ nie aus. Die Dokumentation beschreibt nur das Verfahren, enthält keine Werte.
 |--------|---------------|
 | Admin-Schlüssel in GitHub kann Team/Zertifikate verändern | Nur Environment-Secrets, Pflicht-Freigabe durch Henning, nur `main`, nur `actions/*`, Rotation alle 6–12 Monate, bei Verdacht sofort widerrufen |
 | Zertifikate-Limit (unkontrolliertes Erzeugen je Lauf kann alte Zertifikate verdrängen) | Vor dem Probelauf Limit prüfen; Probelauf zählt Zertifikate vorher und nachher mit |
-| Runner-Xcode hinter dem von Apple verlangten SDK | `-showsdks` und `-version` in der Summary; Rückfall lokaler Upload |
+| Runner-Xcode hinter dem von Apple verlangten SDK | Xcode fest 27.2 auf `xcode-27`, „Check SDK in archive“ in jedem Lauf (#358); `-showsdks` und `-version` in der Summary; Rückfall lokaler Upload |
 | Entitlements: `SmartCart.entitlements` hat `aps-environment = development` im Quelltext; die Signierung setzt für Distribution `production` | Wird in B1 nachgewiesen (`aps-environment = production`); vorher nur behauptet, nicht bewiesen |
 | Kosten macOS-Minuten (10-faches Gewicht im privaten Repo) | Nur manueller Lauf, ca. 10–20 Min, `dry_run` Standard |
 | Export-Compliance | `ITSAppUsesNonExemptEncryption = NO` im App-Target gesetzt (geprüft), in B2 bestätigt |
