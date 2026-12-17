@@ -64,6 +64,16 @@ class GeneratedImageMatchesUnitTestTemplate(unittest.TestCase):
         for needle in ("let width = 1206", "let height = 9000", "Menlo-Regular", "size: 40", "let gap: CGFloat = 66", "* 0.05", "* 0.93", "var y: CGFloat = 160"):
             self.assertIn(needle, s)
 
+    def test_missing_mac_text_recognition_warns_but_unreadable_image_fails(self):
+        """Issue #358: nilError der Mac-Texterkennung (GitHub-Rechner mit macOS 27) ist kein Befund über das Bild."""
+        after = IMAGE_SCRIPT.read_text().split(".perform([request])", 1)[1]
+        catch_block, rest = after.split("let texts =", 1)
+        self.assertIn("::warning::", catch_block)
+        self.assertIn("exit(0)", catch_block)
+        self.assertNotIn("exit(1)", catch_block)
+        self.assertIn("foundNames.count < 6", rest)
+        self.assertIn("exit(1)", rest)
+
 
 class ScriptIsCICapable(unittest.TestCase):
     def test_respects_developer_dir_and_extra_flags(self):

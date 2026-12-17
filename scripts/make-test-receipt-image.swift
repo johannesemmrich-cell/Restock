@@ -102,8 +102,11 @@ request.usesLanguageCorrection = false
 do {
     try VNImageRequestHandler(cgImage: topCrop, options: [:]).perform([request])
 } catch {
-    FileHandle.standardError.write("Selbstprüfung: Texterkennung fehlgeschlagen: \(error)\n".data(using: .utf8)!)
-    exit(1)
+    // Issue #358: Auf dem GitHub-Rechner mit macOS 27 bricht die Texterkennung des Macs mit „nilError“ ab, die
+    // des Simulators arbeitet dort. Dann entfällt nur diese Vorprüfung; Positionen und Endsumme prüft der
+    // Teilen-Lauf. Ein gelesenes, aber falsches Ergebnis bleibt unten ein Fehler.
+    print("::warning::Selbstprüfung des Bon-Bildes entfällt, Texterkennung des Macs nicht verfügbar: \(error)")
+    exit(0)
 }
 let texts = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
 let expectedNames = items.prefix(8).map { $0.name }
