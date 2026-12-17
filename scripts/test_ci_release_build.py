@@ -9,7 +9,7 @@ import yaml
 R = Path(__file__).resolve().parent.parent
 CI = R / ".github/workflows/ci.yml"
 PBX = R / "Restock.xcodeproj/project.pbxproj"
-MACOS_RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}"  # Issue #114
+MACOS_RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"  # Issue #114, #358
 
 
 class ReleaseBuildJob(unittest.TestCase):
@@ -31,7 +31,7 @@ class ReleaseBuildJob(unittest.TestCase):
         self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]), (MACOS_RUNNER, 30))
 
     def test_xcode_step_matches_the_other_jobs(self):
-        pick = lambda j: next(s for s in self.jobs[j]["steps"] if s.get("name") == "Select latest available Xcode")["run"]
+        pick = lambda j: next(s for s in self.jobs[j]["steps"] if s.get("name") == "Select Xcode")["run"]
         self.assertEqual(pick("release-build"), pick("test"))
 
     def test_signing_settings_match_the_test_job(self):

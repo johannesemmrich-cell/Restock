@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 R = Path(__file__).resolve().parent.parent
-WF, CI, DOC = R / ".github/workflows/cloudkit-schema.yml", R / ".github/workflows/ci.yml", R / "docs/testflight-setup.md"
+WF, DOC = R / ".github/workflows/cloudkit-schema.yml", R / "docs/testflight-setup.md"
 load = lambda p: yaml.safe_load(p.read_text()) or {}
 steps = lambda job: job.get("steps", [])
 runs = lambda job: " ".join(s.get("run", "") for s in steps(job))
@@ -93,12 +93,12 @@ class Workflow(unittest.TestCase):
         self.assertTrue([s for s in steps(self.imp) if s.get("uses", "").startswith("actions/download-artifact")])
         self.assertIn("Deploy Schema Changes", runs(self.imp))
 
-    def test_xcode_like_ci(self):  # AC-7
+    def test_xcode_like_ci(self):  # AC-7; seit #358 nur untereinander: ci.yml baut fest mit Xcode 27.2, dieser Ablauf baut keine App
         sel = lambda w: [[l.strip() for l in s["run"].splitlines() if l.strip()] for j in w["jobs"].values() for s in steps(j)
                          if s.get("name") == "Select latest available Xcode"]
-        ours, ci = sel(self.wf), sel(load(CI))
+        ours = sel(self.wf)
         self.assertEqual(len(ours), 2)
-        self.assertTrue(ci and all(o == ci[0] for o in ours))
+        self.assertEqual(ours[0], ours[1])
 
     def test_documented(self):  # AC-8
         doc = DOC.read_text()

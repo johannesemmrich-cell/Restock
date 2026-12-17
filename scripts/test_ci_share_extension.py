@@ -33,11 +33,11 @@ class ShareExtensionJob(unittest.TestCase):
         self.assertEqual(self.job["needs"], "changes", "nur Pfadprüfung (#114), sonst parallel")
         self.assertNotIn("continue-on-error", self.job, "blockierend (PO 2026-10-21, Punkt 1)")
         self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]),
-                         ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}", 45))
+                         ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}", 45))
 
     def test_setup_steps_match_the_ui_test_job(self):
         ui = {s.get("name"): s for s in self.jobs["ui-test"]["steps"]}
-        for name in ("Select latest available Xcode", "Pick newest available iPhone simulator", "Boot simulator", "Grant app permissions"):
+        for name in ("Select Xcode", "Pick iPhone simulator", "Boot simulator", "Grant app permissions"):
             self.assertEqual(self.steps[name]["run"], ui[name]["run"], name)
 
     def test_runs_the_script_with_the_generated_image_and_signing_flags(self):

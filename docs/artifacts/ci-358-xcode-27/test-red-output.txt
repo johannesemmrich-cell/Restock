@@ -1,0 +1,785 @@
+== ci_xcode_select
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFF
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value='iphonesimulator27.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value='iphoneos26.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value='iphoneos9.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value='iphoneos')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value=27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='DTSDKName', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='MinimumOSVersion', value='17.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='MinimumOSVersion', value='18.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='MinimumOSVersion', value='18')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='MinimumOSVersion', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='Restock.app', key='MinimumOSVersion', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value='iphonesimulator27.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value='iphoneos26.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value='iphoneos9.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value='iphoneos')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value=27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='DTSDKName', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='MinimumOSVersion', value='17.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='MinimumOSVersion', value='18.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='MinimumOSVersion', value='18')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='MinimumOSVersion', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='SmartCartWidgets.appex', key='MinimumOSVersion', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value='iphonesimulator27.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value='iphoneos26.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value='iphoneos9.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value='iphoneos')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value=27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='DTSDKName', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='MinimumOSVersion', value='17.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='MinimumOSVersion', value='18.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='MinimumOSVersion', value='18')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='MinimumOSVersion', value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deviations_in_every_bundle (__main__.ArchiveSdk.test_deviations_in_every_bundle) (bundle='RestockShareExtension.appex', key='MinimumOSVersion', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 170, in test_deviations_in_every_bundle
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_further_extension_is_checked_too (__main__.ArchiveSdk.test_further_extension_is_checked_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 194, in test_further_extension_is_checked_too
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_bundles (__main__.ArchiveSdk.test_missing_bundles) (drop=('Restock.app',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 185, in test_missing_bundles
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_bundles (__main__.ArchiveSdk.test_missing_bundles) (drop=('SmartCartWidgets.appex', 'RestockShareExtension.appex'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 185, in test_missing_bundles
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_bundles (__main__.ArchiveSdk.test_missing_bundles) (drop=('SmartCartWidgets.appex',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 185, in test_missing_bundles
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_bundles (__main__.ArchiveSdk.test_missing_bundles) (drop=('RestockShareExtension.appex',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 185, in test_missing_bundles
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 1 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_sdk_is_compared_as_number (__main__.ArchiveSdk.test_sdk_is_compared_as_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 179, in test_sdk_is_compared_as_number
+    self.assertEqual(rc, 0, sdk + log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : iphoneos27.0/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_valid_archive (__main__.ArchiveSdk.test_valid_archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 156, in test_valid_archive
+    self.assertEqual(rc, 0, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 2 != 0 : /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/check_archive_sdk.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_accepts_runtime_with_suffix (__main__.PickSimulator.test_accepts_runtime_with_suffix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 117, in test_accepts_runtime_with_suffix
+    self.assertEqual((rc, out), (0, "udid=ZUSATZ\n"), log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (127, '') != (0, 'udid=ZUSATZ\n')
+
+First differing element 0:
+127
+0
+
+- (127, '')
++ (0, 'udid=ZUSATZ\n') : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-pick-simulator.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_exactly_one_line_with_several_matches (__main__.PickSimulator.test_exactly_one_line_with_several_matches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 122, in test_exactly_one_line_with_several_matches
+    self.assertEqual((rc, out), (0, "udid=EINS\n"), log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (127, '') != (0, 'udid=EINS\n')
+
+First differing element 0:
+127
+0
+
+- (127, '')
++ (0, 'udid=EINS\n') : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-pick-simulator.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_no_match_fails_with_list (__main__.PickSimulator.test_no_match_fails_with_list)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 125, in test_no_match_fails_with_list
+    self.assert_refused(DUO, "iOS-27-2-iPhone19-4", "iPhone Duo")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 103, in assert_refused
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 1 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-pick-simulator.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_picks_iphone_17_on_ios_27_2 (__main__.PickSimulator.test_picks_iphone_17_on_ios_27_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 111, in test_picks_iphone_17_on_ios_27_2
+    self.assertEqual((rc, out), (0, "udid=RICHTIG\n"), log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (127, '') != (0, 'udid=RICHTIG\n')
+
+First differing element 0:
+127
+0
+
+- (127, '')
++ (0, 'udid=RICHTIG\n') : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-pick-simulator.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_dangling_symlink_is_no_xcode (__main__.SelectXcode.test_dangling_symlink_is_no_xcode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 72, in test_dangling_symlink_is_no_xcode
+    self.assert_selected(self.select("Xcode_27.2.app", links=[("Xcode_27.2.5.app", "weg.app")]), "Xcode_27.2.app")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 49, in assert_selected
+    self.assertEqual(rc, 0, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 0 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-select-xcode.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_highest_patch_wins_numerically (__main__.SelectXcode.test_highest_patch_wins_numerically)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 64, in test_highest_patch_wins_numerically
+    self.assert_selected(self.select(*patches, *self.OTHERS), "Xcode_27.2.10.app")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 49, in assert_selected
+    self.assertEqual(rc, 0, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 0 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-select-xcode.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_missing_apps_dir_fails (__main__.SelectXcode.test_missing_apps_dir_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 80, in test_missing_apps_dir_fails
+    self.assert_refused(run(["bash", SELECT], "GITHUB_ENV", XCODE_APPS_DIR="/gibt/es/nicht"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 55, in assert_refused
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 1 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-select-xcode.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_no_match_fails_without_fallback (__main__.SelectXcode.test_no_match_fails_without_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 75, in test_no_match_fails_without_fallback
+    self.assert_refused(self.select(*self.OTHERS), *self.OTHERS)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 55, in assert_refused
+    self.assertEqual(rc, 1, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 1 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-select-xcode.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_plain_folder_and_image_symlink (__main__.SelectXcode.test_plain_folder_and_image_symlink)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 68, in test_plain_folder_and_image_symlink
+    self.assert_selected(self.select("Xcode_27.2.app", *self.OTHERS), "Xcode_27.2.app")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 49, in assert_selected
+    self.assertEqual(rc, 0, log)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 127 != 0 : bash: /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/ci-select-xcode.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_no_old_runner_or_newest_choice (__main__.Workflows.test_no_old_runner_or_newest_choice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 206, in test_no_old_runner_or_newest_choice
+    self.assertNotIn(old, text, wf.name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'macos-26' unexpectedly found in 'name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n  workflow_dispatch:\n\nconcurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: true\n\njobs:\n  # Issue #114: ermittelt die geänderten Pfade. Im Zweifel (workflow_dispatch, erster Push eines\n  # Zweigs, git diff scheitert) gilt macos=true. Die macOS-Jobs starten immer, damit jeder\n  # Check-Name ein Ergebnis bekommt; ohne app-relevante Änderung laufen sie auf Linux und enden früh.\n  # Regel: scripts/ci_changed_paths.py, Spec docs/specs/ci/pfadpruefung-macos-jobs.md.\n  changes:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    outputs:\n      macos: ${{ steps.filter.outputs.macos }}\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n\n      - name: Geänderte Pfade ermitteln\n        id: filter\n        env:\n          EVENT: ${{ github.event_name }}\n          PR_BASE: ${{ github.event.pull_request.base.sha }}\n          PR_HEAD: ${{ github.event.pull_request.head.sha }}\n          PUSH_BEFORE: ${{ github.event.before }}\n          PUSH_SHA: ${{ github.sha }}\n        run: |\n          MACOS=true\n          CHANGED=""\n          if [ "$EVENT" = "pull_request" ] && [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ]; then\n            CHANGED=$(git -c core.quotePath=false diff --no-renames --name-only "$PR_BASE...$PR_HEAD") || CHANGED=""\n          elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then\n            CHANGED=$(git -c core.quotePath=false diff --no-renames --name-only "$PUSH_BEFORE..$PUSH_SHA") || CHANGED=""\n          fi\n          if [ -n "$CHANGED" ]; then\n            MACOS=$(printf \'%s\\n\' "$CHANGED" | python3 -I scripts/ci_changed_paths.py) || MACOS=true\n          fi\n          [ "$MACOS" = "false" ] || MACOS=true\n          echo "Geänderte Pfade:"\n          printf \'%s\\n\' "$CHANGED"\n          echo "macos=$MACOS"\n          echo "macos=$MACOS" >> "$GITHUB_OUTPUT"\n\n  test:\n    needs: changes\n    if: ${{ !cancelled() }}\n    runs-on: ${{ needs.changes.outputs.macos == \'false\' && \'ubuntu-latest\' || \'macos-26\' }}\n    env:\n      RUN_MACOS: ${{ needs.changes.outputs.macos }}\n    timeout-minutes: 30\n    steps:\n      # Always first, always runs, pure shell echo — costs nothing even if every\n      # later step fails or gets skipped.\n      - name: Regression-Testhinweis\n        run: |\n          echo "⚠️ Wichtig: CI verhindert Regressionen nur zusammen mit Tests — für neue Features bitte jeweils einen passenden Unit-Test in RestockTests/ ergänzen, sonst greift die CI nicht." >> "$GITHUB_STEP_SUMMARY"\n\n      - uses: actions/checkout@v4\n\n      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt\n      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).\n      - name: Pfadprüfung\n        run: |\n          if [ "$RUN_MACOS" = "false" ]; then\n            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"\n          else\n            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."\n          fi\n\n      # NOTE: this project uses XcodeGen (project.yml), but project.yml is known to be\n      # stale vs. the checked-in Restock.xcodeproj — it doesn\'t declare the\n      # SmartCartWidgets target, its entitlements, or the shared scheme. Running\n      # `xcodegen generate` would silently drop all of that. CI intentionally builds\n      # the committed .xcodeproj as-is and does NOT run xcodegen.\n\n      # Reine Dateiprüfungen ohne Xcode (Issue #162): Drift-Test Katalog-JSON ↔ erzeugtes Swift und\n      # die Strukturtests aus scripts/, die keinen Arbeitsbaum-Zustand voraussetzen.\n      - name: Strukturtests (Python)\n        run: |\n          python3 -I scripts/build-price-catalog.py --check\n          # test_asc_crashes_workflow.py und die test_ci_*-Tests parsen YAML und brauchen PyYAML (fehlt auf\n          # dem macOS-Runner). Seit #114 läuft der Schritt auch auf Linux: dort landet pip ohne Root im\n          # Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.\n          if ! python3 -I -c "import yaml" 2>/dev/null; then\n            if [ "$RUNNER_OS" = "Linux" ]; then\n              sudo apt-get update -q\n              sudo apt-get install -y -q python3-yaml\n            else\n              python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\n            fi\n          fi\n          python3 -I -c "import yaml"\n          for t in scripts/test_ci_path_filter.py \\\n                   scripts/test_ci_release_build.py \\\n                   scripts/test_ci_share_extension.py \\\n                   scripts/test_ci_ui_retry.py \\\n                   scripts/test_price_catalog_build.py \\\n                   scripts/test_open_prices_medians.py \\\n                   scripts/test_ui_tests_discard_community_prices.py \\\n                   scripts/test_inmemory_containers_no_cloudkit.py \\\n                   scripts/test_asc_texts.py \\\n                   scripts/test_asc_scripts.py \\\n                   scripts/test_asc_check.py \\\n                   scripts/test_asc_crashes.py \\\n                   scripts/test_asc_crashes_workflow.py \\\n                   scripts/test_asc_offer_codes.py \\\n                   scripts/test_claude_folder_targets.py \\\n                   scripts/test_header_image.py \\\n                   scripts/test_claude_contract.py \\\n                   scripts/test_keine_schluessel_im_repo.py \\\n                   scripts/test_check_chatgpt_lauf.py \\\n                   scripts/test_testflight_workflow.py; do\n            echo "== $t"; python3 -I "$t" || exit 1\n          done\n\n      - name: Select latest available Xcode\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)\n          if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi\n          echo "Using $LATEST"\n          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"\n\n      - name: Show environment\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          xcodebuild -version\n          xcodebuild -list -project Restock.xcodeproj\n\n      - name: Install xcpretty\n        if: env.RUN_MACOS != \'false\'\n        run: gem install xcpretty --no-document\n\n      - name: Pick newest available iPhone simulator\n        if: env.RUN_MACOS != \'false\'\n        id: sim\n        run: |\n          DEVICES=$(xcrun simctl list -j devices available)\n          RUNTIME=$(echo "$DEVICES" | jq -r \'.devices | keys | map(select(test("iOS"))) | sort | last\')\n          UDID=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].udid\')\n          NAME=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].name\')\n          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then\n            echo "No available iPhone simulator found" >&2\n            exit 1\n          fi\n          echo "Using $NAME ($UDID) on runtime $RUNTIME"\n          echo "udid=$UDID" >> "$GITHUB_OUTPUT"\n\n      - name: Build and test\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          set -o pipefail\n          xcodebuild test \\\n            -project Restock.xcodeproj \\\n            -scheme Restock \\\n            -destination \'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}\' \\\n            -only-testing:RestockTests \\\n            -resultBundlePath TestResults.xcresult \\\n            -enableCodeCoverage YES \\\n            -skipMacroValidation \\\n            CODE_SIGN_IDENTITY="-" \\\n            CODE_SIGNING_REQUIRED=NO \\\n            CODE_SIGNING_ALLOWED=YES \\\n            AD_HOC_CODE_SIGNING_ALLOWED=YES \\\n            | xcpretty\n\n      - name: Coverage summary\n        if: always() && env.RUN_MACOS != \'false\'\n        run: |\n          if [ -d TestResults.xcresult ]; then\n            {\n              echo "### Code Coverage"\n              echo \'```\'\n              xcrun xccov view --report --only-targets TestResults.xcresult\n              echo \'```\'\n            } >> "$GITHUB_STEP_SUMMARY"\n          fi\n\n      - name: Upload xcresult on failure\n        if: failure() && env.RUN_MACOS != \'false\'\n        uses: actions/upload-artifact@v4\n        with:\n          name: TestResults.xcresult\n          path: TestResults.xcresult\n          retention-days: 7\n\n  # Issue #99, Punkt 5: TestFlight baut Release, die Tests bauen Debug. Dieser Job baut die App\n  # bei jedem PR als Release für den Simulator, damit Code, der nur unter DEBUG kompiliert\n  # (Launch-Argumente, Fakes), vor dem Upload auffällt. Nur bauen, keine Tests, keine Signatur.\n  release-build:\n    needs: changes\n    if: ${{ !cancelled() }}\n    runs-on: ${{ needs.changes.outputs.macos == \'false\' && \'ubuntu-latest\' || \'macos-26\' }}\n    env:\n      RUN_MACOS: ${{ needs.changes.outputs.macos }}\n    timeout-minutes: 30\n    steps:\n      - uses: actions/checkout@v4\n\n      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt\n      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).\n      - name: Pfadprüfung\n        run: |\n          if [ "$RUN_MACOS" = "false" ]; then\n            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"\n          else\n            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."\n          fi\n\n      - name: Select latest available Xcode\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)\n          if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi\n          echo "Using $LATEST"\n          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"\n\n      - name: Install xcpretty\n        if: env.RUN_MACOS != \'false\'\n        run: gem install xcpretty --no-document\n\n      - name: Build Release for simulator\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          set -o pipefail\n          xcodebuild build \\\n            -project Restock.xcodeproj \\\n            -scheme Restock \\\n            -configuration Release \\\n            -destination \'generic/platform=iOS Simulator\' \\\n            -skipMacroValidation \\\n            CODE_SIGN_IDENTITY="-" \\\n            CODE_SIGNING_REQUIRED=NO \\\n            CODE_SIGNING_ALLOWED=YES \\\n            AD_HOC_CODE_SIGNING_ALLOWED=YES \\\n            | xcpretty\n\n  ui-test:\n    needs: changes\n    if: ${{ !cancelled() }}\n    name: ui-test (${{ matrix.half }})\n    runs-on: ${{ needs.changes.outputs.macos == \'false\' && \'ubuntu-latest\' || \'macos-26\' }}\n    # Die UI-Suite läuft in zwei Hälften parallel (Issue #136): A führt die schweren Klassen aus\n    # HEAVY_CLASSES aus, B den gesamten Rest, auch künftige Klassen. Grund: Start (1,5–5,4 min),\n    # Bau und Testzeit (Schwankung Faktor 1,44 bei gleichem Code) brachten den ungeteilten Job\n    # über das Limit. Das Limit gilt je Hälfte. Dritter Teil C (Issue #234, D2a): SOLO_CLASSES allein,\n    # weil StoreStationsUITests mit 16 Tests (~30 min auf dem Runner) A über 60 min trieb\n    # (run 41218440534: 53 Tests grün, Abbruch am Limit); A und B überspringen sie. Danach lag B mit\n    # 111 Tests bei 48,5 min Testzeit und brach beim Abschluss ab (run 41223938489), A bei 23 min:\n    # ItemRowTapUITests (7,7 min) und QuickAddAssignmentUITests (6,9 min) zogen nach A.\n    # Vierter Teil D (Issue #234, 2b-1): EXTRA_CLASSES allein, damit C (~49 min) nicht über das\n    # Limit wächst; B überspringt sie, A und C unverändert. Fünfter Teil E (#290): OWN_CLASSES allein.\n    # ClaudeSettingsUITests (~9 min) trieb B über das Limit (run 47772978299) und danach auch A\n    # (run 47783109102, Abbruch nach 61 min); alle vier Teile liegen bei 44–55 min.\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        half: [A, B, C, D, E]\n    env:\n      RUN_MACOS: ${{ needs.changes.outputs.macos }}\n      HEAVY_CLASSES: "ReceiptReviewUITests ShoppingRouteUITests AddItemQuantitySuggestionUITests ReceiptResolutionStatsUITests DynamicTypeUITests ItemRowTapUITests QuickAddAssignmentUITests"\n      SOLO_CLASSES: "StoreStationsUITests"\n      EXTRA_CLASSES: "StationSetupExtrasUITests"\n      OWN_CLASSES: "ClaudeSettingsUITests"\n    steps:\n      - uses: actions/checkout@v4\n\n      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt\n      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).\n      - name: Pfadprüfung\n        run: |\n          if [ "$RUN_MACOS" = "false" ]; then\n            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"\n          else\n            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."\n          fi\n\n      - name: Select latest available Xcode\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)\n          if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi\n          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"\n\n      - name: Install xcpretty\n        if: env.RUN_MACOS != \'false\'\n        run: gem install xcpretty --no-document\n\n      - name: Pick newest available iPhone simulator\n        if: env.RUN_MACOS != \'false\'\n        id: sim\n        run: |\n          DEVICES=$(xcrun simctl list -j devices available)\n          RUNTIME=$(echo "$DEVICES" | jq -r \'.devices | keys | map(select(test("iOS"))) | sort | last\')\n          UDID=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].udid\')\n          NAME=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].name\')\n          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then\n            echo "No available iPhone simulator found" >&2\n            exit 1\n          fi\n          echo "Using $NAME ($UDID) on runtime $RUNTIME"\n          echo "udid=$UDID" >> "$GITHUB_OUTPUT"\n\n      # Explicit boot + bootstatus instead of letting xcodebuild boot implicitly: more\n      # reliable, and required so `simctl privacy grant` below has a running device to\n      # target before any test tries to trigger a permission prompt.\n      - name: Boot simulator\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          xcrun simctl boot ${{ steps.sim.outputs.udid }}\n          xcrun simctl bootstatus ${{ steps.sim.outputs.udid }} -b\n\n      # Grants everything the app can prompt for (camera, photos — see project.pbxproj\n      # INFOPLIST_KEY_NS*UsageDescription). The one smoke test in RestockUITests doesn\'t\n      # currently touch either flow, but granting up front means a future receipt-scan/\n      # recipe-photo UI test doesn\'t hang on a system permission alert XCUITest can\'t\n      # reliably dismiss.\n      - name: Grant app permissions\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant camera com.johannesemmrich.Restock\n          xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant photos com.johannesemmrich.Restock\n\n      - name: Build and run UI tests\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          set -o pipefail\n          SELECTION=()\n          # Issue #145 D2: Der Mitteilungsdialog lässt sich je frischem Simulator genau einmal\n          # entscheiden (NotificationPermissionUITests, Gate RESTOCK_NOTIF_DECISION). Hälfte A\n          # erlaubt (Klasse zusätzlich gewählt, steht nicht in HEAVY_CLASSES), Hälfte B lehnt ab\n          # (Klasse ist Teil von RestockUITests). Ohne die Variable überspringt sich die Klasse.\n          if [ "${{ matrix.half }}" = "A" ]; then\n            export TEST_RUNNER_RESTOCK_NOTIF_DECISION=allow\n            SELECTION+=("-only-testing:RestockUITests/NotificationPermissionUITests")\n            for CLASS in $HEAVY_CLASSES; do\n              SELECTION+=("-only-testing:RestockUITests/$CLASS")\n            done\n          elif [ "${{ matrix.half }}" = "C" ]; then\n            for CLASS in $SOLO_CLASSES; do\n              SELECTION+=("-only-testing:RestockUITests/$CLASS")\n            done\n          elif [ "${{ matrix.half }}" = "D" ]; then\n            for CLASS in $EXTRA_CLASSES; do\n              SELECTION+=("-only-testing:RestockUITests/$CLASS")\n            done\n          elif [ "${{ matrix.half }}" = "E" ]; then\n            for CLASS in $OWN_CLASSES; do\n              SELECTION+=("-only-testing:RestockUITests/$CLASS")\n            done\n          else\n            export TEST_RUNNER_RESTOCK_NOTIF_DECISION=deny\n            SELECTION+=("-only-testing:RestockUITests")\n            for CLASS in $HEAVY_CLASSES $SOLO_CLASSES $EXTRA_CLASSES $OWN_CLASSES; do\n              SELECTION+=("-skip-testing:RestockUITests/$CLASS")\n            done\n          fi\n          echo "Hälfte ${{ matrix.half }}: ${SELECTION[*]}"\n          # Issue #173, Fassung 2 (2026-10-21): Ein fehlgeschlagener UI-Test läuft im selben Lauf genau\n          # einmal erneut, und zwar NUR er. Die erste Fassung (-retry-tests-on-failure -test-iterations 2\n          # -test-repetition-relaunch-enabled YES) wiederholte nach einem Fehlschlag die gesamte Auswahl\n          # (belegt im Lauf 39563379941: beide Hälften liefen den vollen Satz zweimal und brachen am\n          # Limit von 60 min ab). Jetzt: erster Lauf wie bisher; ist er rot, liest ci_failed_ui_tests.py\n          # die fehlgeschlagenen Testfälle aus dem Ergebnisbündel, und test-without-building startet\n          # genau diese (App-Neustart je Test ist bei XCUITest ohnehin der Fall). Grün bei grüner\n          # Wiederholung. Kein Test wird übersprungen; Rot ohne fehlgeschlagenen Testfall (Bau,\n          # Simulator, Abbruch) bleibt ohne Wiederholung rot.\n          run_ui_tests() {\n            local action="$1" bundle="$2"\n            shift 2\n            xcodebuild "$action" \\\n              -project Restock.xcodeproj \\\n              -scheme Restock \\\n              -destination \'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}\' \\\n              "$@" \\\n              -resultBundlePath "$bundle" \\\n              -skipMacroValidation \\\n              CODE_SIGN_IDENTITY="-" \\\n              CODE_SIGNING_REQUIRED=NO \\\n              CODE_SIGNING_ALLOWED=YES \\\n              AD_HOC_CODE_SIGNING_ALLOWED=YES \\\n              | xcpretty\n          }\n          set +e\n          run_ui_tests test UITestResults.xcresult "${SELECTION[@]}"\n          FIRST_STATUS=$?\n          set -e\n          if [ "$FIRST_STATUS" -eq 0 ]; then\n            exit 0\n          fi\n          FAILED=$(xcrun xcresulttool get test-results tests --path UITestResults.xcresult --compact 2>/dev/null \\\n            | python3 scripts/ci_failed_ui_tests.py)\n          if [ -z "$FAILED" ]; then\n            echo "Erster Lauf rot (Status $FIRST_STATUS) ohne fehlgeschlagenen Testfall: keine Wiederholung."\n            exit "$FIRST_STATUS"\n          fi\n          RETRY=()\n          for TEST in $FAILED; do\n            RETRY+=("-only-testing:RestockUITests/$TEST")\n          done\n          echo "Wiederholung genau einmal (Issue #173): ${RETRY[*]}"\n          run_ui_tests test-without-building UITestRetry.xcresult "${RETRY[@]}"\n\n      - name: Test summary (incl. retries)\n        if: always() && env.RUN_MACOS != \'false\'\n        run: |\n          # Issue #173: xcresulttool-Zusammenfassung in die Lauf-Zusammenfassung, damit Tests, die\n          # erst in der Wiederholung grün wurden, nicht unbemerkt bleiben. Nie fehlschlagen lassen.\n          {\n            echo "### UI-Tests Hälfte ${{ matrix.half }}: xcresult-Zusammenfassung (erster Lauf)"\n            echo \'```json\'\n            xcrun xcresulttool get test-results summary --path UITestResults.xcresult --compact 2>/dev/null \\\n              || echo \'{"error": "xcresulttool summary nicht lesbar"}\'\n            echo \'```\'\n            if [ -d UITestRetry.xcresult ]; then\n              echo "### UI-Tests Hälfte ${{ matrix.half }}: Wiederholung nur der fehlgeschlagenen Tests"\n              echo \'```json\'\n              xcrun xcresulttool get test-results summary --path UITestRetry.xcresult --compact 2>/dev/null \\\n                || echo \'{"error": "xcresulttool summary nicht lesbar"}\'\n              echo \'```\'\n            fi\n          } >> "$GITHUB_STEP_SUMMARY"\n\n      - name: Upload xcresult on failure\n        if: failure() && env.RUN_MACOS != \'false\'\n        uses: actions/upload-artifact@v4\n        with:\n          name: UITestResults-${{ matrix.half }}.xcresult\n          path: |\n            UITestResults.xcresult\n            UITestRetry.xcresult\n          if-no-files-found: ignore\n          retention-days: 7\n\n  # Issue #99, Punkt 1 (Paket 4, PO 2026-10-21): Der Weg Fotos-App → Teilen → Restock läuft bei\n  # jedem PR, blockierend. Die Oberfläche der Erweiterung ist für XCUITest unerreichbar (eigener\n  # Prozess); das Urteil fällt scripts/run-share-extension-uitest.sh von außen: Nutzlast in der\n  # App-Gruppe, Positionen und Endsumme, keine neuen Absturzberichte. Das echte Bon-Bild bleibt\n  # außerhalb des Repos (Datenschutz); hier dient das erzeugte Lidl-Plus-Bild aus\n  # scripts/make-test-receipt-image.swift (gleiche Zeilen wie GeneratedReceipt in\n  # ReceiptTextRecognizerTests: 18 Positionen, Endsumme 68,69).\n  share-extension:\n    needs: changes\n    if: ${{ !cancelled() }}\n    runs-on: ${{ needs.changes.outputs.macos == \'false\' && \'ubuntu-latest\' || \'macos-26\' }}\n    env:\n      RUN_MACOS: ${{ needs.changes.outputs.macos }}\n    timeout-minutes: 45\n    steps:\n      - uses: actions/checkout@v4\n\n      # Issue #114: Ohne app-relevante Änderung läuft dieser Job auf Linux und endet nach diesem Schritt\n      # mit Erfolg (im Job test laufen danach noch die Python-Strukturtests).\n      - name: Pfadprüfung\n        run: |\n          if [ "$RUN_MACOS" = "false" ]; then\n            echo "Pfadprüfung (#114): nur Doku-/Ablauf-Änderungen, macOS-Schritte übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"\n          else\n            echo "Pfadprüfung (#114): app-relevante Änderung oder unbekannt, volle macOS-Prüfung."\n          fi\n\n      - name: Select latest available Xcode\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)\n          if [ -z "$LATEST" ]; then LATEST="/Applications/Xcode.app"; fi\n          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"\n\n      - name: Pick newest available iPhone simulator\n        if: env.RUN_MACOS != \'false\'\n        id: sim\n        run: |\n          DEVICES=$(xcrun simctl list -j devices available)\n          RUNTIME=$(echo "$DEVICES" | jq -r \'.devices | keys | map(select(test("iOS"))) | sort | last\')\n          UDID=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].udid\')\n          NAME=$(echo "$DEVICES" | jq -r --arg rt "$RUNTIME" \'.devices[$rt] | map(select(.isAvailable and (.name | test("^iPhone")))) | .[0].name\')\n          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then\n            echo "No available iPhone simulator found" >&2\n            exit 1\n          fi\n          echo "Using $NAME ($UDID) on runtime $RUNTIME"\n          echo "udid=$UDID" >> "$GITHUB_OUTPUT"\n\n      - name: Boot simulator\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          xcrun simctl boot ${{ steps.sim.outputs.udid }}\n          xcrun simctl bootstatus ${{ steps.sim.outputs.udid }} -b\n\n      - name: Grant app permissions\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant camera com.johannesemmrich.Restock\n          xcrun simctl privacy ${{ steps.sim.outputs.udid }} grant photos com.johannesemmrich.Restock\n\n      - name: Generate test receipt image\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          swift scripts/make-test-receipt-image.swift "$RUNNER_TEMP/testbon.png"\n          ls -la "$RUNNER_TEMP/testbon.png"\n\n      - name: Photos → Share → Restock\n        if: env.RUN_MACOS != \'false\'\n        run: |\n          set -o pipefail\n          TEST_IMAGE="$RUNNER_TEMP/testbon.png" \\\n          MIN_POSITIONS=18 \\\n          EXPECT_TOTAL=68,69 \\\n          RESTOCK_XCODEBUILD_FLAGS="-skipMacroValidation CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES AD_HOC_CODE_SIGNING_ALLOWED=YES" \\\n          RESTOCK_SHARE_DIAG_DIR="$RUNNER_TEMP/share-diag" \\\n          bash scripts/run-share-extension-uitest.sh ${{ steps.sim.outputs.udid }} | tee share-extension.log\n\n      - name: Result block to job summary\n        if: always() && env.RUN_MACOS != \'false\'\n        run: |\n          {\n            echo "### Teilen-Erweiterung: Ergebnisblock"\n            echo \'```\'\n            sed -n \'/=== ERGEBNIS ===/,$p\' share-extension.log 2>/dev/null || echo "kein Ergebnisblock (Lauf vorzeitig beendet)"\n            echo \'```\'\n          } >> "$GITHUB_STEP_SUMMARY"\n\n      - name: Upload log and diagnostics on failure\n        if: failure() && env.RUN_MACOS != \'false\'\n        uses: actions/upload-artifact@v4\n        with:\n          name: share-extension-diagnose\n          path: |\n            share-extension.log\n            ${{ runner.temp }}/share-diag\n            ${{ runner.temp }}/testbon.png\n          if-no-files-found: ignore\n          retention-days: 7\n' : ci.yml
+
+======================================================================
+FAIL: test_pick_step_in_every_simulator_job (__main__.Workflows.test_pick_step_in_every_simulator_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 216, in test_pick_step_in_every_simulator_job
+    self.assertEqual([(s["run"], s["if"], s["id"]) for s in found],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     [("bash scripts/ci-pick-simulator.sh", GATE, "sim")], name)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('bash scripts/ci-pick-simulator.sh', "env.RUN_MACOS != 'false'", 'sim')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('bash scripts/ci-pick-simulator.sh', "env.RUN_MACOS != 'false'", 'sim')
+
+- []
++ [('bash scripts/ci-pick-simulator.sh', "env.RUN_MACOS != 'false'", 'sim')] : test
+
+======================================================================
+FAIL: test_select_step_in_every_macos_job (__main__.Workflows.test_select_step_in_every_macos_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_xcode_select.py", line 211, in test_select_step_in_every_macos_job
+    self.assertEqual([(s["run"], s["if"]) for s in found], [("bash scripts/ci-select-xcode.sh", GATE)], name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('bash scripts/ci-select-xcode.sh', "env.RUN_MACOS != 'false'")]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('bash scripts/ci-select-xcode.sh', "env.RUN_MACOS != 'false'")
+
+- []
++ [('bash scripts/ci-select-xcode.sh', "env.RUN_MACOS != 'false'")] : test
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.692s
+
+FAILED (failures=55)
+== ci_path_filter
+..................FF.
+======================================================================
+FAIL: test_macos_jobs_always_start_and_switch_runner (__main__.Workflow.test_macos_jobs_always_start_and_switch_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_path_filter.py", line 114, in test_macos_jobs_always_start_and_switch_runner
+    self.assertEqual(job["runs-on"], RUNNER, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}" != "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"
+- ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}
+?                                                                   ^^  ^  ^
++ ${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}
+?                                                                   ^  ^^  ^
+ : test
+
+======================================================================
+FAIL: test_python_structure_tests_run_every_time_and_include_this_test (__main__.Workflow.test_python_structure_tests_run_every_time_and_include_this_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_path_filter.py", line 134, in test_python_structure_tests_run_every_time_and_include_this_test
+    self.assertIn("scripts/" + t, step["run"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'scripts/test_ci_xcode_select.py' not found in 'python3 -I scripts/build-price-catalog.py --check\n# test_asc_crashes_workflow.py und die test_ci_*-Tests parsen YAML und brauchen PyYAML (fehlt auf\n# dem macOS-Runner). Seit #114 läuft der Schritt auch auf Linux: dort landet pip ohne Root im\n# Nutzerverzeichnis, das `python3 -I` nicht liest, daher zuerst das Systempaket.\nif ! python3 -I -c "import yaml" 2>/dev/null; then\n  if [ "$RUNNER_OS" = "Linux" ]; then\n    sudo apt-get update -q\n    sudo apt-get install -y -q python3-yaml\n  else\n    python3 -m pip install --quiet pyyaml || python3 -m pip install --quiet --break-system-packages pyyaml\n  fi\nfi\npython3 -I -c "import yaml"\nfor t in scripts/test_ci_path_filter.py \\\n         scripts/test_ci_release_build.py \\\n         scripts/test_ci_share_extension.py \\\n         scripts/test_ci_ui_retry.py \\\n         scripts/test_price_catalog_build.py \\\n         scripts/test_open_prices_medians.py \\\n         scripts/test_ui_tests_discard_community_prices.py \\\n         scripts/test_inmemory_containers_no_cloudkit.py \\\n         scripts/test_asc_texts.py \\\n         scripts/test_asc_scripts.py \\\n         scripts/test_asc_check.py \\\n         scripts/test_asc_crashes.py \\\n         scripts/test_asc_crashes_workflow.py \\\n         scripts/test_asc_offer_codes.py \\\n         scripts/test_claude_folder_targets.py \\\n         scripts/test_header_image.py \\\n         scripts/test_claude_contract.py \\\n         scripts/test_keine_schluessel_im_repo.py \\\n         scripts/test_check_chatgpt_lauf.py \\\n         scripts/test_testflight_workflow.py; do\n  echo "== $t"; python3 -I "$t" || exit 1\ndone\n'
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.182s
+
+FAILED (failures=2)
+== ci_release_build
+..F.E
+======================================================================
+ERROR: test_xcode_step_matches_the_other_jobs (__main__.ReleaseBuildJob.test_xcode_step_matches_the_other_jobs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_release_build.py", line 35, in test_xcode_step_matches_the_other_jobs
+    self.assertEqual(pick("release-build"), pick("test"))
+                     ~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_release_build.py", line 34, in <lambda>
+    pick = lambda j: next(s for s in self.jobs[j]["steps"] if s.get("name") == "Select Xcode")["run"]
+                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+FAIL: test_runs_in_parallel_with_the_other_jobs (__main__.ReleaseBuildJob.test_runs_in_parallel_with_the_other_jobs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_release_build.py", line 31, in test_runs_in_parallel_with_the_other_jobs
+    self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]), (MACOS_RUNNER, 30))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ("${{[18 chars]puts.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}", 30) != ("${{[18 chars]puts.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}", 30)
+
+First differing element 0:
+"${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}"
+"${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"
+
+- ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' "
+?                                                                     ^^  ^  ^
+
++ ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' "
+?                                                                     ^  ^^  ^
+
+   '}}',
+   30)
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.025s
+
+FAILED (failures=1, errors=1)
+== ci_share_extension
+....F.E
+======================================================================
+ERROR: test_setup_steps_match_the_ui_test_job (__main__.ShareExtensionJob.test_setup_steps_match_the_ui_test_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_share_extension.py", line 41, in test_setup_steps_match_the_ui_test_job
+    self.assertEqual(self.steps[name]["run"], ui[name]["run"], name)
+                     ~~~~~~~~~~^^^^^^
+KeyError: 'Select Xcode'
+
+======================================================================
+FAIL: test_is_a_blocking_parallel_job (__main__.ShareExtensionJob.test_is_a_blocking_parallel_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_ci_share_extension.py", line 35, in test_is_a_blocking_parallel_job
+    self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}", 45))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ("${{[18 chars]puts.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}", 45) != ("${{[18 chars]puts.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}", 45)
+
+First differing element 0:
+"${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}"
+"${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"
+
+- ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' "
+?                                                                     ^^  ^  ^
+
++ ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' "
+?                                                                     ^  ^^  ^
+
+   '}}',
+   45)
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.025s
+
+FAILED (failures=1, errors=1)
+== testflight_workflow
+test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
+test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... ok
+test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
+test_claude_md_rule (__main__.ClaudeBuild.test_claude_md_rule) ... ok
+test_no_input_no_env_no_set_step (__main__.ClaudeBuild.test_no_input_no_env_no_set_step) ... ok
+test_source_switch_on (__main__.ClaudeBuild.test_source_switch_on) ... ok
+test_t13_requires_on (__main__.ClaudeBuild.test_t13_requires_on) ... ok
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_position_and_call (__main__.SdkArchiveStep.test_position_and_call) ... FAIL
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... FAIL
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... ok
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... FAIL
+
+======================================================================
+FAIL: test_position_and_call (__main__.SdkArchiveStep.test_position_and_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_testflight_workflow.py", line 191, in test_position_and_call
+    self.assertIsNotNone(s, f"Schritt „{SDK_STEP}“ fehlt")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Schritt „Check SDK in archive“ fehlt
+
+======================================================================
+FAIL: test_protection (__main__.Workflow.test_protection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_testflight_workflow.py", line 33, in test_protection
+    self.assertEqual((j["timeout-minutes"], j["runs-on"]), (30, "xcode-27"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (30, 'macos-26') != (30, 'xcode-27')
+
+First differing element 1:
+'macos-26'
+'xcode-27'
+
+- (30, 'macos-26')
+?       ^^  ^  ^
+
++ (30, 'xcode-27')
+?       ^  ^^  ^
+
+
+======================================================================
+FAIL: test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_testflight_workflow.py", line 57, in test_xcode_like_ci
+    self.assertEqual(len(sel(self.wf)), 1, "Schritt „Select Xcode“ fehlt in testflight.yml")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : Schritt „Select Xcode“ fehlt in testflight.yml
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.152s
+
+FAILED (failures=3)
+Executed 18 tests, with 3 failures
+== cloudkit_schema_workflow
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.019s
+
+OK
