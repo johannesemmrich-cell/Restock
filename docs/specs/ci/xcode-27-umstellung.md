@@ -55,6 +55,8 @@ von `main`.
 | `scripts/check_archive_sdk.py` | CREATE | prüft SDK und Mindestversion in App und Erweiterungen eines `.xcarchive` |
 | `scripts/test_ci_xcode_select.py` | CREATE | führt die drei Skripte gegen nachgebaute Ordner, Gerätelisten und Archive aus (auch auf Linux) |
 | `scripts/test_ci_path_filter.py`, `test_ci_release_build.py`, `test_ci_share_extension.py`, `test_testflight_workflow.py` | MODIFY | Läufer `xcode-27`, neue Schrittnamen, Erwartung „kein `macos-26`“, Schritt „Check SDK in archive“, Pfadprüfung der neuen Skripte |
+| `scripts/make-test-receipt-image.swift` | MODIFY | Selbstprüfung warnt, wenn die Texterkennung des Macs fehlt |
+| `scripts/test_claude_folder_targets.py` | MODIFY | einmaliger Wächter gegen Änderungen an `testflight.yml` (#295) entfällt |
 | `scripts/test_cloudkit_schema_workflow.py` | MODIFY | `test_xcode_like_ci` vergleicht nur noch die beiden eigenen Schritte untereinander |
 | `docs/testflight-setup.md`, `docs/specs/ci/testflight-upload-workflow.md`, `docs/context/projektwissen.md`, `CLAUDE.md` | MODIFY | Doku (AC-4, AC-9 und Beschreibung der Upload-Spec; ein Absatz; eine Zeile) |
 
@@ -71,8 +73,20 @@ Kein Swift-Code, kein `project.pbxproj`, kein `project.yml`, keine Berechtigung 
 
 `runs-on` der vier macOS-Jobs in `ci.yml` (`test`, `release-build`, `ui-test`, `share-extension`) lautet
 `${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}`; die Linux-Hülle der Pfadprüfung (#114) bleibt.
-Timeouts unverändert: 30 / 30 / 60 / 45. `testflight.yml`: `runs-on: xcode-27`, Timeout 30. Jeder neue Schritt in `ci.yml`
+Timeouts: 30 / 30 / 90 / 45 (UI-Teile von 60 auf 90, siehe „UI-Laufzeit“). `testflight.yml`: `runs-on: xcode-27`, Timeout 30. Jeder neue Schritt in `ci.yml`
 behält das Tor `if: env.RUN_MACOS != 'false'` (Strukturtest #114).
+
+### UI-Laufzeit
+
+Der Rechner `xcode-27` ist langsamer als `macos-26` (Lauf 50005417153: Teil D 2509 s Testzeit statt 1957 s; A und B am 60-min-Limit
+abgebrochen, hochgerechnet 74 und 70 min). Das Limit der fünf UI-Teile steigt auf 90 min, die Aufteilung A–E bleibt. Das löst die
+frühere Ablehnung in `ui-test-job-in-zwei-haelften.md` (Variante a) ab, die für `macos-26` galt.
+
+### Bon-Bild für den Teilen-Lauf (`scripts/make-test-receipt-image.swift`)
+
+Auf dem Rechner bricht `VNRecognizeTextRequest` des Macs mit `nilError` ab; im Simulator arbeitet die Texterkennung. Wirft die
+Selbstprüfung, gibt das Skript `::warning::` aus und endet mit Exit 0. Ein gelesenes, aber unlesbares Bild bleibt Exit 1.
+Positionen und Endsumme prüft weiter `scripts/run-share-extension-uitest.sh`.
 
 ### Xcode-Wahl (`scripts/ci-select-xcode.sh`)
 
@@ -129,6 +143,7 @@ ist überspringbar wie die übrigen `test_*.py`.
 | **Fest 27.2 über Skripte (gewählt)** | reproduzierbar, eine Stelle je Auswahl, testbar | nimmt GitHub 27.2 aus dem Image, wird die CI rot und die Version muss nachgezogen werden |
 | Neueste Version im Ordner (wie heute) | keine Pflege | trifft Beta/RC; neue Version kann Tests ohne Anlass brechen |
 | 27.1 (Standard des Images) | längste Haltbarkeit im Image | iOS 27.1 nur mit iPhone Duo, Tests müssten auf iOS 27.0 laufen |
+| Sieben UI-Teile statt Limit 90 | Abstand zu 60 min | je Teil rund 15 min Vorlauf bei fünf gleichzeitigen macOS-Jobs, Gesamtlauf länger; C und D sind je eine Klasse |
 | Nur `testflight.yml` umstellen | kleinster Eingriff | Prüfung und Auslieferung mit verschiedenen Versionen; widerspricht dem Akzeptanzkriterium des Issues |
 
 ## Test Plan
@@ -165,10 +180,11 @@ Reihenfolge: Tests rot, dann Skripte und Abläufe, Strukturtests grün, dann Aus
 | `test_cloudkit_schema_workflow.py` (lokal) | AC-19 |
 | `git diff --stat` gegen `main` | AC-20 |
 | Doku-Lesung | AC-21 |
+| `test_ci_share_extension.py`, Gegenproben lokal | AC-22 |
 
 ## Acceptance Criteria
 
-- **AC-1:** GIVEN `ci.yml` WHEN die Läufer der Jobs `test`, `release-build`, `ui-test`, `share-extension` gelesen werden THEN jeder lautet `needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27'`, der Job `changes` bleibt `ubuntu-latest`, und die Timeouts bleiben 30, 30, 60, 45.
+- **AC-1:** GIVEN `ci.yml` WHEN die Läufer der Jobs `test`, `release-build`, `ui-test`, `share-extension` gelesen werden THEN jeder lautet `needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27'`, der Job `changes` bleibt `ubuntu-latest`, und die Timeouts sind 30, 30, 90, 45.
 - **AC-2:** GIVEN `testflight.yml` WHEN gelesen THEN `runs-on` ist `xcode-27` bei `timeout-minutes: 30`, und weder `ci.yml` noch `testflight.yml` enthalten den Text `macos-26`.
 - **AC-3:** GIVEN `ci.yml` und `testflight.yml` WHEN die Xcode-Schritte gelesen werden THEN alle fünf Jobs haben einen Schritt „Select Xcode“, der `scripts/ci-select-xcode.sh` aufruft, zeichengleich im Text; in `ci.yml` mit dem Tor `env.RUN_MACOS != 'false'`; keine Auswahl „neueste“ (`sort -V | tail`) und kein Rückfall `Xcode.app` bleibt.
 - **AC-4:** GIVEN nachgebaute Ordner mit mehreren 27.2-Fassungen WHEN `ci-select-xcode.sh` läuft THEN schreibt es genau eine Zeile `DEVELOPER_DIR=<Ordner>/Contents/Developer` mit der numerisch höchsten Fassung (`Xcode_27.2.10.app` vor `Xcode_27.2.9.app`, beide vor `Xcode_27.2.app`) nach `$GITHUB_ENV`.
@@ -189,13 +205,14 @@ Reihenfolge: Tests rot, dann Skripte und Abläufe, Strukturtests grün, dann Aus
 - **AC-19:** GIVEN `cloudkit-schema.yml`, `asc-crashes.yml`, `asc-offer-codes.yml` WHEN gelesen THEN sie laufen weiter auf `macos-26`, und `test_cloudkit_schema_workflow.py::test_xcode_like_ci` verlangt nur noch, dass die beiden eigenen Xcode-Schritte zeichengleich sind.
 - **AC-20:** GIVEN der Zweig WHEN `git diff --stat` gegen `main` gelesen wird THEN er enthält keine Datei unter `SmartCart/`, `SmartCartWidgets/`, `RestockShareExtension/`, `RestockTests/`, `RestockUITests/` und weder `project.pbxproj` noch `project.yml`, außer ein roter UI-Test auf iOS 27.2 erzwingt eine Testanpassung (dann einzeln begründet im PR).
 - **AC-21:** GIVEN `docs/testflight-setup.md`, `docs/specs/ci/testflight-upload-workflow.md` (AC-4, AC-9, Beschreibung), `docs/context/projektwissen.md` und `CLAUDE.md` WHEN gelesen THEN sie nennen Runner `xcode-27`, feste Xcode-Version 27.2 und iPhone 17 / iOS 27.2, die Orte der Version und das Nachziehen; `CLAUDE.md` enthält dazu genau eine Zeile.
+- **AC-22:** GIVEN `scripts/make-test-receipt-image.swift` WHEN die Texterkennung des Macs einen Fehler wirft THEN gibt das Skript `::warning::` aus und endet mit Exit 0, das Bild ist geschrieben; WHEN sie das Bild liest, aber Kopfzeile oder mindestens 6 der ersten 8 Artikelnamen fehlen, THEN Exit 1.
 
 ## Nachweis nach dem Push
 
 Diese Punkte lassen sich erst am PR beziehungsweise nach dem Zusammenführen belegen und sind keine Vorbedingung für den Push.
 
 - **N-1:** GIVEN der PR WHEN die CI mit allen Jobs läuft THEN `changes`, `test`, `release-build`, `ui-test` A bis E und `share-extension` sind grün; die Zahl der gelaufenen Tests steht aus dem Lauf (nicht geschätzt) im PR; kein Job ist übersprungen oder abgebrochen.
-- **N-2:** GIVEN die Laufzeiten dieses Laufs WHEN sie gegen den Vergleichslauf 49807985151 (`main`, 2026-12-16, `macos-26`: `test` 19, `release-build` 7, `share-extension` 18, A 55, B 51, C 50, D 46, E 29 Minuten) gestellt werden THEN jede Hälfte liegt unter ihrem Limit (UI 60, `test` 30, `share-extension` 45); die gemessenen Werte stehen im PR, Abweichungen nach oben sind benannt.
+- **N-2:** GIVEN die Laufzeiten dieses Laufs WHEN sie gegen den Vergleichslauf 49807985151 (`main`, 2026-12-16, `macos-26`: `test` 19, `release-build` 7, `share-extension` 18, A 55, B 51, C 50, D 46, E 29 Minuten) gestellt werden THEN jede Hälfte liegt unter ihrem Limit (UI 90, `test` 30, `share-extension` 45); die gemessenen Werte stehen im PR, Abweichungen nach oben sind benannt.
 - **N-3:** GIVEN der PR grün ist und `main` keinen lesbaren Branch-Schutz hat WHEN zusammengeführt wird THEN erst nach Prüfung aller Jobs durch die Hauptsitzung.
 - **N-4:** GIVEN die Zusammenführung WHEN `testflight.yml` als `dry_run` von `main` läuft THEN der Lauf ist grün, die Tabelle „Check SDK in archive“ zeigt SDK ≥ 27 und Mindestversion 18.0 für App, Widget und Teilen-Erweiterung; es gibt keinen Upload und nichts in App Store Connect (Version 1.3 in Prüfung).
 
@@ -205,7 +222,7 @@ Diese Punkte lassen sich erst am PR beziehungsweise nach dem Zusammenführen bel
 - **Testabdeckung:** Die CI testet danach nicht mehr auf iOS 26.5 und, wie bisher, nirgends auf iOS 18; die Mindestversion iOS 18 ist nur über `IPHONEOS_DEPLOYMENT_TARGET` und `MinimumOSVersion` belegt, nicht durch einen Lauf.
 - **Image-Pflege:** Nimmt GitHub Xcode 27.2 aus dem Image `xcode-27`, wird die CI absichtlich rot (Exit 1 mit Liste der vorhandenen Ordner); die Version wird dann bewusst nachgezogen (zwei Skripte, Tests, `CLAUDE.md`).
 - **Lokal gegen CI:** Lokal läuft Xcode 27.3, das Image hat 27.2; ein grüner lokaler Lauf ersetzt den CI-Lauf nicht. `ci-select-xcode.sh` ist lokal nur gegen nachgebaute Ordner prüfbar.
-- **Laufzeit:** UI-Teil A lag im Vergleichslauf bei 55 von 60 Minuten; auf dem neuen Rechner ist die Zeit ungemessen (siehe N-2).
+- **Laufzeit:** Der neue Rechner ist langsamer; ein hängender UI-Teil blockiert jetzt bis zu 90 Minuten. Gemessene Werte siehe N-2.
 - **UI-Tests auf iOS 27.2:** Die Suite lief in der CI noch nie auf iOS 27.2 und dem neuen Rechner (Beschriftungen unterscheiden sich stellenweise, etwa in `StoreStationsUITests`, `PaywallUITests`). Brechen UI-Tests, kommen Testanpassungen dazu; ein echter App-Fehler geht als Produktfrage an den Leitstand und wird nicht in dieser Umstellung behoben.
 - **Rechnermangel:** Die letzten roten Läufe auf `main` (2026-12-16) bestehen nur aus abgebrochenen Jobs; ein roter Lauf ist nicht automatisch ein Fehler dieser Umstellung.
 - **Nicht umgestellt:** `cloudkit-schema.yml`, `asc-crashes.yml`, `asc-offer-codes.yml` bleiben auf `macos-26`; sie bauen keine App.
@@ -217,9 +234,10 @@ Diese Punkte lassen sich erst am PR beziehungsweise nach dem Zusammenführen bel
 
 ## Definition of Done
 
-- Alle ACs 1 bis 21 belegt (Strukturtests grün, Auswahl-Skripte lokal geprüft), keine Platzhalter, kein App-Code geändert.
+- Alle ACs 1 bis 22 belegt (Strukturtests grün, Auswahl-Skripte lokal geprüft), keine Platzhalter, kein App-Code geändert.
 - Nach dem Push: N-1 bis N-4 erledigt; kein Upload ohne Wort des PO.
 
 ## Changelog
 
 - 2026-12-17: Initial spec created (Issue #358, PO-Entscheidung „jetzt umsetzen“)
+- 2026-12-17: Nach dem ersten CI-Lauf (50005417153): UI-Limit 90 min, Selbstprüfung des Bon-Bildes, AC-1, AC-22, N-2
