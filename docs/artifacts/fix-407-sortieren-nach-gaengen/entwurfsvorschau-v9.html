@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>#407 Artikel in einen Gang holen – Entwurf v9</title>
+<meta name="claude:search" content="Entwurfsvorschau für eine Einkaufslisten-App: Telefon-Ansichten nebeneinander zeigen den heutigen Stand, einen Entwurf zum gezielten Einsortieren von Artikeln in einen Gang per Haken und eine verworfene automatische Alternative. Mockup in hell und dunkel.">
+<meta name="viewport" content="width=device-width">
 <style>
   :root { --canvas:#f5f2e9; --surface:#fdfbf4; --ink:#201d16; --muted:#8a8577; --accent:#666f38; --line:rgba(32,29,22,.12); --hint:#9aa06a; --warn:#e8892b; --page:#e8e6e0; --pageink:#201d16; }
   body.dark { --canvas:#141310; --surface:#1d1c16; --ink:#ebe7da; --muted:#8f8a7c; --accent:#a7ae6b; --line:rgba(235,231,218,.14); --hint:#7f8550; --page:#2a2924; --pageink:#ebe7da; }
@@ -127,6 +129,6 @@
   </div>
 
 </div>
-<script>if (location.hash === '#dunkel') document.body.classList.add('dark');</script>
+<script>if (location.hash === '#dunkel' || document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches)) document.body.classList.add('dark');</script>
 </body>
 </html>
