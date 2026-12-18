@@ -44,3 +44,15 @@ In der Gang-Einrichtung eines Ladens (Detailansicht eines Gangs) lässt sich ein
 
 - `docs/specs/views/station-templates-keywords.md` (Stichwort-Abschnitt, 2b-1), `docs/specs/views/station-setup.md`.
 - Abgrenzung: Umbenennen von Stichwörtern ist Restgrenze in #252.
+
+## Analysis
+
+- **Art:** Bugfix (Auffindbarkeit). Bug-Intake bestätigt: Logik und Wischen funktionieren, kein Gesten-Konflikt, kein `editMode` in der Detailansicht. Einzige Ursache: kein sichtbares Bedienelement.
+- **Entwurfsvorschau:** `docs/artifacts/fix-406-stichwort-entfernen/entwurf.html`, gerendert `entwurf-hell.png`/`entwurf-dunkel.png`, ins Issue gestellt (Kommentar 2026-12-18).
+- **Varianten:**
+  - A (Empfehlung): `xmark.circle.fill` rechts je Zeile, `.symbolRenderingMode(.hierarchical)`, `Color.textSecondary`, `.buttonStyle(.borderless)`, Accessibility-ID `stationSetup.keyword.remove.<wort>`, Label „<Wort> entfernen“ (neuer Schlüssel de/en). Ruft dasselbe `remove(_:)`. ~15 Zeilen.
+  - B: „Bearbeiten/Fertig“ im Abschnittskopf, lokaler `editMode` nur für die Stichwort-Section, `.onDelete`. ~30 Zeilen, Risiko Kollision mit Namensfeld/Häkchen.
+  - C: Hinweiszeile, Nulllinie.
+- **Umfang A:** `StationSetupView.swift`, `de.lproj`/`en.lproj` Localizable.strings, UI-Test in `StationSetupExtrasUITests.swift` (neuer Weg rot→grün, Wischtest bleibt). Kein Modell, keine Logik, kein CloudKit.
+- **Risiko:** niedrig. Versehentliches Antippen bei A: Stichwort sofort neu hinzufügbar; Artikel ordnen sich beim Wiederhinzufügen wieder zu (X3 belegt).
+- **Offen:** PO-Wahl der Variante.
