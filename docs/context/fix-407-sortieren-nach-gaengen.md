@@ -33,3 +33,36 @@ Eine Umbenennung nur in Läden mit Gängen betrifft `StoreStationsUITests` und `
 ## Risiken
 - Textänderung bricht UI-Tests, die auf deutschen Text schauen.
 - Vokabular: Menüeintrag heißt „Kategorien einrichten“, die Elemente heißen „Gänge“.
+
+## Analysis
+
+**Reproduktion (2026-12-18, Simulator Restock-Validate-272, iOS 27.2):** Wegwerf-UI-Test mit
+`-seedStationStoreForUITests`, ··· → Sortieren: drei Einträge „Einkaufsweg“, „Kategorie“, „Hinzugefügt“
+(`docs/artifacts/fix-407-sortieren-nach-gaengen/heute/3-sortieren.png`). „Kategorie“ zeigt Abschnitte je
+Gang (`4-kategorie.png`), „Einkaufsweg“ Gang-Untertitel (`1-liste-einkaufsweg.png`).
+
+**Root Cause:** Beschriftung, nicht Logik. `StoreSortMode.label` (`ShoppingRoute.swift:19-25`) ist
+ladenunabhängig; der Picker (`StoreDetailView.swift:562-566`) nennt die Gänge nie. Zusätzlich wirken Gänge
+im voreingestellten Modus „Einkaufsweg“ nur als Untertitel und in „Hinzugefügt“ gar nicht; nach dem
+Einrichten ändert sich die Liste darum kaum sichtbar.
+
+**PO-Entscheidung (2026-12-18, Variante B, Issue-Kommentar 7834091355):**
+1. In Läden mit Gängen heißt `.category` im Menü „Gänge“ / „Sortieren: Gänge“ (en „Aisles“).
+2. Übergang „keine Gänge → Gänge“ über die eigene Einrichtung stellt `sortMode` auf `.category`, aus jedem
+   vorherigen Modus. Abgleich geteilter Läden (`adoptRemoteStationConfig`) stellt nichts um.
+
+**Ansatz:**
+- `StoreSortMode.label(hasStations:)` / `systemImage(hasStations:)`; neuer Schlüssel `store.sort.stations`.
+- `Store.applyStationConfig`: vorher `hasStations` merken, nach dem Schreiben bei Übergang `sortMode = .category`.
+  Alle lokalen Wege (Vorlage, Gang anlegen, Übernahme, `updateStationConfig`) laufen hier durch;
+  `adoptRemoteStationConfig` nicht.
+- `StoreDetailView`: Picker/Titel mit `store.hasStations`; `@State sortMode` folgt `store.stationConfigJSON`.
+- Dateien App-Code: `ShoppingRoute.swift`, `Store.swift`, `StoreDetailView.swift`, `Localizable.strings` de/en
+  (~30 Zeilen). Tests: `StoreStationsTests` (Unit), `StoreStationsUITests` (Text „Kategorie“ → „Gänge“ im
+  Stationsladen), `StationSetupExtrasUITests:61` prüfen.
+
+**Risiko:** niedrig. Kein neuer gespeicherter Wert. Seeds setzen `sortMode` nach `applyStationConfig`
+selbst (SmartCartApp.swift:462/472, 485/502).
+
+**Alternative und kippende Entscheidung:** C (eigener Modus `.stations`) würde den #234-Beschluss
+„Gänge = Modus Kategorie“ kippen; verworfen.
