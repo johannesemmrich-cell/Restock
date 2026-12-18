@@ -66,3 +66,12 @@ selbst (SmartCartApp.swift:462/472, 485/502).
 
 **Alternative und kippende Entscheidung:** C (eigener Modus `.stations`) würde den #234-Beschluss
 „Gänge = Modus Kategorie“ kippen; verworfen.
+
+## Schwachstellen-Runden (Leitstand-Auftrag 2026-12-18)
+
+PO-Beobachtung „Fischtheke erscheint nicht“ widerlegt die Analyse „nur Beschriftung“. Entscheidung B gilt als
+vorläufig, bis die Lösung nach frischer Gegenprüfung ohne neue Schwachstelle bleibt; dann Entwurfsvorschau und
+AskUserQuestion an den PO, Abschluss per `hc send t5c`. Runden als Issue-Kommentare in #407 (Runde 1: Nachstellung,
+Bilder `docs/artifacts/fix-407-sortieren-nach-gaengen/repro-fischtheke/`; Runde 2: v2 → v3; Runde 3: v3 → v4).
+Aktueller Vorschlag v4: `docs/context/fix-407-runde3-vorschlag-v4.md`. Die Spec `docs/specs/views/store-sort-stations-label.md`
+deckt nur K1 ab.
