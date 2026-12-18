@@ -56,3 +56,4 @@ In der Gang-Einrichtung eines Ladens (Detailansicht eines Gangs) lässt sich ein
 - **Umfang A:** `StationSetupView.swift`, `de.lproj`/`en.lproj` Localizable.strings, UI-Test in `StationSetupExtrasUITests.swift` (neuer Weg rot→grün, Wischtest bleibt). Kein Modell, keine Logik, kein CloudKit.
 - **Risiko:** niedrig. Versehentliches Antippen bei A: Stichwort sofort neu hinzufügbar; Artikel ordnen sich beim Wiederhinzufügen wieder zu (X3 belegt).
 - **Offen:** PO-Wahl der Variante.
+- **PO-Entscheidung 2026-12-18:** Variante C (nur Hinweistext). Text de „Zum Entfernen nach links wischen.“, en „Swipe left to remove.“; A und B verworfen (Issue-Kommentar).
