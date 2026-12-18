@@ -672,6 +672,15 @@ private struct StationKeywordSection: View {
             if let message { messageRow(message).id(Self.messageID) }
         } header: {
             Text(String(format: String(localized: "station.setup.detail.keywords"), station.keywords.count))
+        } footer: {
+            if !station.keywords.isEmpty {
+                Text(String(localized: "station.setup.keyword.removeHint"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("stationSetup.keyword.removeHint")
+            } else {
+                EmptyView()
+            }
         }
         .listRowBackground(Color.surface)
         // Bei offener Tastatur läge der Hinweis sonst unter dem sichtbaren Rand der Liste.

@@ -473,6 +473,7 @@
 "station.setup.keyword.placeholder" = "Add keyword";
 "station.setup.keyword.add" = "Add";
 "station.setup.keyword.delete" = "Delete";
+"station.setup.keyword.removeHint" = "Swipe left to remove.";
 "station.setup.keyword.notice" = "“%@” is also in “%@”. The aisle higher up in the list wins.";
 "station.setup.keyword.duplicate" = "“%@” is already here.";
 "station.setup.keyword.invalid" = "A keyword is a single word with at least 3 letters.";

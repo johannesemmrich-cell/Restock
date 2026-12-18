@@ -454,7 +454,20 @@ final class StationSetupExtrasUITests: XCTestCase {
         addKeyword("wurst", in: app)
         let notice = element("stationSetup.keyword.notice", app)
         XCTAssertTrue(notice.waitForExistence(timeout: UITestWait.defaultTimeout), "X4d: Vorbedingung Meldung fehlt")
-        XCTAssertTrue(reveal(removeHint(app), in: app), "X4d: Hinweis muss neben der Meldung stehen bleiben")
+        // Die Tastatur bleibt offen; die Fußzeile liegt dann unter dem Rand. Die Liste über der Tastatur
+        // ein Stück nach oben ziehen, bis sie zu sehen ist (Abschicken gäbe eine Ungültig-Meldung).
+        let window = app.windows.firstMatch
+        for _ in 0..<4 {
+            if removeHint(app).exists && removeHint(app).isHittable { break }
+            let keyboard = app.keyboards.firstMatch
+            var startY: CGFloat = 0.40
+            if keyboard.exists, window.frame.height > 0 {
+                startY = min(startY, keyboard.frame.minY / window.frame.height - 0.05)
+            }
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY - 0.20)))
+        }
+        XCTAssertTrue(removeHint(app).exists, "X4d: Hinweis muss neben der Meldung stehen bleiben")
         XCTAssertTrue(notice.exists, "X4d: Meldung muss neben dem Hinweis sichtbar bleiben")
         backToOverview(app)
         scrollToTop(app)
@@ -467,6 +480,7 @@ final class StationSetupExtrasUITests: XCTestCase {
         XCTAssertFalse(removeHint(app).exists, "X4b: Hinweis darf ohne Stichwörter nicht erscheinen")
 
         // X4c
+        scrollToTop(app)
         addKeyword("tomate", in: app)
         XCTAssertTrue(reveal(keywordRow("tomate", app), in: app), "X4c: Stichwort „tomate“ fehlt")
         XCTAssertTrue(reveal(removeHint(app), in: app), "X4c: Hinweis fehlt bei genau einem Stichwort")
