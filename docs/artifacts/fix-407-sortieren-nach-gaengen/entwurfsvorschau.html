@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>#407 Sortieren nach Gängen – Entwurf</title>
+<style>
+  :root { --canvas:#f5f2e9; --surface:#fdfbf4; --ink:#201d16; --muted:#8a8577; --accent:#666f38; --menu:rgba(253,251,244,.94); --line:rgba(32,29,22,.12); }
+  .dark { --canvas:#141310; --surface:#1d1c16; --ink:#ebe7da; --muted:#8f8a7c; --accent:#a7ae6b; --menu:rgba(40,38,31,.96); --line:rgba(235,231,218,.14); }
+  body { font-family:-apple-system,"SF Pro Text",system-ui,sans-serif; margin:24px; background:#e8e6e0; color:#201d16; }
+  h1 { font-size:22px; margin:0 0 4px; } p.lead { margin:0 0 20px; max-width:900px; line-height:1.45; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .col { width:330px; }
+  .col h2 { font-size:16px; margin:0 0 6px; } .col p { font-size:13px; line-height:1.4; margin:0 0 10px; min-height:74px; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:9px; background:#666f38; color:#fff; margin-left:6px; }
+  .tag.alt { background:#8a8577; }
+  img.shot { width:320px; border-radius:28px; box-shadow:0 4px 18px rgba(0,0,0,.18); }
+  .phone { width:320px; border-radius:28px; background:var(--canvas); color:var(--ink); padding:14px 14px 18px; box-sizing:border-box; box-shadow:0 4px 18px rgba(0,0,0,.18); margin-bottom:16px; position:relative; }
+  .bar { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:17px; margin-bottom:12px; }
+  .chip { background:var(--surface); border-radius:16px; padding:5px 12px; font-size:15px; letter-spacing:2px; }
+  .menu { background:var(--menu); border-radius:22px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:10px 0; margin:0 6px 12px; backdrop-filter:blur(20px); }
+  .mtitle { display:flex; align-items:center; gap:12px; padding:8px 18px 12px; font-weight:600; font-size:16px; border-bottom:1px solid var(--line); }
+  .mtitle .chev { margin-left:auto; color:var(--muted); }
+  .mi { display:flex; align-items:center; gap:12px; padding:9px 18px; font-size:16px; }
+  .mi .ck { width:14px; color:var(--ink); font-weight:700; } .mi .ic { width:22px; text-align:center; color:var(--ink); opacity:.85; }
+  .mi.new { background:rgba(102,111,56,.14); }
+  .sec { font-size:12px; font-weight:600; letter-spacing:.6px; color:var(--muted); margin:12px 4px 6px; }
+  .card { background:var(--surface); border-radius:16px; padding:10px 14px; font-size:16px; display:flex; flex-direction:column; }
+  .card small { color:var(--muted); font-size:12px; margin-top:2px; }
+  .toast { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px 12px; font-size:13px; margin:10px 0 0; }
+  .label { font-size:12px; color:#555; margin:0 0 6px; }
+</style>
+</head>
+<body>
+<h1>Issue #407 – „Nach Gängen sortieren“ fehlt im Menü</h1>
+<p class="lead">Heute gruppiert die Wahl „Kategorie“ in einem Laden mit Gängen bereits nach Gängen (ein Abschnitt je Gang, „Sonstiges“ zuletzt), und „Einkaufsweg“ läuft in Gang-Reihenfolge. Das Menü sagt das aber nicht: dort steht „Kategorie“. Der Entwurf benennt die Wahl in Läden mit Gängen um. Läden ohne Gänge bleiben genau wie heute.</p>
+
+<div class="row">
+  <div class="col">
+    <h2>Heute</h2>
+    <p>Laden mit Gängen, ··· → Sortieren. Drei Einträge, keiner nennt die Gänge. Aufgenommen im Simulator, 18.12.2026.</p>
+    <img class="shot" src="heute/3-sortieren.png" alt="Heute: Sortieren-Menü">
+  </div>
+
+  <div class="col">
+    <h2>Entwurf A <span class="tag">Empfehlung</span></h2>
+    <p>In Läden mit Gängen heißt „Kategorie“ jetzt „Gänge“, mit dem Symbol von „Kategorien einrichten“. Der Menütitel zeigt „Sortieren: Gänge“. Sonst ändert sich nichts.</p>
+    <div class="label">Hell</div>
+    <div class="phone">
+      <div class="bar"><span>‹ Stationsladen</span><span class="chip">👥 ··· +</span></div>
+      <div class="menu">
+        <div class="mtitle"><span>⇅</span><span>Sortieren:<br>Gänge</span><span class="chev">⌄</span></div>
+        <div class="mi"><span class="ck"></span><span class="ic">🚶</span>Einkaufsweg</div>
+        <div class="mi new"><span class="ck">✓</span><span class="ic">▤</span>Gänge</div>
+        <div class="mi"><span class="ck"></span><span class="ic">🕘</span>Hinzugefügt</div>
+      </div>
+      <div class="sec">🥦 OBST &amp; GEMÜSE</div><div class="card">Apfel</div>
+      <div class="sec">🧊 KÜHLTHEKE FERTIGES</div><div class="card">Salami</div>
+    </div>
+    <div class="label">Dunkel</div>
+    <div class="phone dark">
+      <div class="bar"><span>‹ Stationsladen</span><span class="chip">👥 ··· +</span></div>
+      <div class="menu">
+        <div class="mtitle"><span>⇅</span><span>Sortieren:<br>Gänge</span><span class="chev">⌄</span></div>
+        <div class="mi"><span class="ck"></span><span class="ic">🚶</span>Einkaufsweg</div>
+        <div class="mi new"><span class="ck">✓</span><span class="ic">▤</span>Gänge</div>
+        <div class="mi"><span class="ck"></span><span class="ic">🕘</span>Hinzugefügt</div>
+      </div>
+      <div class="sec">🥦 OBST &amp; GEMÜSE</div><div class="card">Apfel</div>
+      <div class="sec">🧊 KÜHLTHEKE FERTIGES</div><div class="card">Salami</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>Alternative B <span class="tag alt">Alternative</span></h2>
+    <p>Wie A, zusätzlich: Wer in einem Laden zum ersten Mal Gänge einrichtet (Vorlage oder erster Gang), dessen Liste stellt sich danach von selbst auf „Gänge“ um. Nachteil: ändert eine Einstellung, ohne zu fragen.</p>
+    <div class="label">Hell – nach „Fertig“ in „Kategorien einrichten“</div>
+    <div class="phone">
+      <div class="bar"><span>‹ Stationsladen</span><span class="chip">👥 ··· +</span></div>
+      <div class="sec">🥦 OBST &amp; GEMÜSE</div><div class="card">Apfel</div>
+      <div class="sec">🧊 KÜHLTHEKE FERTIGES</div><div class="card">Salami</div>
+      <div class="sec">🧀 KÄSE</div><div class="card">Gouda</div>
+      <div class="sec">SONSTIGES</div><div class="card">Batterien</div>
+    </div>
+    <div class="label">Dunkel</div>
+    <div class="phone dark">
+      <div class="bar"><span>‹ Stationsladen</span><span class="chip">👥 ··· +</span></div>
+      <div class="sec">🥦 OBST &amp; GEMÜSE</div><div class="card">Apfel</div>
+      <div class="sec">🧊 KÜHLTHEKE FERTIGES</div><div class="card">Salami</div>
+      <div class="sec">🧀 KÄSE</div><div class="card">Gouda</div>
+      <div class="sec">SONSTIGES</div><div class="card">Batterien</div>
+    </div>
+  </div>
+</div>
+<p class="lead" style="margin-top:20px">Verworfen: ein vierter Eintrag „Gänge“ neben „Kategorie“. In einem Laden mit Gängen würden beide dasselbe zeigen, und die Daten müssten umgestellt werden. Englisch: „Aisles“ statt „Category“.</p>
+</body>
+</html>
