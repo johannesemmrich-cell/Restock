@@ -423,6 +423,59 @@ final class StationSetupExtrasUITests: XCTestCase {
         assertDirectlyUnder("Gouda", header: "Käse", emoji: "🧀", in: app)
     }
 
+    // MARK: - X4: Hinweis zum Entfernen (Issue #406, `docs/specs/views/station-keyword-remove-hint.md`)
+
+    private func removeHint(_ app: XCUIApplication) -> XCUIElement {
+        element("stationSetup.keyword.removeHint", app)
+    }
+
+    private func emptyKeywordsRow(_ app: XCUIApplication) -> XCUIElement {
+        label("noch leer", app)
+    }
+
+    /// X4: GIVEN Seed (Lidl-Vorlage)
+    /// a) WHEN Gang „Käse“ (mit Stichwörtern) THEN Fußzeile „Zum Entfernen nach links wischen.“ (AC-1);
+    /// d) WHEN dort „wurst“ hinzugefügt und Meldung sichtbar THEN Fußzeile bleibt (AC-4);
+    /// b) WHEN Gang „Obst & Gemüse“ (ohne Stichwörter) THEN keine Fußzeile, „noch leer“ steht da (AC-2);
+    /// c) WHEN dort „tomate“ hinzugefügt THEN Fußzeile da; WHEN per Wischen gelöscht THEN Fußzeile weg,
+    ///    „noch leer“ wieder da (AC-3).
+    func testKeywordRemoveHintVisibility() {
+        let app = openedStore()
+        openSetup(app)
+
+        // X4a
+        openStation("Käse", in: app)
+        XCTAssertTrue(reveal(keywordRow("käse", app), in: app), "Vorbedingung: Stichwort „käse“ fehlt")
+        let hint = removeHint(app)
+        XCTAssertTrue(reveal(hint, in: app), "X4a: Hinweis zum Entfernen fehlt im Gang mit Stichwörtern")
+        XCTAssertEqual(hint.label, "Zum Entfernen nach links wischen.", "X4a: Text des Hinweises")
+
+        // X4d
+        addKeyword("wurst", in: app)
+        let notice = element("stationSetup.keyword.notice", app)
+        XCTAssertTrue(notice.waitForExistence(timeout: UITestWait.defaultTimeout), "X4d: Vorbedingung Meldung fehlt")
+        XCTAssertTrue(reveal(removeHint(app), in: app), "X4d: Hinweis muss neben der Meldung stehen bleiben")
+        XCTAssertTrue(notice.exists, "X4d: Meldung muss neben dem Hinweis sichtbar bleiben")
+        backToOverview(app)
+        scrollToTop(app)
+
+        // X4b
+        openStation("Obst & Gemüse", in: app)
+        XCTAssertTrue(reveal(emptyKeywordsRow(app), in: app), "X4b: „noch leer“ fehlt im Gang ohne Stichwörter")
+        revealHittable(keywordField(app), "Feld „Stichwort hinzufügen“", in: app)
+        scrollToBottom(app)
+        XCTAssertFalse(removeHint(app).exists, "X4b: Hinweis darf ohne Stichwörter nicht erscheinen")
+
+        // X4c
+        addKeyword("tomate", in: app)
+        XCTAssertTrue(reveal(keywordRow("tomate", app), in: app), "X4c: Stichwort „tomate“ fehlt")
+        XCTAssertTrue(reveal(removeHint(app), in: app), "X4c: Hinweis fehlt bei genau einem Stichwort")
+        swipeDeleteKeyword("tomate", in: app)
+        waitForGone(keywordRow("tomate", app), "X4c: „tomate“ steht nach dem Löschen noch da")
+        waitForGone(removeHint(app), "X4c: Hinweis bleibt nach dem Löschen des letzten Stichworts")
+        XCTAssertTrue(reveal(emptyKeywordsRow(app), in: app), "X4c: „noch leer“ erscheint nicht wieder")
+    }
+
     // MARK: - Durchgang 2b-2 (`docs/specs/views/station-picker-adoption.md`)
     //
     // Weitere Seeds (Aufräumer ebenfalls `-clearStationStoreForUITests`): `-seedLegacyCustomCategoriesForUITests`
