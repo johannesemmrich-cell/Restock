@@ -103,7 +103,7 @@ vierter Modus, keine Änderung der Gruppierungs- und Sortierlogik (`groupedRegul
 ### Automated Tests (TDD RED)
 
 Unit (`RestockTests/StoreStationsTests.swift`):
-- [ ] Test 1: GIVEN `StoreSortMode.category` WHEN `label(hasStations: true)` und `label(hasStations: false)` THEN „Gänge“ bzw. „Kategorie“; `.route` und `.added` sind in beiden Fällen gleich.
+- [ ] Test 1: GIVEN `StoreSortMode.category` WHEN `label(hasStations: true)` und `label(hasStations: false)` THEN „Gänge“ bzw. „Kategorie“; `.route` und `.added` sind in beiden Fällen gleich. Ebenso liefert `systemImage(hasStations: true)` für `.category` `square.stack.3d.up`, `systemImage(hasStations: false)` `square.grid.3x1.below.line.grid.1x2`.
 - [ ] Test 2: GIVEN Laden ohne Gänge im Modus `.route` WHEN `applyStationConfig` mit mindestens einem Gang THEN `sortMode == .category`.
 - [ ] Test 3: GIVEN Laden ohne Gänge im Modus `.added` WHEN `applyStationConfig` mit mindestens einem Gang THEN `sortMode == .category`.
 - [ ] Test 4: GIVEN Laden mit Gängen im Modus `.route` WHEN `applyStationConfig` erneut (andere Gänge) THEN `sortMode` bleibt `.route`.
