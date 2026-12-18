@@ -473,6 +473,7 @@
 "station.setup.keyword.placeholder" = "Stichwort hinzufügen";
 "station.setup.keyword.add" = "Hinzufügen";
 "station.setup.keyword.delete" = "Löschen";
+"station.setup.keyword.removeHint" = "Zum Entfernen nach links wischen.";
 "station.setup.keyword.notice" = "„%@“ steht auch in „%@“. Der Gang weiter oben in der Liste gewinnt.";
 "station.setup.keyword.duplicate" = "„%@“ steht hier schon.";
 "station.setup.keyword.invalid" = "Ein Stichwort ist ein einzelnes Wort mit mindestens 3 Buchstaben.";
