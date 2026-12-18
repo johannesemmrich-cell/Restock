@@ -72,6 +72,6 @@ selbst (SmartCartApp.swift:462/472, 485/502).
 PO-Beobachtung „Fischtheke erscheint nicht“ widerlegt die Analyse „nur Beschriftung“. Entscheidung B gilt als
 vorläufig, bis die Lösung nach frischer Gegenprüfung ohne neue Schwachstelle bleibt; dann Entwurfsvorschau und
 AskUserQuestion an den PO, Abschluss per `hc send t5c`. Runden als Issue-Kommentare in #407 (Runde 1: Nachstellung,
-Bilder `docs/artifacts/fix-407-sortieren-nach-gaengen/repro-fischtheke/`; Runde 2: v2 → v3; Runde 3: v3 → v4; Runde 4: v4 → v5; Runde 5: v5 → v6; Runde 6: v6 → v7, Vereinfachung).
-Aktueller Vorschlag v7: `docs/context/fix-407-runde6-vorschlag-v7.md` (frühere: `fix-407-runde5-vorschlag-v6.md`, `fix-407-runde4-vorschlag-v5.md`, `fix-407-runde3-vorschlag-v4.md`). Die Spec `docs/specs/views/store-sort-stations-label.md`
+Bilder `docs/artifacts/fix-407-sortieren-nach-gaengen/repro-fischtheke/`; Runde 2: v2 → v3; Runde 3: v3 → v4; Runde 4: v4 → v5; Runde 5: v5 → v6; Runde 6: v6 → v7, Vereinfachung; Runde 7: v7 → v8).
+Aktueller Vorschlag v8: `docs/context/fix-407-runde7-vorschlag-v8.md` (frühere: `fix-407-runde6-vorschlag-v7.md`, `fix-407-runde5-vorschlag-v6.md`, `fix-407-runde4-vorschlag-v5.md`, `fix-407-runde3-vorschlag-v4.md`). Die Spec `docs/specs/views/store-sort-stations-label.md`
 deckt nur K1 ab.
