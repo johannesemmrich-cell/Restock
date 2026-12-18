@@ -467,7 +467,9 @@ final class StationSetupExtrasUITests: XCTestCase {
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY - 0.20)))
         }
-        XCTAssertTrue(removeHint(app).exists, "X4d: Hinweis muss neben der Meldung stehen bleiben")
+        XCTAssertTrue(removeHint(app).isHittable, "X4d: Hinweis muss neben der Meldung stehen bleiben")
+        // Für die Meldung nur `exists`: Nach dem Ziehen meldet XCUITest sie als nicht antippbar (geprüft,
+        // Lauf schlug mit `isHittable` fehl); entscheidend ist, dass sie neben dem Hinweis nicht verschwindet.
         XCTAssertTrue(notice.exists, "X4d: Meldung muss neben dem Hinweis sichtbar bleiben")
         backToOverview(app)
         scrollToTop(app)
