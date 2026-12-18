@@ -33,11 +33,11 @@ class ShareExtensionJob(unittest.TestCase):
         self.assertEqual(self.job["needs"], "changes", "nur Pfadprüfung (#114), sonst parallel")
         self.assertNotIn("continue-on-error", self.job, "blockierend (PO 2026-10-21, Punkt 1)")
         self.assertEqual((self.job["runs-on"], self.job["timeout-minutes"]),
-                         ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}", 45))
+                         ("${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}", 45))
 
     def test_setup_steps_match_the_ui_test_job(self):
         ui = {s.get("name"): s for s in self.jobs["ui-test"]["steps"]}
-        for name in ("Select latest available Xcode", "Pick newest available iPhone simulator", "Boot simulator", "Grant app permissions"):
+        for name in ("Select Xcode", "Pick iPhone simulator", "Boot simulator", "Grant app permissions"):
             self.assertEqual(self.steps[name]["run"], ui[name]["run"], name)
 
     def test_runs_the_script_with_the_generated_image_and_signing_flags(self):
@@ -63,6 +63,16 @@ class GeneratedImageMatchesUnitTestTemplate(unittest.TestCase):
         s = IMAGE_SCRIPT.read_text()
         for needle in ("let width = 1206", "let height = 9000", "Menlo-Regular", "size: 40", "let gap: CGFloat = 66", "* 0.05", "* 0.93", "var y: CGFloat = 160"):
             self.assertIn(needle, s)
+
+    def test_missing_mac_text_recognition_warns_but_unreadable_image_fails(self):
+        """Issue #358: nilError der Mac-Texterkennung (GitHub-Rechner mit macOS 27) ist kein Befund über das Bild."""
+        after = IMAGE_SCRIPT.read_text().split(".perform([request])", 1)[1]
+        catch_block, rest = after.split("let texts =", 1)
+        self.assertIn("::warning::", catch_block)
+        self.assertIn("exit(0)", catch_block)
+        self.assertNotIn("exit(1)", catch_block)
+        self.assertIn("foundNames.count < 6", rest)
+        self.assertIn("exit(1)", rest)
 
 
 class ScriptIsCICapable(unittest.TestCase):

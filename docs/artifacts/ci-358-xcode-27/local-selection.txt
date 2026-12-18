@@ -1,0 +1,32 @@
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+xcode-select -p: /Applications/Xcode.app/Contents/Developer
+
+$ /bin/bash scripts/ci-pick-simulator.sh
+Using iPhone 17 (D553352F-E7E6-4A9A-B1F5-190001E01113) on runtime com.apple.CoreSimulator.SimRuntime.iOS-27-2
+EXIT 0
+Inhalt GITHUB_OUTPUT:
+udid=D553352F-E7E6-4A9A-B1F5-190001E01113
+
+Gegenprobe: alle Geräte in iOS-27-2-Laufzeiten laut xcrun simctl list -j devices available
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPhone 18 Pro | 736FBE04-5956-41C6-BBC2-5833CF1E2E14
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPhone 18 Pro Max | 711C957F-EA47-462D-A70F-2C0CAEDAD75C
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPhone 17 Pro | 9892DDA6-6C8E-4EF7-8C8E-59F2AB5BE34B
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | Restock-Validate-272 | 6728F5AB-712F-46E0-A1D1-2047A9771C8E
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | Walk94 | ACE83DC0-9E39-43D5-9657-5C1645D4BF21
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPhone 17e | 27D8A401-3C77-44B1-A6D3-C353BFCF87E9
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPhone 17 | D553352F-E7E6-4A9A-B1F5-190001E01113
+com.apple.CoreSimulator.SimRuntime.iOS-27-2 | iPad Pro 13-inch (M5) | 3EA5D870-2F85-4279-B7CC-FC9A5C208846
+
+$ /bin/bash scripts/ci-select-xcode.sh
+::error::Xcode 27.2 nicht gefunden in /Applications; vorhanden: Xcode.app
+EXIT 1
+Inhalt GITHUB_ENV (0 Byte):
+
+Vorhanden in /Applications:
+/Applications/Xcode.app
+
+Installierte Laufzeiten (xcrun simctl list runtimes):
+== Runtimes ==
+iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
+iOS 27.2 (27.2 - 24B8117) - com.apple.CoreSimulator.SimRuntime.iOS-27-2
+watchOS 27.2 (27.2 - 24S118) - com.apple.CoreSimulator.SimRuntime.watchOS-27-2

@@ -23,6 +23,14 @@ Lokaler Upload über Xcode (Organizer) oder `xcodebuild -exportArchive` wie bish
 
 Lokaler Weg und CI teilen den Zähler in App Store Connect. Vor jedem Upload die letzte Nummer dort prüfen; nie beide Wege gleichzeitig nutzen.
 
+## Xcode-Version der CI
+
+`ci.yml` und `testflight.yml` laufen auf dem Runner `xcode-27` und bauen fest mit Xcode 27.2; getestet wird auf iPhone 17 / iOS 27.2 (Issue #358, Spec `docs/specs/ci/xcode-27-umstellung.md`). App Store Connect verlangt ab April 2027 das iOS-27-SDK (ITMS-90725); die Mindestversion der App bleibt iOS 18.
+
+- **Auswahl:** `scripts/ci-select-xcode.sh` nimmt die höchste Fassung von `Xcode_27.2.app` oder `Xcode_27.2.<Zahl>.app`, `scripts/ci-pick-simulator.sh` das verfügbare Gerät „iPhone 17“ auf iOS 27.2. Fehlt eines davon auf dem Image, endet der Lauf rot und listet, was vorhanden ist; einen Rückfall auf eine andere Version gibt es nicht.
+- **Prüfung am Archiv in jedem Lauf:** Der Schritt „Check SDK in archive“ (`scripts/check_archive_sdk.py`) verlangt für App, Widget und Teilen-Erweiterung `DTSDKName` ab `iphoneos27` und `MinimumOSVersion` genau `18.0`. Er schreibt eine Tabelle in die Zusammenfassung des Laufs und wird bei einer Abweichung vor dem Export rot.
+- **Nachziehen:** Nimmt GitHub Xcode 27.2 aus dem Image, beide Auswahl-Skripte, die Strukturtests (`scripts/test_ci_xcode_select.py`), die Zeile in `CLAUDE.md` und diesen Abschnitt gemeinsam ändern; bei einem neuen Runner-Namen auch `runs-on` in beiden Abläufen und die Tests dazu.
+
 ## Claude-Bau
 
 Jeder TestFlight-Bau trägt die Claude-Verbindung (Issue #344, PO 2026-12-09, Spec `docs/specs/ci/testflight-claude-bau.md`). Der Ablauf hat dafür keine Eingabe und keinen Schalter.

@@ -94,7 +94,7 @@ Bon-Seed und den Bon-Auflösungs-Zähler weg, die T2 beim Speichern erzeugt).
 
 ## P4: Teilen-Erweiterung als blockierender CI-Job
 
-- `ci.yml`, Job `share-extension` (macos-26, 45 min, kein `needs`, blockierend): Checkout, Xcode-Wahl,
+- `ci.yml`, Job `share-extension` (seit #358 `xcode-27`, vorher `macos-26`; 45 min, kein `needs`, blockierend): Checkout, Xcode-Wahl,
   Simulator-Wahl, Boot und Rechte wie `ui-test`; dann `swift scripts/make-test-receipt-image.swift` erzeugt das
   Bon-Bild, danach `scripts/run-share-extension-uitest.sh <udid>` mit `TEST_IMAGE`, `MIN_POSITIONS=18`,
   `EXPECT_TOTAL=68,69` und `RESTOCK_XCODEBUILD_FLAGS` (Signatur wie die anderen Jobs). Der Ergebnisblock des

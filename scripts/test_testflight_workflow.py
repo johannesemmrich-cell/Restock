@@ -30,7 +30,7 @@ class Workflow(unittest.TestCase):
         for j in self.wf["jobs"].values():
             e = j["environment"]
             self.assertEqual(e.get("name") if isinstance(e, dict) else e, "testflight")
-            self.assertEqual((j["timeout-minutes"], j["runs-on"]), (30, "macos-26"))
+            self.assertEqual((j["timeout-minutes"], j["runs-on"]), (30, "xcode-27"))
         self.assertEqual(self.wf["permissions"], {"contents": "read"})
         self.assertIs(self.wf["concurrency"]["cancel-in-progress"], False)
 
@@ -52,10 +52,11 @@ class Workflow(unittest.TestCase):
                          and "rm" in s.get("run", "") and ".p8" in s["run"]])
 
     def test_xcode_like_ci(self):  # AC-9
-        sel = lambda w: [[l.strip() for l in s["run"].splitlines() if l.strip()] for s in steps(w)
-                         if s.get("name") == "Select latest available Xcode"][:1]
-        self.assertTrue(sel(self.wf))
-        self.assertEqual(sel(self.wf), sel(load(CI)))
+        # #358: ein Skript statt fünf Kopien, zeichengleich in allen fünf Jobs
+        sel = lambda w: [s["run"] for s in steps(w) if s.get("name") == "Select Xcode"]
+        self.assertEqual(len(sel(self.wf)), 1, "Schritt „Select Xcode“ fehlt in testflight.yml")
+        self.assertEqual(len(sel(load(CI))), 4, "Schritt „Select Xcode“ in allen vier macOS-Jobs")
+        self.assertEqual(set(sel(self.wf) + sel(load(CI))), {"bash scripts/ci-select-xcode.sh"})
         runs = " ".join(s.get("run", "") for s in steps(self.wf))
         self.assertTrue("xcodebuild -version" in runs and "-showsdks" in runs)
 
@@ -176,6 +177,27 @@ class ClaudeArchiveCheck(unittest.TestCase):
                 rc, out = self.run_check(info)
                 self.assertNotEqual(rc, 0, label)
                 self.assertIn("ABWEICHUNG", out, label)
+
+
+SDK_STEP = "Check SDK in archive"
+
+
+class SdkArchiveStep(unittest.TestCase):
+    """#358, Spec docs/specs/ci/xcode-27-umstellung.md, AC-14: SDK und Mindestversion am Archiv belegen."""
+
+    def test_position_and_call(self):
+        wf = load(WF)
+        s = step(wf, SDK_STEP)
+        self.assertIsNotNone(s, f"Schritt „{SDK_STEP}“ fehlt")
+        self.assertNotIn("if", s, "SDK-Prüfung muss in jedem Lauf laufen")
+        self.assertNotIn("continue-on-error", s)
+        self.assertEqual(s["run"].strip(), 'python3 -I scripts/check_archive_sdk.py "$RUNNER_TEMP/Restock.xcarchive"')
+        n = names(wf)
+        ex = next(x.get("name") for x in steps(wf) if "-exportArchive" in x.get("run", ""))
+        up = next(x.get("name") for x in steps(wf) if "upload-artifact" in x.get("uses", ""))
+        self.assertLess(n.index("Archive"), n.index(SDK_STEP))
+        for later in ("Check signing (dry run)", up, ex):
+            self.assertLess(n.index(SDK_STEP), n.index(later), later)
 
 
 class ExportOptions(unittest.TestCase):

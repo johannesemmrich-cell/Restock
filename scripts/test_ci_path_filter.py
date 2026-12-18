@@ -19,7 +19,8 @@ sys.path.insert(0, str(R / "scripts"))
 import ci_changed_paths as ccp  # noqa: E402
 
 MACOS_JOBS = ("test", "release-build", "ui-test", "share-extension")
-RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'macos-26' }}"
+RUNNER = "${{ needs.changes.outputs.macos == 'false' && 'ubuntu-latest' || 'xcode-27' }}"  # Issue #358
+TIMEOUTS = {"test": 30, "release-build": 30, "ui-test": 90, "share-extension": 45}
 GATE = "env.RUN_MACOS != 'false'"
 UNGATED = {"Regression-Testhinweis", "actions/checkout@v4", "Pfadprüfung", "Strukturtests (Python)"}
 
@@ -28,7 +29,7 @@ class Rule(unittest.TestCase):
     def test_doc_and_workflow_only_skips_macos(self):
         for paths in (["docs/specs/ci/x.md"], ["CLAUDE.md", "BACKLOG.md"], ["server/app.py"],
                       ["docs/vertrag/v1.md"], [".github/workflows/testflight.yml"], [".github/crash-recipient.asc"],
-                      ["scripts/test_asc_texts.py", "scripts/asc_check.py"], ["docs/testflight-setup.md"],
+                      ["scripts/test_asc_texts.py", "scripts/asc_check.py"], ["scripts/test_ci_xcode_select.py"], ["docs/testflight-setup.md"],
                       # #318 F004 Gegenprobe: .stringsdict ist keine .strings-Endung
                       ["docs/a.stringsdict"]):
             self.assertFalse(ccp.needs_macos(paths), paths)
@@ -37,7 +38,10 @@ class Rule(unittest.TestCase):
         for path in ("SmartCart/Views/HomeView.swift", "RestockTests/X.swift", "RestockUITests/Y.swift",
                      "Restock.xcodeproj/project.pbxproj", ".github/workflows/ci.yml", "docs/appstore/de.md",
                      "docs/cloudkit/private-schema-aktuell.ckdb", "data/price-catalog/catalog.json",
-                     "scripts/ci_failed_ui_tests.py", "scripts/run-share-extension-uitest.sh",
+                     "scripts/ci_failed_ui_tests.py",
+                     # #358: Auswahl- und Prüfskripte der macOS-Jobs und des TestFlight-Ablaufs
+                     "scripts/ci-select-xcode.sh", "scripts/ci-pick-simulator.sh", "scripts/check_archive_sdk.py",
+                     "scripts/run-share-extension-uitest.sh",
                      "scripts/make-test-receipt-image.swift", "scripts/ci_changed_paths.py", "project.yml",
                      "SmartCart/README.md", "RestockShareExtension/Info.plist", "Restock.storekit",
                      # #318: die App liest den Vertrag (ClaudeTranscriptTests); ähnlich klingende Pfade bleiben macOS.
@@ -108,6 +112,7 @@ class Workflow(unittest.TestCase):
             self.assertEqual(job["needs"], "changes", name)
             self.assertEqual(job["if"], "${{ !cancelled() }}", name)
             self.assertEqual(job["runs-on"], RUNNER, name)
+            self.assertEqual(job["timeout-minutes"], TIMEOUTS[name], name)
             self.assertEqual(job["env"]["RUN_MACOS"], "${{ needs.changes.outputs.macos }}", name)
 
     def test_every_macos_step_is_gated(self):
@@ -125,7 +130,7 @@ class Workflow(unittest.TestCase):
         step = next(s for s in self.jobs["test"]["steps"] if s.get("name") == "Strukturtests (Python)")
         self.assertNotIn("if", step)
         for t in ("test_ci_path_filter.py", "test_ci_release_build.py", "test_ci_share_extension.py",
-                  "test_ci_ui_retry.py"):
+                  "test_ci_ui_retry.py", "test_ci_xcode_select.py"):
             self.assertIn("scripts/" + t, step["run"])
         # Auf Linux liest `python3 -I` keine Nutzerinstallation von pip: PyYAML aus dem Systempaket.
         self.assertIn("sudo apt-get update -q\n", step["run"])

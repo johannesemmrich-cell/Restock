@@ -585,13 +585,6 @@ class ClaudeDeviceWakeStructureTests(unittest.TestCase):
                 found[name] = m.group(2) if m else None
         self.assertEqual(found, {"Debug": "sandbox", "Release": "production"}, "project.pbxproj: App-Ziel ohne RS_APS_ENVIRONMENT je Konfiguration")
 
-    # A8-T28 / AC-8: Auslieferungsablauf unberührt.
-    def test_a8_t28_testflight_workflow_unchanged(self):
-        if _git("rev-parse", "--verify", "origin/main") is None:
-            self.skipTest("origin/main nicht verfügbar")
-        done = subprocess.run(["git", "diff", "--quiet", "origin/main", "--", ".github/workflows/testflight.yml"], cwd=R)
-        self.assertEqual(done.returncode, 0, "testflight.yml weicht von origin/main ab")
-
 
 
 def _flat(path):

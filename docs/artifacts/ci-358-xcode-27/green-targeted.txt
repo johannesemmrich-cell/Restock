@@ -1,0 +1,182 @@
+Gezielte Strukturtests #358, 2026-12-17 10:11:52, Python 3.15.2
+== scripts/build-price-catalog.py --check
+OK — PriceCatalogEntries.swift entspricht catalog.json
+EXIT 0
+== scripts/test_ci_path_filter.py
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.161s
+
+OK
+EXIT 0
+== scripts/test_ci_release_build.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.025s
+
+OK
+EXIT 0
+== scripts/test_ci_share_extension.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.026s
+
+OK
+EXIT 0
+== scripts/test_ci_ui_retry.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.076s
+
+OK
+EXIT 0
+== scripts/test_ci_xcode_select.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 1.374s
+
+OK
+EXIT 0
+== scripts/test_price_catalog_build.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK
+EXIT 0
+== scripts/test_open_prices_medians.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+EXIT 0
+== scripts/test_ui_tests_discard_community_prices.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
+EXIT 0
+== scripts/test_inmemory_containers_no_cloudkit.py
+test_detector_sees_multiline_calls (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_multiline_calls) ... ok
+test_detector_sees_spelling_variants_and_ignores_false (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_spelling_variants_and_ignores_false) ... ok
+test_every_inmemory_container_in_tests_sets_cloudkit_none (__main__.InMemoryContainersDisableCloudKit.test_every_inmemory_container_in_tests_sets_cloudkit_none) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.005s
+
+OK
+EXIT 0
+== scripts/test_asc_texts.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.004s
+
+OK
+EXIT 0
+== scripts/test_asc_scripts.py
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 1.050s
+
+OK
+EXIT 0
+== scripts/test_asc_check.py
+.......................................................................
+----------------------------------------------------------------------
+Ran 71 tests in 0.084s
+
+OK
+EXIT 0
+== scripts/test_asc_crashes.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.272s
+
+OK
+EXIT 0
+== scripts/test_asc_crashes_workflow.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK
+EXIT 0
+== scripts/test_asc_offer_codes.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.013s
+
+OK
+EXIT 0
+== scripts/test_claude_folder_targets.py
+/Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_claude_folder_targets.py:485: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  """Inhalte aller `\( … )` in einem Aufruf (Klammern ausgeglichen, auch mehrzeilig)."""
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 0.158s
+
+OK
+EXIT 0
+== scripts/test_header_image.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+EXIT 0
+== scripts/test_claude_contract.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK
+EXIT 0
+== scripts/test_keine_schluessel_im_repo.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.644s
+
+OK
+EXIT 0
+== scripts/test_check_chatgpt_lauf.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.085s
+
+OK
+EXIT 0
+== scripts/test_testflight_workflow.py
+test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
+test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... ok
+test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
+test_claude_md_rule (__main__.ClaudeBuild.test_claude_md_rule) ... ok
+test_no_input_no_env_no_set_step (__main__.ClaudeBuild.test_no_input_no_env_no_set_step) ... ok
+test_source_switch_on (__main__.ClaudeBuild.test_source_switch_on) ... ok
+test_t13_requires_on (__main__.ClaudeBuild.test_t13_requires_on) ... ok
+test_plist (__main__.ExportOptions.test_plist) ... ok
+test_documentation (__main__.Repository.test_documentation) ... ok
+test_position_and_call (__main__.SdkArchiveStep.test_position_and_call) ... ok
+test_actions_and_secrets (__main__.Workflow.test_actions_and_secrets) ... ok
+test_archive_and_export (__main__.Workflow.test_archive_and_export) ... ok
+test_cleanup_always (__main__.Workflow.test_cleanup_always) ... ok
+test_protection (__main__.Workflow.test_protection) ... ok
+test_signing_check_shows_sign_in_with_apple (__main__.Workflow.test_signing_check_shows_sign_in_with_apple) ... ok
+test_trigger_and_inputs (__main__.Workflow.test_trigger_and_inputs) ... ok
+test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
+test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.180s
+
+OK
+Executed 18 tests, with 0 failures
+EXIT 0
+== scripts/test_cloudkit_schema_workflow.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.020s
+
+OK
+EXIT 0
