@@ -62,7 +62,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 ## CI
 
-- `.github/workflows/ci.yml`: Unit-Job, `release-build`, `share-extension` und die UI-Suite in fünf Teilen A–E mit je 60 min Limit. Die Klassenlisten `HEAVY_CLASSES` (A), `SOLO_CLASSES` (C), `EXTRA_CLASSES` (D) und `OWN_CLASSES` (E) stehen nur dort; neue Klassen landen automatisch in B, lange Klassen gleich in eine eigene Liste. Ein roter UI-Test wird genau einmal einzeln wiederholt; nie `-retry-tests-on-failure -test-iterations 2`.
+- `.github/workflows/ci.yml`: Unit-Job, `release-build`, `share-extension` und die UI-Suite in fünf Teilen A–E mit je 90 min Limit. Die Klassenlisten `HEAVY_CLASSES` (A), `SOLO_CLASSES` (C), `EXTRA_CLASSES` (D) und `OWN_CLASSES` (E) stehen nur dort; neue Klassen landen automatisch in B, lange Klassen gleich in eine eigene Liste. Ein roter UI-Test wird genau einmal einzeln wiederholt; nie `-retry-tests-on-failure -test-iterations 2`.
 - Pfadprüfung: Ohne app-relevante Änderung laufen die macOS-Jobs als Linux-Hülle. Neue Schritte in macOS-Jobs brauchen `if: env.RUN_MACOS != 'false'`; liest ein Swift-Test einen weiteren Doku-Pfad, gehört er in `KEEP_DOC_PREFIXES` (`scripts/ci_changed_paths.py`).
 - Der Dienst hat einen eigenen Ablauf `.github/workflows/server.yml`; `Server` nie als Pflicht-Check führen.
 - CI und TestFlight laufen auf dem Runner `xcode-27`, fest mit Xcode 27.2 und iPhone 17 / iOS 27.2; die Version steht in `scripts/ci-select-xcode.sh` und `scripts/ci-pick-simulator.sh`, zum Nachziehen beide Skripte, die Strukturtests und diese Zeile gemeinsam ändern (`docs/testflight-setup.md`).

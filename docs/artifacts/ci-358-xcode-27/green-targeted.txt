@@ -1,152 +1,153 @@
-== python3 -I scripts/build-price-catalog.py --check
+Gezielte Strukturtests #358, 2026-12-17 10:11:52, Python 3.15.2
+== scripts/build-price-catalog.py --check
 OK — PriceCatalogEntries.swift entspricht catalog.json
-EXIT 0 build-price-catalog.py --check
-== python3 -I scripts/test_ci_path_filter.py
+EXIT 0
+== scripts/test_ci_path_filter.py
 .....................
 ----------------------------------------------------------------------
-Ran 21 tests in 0.176s
+Ran 21 tests in 0.161s
 
 OK
-EXIT 0 scripts/test_ci_path_filter.py
-== python3 -I scripts/test_ci_release_build.py
+EXIT 0
+== scripts/test_ci_release_build.py
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.023s
+Ran 5 tests in 0.025s
 
 OK
-EXIT 0 scripts/test_ci_release_build.py
-== python3 -I scripts/test_ci_share_extension.py
-.......
-----------------------------------------------------------------------
-Ran 7 tests in 0.023s
-
-OK
-EXIT 0 scripts/test_ci_share_extension.py
-== python3 -I scripts/test_ci_ui_retry.py
+EXIT 0
+== scripts/test_ci_share_extension.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.070s
+Ran 8 tests in 0.026s
 
 OK
-EXIT 0 scripts/test_ci_ui_retry.py
-== python3 -I scripts/test_ci_xcode_select.py
+EXIT 0
+== scripts/test_ci_ui_retry.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.076s
+
+OK
+EXIT 0
+== scripts/test_ci_xcode_select.py
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 1.141s
+Ran 18 tests in 1.374s
 
 OK
-EXIT 0 scripts/test_ci_xcode_select.py
-== python3 -I scripts/test_price_catalog_build.py
+EXIT 0
+== scripts/test_price_catalog_build.py
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.007s
+Ran 7 tests in 0.008s
 
 OK
-EXIT 0 scripts/test_price_catalog_build.py
-== python3 -I scripts/test_open_prices_medians.py
+EXIT 0
+== scripts/test_open_prices_medians.py
 .....
 ----------------------------------------------------------------------
 Ran 5 tests in 0.002s
 
 OK
-EXIT 0 scripts/test_open_prices_medians.py
-== python3 -I scripts/test_ui_tests_discard_community_prices.py
+EXIT 0
+== scripts/test_ui_tests_discard_community_prices.py
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.002s
+Ran 5 tests in 0.004s
 
 OK
-EXIT 0 scripts/test_ui_tests_discard_community_prices.py
-== python3 -I scripts/test_inmemory_containers_no_cloudkit.py
+EXIT 0
+== scripts/test_inmemory_containers_no_cloudkit.py
 test_detector_sees_multiline_calls (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_multiline_calls) ... ok
 test_detector_sees_spelling_variants_and_ignores_false (__main__.InMemoryContainersDisableCloudKit.test_detector_sees_spelling_variants_and_ignores_false) ... ok
 test_every_inmemory_container_in_tests_sets_cloudkit_none (__main__.InMemoryContainersDisableCloudKit.test_every_inmemory_container_in_tests_sets_cloudkit_none) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.004s
+Ran 3 tests in 0.005s
 
 OK
-EXIT 0 scripts/test_inmemory_containers_no_cloudkit.py
-== python3 -I scripts/test_asc_texts.py
+EXIT 0
+== scripts/test_asc_texts.py
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 0.005s
+Ran 18 tests in 0.004s
 
 OK
-EXIT 0 scripts/test_asc_texts.py
-== python3 -I scripts/test_asc_scripts.py
+EXIT 0
+== scripts/test_asc_scripts.py
 ..............................
 ----------------------------------------------------------------------
-Ran 30 tests in 1.053s
+Ran 30 tests in 1.050s
 
 OK
-EXIT 0 scripts/test_asc_scripts.py
-== python3 -I scripts/test_asc_check.py
+EXIT 0
+== scripts/test_asc_check.py
 .......................................................................
 ----------------------------------------------------------------------
-Ran 71 tests in 0.077s
+Ran 71 tests in 0.084s
 
 OK
-EXIT 0 scripts/test_asc_check.py
-== python3 -I scripts/test_asc_crashes.py
+EXIT 0
+== scripts/test_asc_crashes.py
 ................
 ----------------------------------------------------------------------
-Ran 16 tests in 0.232s
+Ran 16 tests in 0.272s
 
 OK
-EXIT 0 scripts/test_asc_crashes.py
-== python3 -I scripts/test_asc_crashes_workflow.py
+EXIT 0
+== scripts/test_asc_crashes_workflow.py
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.007s
+Ran 7 tests in 0.008s
 
 OK
-EXIT 0 scripts/test_asc_crashes_workflow.py
-== python3 -I scripts/test_asc_offer_codes.py
+EXIT 0
+== scripts/test_asc_offer_codes.py
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 0.011s
+Ran 18 tests in 0.013s
 
 OK
-EXIT 0 scripts/test_asc_offer_codes.py
-== python3 -I scripts/test_claude_folder_targets.py
+EXIT 0
+== scripts/test_claude_folder_targets.py
 /Users/hem/Developer/Restock/.claude/worktrees/foamy-puzzling-plum/scripts/test_claude_folder_targets.py:485: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
   """Inhalte aller `\( … )` in einem Aufruf (Klammern ausgeglichen, auch mehrzeilig)."""
 ..................................
 ----------------------------------------------------------------------
-Ran 34 tests in 0.099s
+Ran 34 tests in 0.158s
 
 OK
-EXIT 0 scripts/test_claude_folder_targets.py
-== python3 -I scripts/test_header_image.py
+EXIT 0
+== scripts/test_header_image.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.003s
+Ran 6 tests in 0.002s
 
 OK
-EXIT 0 scripts/test_header_image.py
-== python3 -I scripts/test_claude_contract.py
+EXIT 0
+== scripts/test_claude_contract.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.011s
+Ran 8 tests in 0.007s
 
 OK
-EXIT 0 scripts/test_claude_contract.py
-== python3 -I scripts/test_keine_schluessel_im_repo.py
+EXIT 0
+== scripts/test_keine_schluessel_im_repo.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.852s
+Ran 6 tests in 0.644s
 
 OK
-EXIT 0 scripts/test_keine_schluessel_im_repo.py
-== python3 -I scripts/test_check_chatgpt_lauf.py
+EXIT 0
+== scripts/test_check_chatgpt_lauf.py
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.114s
+Ran 14 tests in 0.085s
 
 OK
-EXIT 0 scripts/test_check_chatgpt_lauf.py
-== python3 -I scripts/test_testflight_workflow.py
+EXIT 0
+== scripts/test_testflight_workflow.py
 test_bad_cases (__main__.ClaudeArchiveCheck.test_bad_cases) ... ok
 test_valid_on (__main__.ClaudeArchiveCheck.test_valid_on) ... ok
 test_check_step_position_and_content (__main__.ClaudeBuild.test_check_step_position_and_content) ... ok
@@ -167,15 +168,15 @@ test_upload_guard (__main__.Workflow.test_upload_guard) ... ok
 test_xcode_like_ci (__main__.Workflow.test_xcode_like_ci) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.181s
+Ran 18 tests in 0.180s
 
 OK
 Executed 18 tests, with 0 failures
-EXIT 0 scripts/test_testflight_workflow.py
-== python3 -I scripts/test_cloudkit_schema_workflow.py
+EXIT 0
+== scripts/test_cloudkit_schema_workflow.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.018s
+Ran 8 tests in 0.020s
 
 OK
-EXIT 0 scripts/test_cloudkit_schema_workflow.py
+EXIT 0

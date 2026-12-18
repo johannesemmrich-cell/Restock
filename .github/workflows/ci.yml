@@ -245,7 +245,9 @@ jobs:
     # Limit wächst; B überspringt sie, A und C unverändert. Fünfter Teil E (#290): OWN_CLASSES allein.
     # ClaudeSettingsUITests (~9 min) trieb B über das Limit (run 47772978299) und danach auch A
     # (run 47783109102, Abbruch nach 61 min); alle vier Teile liegen bei 44–55 min.
-    timeout-minutes: 60
+    # Seit #358 liegt das Limit bei 90 min je Teil, weil der Rechner xcode-27 langsamer ist: A und B
+    # brachen dort bei 60 min ab, hochgerechnet 74 und 70 min. Die Zahlen oben stammen vom früheren Rechner.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

@@ -15,6 +15,8 @@ tags: [ci, ui-test, timeout, issue-136]
 
 - [ ] Approved — PO (offen)
 
+> Stand 2026-12-17: Das hier genannte Limit von 60 min je Teil gilt nicht mehr, seit #358 sind es 90 min (`xcode-27-umstellung.md`).
+
 ## Purpose
 
 Der Job `ui-test` in `.github/workflows/ci.yml` brach bei PR #135 trotz 84 grüner Tests am
@@ -238,7 +240,7 @@ Laufzeit: je Wiederholung ca. 30–60 s zusätzlich, weit unter dem Limit von 60
 | | Weg | Urteil |
 |---|---|---|
 | **A (gewählt)** | Matrix mit zwei Hälften; A per `-only-testing` je schwerer Klasse, B per `-only-testing:RestockUITests` plus `-skip-testing` derselben Klassen | trifft die belegte Ursache (Summe aus Start, Bau, Testzeit); eine Definition, kein Drift; Mehrverbrauch an Minuten |
-| a | Nur `timeout-minutes` auf 90 anheben | verworfen: Der Abstand wird nicht größer, die Suite wächst weiter, ein hängender Lauf blockiert 90 min |
+| a | Nur `timeout-minutes` auf 90 anheben | verworfen: Der Abstand wird nicht größer, die Suite wächst weiter, ein hängender Lauf blockiert 90 min. Für den Rechner `xcode-27` abgelöst durch #358 (`docs/specs/ci/xcode-27-umstellung.md`, 2026-12-17): Limit 90 min, die Aufteilung A–E bleibt |
 | b | Drei Jobs | Reserve: erst bauen, wenn eine Hälfte im Messlauf über ca. 45 min kommt; mehr Start-/Bauanteil, längere Warteschlange |
 | c | Einmal `build-for-testing`, dann zwei Jobs mit `test-without-building` | spart ca. 5 min Doppelbau, braucht Artefaktübergabe und eine Zusatzstufe, mehr Teile können ausfallen; erst, wenn die Matrix nicht reicht |
 | d | Tests kürzen (Einzeltests um 60 s) | bringt wenig: kein dominanter Einzeltest; eigenes Thema |
