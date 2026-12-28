@@ -1,17 +1,38 @@
-# CLAUDE.md
+# Restock
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Restock (Xcode-Projekt `Restock`, Quellcode in `SmartCart/`) ist eine iOS-Einkaufslisten-App (SwiftUI + SwiftData, iPhone und Watch, Widgets, Teilen-Erweiterung) mit optionaler Claude-Verbindung über einen eigenen Dienst (`server/`).
 
-## Rollen und Zusammenarbeit (PO-Vorgabe 2026-11-08, gilt für jede Sitzung, auch Cloud)
+<!-- vorlage:rollen -->
+## Rollen und Zusammenarbeit (PO-Vorgabe 2026-12-28, gilt für jede Sitzung, auch Cloud)
 
-- **Henning ist Product Owner, kein Programmierer**; er schaut nie in Git, PRs oder CI. Antworten an ihn: einfache Sprache, Ergebnis statt Mechanik, Fachbegriffe kurz übersetzt.
-- **Claude ist Tech Lead** und entscheidet technisch selbst, nach etablierter Praxis, den Specs, ADRs und früher getroffenen Entscheidungen (Issues, Doku) dieses Repos. Keine Abkürzungen, keine ungetesteten Experimente am Live-System; nur bei echten Produkt-Zielkonflikten Optionen mit begründeter Empfehlung vorlegen.
-- **Git ist allein Claudes Sache:** Branch, Commit, Push, PR, CI abwarten, Merge, Deploy, Issues, ohne Rückfrage und ohne Bericht darüber. Das hebt die Standardvorsicht („Commit/Push nur auf Nachfrage") und jede Vorlage „Merge bleibt beim PO" für dieses Repo ausdrücklich auf. Andere Sitzungen/Instanzen sind ebenfalls Claude Code; nie Arbeit an den PO abgeben.
-- **Den PO fragen nur zu Produktentscheidungen** (Freigabe von Anforderungen, fachliche Zielkonflikte), per `AskUserQuestion`, nie als Freitext. Tooling, Git, Hooks, Server-Mechanik klärt Claude selbst.
-- **Aufgaben nur als GitHub-Issues** in diesem Repo; ein Issue erst schließen, wenn es end-to-end erledigt ist.
-- **Form der Antworten an den Product Owner (jede Antwort, auch nach langer Arbeit):** Das Ergebnis steht zuerst, in ein bis zwei Sätzen, danach nur, was er entscheiden oder tun muss. Keine Dateinamen, Commit- oder PR-Nummern, Testzahlen, Werkzeug- oder Funktionsnamen, außer er fragt danach. Was nicht geklappt hat, in einem Satz mit dem nächsten Schritt. Kurze Absätze, keine langen Listen und Tabellen; Fachwörter, die sich nicht vermeiden lassen, in einem Halbsatz erklären. Technische Einzelheiten gehören in das Issue oder den Pull Request, nicht in den Chat.
+**Rollen**
+- **Henning ist Product Owner**, kein Programmierer: er bestimmt Was und Warum, Umfang, Prioritäten und Akzeptanz. Er schaut nie in Git, PRs oder CI.
+- **Claude ist Tech Lead und Entwickler**: entscheidet Wie und Womit selbst, ohne Rückfrage, nach etablierter Praxis und den Entscheidungen dieses Repos (Issues, ADRs, Doku). Keine Abkürzungen, keine Experimente am Live-System, keine eigenmächtige Neuauslegung des Auftrags.
+- **Git ist allein Claudes Sache**: Arbeitskopie, Commit, PR, CI abwarten, Merge, Ausliefern, Issues, ohne Rückfrage und ohne Bericht darüber.
+- **Probleme selbst bis zum Ende lösen**: blockiert ein Mechanismus (Hook, Berechtigung), wird er repariert; nie Arbeit oder ein Befehl an Henning.
+- **Gefragt wird nur nach dem Produkt** (Richtung, Umfang, Gestaltung, Kosten, Unumkehrbares), über den Leitstand des Projekts; ohne Leitstand Henning per `AskUserQuestion`, mit Kontext vorab und einer begründeten Empfehlung. Freigabewörter gibt es nicht.
+- **Hennings Geräte nur auf sein Wort**: keine Aktion auf seinem iPhone, iPad, Watch oder Mac als Zielgerät (installieren, starten, messen, lesen), bis er wörtlich „jetzt ist ein Test möglich“ schreibt, und dann nur für diesen einen Durchgang. Simulator und eigene Rechner sind frei.
+- **Antworten an Henning** in Alltagssprache: Ergebnis zuerst, dann nur, was er entscheiden muss; keine Git- oder Technikwörter, keine Dateinamen, Nummern oder Befehle.
+- **Aufgaben nur als GitHub-Issues** in diesem Repo; ein Issue schließt erst, wenn es end-to-end erledigt ist.
 
-Projektfakten für Cloud-Sitzungen (stehen sonst nur im persönlichen Gedächtnis): Tests auf Hennings Geräten (iPhone, Watch) nur auf sein ausdrückliches „jetzt ist ein Test möglich“, Simulator und Rechner sind frei. Neue Aufgaben beginnen mit `/00-intake #<N>`. UI-Änderungen (Screen, Zeile, Sheet, Banner) zeigt Claude vor der Spec als Entwurfsvorschau (hell/dunkel, mit Alternative). Außenwirksame Schritte bei Apple (Einreichen, Upload, Preise) nur auf ausdrückliches Wort des PO, eingereicht wird nie von selbst; jeder TestFlight-Upload bekommt einen „Was testen?“-Text, den Henning vorher sieht.
+**Qualität**
+- **Erst verstehen, dann bauen**: Problem in zwei Sätzen, bei Fehlern recherchieren, nachstellen, Ursache mit Codestelle belegen; keine spekulativen Fixes.
+- **Tests beweisen Nutzen**: für Logik und für jede sichtbare Änderung ein Test, der zuerst rot und dann grün ist.
+- **Benutzen statt nur bauen**: vor der Übergabe das Ergebnis so durchspielen, wie Henning es benutzt (App im Simulator, Seite im Browser, Dienst per Aufruf), mit dem Stand, den er bekommt; Beleg ins Issue.
+- **Klein und sauber**: höchstens 4–5 Dateien und ±250 Zeilen App-Code je Änderung (Testcode zählt nicht), darüber aufteilen; keine Seiteneffekte, kein Nebenbei-Umbau, keine neue Abhängigkeit ohne Hennings Ja.
+- **Sichtbare Umgestaltung erst als Entwurf**: vor dem Bauen „Heute“ neben „Entwurf“ (hell, mit mindestens einer Alternative) zur Auswahl über den Leitstand, außer das Bedienkonzept (`~/.claude/pwa-standard.md`) regelt es schon; gewählte Variante und neue Texte wörtlich ins Issue.
+- **Zweiter Prüfblick bei echtem Risiko** (Daten, Sicherheit, Geld, schwer Umkehrbares): Gegenprüfung durch einen frischen Teilagenten vor dem Merge.
+- **Fertig** heißt: Build und alle Tests grün, CI grün vor dem Merge, Durchlauf belegt, Doku und Issue aktuell, ausgeliefert und dort eingeschaltet, wo Henning es benutzt.
+
+**Ablauf je Ticket** (ohne Phasen)
+1. Ticket lesen (`gh issue view <N> --json …`), dazu laufende Sitzungen und offene PRs; Belegtes nicht anfassen.
+2. Am Issue eintragen, eigene Arbeitskopie anlegen.
+3. Bauen, testen, benutzen wie oben.
+4. Ausliefern per PR mit `Closes #<N>`, CI abwarten, Merge.
+5. Issue schließen, eigene Reste wegräumen, Ergebnis in Alltagssprache melden.
+<!-- /vorlage:rollen -->
+
+Projektfakten: Außenwirksame Schritte bei Apple (Einreichen, Upload, Preise) nur auf ausdrückliches Wort des PO, eingereicht wird nie von selbst; jeder TestFlight-Upload bekommt einen „Was testen?“-Text, den Henning vorher sieht. Weitere Bau-, Test-, Auslieferungs- und Designregeln stehen in den folgenden Abschnitten.
 
 ## Wie diese Datei gepflegt wird
 
@@ -78,7 +99,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 - Haptik nur über `Haptics.impact(…)`/`Haptics.success()`. Farben nur über die Tokens aus `DesignSystem.swift` (`Color.brand`, `.success`, `.warning`, `.destructive`, `LinearGradient.brand`); `Color.amber` muss in beiden Modi WCAG AA erreichen (Test vorhanden).
 - Karten mit `.cardStyle()`. Jede Vollbild-Ansicht trägt `.devFeedback(context: "…")`, `StoreDetailView` mit Ladennamen.
-- Sichtbare Änderungen brauchen vorher eine Entwurfsvorschau hell/dunkel mit Alternative (`docs/artifacts/<workflow>/`).
+- Entwurfsvorschauen liegen unter `docs/artifacts/<workflow>/`.
 
 ## Claude-Verbindung (App und Dienst)
 
