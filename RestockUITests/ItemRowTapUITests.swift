@@ -86,6 +86,34 @@ final class ItemRowTapUITests: XCTestCase {
         expectNoEditor(app, "Ein Tipp auf eine erledigte Zeile darf den Bearbeiten-Dialog nicht öffnen")
     }
 
+    /// „Erledigt“ zeigt das zuletzt Abgehakte oben, auch nach Zurücknehmen und erneutem Abhaken.
+    func testCompletedSectionShowsLastCheckedFirst() {
+        let app = openedStore()
+        for name in ["Gouda", "Brot", "Apfel"] { checkOff(name, in: app) }
+        expectOrder(["Apfel", "Brot", "Gouda"], in: app)
+
+        tapName("Gouda", in: app)
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: checkmark(of: "Gouda", in: app))
+        waitForExpectations(timeout: UITestWait.defaultTimeout)
+        checkOff("Gouda", in: app)
+        expectOrder(["Gouda", "Apfel", "Brot"], in: app)
+    }
+
+    private func expectOrder(_ expected: [String], in app: XCUIApplication) {
+        let deadline = Date().addingTimeInterval(UITestWait.defaultTimeout)
+        var actual: [String] = []
+        repeat {
+            actual = expected.sorted { row($0, in: app).frame.minY < row($1, in: app).frame.minY }
+            if actual == expected { break }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < deadline
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "erledigt-\(expected.joined(separator: "-"))"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertEqual(actual, expected, "Falsche Reihenfolge unter „Erledigt“")
+    }
+
     // AC-3: genau eine Änderung je Tipp, in beide Richtungen
     func testTapOnCheckboxTogglesExactlyOnce() {
         let app = openedStore()

@@ -729,6 +729,14 @@ class Store {
         (items ?? []).filter { $0.isCompleted }
     }
 
+    /// Reihenfolge des Abschnitts „Erledigt“: zuletzt Abgehaktes oben, Altdaten ohne Zeitpunkt unten.
+    /// Nur für die Anzeige, die Bon-Zuordnung arbeitet weiter auf `completedItems`.
+    var completedItemsNewestFirst: [ShoppingItem] {
+        completedItems.sorted {
+            ($0.completedDate ?? .distantPast, $0.addedDate) > ($1.completedDate ?? .distantPast, $1.addedDate)
+        }
+    }
+
     /// Items stay in `completedItems` on purpose after check-off (deleting them would make
     /// re-adding harder), but that means a running progress count/bar based on `completedItems`
     /// would grow forever across shopping trips instead of reflecting the current one. Items

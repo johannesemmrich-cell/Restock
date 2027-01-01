@@ -251,6 +251,7 @@
 		905C05C564BF1B61F276C508 /* ReceiptAbbreviationExpansionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE0143DE796992502CF38D3 /* ReceiptAbbreviationExpansionTests.swift */; };
 		DF69955CC809EAF24ADC4174 /* QuickAddParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AD6412F9400E7E874C40688 /* QuickAddParserTests.swift */; };
 		71D26D6EF94B734658085600 /* ConsumptionPatternTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F566D87050A4B455E0DD862E /* ConsumptionPatternTests.swift */; };
+		833C47D46ED045FFB151A43F /* CompletedItemsOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F931D6E469E8496E994D1CD8 /* CompletedItemsOrderTests.swift */; };
 		1A2B3C4D5E6F70819293A4B5 /* StorePresetsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B4A39281706F5E4D3C2B1A0 /* StorePresetsTests.swift */; };
 		13F67D467B23DDA3BB3A1FA0 /* ShoppingRouteManualOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB9D0D5843AF9CA02B07834 /* ShoppingRouteManualOrderTests.swift */; };
 		69AADF61E72B2D751B41B938 /* StoreCategoriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE794905325336625E09283A /* StoreCategoriesTests.swift */; };
@@ -564,6 +565,7 @@
 		9BE0143DE796992502CF38D3 /* ReceiptAbbreviationExpansionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptAbbreviationExpansionTests.swift; sourceTree = "<group>"; };
 		6AD6412F9400E7E874C40688 /* QuickAddParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddParserTests.swift; sourceTree = "<group>"; };
 		F566D87050A4B455E0DD862E /* ConsumptionPatternTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsumptionPatternTests.swift; sourceTree = "<group>"; };
+		F931D6E469E8496E994D1CD8 /* CompletedItemsOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletedItemsOrderTests.swift; sourceTree = "<group>"; };
 		5B4A39281706F5E4D3C2B1A0 /* StorePresetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePresetsTests.swift; sourceTree = "<group>"; };
 		BCB9D0D5843AF9CA02B07834 /* ShoppingRouteManualOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingRouteManualOrderTests.swift; sourceTree = "<group>"; };
 		CE794905325336625E09283A /* StoreCategoriesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreCategoriesTests.swift; sourceTree = "<group>"; };
@@ -1009,6 +1011,7 @@
 				9BE0143DE796992502CF38D3 /* ReceiptAbbreviationExpansionTests.swift */,
 				6AD6412F9400E7E874C40688 /* QuickAddParserTests.swift */,
 				F566D87050A4B455E0DD862E /* ConsumptionPatternTests.swift */,
+				F931D6E469E8496E994D1CD8 /* CompletedItemsOrderTests.swift */,
 				5B4A39281706F5E4D3C2B1A0 /* StorePresetsTests.swift */,
 				BCB9D0D5843AF9CA02B07834 /* ShoppingRouteManualOrderTests.swift */,
 				CE794905325336625E09283A /* StoreCategoriesTests.swift */,
@@ -1503,6 +1506,7 @@
 				905C05C564BF1B61F276C508 /* ReceiptAbbreviationExpansionTests.swift in Sources */,
 				DF69955CC809EAF24ADC4174 /* QuickAddParserTests.swift in Sources */,
 				71D26D6EF94B734658085600 /* ConsumptionPatternTests.swift in Sources */,
+				833C47D46ED045FFB151A43F /* CompletedItemsOrderTests.swift in Sources */,
 				1A2B3C4D5E6F70819293A4B5 /* StorePresetsTests.swift in Sources */,
 				13F67D467B23DDA3BB3A1FA0 /* ShoppingRouteManualOrderTests.swift in Sources */,
 				69AADF61E72B2D751B41B938 /* StoreCategoriesTests.swift in Sources */,
