@@ -164,13 +164,16 @@ final class ShoppingRouteUITests: XCTestCase {
     }
 
     /// Zieht die Zeile `source` am Griff (rechter Rand) an den Anfang der Zeile `target`.
+    /// Langsam und mit Haltezeit am Ziel: Unter CI-Last rückt die Liste verspätet nach, ohne Halten landet die
+    /// Zeile zu tief oder bleibt liegen (Issue #413).
     private func drag(_ source: String, above target: String, in app: XCUIApplication) {
         let from = app.cells.containing(.any, identifier: "reorder.row.\(source)").firstMatch
         let to = app.cells.containing(.any, identifier: "reorder.row.\(target)").firstMatch
         XCTAssertTrue(from.waitForExistence(timeout: 5), "Zeile „\(source)“ im Verschiebe-Modus fehlt")
         XCTAssertTrue(to.waitForExistence(timeout: 5), "Zeile „\(target)“ im Verschiebe-Modus fehlt")
         from.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
-            .press(forDuration: 0.6, thenDragTo: to.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.1)))
+            .press(forDuration: 0.6, thenDragTo: to.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.1)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
     }
 
     private func finishReordering(_ app: XCUIApplication) {
