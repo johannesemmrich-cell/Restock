@@ -474,7 +474,7 @@ struct StoreDetailView: View {
 
         if !store.completedItems.isEmpty {
             Section {
-                ForEach(store.completedItems) { item in
+                ForEach(store.completedItemsNewestFirst) { item in
                     ItemRow(item: item, onToggle: { toggle(item: item) }, onEdit: { editingItem = item })
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {

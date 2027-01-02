@@ -37,9 +37,10 @@ final class OnboardingCloudWaitUITests: XCTestCase {
     // MARK: - T23 (AC-14)
 
     func testHintAndLockedButtonUntilImportDone() {
-        // GIVEN simulierter Import von 4 s, neuer Nutzer
+        // GIVEN simulierter Import von 8 s (unter dem Limit von 10 s), neuer Nutzer. Kürzer verschwindet der
+        // Hinweis unter CI-Last, während die Abfrage ihn noch liest (Issue #413)
         let app = XCUIApplication()
-        app.launchArguments += ["-clearOnboardingForUITests", "-simulateCloudImportForUITests", "4"]
+        app.launchArguments += ["-clearOnboardingForUITests", "-simulateCloudImportForUITests", "8"]
 
         // WHEN die App startet
         UITestLaunch.start(app, expecting: hintText(app), description: "Hinweis „\(Self.hint) …“")
